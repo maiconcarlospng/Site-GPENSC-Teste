@@ -135,6 +135,9 @@ div(
       nome <- as.character(e$nome[1])
       categoria <- as.character(e$categoria_exibicao[1])
       papel <- valor_publico(e$papel)
+      if (categoria == "Pesquisadores" && (is.null(papel) || grepl("^estudante$", trimws(papel), ignore.case = TRUE))) {
+        papel <- "Pesquisador(a)"
+      }
       # A categoria cadastrada no painel é a referência editorial.
       # Um papel antigo (ex.: "Líder do grupo") não pode contradizer a
       # reclassificação posterior da pessoa para pesquisador/colaborador.
