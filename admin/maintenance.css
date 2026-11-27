@@ -128,3 +128,67 @@ html[data-admin-motion=reduce] .maintenance-loading span{animation:none}
   .maintenance-shell .maintenance-toolbar>.maintenance-toolbar-button{width:100%;min-height:44px;padding:.6rem .45rem;overflow-wrap:anywhere}
 }
 @media(max-width:340px){.maintenance-shell .maintenance-controls.maintenance-toolbar{grid-template-columns:1fr}}
+
+/* Padrão único para ações em todas as ferramentas da Central. Links de
+   identificação (perfil GitHub, autoria) continuam como links de texto. */
+.maintenance-shell .maintenance-panel :is(.maintenance-toolbar-button,.small-button,.secondary-button,.primary-button){
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  gap:.45rem;min-height:42px;height:auto;max-width:100%;margin:0;padding:.6rem .8rem;
+  border-radius:8px;font-family:inherit;font-size:.8rem;font-weight:650;line-height:1.35;
+  text-align:center;text-decoration:none;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;
+}
+.maintenance-shell .maintenance-panel :is(.maintenance-toolbar-button,.secondary-button,.small-button:not(.danger-button)){
+  border:1px solid var(--m-line);background:var(--m-bg);color:var(--m-green);
+}
+.maintenance-shell .maintenance-panel :is(.maintenance-toolbar-button,.secondary-button,.small-button:not(.danger-button)):hover:not(:disabled){
+  border-color:var(--m-green);background:var(--m-soft);
+}
+.maintenance-shell .maintenance-panel .primary-button{
+  background:var(--m-green);border:1px solid var(--m-green);color:var(--m-bg);
+}
+.maintenance-shell .maintenance-panel .danger-button{
+  background:var(--m-error-bg);color:var(--m-error);border:1px solid var(--m-error);
+}
+.maintenance-shell .maintenance-panel button:disabled{opacity:.55;cursor:not-allowed}
+.maintenance-shell .maintenance-panel :is(button,a):focus-visible{outline:2px solid var(--m-green);outline-offset:3px}
+.maintenance-shell .maintenance-panel .maintenance-toolbar-button svg{display:block;flex:0 0 auto}
+.maintenance-shell .maintenance-list article{align-items:center}
+.maintenance-shell .maintenance-list article>div:first-child{flex:1;min-width:0}
+.maintenance-shell .maintenance-list article>.maintenance-toolbar-button{flex:0 0 auto;max-width:48%}
+.maintenance-shell .maintenance-list article>.maintenance-actions{flex:0 1 auto;justify-content:flex-end;align-items:center}
+.maintenance-shell .maintenance-form-row{
+  display:grid;align-items:end;gap:.75rem;grid-template-columns:minmax(0,1fr) auto;
+  padding:1rem 0;
+}
+.maintenance-shell .maintenance-backup-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+.maintenance-shell .maintenance-form-row label{min-width:0}
+.maintenance-shell .maintenance-form-row :is(input,select){min-height:44px;width:100%;box-sizing:border-box}
+.maintenance-shell .maintenance-form-row input[type=file]{
+  border:1px solid var(--m-line);border-radius:7px;background:var(--m-bg);color:var(--m-ink);
+  padding:.35rem;font-family:inherit;font-size:.8rem;
+}
+.maintenance-shell .maintenance-form-row input[type=file]::file-selector-button{
+  border:1px solid var(--m-line);border-radius:5px;background:var(--m-soft);color:var(--m-green);padding:.4rem;font:inherit;
+}
+.maintenance-shell .maintenance-form-row>button{min-height:44px}
+.maintenance-shell .maintenance-controls.maintenance-toolbar-single{display:flex;justify-content:flex-start}
+.maintenance-shell .maintenance-message .maintenance-toolbar-button{margin-top:.45rem}
+@media(max-width:1050px){
+  .maintenance-shell .maintenance-backup-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .maintenance-shell .maintenance-backup-form>button{grid-column:1/-1;justify-self:start}
+}
+@media(max-width:700px){
+  .maintenance-shell .maintenance-panel :is(.maintenance-toolbar-button,.small-button,.secondary-button,.primary-button){min-height:44px}
+  .maintenance-shell .maintenance-controls.maintenance-form-row:not(.maintenance-filters){display:grid;grid-template-columns:minmax(0,1fr)}
+  .maintenance-shell .maintenance-form-row>button{width:100%;justify-self:stretch}
+  .maintenance-shell .maintenance-list article>.maintenance-actions{flex-wrap:wrap;max-width:48%;gap:.4rem}
+  .maintenance-shell .maintenance-list article>.maintenance-actions>button{width:100%}
+  .maintenance-shell .maintenance-controls.maintenance-toolbar-single>.maintenance-toolbar-button{width:auto;max-width:100%}
+}
+@media(max-width:420px){
+  .maintenance-shell .maintenance-list article{flex-wrap:wrap;align-items:flex-start}
+  .maintenance-shell .maintenance-list article>div:first-child{flex:1 1 100%}
+  .maintenance-shell .maintenance-list article>.maintenance-actions{max-width:100%;width:100%;justify-content:flex-start;flex-direction:row}
+  .maintenance-shell .maintenance-list article>.maintenance-actions>button{flex:1 1 120px;width:auto}
+  .maintenance-shell .maintenance-list article>.maintenance-toolbar-button{max-width:100%}
+}
