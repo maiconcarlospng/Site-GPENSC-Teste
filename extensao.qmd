@@ -7,10 +7,3 @@ title: "Extensão"
 ## Projetos e iniciativas de extensão {#iniciativas}
 
 {{< include partials/extensao.qmd >}}
-
-{{< include partials/link-acervo-instagram.qmd >}}
-
-```{r}
-source("R/helpers.R")
-noticias_da_area("Extensão")
-```

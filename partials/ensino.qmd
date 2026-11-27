@@ -1,9 +1,6 @@
 ```{r}
 source("R/helpers.R")
 
-# As duas listas são alimentadas pelo painel administrativo.
-# Registros de demonstração não aparecem no site público.
-disciplinas_ensino <- registros_reais(disciplinas, "nome")
 eventos_ensino <- registros_reais(eventos, "titulo")
 tipos_ensino <- c("Workshop", "Palestra", "Curso", "Oficina", "Seminário", "Simpósio", "Aula aberta")
 eventos_formativos <- eventos_ensino[
@@ -43,23 +40,6 @@ div(
       )
     } else {
       p(class = "gp-ensino-sem-registros", "Programação em atualização.")
-    }
-  ),
-  div(
-    class = "gp-ensino-secao",
-    h2(id = "gp-ensino-disciplinas", "Disciplinas"),
-    if (nrow(disciplinas_ensino) > 0) {
-      cartoes(disciplinas_ensino, function(d, i) {
-        div(
-          class = paste("ensino-disciplina", cor_de(i)),
-          h3(as.character(d$nome[1])),
-          if (tem(d$nivel)) span(class = "ensino-disciplina-nivel", as.character(d$nivel[1])),
-          if (tem(d$docente)) p(as.character(d$docente[1])),
-          if (tem(d$ementa)) p(as.character(d$ementa[1]))
-        )
-      })
-    } else {
-      p(class = "gp-ensino-sem-registros", "Disciplinas em atualização.")
     }
   )
 )

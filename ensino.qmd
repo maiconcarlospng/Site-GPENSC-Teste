@@ -5,10 +5,3 @@ title: "Ensino"
 <div class="gp-illustrated-lead"><p>Workshops para graduação e pós-graduação, palestras, cursos, simpósio e outras atividades formativas do GPENSC.</p><img src="img/ilustracoes/ensino.svg" alt="" aria-hidden="true" loading="lazy" width="130" height="91"></div>
 
 {{< include partials/ensino.qmd >}}
-
-{{< include partials/link-acervo-instagram.qmd >}}
-
-```{r}
-source("R/helpers.R")
-noticias_da_area("Ensino")
-```

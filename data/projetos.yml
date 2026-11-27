@@ -3,7 +3,7 @@ itens:
     titulo: Vi no Rótulo
     tipo: Extensão
     situacao: Não informado
-    linha_id: ""
+    linha_id: "L12"
     resumo: "Educação e comunicação sobre rotulagem de alimentos."
     url: https://www.instagram.com/vinorotulo/
     imagem: img/marcas/vi-no-rotulo-oficial.png
@@ -19,7 +19,7 @@ itens:
     tipo: "Pesquisa"
     situacao: "Não informado"
     coordenador: ""
-    linha_id: ""
+    linha_id: "L19"
     resumo: "Avaliar a efetividade de intervenção nutricional para o controle da hipertensão na Atenção Primária à Saúde. Projeto apresentado pelo GPENSC em 2022."
     url: "https://www.instagram.com/p/CaqBcL7OPII/"
     imagem: "https://instagram.fsvq7-1.fna.fbcdn.net/v/t51.82787-15/617390672_18037067873742157_480502922877623807_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&_nc_map=urlgen_bucketless&ig_cache_key=Mjc4NjA0NTY1NDQ3ODY4MDU4NA%3D%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkZFRUQueHBpZHMuMTA4MC5zZHIucmVndWxhcl9waG90by5DMyJ9&_nc_ohc=IfcB7zhhirQQ7kNvwHFqJJb&_nc_oc=AdqJ8t5T1VM_47QugBEeU4hEQr5BZwkPI7TwJcmHWfCNVbS4bBczYkHsIAiQQHAlLCo&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=instagram.fsvq7-1.fna&_nc_gid=bZPDZFs1eRcMo4E_s-UwXA&_nc_ss=7a20f&_nc_ct=RQosPBUIFQIlBAAAAA&oh=00_AQRD7c3tFw1cxK5WqP2u2GYUpWJ5UKpIAeT9WDEZtQTnGw&oe=6B02A019"
@@ -56,7 +56,7 @@ itens:
     tipo: "Pesquisa"
     situacao: "Não informado"
     coordenador: ""
-    linha_id: ""
+    linha_id: "L18"
     resumo: "Estudo divulgado pelo GPENSC sobre alimentação e experiências de participantes durante o período da pandemia."
     url: "https://www.instagram.com/p/C3leWiTOPX5/"
 

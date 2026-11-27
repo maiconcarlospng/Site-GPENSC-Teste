@@ -35,14 +35,12 @@ website:
             href: grupo.qmd
           - text: Nossa história
             href: historia.qmd
-          - text: Parcerias
+          - text: Parcerias nacionais e internacionais
             href: parcerias.qmd
       - text: Pesquisa
         menu:
           - text: Linhas de pesquisa
             href: linhas.qmd
-          - text: Projetos de pesquisa
-            href: projetos.qmd
           - text: Árvore do Conhecimento
             href: arvore.qmd
       - text: Extensão

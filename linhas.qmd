@@ -100,7 +100,7 @@ if (secao_ativa("mostrar_linhas")) {
   if (nrow(linhas_publicadas) > 0) {
     div(class="gp-listagem-tabela linhas-pesquisa-page",
       div(class="gp-tabela-introducao",
-        p("Consulte as linhas em ordem alfabética. Integrantes, projetos e produções são exibidos somente quando vinculados no cadastro.")
+        p("Consulte as linhas de pesquisa, os integrantes com atuação documentada em cada tema e os projetos e trabalhos vinculados.")
       ),
       div(class="gp-tabela-rolagem",role="region",tabindex="0",
         `aria-label`="Tabela de linhas de pesquisa, com rolagem horizontal em telas menores",
@@ -110,7 +110,8 @@ if (secao_ativa("mostrar_linhas")) {
             tags$th(scope="col","Linha de pesquisa"),
             tags$th(scope="col","Integrantes"),
             tags$th(scope="col","Projetos vinculados"),
-            tags$th(scope="col","Teses e publicações")
+            tags$th(scope="col","Teses e dissertações"),
+            tags$th(scope="col","Publicações")
           )),
           tags$tbody(lapply(seq_len(nrow(linhas_publicadas)),function(i) {
             linha <- linhas_publicadas[i,,drop=FALSE]
@@ -129,23 +130,13 @@ if (secao_ativa("mostrar_linhas")) {
               ),
               tags$td(listar_pessoas(pessoas_linha)),
               tags$td(listar_projetos(projetos_linha)),
-              tags$td(
-                if (nrow(defesas_linha)+nrow(publicacoes_linha) > 0) {
-                  tags$details(class="gp-tabela-detalhes",
-                    tags$summary("Ver produções vinculadas"),
-                    if (nrow(defesas_linha)>0) tagList(
-                      h4("Teses e dissertações"),listar_producoes(defesas_linha,"defesa")
-                    ),
-                    if (nrow(publicacoes_linha)>0) tagList(
-                      h4("Publicações"),listar_producoes(publicacoes_linha,"publicacao")
-                    )
-                  )
-                } else texto_sem_vinculo("Sem produções vinculadas")
-              )
+              tags$td(if (nrow(defesas_linha)) listar_producoes(defesas_linha,"defesa") else texto_sem_vinculo("Sem trabalhos vinculados")),
+              tags$td(if (nrow(publicacoes_linha)) listar_producoes(publicacoes_linha,"publicacao") else texto_sem_vinculo("Sem publicações vinculadas"))
             )
           }))
         )
       ),
+      p(tags$a("Consultar o acervo de teses e dissertações", href="teses.html")),
       p(class="gp-tabela-nota","No celular, deslize a tabela lateralmente para visualizar todas as colunas.")
     )
   } else {
