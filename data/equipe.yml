@@ -110,7 +110,7 @@ itens:
   - nome: Amanda Motta de Bortoli
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Doutorado
     lattes: ""
     linhas_ids: []
@@ -118,7 +118,7 @@ itens:
   - nome: Bruna Carolina Rafael Barbosa
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Doutorado
     lattes: ""
     linhas_ids: [L17, L6]
@@ -126,7 +126,7 @@ itens:
   - nome: Camila de Souza Lima
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Mestrado
     lattes: ""
     linhas_ids: []
@@ -134,7 +134,7 @@ itens:
   - nome: Chrislaine Corraide Dias dos Santos
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Mestrado
     lattes: ""
     linhas_ids: [L3, L18]
@@ -142,7 +142,7 @@ itens:
   - nome: Fernanda Segurasse de Moraes
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Mestrado
     lattes: ""
     linhas_ids: [L6]
@@ -150,7 +150,7 @@ itens:
   - nome: Filipe Carvalho Viana
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Graduação
     lattes: ""
     linhas_ids: []
@@ -158,7 +158,7 @@ itens:
   - nome: Francine Rubim de Resende
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Doutorado
     lattes: ""
     linhas_ids: [L12]
@@ -166,7 +166,7 @@ itens:
   - nome: Gabriela da Silva Machado
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Doutorado
     lattes: ""
     linhas_ids: []
@@ -174,7 +174,7 @@ itens:
   - nome: Gabrielle Araújo Santos
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Doutorado
     lattes: ""
     linhas_ids: []
@@ -182,7 +182,7 @@ itens:
   - nome: Isis De Carvalho Rodrigues
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Graduação
     lattes: ""
     linhas_ids: [L11]
@@ -190,7 +190,7 @@ itens:
   - nome: João Lucas Araújo Rocha
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Graduação
     lattes: ""
     linhas_ids: []
@@ -198,7 +198,7 @@ itens:
   - nome: João Victor Monsores Barbosa
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Mestrado
     lattes: ""
     linhas_ids: []
@@ -206,7 +206,7 @@ itens:
   - nome: Laudicéia Ferreira Fróis
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Doutorado
     lattes: ""
     linhas_ids: [L6]
@@ -214,7 +214,7 @@ itens:
   - nome: Leidiane Rafaela Fernandes de Oliveira
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Mestrado
     lattes: ""
     linhas_ids: [L11]
@@ -222,7 +222,7 @@ itens:
   - nome: Liz Oliveira dos Santos
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Graduação
     lattes: ""
     linhas_ids: []
@@ -230,7 +230,7 @@ itens:
   - nome: Lorena Pinto Andrade
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Doutorado
     lattes: ""
     linhas_ids: [L12]
@@ -238,7 +238,7 @@ itens:
   - nome: Luciene Teixeira Paixão
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Doutorado
     lattes: ""
     linhas_ids: [L1]
@@ -246,7 +246,7 @@ itens:
   - nome: Marcos Salgario Deo Da Silva
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Mestrado
     lattes: ""
     linhas_ids: []
@@ -254,7 +254,7 @@ itens:
   - nome: Maria Luiza das Dores Rocha
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Doutorado
     lattes: ""
     linhas_ids: []
@@ -262,7 +262,7 @@ itens:
   - nome: Mariana Cassemira Aparecida Vidigal
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Doutorado
     lattes: ""
     linhas_ids: [L17]
@@ -270,7 +270,7 @@ itens:
   - nome: Melissa Ionara Ribeiro Sabbagh
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Doutorado
     lattes: ""
     linhas_ids: [L6]
@@ -278,7 +278,7 @@ itens:
   - nome: Miriam Aparecida de Assis Silva
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Doutorado
     lattes: ""
     linhas_ids: []
@@ -286,7 +286,7 @@ itens:
   - nome: Nayara Resende Gomes
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Mestrado
     lattes: ""
     linhas_ids: [L12]
@@ -294,7 +294,7 @@ itens:
   - nome: Paloma Letícia Gonçalves
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Doutorado
     lattes: ""
     linhas_ids: []
@@ -302,7 +302,7 @@ itens:
   - nome: Renata Cristina Queiroz Silva Bento
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Doutorado
     lattes: ""
     linhas_ids: [L1]
@@ -310,7 +310,7 @@ itens:
   - nome: Sarah Beatriz Resende Tinoco Diniz
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Mestrado
     lattes: ""
     linhas_ids: []
@@ -318,7 +318,7 @@ itens:
   - nome: Selso Ananias Sitoe
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Doutorado
     lattes: ""
     linhas_ids: []
@@ -326,7 +326,7 @@ itens:
   - nome: Tainá Cristina Damasceno Silva
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Doutorado
     lattes: ""
     linhas_ids: [L1, L19]
@@ -334,7 +334,7 @@ itens:
   - nome: Vitória Regina Pinto
     categoria: Pesquisadores
     situacao_vinculo: Ativo
-    papel: Estudante
+    papel: Pesquisador(a)
     formacao: Em formação · Doutorado
     lattes: ""
     linhas_ids: [L1]
