@@ -1,0 +1,19 @@
+/* Progressive directory, scoped to Quem somos. */
+.pagina-sobre [hidden]{display:none!important}
+.pagina-sobre .gp-equipe-progress{height:1px;min-height:1px;width:100%;pointer-events:none}
+.pagina-sobre .equipe-arquivo-egressos{margin:2rem 0 1rem;padding-top:1rem;border-top:1px solid #dce5d7}
+.pagina-sobre .equipe-arquivo-egressos h3{color:#285636;margin:0 0 .6rem}
+.pagina-sobre .equipe-arquivo-egressos p{margin:.2rem 0 .9rem;color:#536056;font-size:.9rem}
+.pagina-sobre .equipe-egressos-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem 1.4rem;padding-left:1.15rem;margin:0}
+.pagina-sobre .equipe-egressos-lista li{min-width:0;overflow-wrap:anywhere;line-height:1.5}
+.pagina-sobre .equipe-egressos-lista a{color:#285636;text-underline-offset:3px}
+@media(max-width:767px){
+ html body #quarto-content main.content .pagina-sobre .equipe-grid{grid-template-columns:minmax(0,1fr)!important;gap:.85rem!important}
+ html body #quarto-content main.content .pagina-sobre .membro-identidade{flex-wrap:nowrap!important;align-items:center!important;gap:.7rem!important}
+ .pagina-sobre .membro-identidade-texto{min-width:0;flex:1}
+ .pagina-sobre .membro-nome{overflow-wrap:anywhere}
+ .pagina-sobre .equipe-egressos-lista{gap:.75rem .85rem;font-size:.88rem}
+ .pagina-sobre .equipe-egressos-lista a{display:inline-block;padding:.2rem 0}
+ .pagina-sobre .equipe-filtros input,.pagina-sobre .equipe-filtros select{font-size:16px!important}
+}
+@media print{.pagina-sobre .gp-equipe-progress,.pagina-sobre .equipe-filtros{display:none!important}}

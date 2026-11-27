@@ -330,7 +330,6 @@ ul.task-list li input[type="checkbox"] {
 </select>
 </div>
 </div>
-<style>.equipe-diretorio [hidden]{display:none!important}.equipe-diretorio .equipe-mais{margin:.65rem 0 1rem;padding:.55rem .9rem;border:1px solid #537b5c;border-radius:6px;color:#245236;background:#fff;min-height:44px;font:inherit}</style>
 <div class="equipe-categoria-grupo equipe-categoria-coordenacao" data-equipe-categoria="Líderes">
 <h3 class="anchored">Líderes</h3>
 <div class="equipe-grid">
@@ -400,7 +399,6 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 </div>
-<button type="button" class="equipe-mais" hidden="hidden">Ver mais</button>
 </div>
 <div class="equipe-categoria-grupo" data-equipe-categoria="Pesquisadores">
 <h3 class="anchored">Pesquisadores</h3>
@@ -792,7 +790,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="membro-links"></div>
 </div>
 </div>
-<button type="button" class="equipe-mais" hidden="hidden">Ver mais</button>
+<div class="gp-equipe-progress" aria-hidden="true" hidden="hidden"></div>
 </div>
 <div class="equipe-categoria-grupo" data-equipe-categoria="Colaboradores">
 <h3 class="anchored">Colaboradores</h3>
@@ -808,84 +806,15 @@ ul.task-list li input[type="checkbox"] {
 <div class="membro-links"></div>
 </div>
 </div>
-<button type="button" class="equipe-mais" hidden="hidden">Ver mais</button>
 </div>
 <div class="equipe-filtro-vazio" id="equipe-filtro-vazio" style="display: none;">Nenhum integrante corresponde à busca ou à categoria selecionada.</div>
-<script>
-          (() => {
-            const raiz = document.querySelector('.equipe-diretorio');
-            if (!raiz || raiz.dataset.filtrosAtivos === 'true') return;
-            raiz.dataset.filtrosAtivos = 'true';
-
-            const busca = raiz.querySelector('#equipe-busca');
-            const filtro = raiz.querySelector('#equipe-categoria-filtro');
-            const vazio = raiz.querySelector('#equipe-filtro-vazio');
-            const normalizar = (valor) => (valor || '')
-              .normalize('NFD')
-              .replace(/[\u0300-\u036f]/g, '')
-              .toLocaleLowerCase('pt-BR')
-              .trim();
-
-            const celular = window.matchMedia('(max-width: 767px)');
-            const limites = new Map();
-            const atualizar = () => {
-              let total = 0;
-              const termo = normalizar(busca.value);
-              const categoriaSelecionada = normalizar(filtro.value);
-              raiz.querySelectorAll('.equipe-categoria-grupo').forEach((grupo) => {
-                let encontrados = 0;
-                const categoriaGrupo = normalizar(grupo.dataset.equipeCategoria);
-                const limitePadrao = categoriaGrupo === normalizar('Líderes') ? Infinity : (celular.matches ? 4 : 8);
-                const limite = limites.has(grupo) ? limites.get(grupo) : limitePadrao;
-                grupo.querySelectorAll('.membro-card').forEach((cartao) => {
-                  const texto = normalizar(cartao.dataset.busca || cartao.textContent);
-                  const correspondeTexto = !termo || texto.includes(termo);
-                  const correspondeCategoria = !categoriaSelecionada ||
-                    categoriaGrupo === categoriaSelecionada;
-                  const corresponde = correspondeTexto && correspondeCategoria;
-                  if (corresponde) encontrados++;
-                  cartao.hidden = !corresponde || encontrados > limite;
-                });
-                total += encontrados;
-                grupo.hidden = encontrados === 0;
-                const botao = grupo.querySelector('.equipe-mais');
-                botao.hidden = encontrados <= limitePadrao;
-                const faltam = encontrados - limite;
-                botao.textContent = faltam > 0
-                  ? 'Ver mais ' + Math.min(8, faltam) + ' de ' + encontrados
-                  : 'Mostrar menos';
-                botao.setAttribute('aria-expanded', String(limite > 0));
-                botao.onclick = () => {
-                  limites.set(grupo, faltam > 0 ? limite + 8 : limitePadrao);
-                  atualizar();
-                };
-              });
-              vazio.style.display = total === 0 ? 'block' : 'none';
-            };
-
-                        const reiniciar = () => { limites.clear(); atualizar(); };
-            busca.addEventListener('input', reiniciar);
-            filtro.addEventListener('change', reiniciar);
-            celular.addEventListener('change', reiniciar);
-            atualizar();
-          })();
-        </script>
 </div>
 <div class="sobre-cta">
 <p>Registro institucional do GPENSC no CNPq.</p>
 <a class="btn btn-secondary" href="http://dgp.cnpq.br/dgp/espelhogrupo/499717" target="_blank" rel="noopener noreferrer">Consultar Diretório dos Grupos de Pesquisa do CNPq</a>
 </div>
-<style>
-        .equipe-arquivo-egressos{margin:2rem 0 1rem;padding-top:1rem;border-top:1px solid #dce5d7}
-        .equipe-arquivo-egressos summary{cursor:pointer;color:#285636;font-weight:700;padding:.75rem 0}
-        .equipe-arquivo-egressos p{margin:.2rem 0 .9rem;color:#68776b;font-size:.9rem}
-        .equipe-egressos-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem 1.4rem;padding-left:1.15rem;margin:0}
-        .equipe-egressos-lista li{min-width:0;overflow-wrap:anywhere}
-        .equipe-egressos-lista a{color:#285636;text-underline-offset:3px}
-        @media(max-width:650px){.equipe-egressos-lista{gap:.65rem .75rem;font-size:.84rem}}
-      </style>
-<details class="equipe-arquivo-egressos">
-<summary>Arquivo histórico · Egressos (55)</summary>
+<section class="equipe-arquivo-egressos" id="egressos">
+<h3 class="anchored">Egressos (55)</h3>
 <p>Antigos integrantes do GPENSC. Esta relação não integra a equipe atual.</p>
 <ul class="equipe-egressos-lista">
 <li>
@@ -948,11 +877,14 @@ ul.task-list li input[type="checkbox"] {
 <li>Verônica Magalhães Silva</li>
 <li>Wanessa Cecília de Oliveira</li>
 </ul>
-</details>
+<div class="gp-equipe-progress" aria-hidden="true" hidden="hidden"></div>
+</section>
 </div>
 </div>
 </div>
+<link rel="stylesheet" href="js/equipe-progressiva.css?v=20261127">
 <script defer="" src="js/galeria-sobre.js"></script>
+<script defer="" src="js/equipe-progressiva.js?v=20261127"></script>
 
 
 

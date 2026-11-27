@@ -194,7 +194,7 @@ const ADMIN_ART={
 };
 const AREA_ART={
   'Página inicial':'home-circuito','Quem somos':'sobre','Nossa história':'historia',
-  'Parcerias':'parcerias','Pesquisa':'home-pesquisa','Extensão':'home-extensao',
+  'Parcerias nacionais e internacionais':'parcerias','Pesquisa':'home-pesquisa','Extensão':'home-extensao',
   'Ensino':'home-ensino','Divulgação científica':'divulgacao','Agenda':'agenda',
   'Notícias':'noticias','Gestão editorial':'gestao','Outros conteúdos':'materiais'
 };
@@ -236,7 +236,7 @@ const EDITOR_ICON_BY_SECTION={
   materiais:'folderOpen',videos:'media',livros:'book',noar:'mic',
   impactos:'chart',home:'home',
   'Página inicial':'home','Quem somos':'users','Nossa história':'history',
-  'Parcerias':'handshake','Pesquisa':'network','Extensão':'extension',
+  'Parcerias nacionais e internacionais':'handshake','Pesquisa':'network','Extensão':'extension',
   'Ensino':'academic','Divulgação científica':'media','Agenda':'calendar',
   'Notícias':'news','Gestão editorial':'check','Outros conteúdos':'folder'
 };
@@ -248,10 +248,10 @@ const SITE_AREAS=[
   {title:'Página inicial',names:['galeria_home']},
   {title:'Quem somos',names:['equipe','galeria']},
   {title:'Nossa história',names:['linha_tempo']},
-  {title:'Parcerias',names:['parcerias','apoio','sites']},
+  {title:'Parcerias nacionais e internacionais',names:['parcerias','apoio','sites']},
   {title:'Pesquisa',names:['linhas','projetos','publicacoes','defesas','metodos']},
-  {title:'Extensão',names:['conteudos_vi_no_rotulo','equipe_vi_no_rotulo','capacitacao_atividades']},
-  {title:'Ensino',names:['disciplinas']},
+  {title:'Extensão',names:[],shortcut:{name:'projetos',scope:'extensao',label:'Projetos de extensão'}},
+  {title:'Ensino',names:[],shortcut:{name:'eventos',scope:'ensino',label:'Workshops, palestras, cursos e simpósios'}},
   {title:'Divulgação científica',names:['materiais','videos','livros','noar','impactos']},
   {title:'Agenda',names:['eventos']},
   {title:'Notícias',names:['noticias']},
@@ -273,21 +273,29 @@ const SITE_PAGES={
   noar:'multimidia.html#podcasts',sites:'parcerias.html',noticias:'noticias.html',
   eventos:'agenda.html',planejamento:'index.html',pautas_instagram:'acervo-instagram.html'
 };
-function sitePage(entry){return '../'+(SITE_PAGES[entry?.name]||'index.html')}
+const TEACHING_EVENT_TYPES=['Workshop','Palestra','Curso','Oficina','Seminário','Simpósio','Aula aberta'];
+let collectionScope='';
+function inCollectionScope(item,scope){
+  return scope==='extensao'?item.tipo==='Extensão':scope==='ensino'?TEACHING_EVENT_TYPES.includes(item.tipo):true;
+}
+function scopeTitle(scope){return scope==='extensao'?'Projetos de extensão':scope==='ensino'?'Atividades de ensino':''}
+function sitePage(entry){return '../'+(collectionScope==='extensao'&&entry?.name==='projetos'?'extensao.html':collectionScope==='ensino'&&entry?.name==='eventos'?'ensino.html':SITE_PAGES[entry?.name]||'index.html')}
 function renderNav(){
   const nav=$('#collection-nav');
   const scroll=nav.scrollTop;
   const focused=document.activeElement;
   const key=nav.contains(focused)?[...focused.attributes].find(attribute=>attribute.name.startsWith('data-')):null;
-  const button=({c,i})=>'<button type="button" data-index="'+i+'" class="'+(state.active===i?'active':'')+'">'+
+  const button=({c,i})=>'<button type="button" data-index="'+i+'" class="'+(state.active===i&&!collectionScope?'active':'')+'">'+
     '<span class="admin-nav-label">'+adminArt(c.name)+'<span>'+esc(c.label)+'</span></span>'+(isConfigCollection(c)?'':'<span class="nav-count">'+summaryRecords(c).length+'</span>')+'</button>';
   const entries=state.collections.map((c,i)=>({c,i}));
   const content=SITE_AREAS.concat([{title:'Outros conteúdos',names:[]}]).map(area=>{
     const matches=entries.filter(({c})=>!isConfigCollection(c)&&siteArea(c)===area.title);
-    if(!matches.length)return '';
+    const shortcut=area.shortcut&&entries.find(({c})=>c.name===area.shortcut.name);
+    if(!matches.length&&!shortcut)return '';
+    const shortcutButton=shortcut?'<button type="button" data-index="'+shortcut.i+'" data-scope="'+area.shortcut.scope+'" class="'+(state.active===shortcut.i&&collectionScope===area.shortcut.scope?'active':'')+'"><span class="admin-nav-label">'+adminArt(shortcut.c.name)+'<span>'+esc(area.shortcut.label)+'</span></span><span class="nav-count">'+summaryRecords(shortcut.c).filter(item=>inCollectionScope(item,area.shortcut.scope)).length+'</span></button>':'';
     return '<section class="menu-section menu-section-content" aria-label="'+esc(area.title)+'">'+
       '<div class="menu-section-title">'+adminArt(area.title,'admin-area-art')+'<span>'+esc(area.title.toUpperCase())+'</span></div>'+
-      '<div class="menu-section-items">'+matches.map(button).join('')+'</div></section>';
+      '<div class="menu-section-items">'+matches.map(button).join('')+shortcutButton+'</div></section>';
   }).join('');
   const settings=entries.filter(({c})=>isConfigCollection(c));
   nav.innerHTML='<button type="button" data-summary class="summary-nav-item '+(state.view==='summary'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Visão geral</span></span></button>'+ 
@@ -302,7 +310,7 @@ function renderNav(){
   nav.querySelector('[data-review]').addEventListener('click',()=>{openPendingReview();closeMobileMenu()});
   nav.querySelector('[data-settings-home]').addEventListener('click',()=>{openSettingsHub();closeMobileMenu()});
   nav.querySelector('[data-media-home]').addEventListener('click',()=>{openMediaLibrary();closeMobileMenu()});
-  nav.querySelectorAll('[data-index]').forEach(b=>b.addEventListener('click',()=>{openCollection(Number(b.dataset.index));closeMobileMenu()}));
+  nav.querySelectorAll('[data-index]').forEach(b=>b.addEventListener('click',()=>{openCollection(Number(b.dataset.index),b.dataset.scope||'');closeMobileMenu()}));
   $('#mobile-collection-search').dispatchEvent(new Event('input'));
   if(key)[...nav.querySelectorAll('button')].find(button=>button.getAttribute(key.name)===key.value)?.focus({preventScroll:true});
   nav.scrollTop=scroll;
@@ -521,6 +529,8 @@ function quickActionsMarkup(){
     ['eventos','Agenda','Atualizar próximas atividades'],
     ['noticias','Notícias','Preparar atualizações do grupo'],
     ['projetos','Projetos','Pesquisa e extensão'],
+    ['defesas','Teses e dissertações','Trabalhos vinculados às linhas'],
+    ['parcerias','Parcerias nacionais e internacionais','Instituições e mapa'],
     ['linhas','Linhas de pesquisa','Projetos e conhecimento'],
     ['equipe','Equipe','Integrantes e pesquisadores']
   ];
@@ -675,7 +685,7 @@ function initializeCollectionSorting(collection,items,fields){
   apply();
 }
 
-function openCollection(index){if(!canLeaveCurrentEditor())return;state.view='collection';state.active=index;updateMobileTabs();const c=state.collections[index];if(isConfigCollection(c)){openConfigCollection(index);return}if(isGalleryCollection(c)){openGalleryCollection(index);return}renderNav();$('#page-crumb').textContent=c.label;const items=entryList(c);const real=summaryRecords(c).length;const examples=items.length-real;const fields=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const columns=fields.filter(f=>!['object','list'].includes(f.widget)).slice(0,3);const table=items.length?'<div class="table-wrap"><table class="data-table"><thead><tr>'+columns.map(f=>'<th>'+esc(f.label||f.name)+'</th>').join('')+'<th></th></tr></thead><tbody>'+items.map((item,i)=>'<tr>'+columns.map(f=>'<td>'+esc(String(item[f.name]??'—').slice(0,120))+'</td>').join('')+'<td><div class="row-actions"><button class="small-button" data-edit="'+i+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'">Excluir</button></div></td></tr>').join('')+'</tbody></table></div>':'<div class="panel-card empty-state">Nenhum registro cadastrado nesta seção. Você pode começar adicionando o primeiro.</div>';const mobile=items.length?'<div class="mobile-record-list">'+items.map((item,i)=>'<article class="record-card"><div class="record-card-heading"><strong>'+esc(titleOf(item))+'</strong><span>'+(isExampleRecord(item)?'Exemplo para revisão':'Registro '+(i+1))+'</span></div><div class="record-card-meta">'+columns.filter(f=>f.name!=='titulo'&&f.name!=='nome').slice(0,2).map(f=>'<div><small>'+esc(f.label||f.name)+'</small><span>'+esc(String(item[f.name]??'—').slice(0,150))+'</span></div>').join('')+'</div><div class="record-card-actions"><button class="small-button" data-edit="'+i+'" aria-label="Editar '+esc(titleOf(item))+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'" aria-label="Excluir '+esc(titleOf(item))+'">Excluir</button></div></article>').join('')+'</div>':'';const canBatch=Array.isArray(fields)&&fields.length>0;$('#page-content').innerHTML='<div class="page-heading collection-heading"><div><span class="eyebrow">'+esc(siteArea(c))+'</span><h1>'+esc(c.label)+'</h1><p>'+real+' registros de conteúdo'+(examples?' · '+examples+' exemplos para revisão':'')+'.</p></div><div class="collection-tools">'+(canBatch?'<button class="secondary-button" id="export-xlsx">Exportar Excel</button><button class="secondary-button" id="import-xlsx">Importar planilha</button>':'')+'<a class="secondary-button collection-site-link" href="'+esc(sitePage(c))+'" target="_blank" rel="noopener noreferrer">Ver página no site</a><button class="primary-button" id="new-item">Adicionar registro</button></div></div>'+'<div class="collection-search"><label for="record-search">Buscar nesta seção</label><input id="record-search" type="search" placeholder="Título, nome ou conteúdo…"><p id="search-count" role="status"></p><div class="collection-sort-control"><label for="record-sort">Ordenar registros</label><select id="record-sort" aria-label="Ordenar registros desta seção"></select></div></div>'+table+mobile;initializeCollectionSorting(c,items,fields);$('#record-search').oninput=event=>{const term=event.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let count=0;items.forEach((item,i)=>{const match=JSON.stringify(item).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(term);if(match)count++;$('#page-content').querySelectorAll('[data-edit="'+i+'"]').forEach(b=>{b.closest('tr,.record-card').hidden=!match})});$('#search-count').textContent=count+' registros encontrados'};$('#new-item').onclick=()=>editItem(null);if(canBatch){$('#export-xlsx').onclick=()=>exportExcel(c,fields);$('#import-xlsx').onclick=()=>openExcelImport(c,fields)}$('#page-content').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editItem(Number(b.dataset.edit)));$('#page-content').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteItem(Number(b.dataset.delete)))}
+function openCollection(index,scope){if(!canLeaveCurrentEditor())return;collectionScope=scope??(state.active===index?collectionScope:'');state.view='collection';state.active=index;updateMobileTabs();const c=state.collections[index];if(isConfigCollection(c)){openConfigCollection(index);return}if(isGalleryCollection(c)){openGalleryCollection(index);return}renderNav();$('#page-crumb').textContent=scopeTitle(collectionScope)||c.label;const items=entryList(c);const visibleItems=items.filter(item=>inCollectionScope(item,collectionScope));const real=visibleItems.filter(item=>!isExampleRecord(item)).length;const examples=visibleItems.length-real;const fields=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const columns=fields.filter(f=>!['object','list'].includes(f.widget)).slice(0,3);const table=items.length?'<div class="table-wrap"><table class="data-table"><thead><tr>'+columns.map(f=>'<th>'+esc(f.label||f.name)+'</th>').join('')+'<th></th></tr></thead><tbody>'+items.map((item,i)=>'<tr>'+columns.map(f=>'<td>'+esc(String(item[f.name]??'—').slice(0,120))+'</td>').join('')+'<td><div class="row-actions"><button class="small-button" data-edit="'+i+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'">Excluir</button></div></td></tr>').join('')+'</tbody></table></div>':'<div class="panel-card empty-state">Nenhum registro cadastrado nesta seção. Você pode começar adicionando o primeiro.</div>';const mobile=items.length?'<div class="mobile-record-list">'+items.map((item,i)=>'<article class="record-card"><div class="record-card-heading"><strong>'+esc(titleOf(item))+'</strong><span>'+(isExampleRecord(item)?'Exemplo para revisão':'Registro '+(i+1))+'</span></div><div class="record-card-meta">'+columns.filter(f=>f.name!=='titulo'&&f.name!=='nome').slice(0,2).map(f=>'<div><small>'+esc(f.label||f.name)+'</small><span>'+esc(String(item[f.name]??'—').slice(0,150))+'</span></div>').join('')+'</div><div class="record-card-actions"><button class="small-button" data-edit="'+i+'" aria-label="Editar '+esc(titleOf(item))+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'" aria-label="Excluir '+esc(titleOf(item))+'">Excluir</button></div></article>').join('')+'</div>':'';const canBatch=Array.isArray(fields)&&fields.length>0;$('#page-content').innerHTML='<div class="page-heading collection-heading"><div><span class="eyebrow">'+esc(collectionScope==='extensao'?'Extensão':collectionScope==='ensino'?'Ensino':siteArea(c))+'</span><h1>'+esc(scopeTitle(collectionScope)||c.label)+'</h1><p>'+real+' registros de conteúdo'+(examples?' · '+examples+' exemplos para revisão':'')+'.</p>'+(collectionScope?'<p>Esta lista usa o cadastro compartilhado. O Excel exporta e importa a coleção completa.</p>':c.name==='linhas'?'<p>Os vínculos são editados em Equipe, Projetos, Publicações e Teses. A Árvore do Conhecimento é atualizada a partir desses dados. <a href="../arvore.html" target="_blank" rel="noopener noreferrer">Ver árvore</a></p>':'')+'</div><div class="collection-tools">'+(canBatch?'<button class="secondary-button" id="export-xlsx">Exportar Excel</button><button class="secondary-button" id="import-xlsx">Importar planilha</button>':'')+'<a class="secondary-button collection-site-link" href="'+esc(sitePage(c))+'" target="_blank" rel="noopener noreferrer">Ver página no site</a><button class="primary-button" id="new-item">Adicionar registro</button></div></div>'+'<div class="collection-search"><label for="record-search">Buscar nesta seção</label><input id="record-search" type="search" placeholder="Título, nome ou conteúdo…"><p id="search-count" role="status"></p><div class="collection-sort-control"><label for="record-sort">Ordenar registros</label><select id="record-sort" aria-label="Ordenar registros desta seção"></select></div></div>'+table+mobile;initializeCollectionSorting(c,items,fields);$('#record-search').oninput=event=>{const term=event.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let count=0;items.forEach((item,i)=>{const match=inCollectionScope(item,collectionScope)&&JSON.stringify(item).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(term);if(match)count++;$('#page-content').querySelectorAll('[data-edit="'+i+'"]').forEach(b=>{b.closest('tr,.record-card').hidden=!match})});$('#search-count').textContent=count+' registros encontrados'};if(collectionScope)$('#record-search').dispatchEvent(new Event('input'));$('#new-item').onclick=()=>editItem(null);if(canBatch){$('#export-xlsx').onclick=()=>exportExcel(c,fields);$('#import-xlsx').onclick=()=>openExcelImport(c,fields)}$('#page-content').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editItem(Number(b.dataset.edit)));$('#page-content').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteItem(Number(b.dataset.delete)))}
 
 
 function openSettingsHub(){
@@ -1441,7 +1451,7 @@ async function saveMediaFile(file,replacePath,sourceElement){
   finally{if(button){button.disabled=false;if(button.tagName!=='INPUT')button.textContent=button.dataset.originalLabel||'Adicionar materiais'}}
 }
 function defaultItem(fields){const item={};fields.forEach(f=>{if(f.widget==='list')item[f.name]=[];else if(f.widget==='object')item[f.name]=defaultItem(f.fields||[]);else if(f.widget==='boolean')item[f.name]=false;else item[f.name]=''});return item}
-function editItem(index){if(!canLeaveCurrentEditor())return;const c=state.collections[state.active];const schema=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const original=index===null?defaultItem(schema):structuredClone(entryList(c)[index]);state.editing={index,original};const fields=schema.map(f=>renderField(f,original[f.name])).join('');$('#modal-root').innerHTML='<div class="modal-backdrop"><form class="modal" id="entry-form" role="dialog" aria-modal="true" aria-label="Editar conteúdo"><div class="modal-head"><h2>'+(index===null?'Novo registro':'Editar registro')+'</h2><button type="button" class="small-button" id="close-modal">Fechar</button></div><div class="modal-body">'+fields+'</div><div class="modal-foot"><span class="eyebrow">RASCUNHO LOCAL · AINDA NÃO PUBLICADO</span><div><button type="button" class="secondary-button" id="cancel-modal">Cancelar</button><button type="submit" class="primary-button" id="save-entry">Adicionar à fila</button></div></div></form></div>';$('#close-modal').onclick=$('#cancel-modal').onclick=()=>closeModal();$('#entry-form').onsubmit=e=>saveEntry(e,schema);const form=$('#entry-form');if(c.name==='parcerias')setupPartnerLocation(form);form.setAttribute('aria-modal',String(window.matchMedia('(max-width:1449px)').matches));form.dataset.dirty='false';form.addEventListener('input',()=>{form.dataset.dirty='true'});form.addEventListener('change',()=>{form.dataset.dirty='true'});document.body.classList.add('editor-open');form.querySelector('input,select,textarea,button')?.focus()}
+function editItem(index){if(!canLeaveCurrentEditor())return;const c=state.collections[state.active];const schema=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const original=index===null?defaultItem(schema):structuredClone(entryList(c)[index]);if(index===null&&collectionScope==='extensao'&&c.name==='projetos')original.tipo='Extensão';if(index===null&&collectionScope==='ensino'&&c.name==='eventos')original.tipo='Workshop';state.editing={index,original};const fields=schema.map(f=>renderField(collectionScope==='ensino'&&c.name==='eventos'&&f.name==='tipo'?{...f,options:TEACHING_EVENT_TYPES,required:true}:collectionScope==='extensao'&&c.name==='projetos'&&f.name==='tipo'?{...f,options:['Extensão'],required:true}:f,original[f.name])).join('');$('#modal-root').innerHTML='<div class="modal-backdrop"><form class="modal" id="entry-form" role="dialog" aria-modal="true" aria-label="Editar conteúdo"><div class="modal-head"><h2>'+(index===null?'Novo registro':'Editar registro')+'</h2><button type="button" class="small-button" id="close-modal">Fechar</button></div><div class="modal-body">'+fields+'</div><div class="modal-foot"><span class="eyebrow">RASCUNHO LOCAL · AINDA NÃO PUBLICADO</span><div><button type="button" class="secondary-button" id="cancel-modal">Cancelar</button><button type="submit" class="primary-button" id="save-entry">Adicionar à fila</button></div></div></form></div>';$('#close-modal').onclick=$('#cancel-modal').onclick=()=>closeModal();$('#entry-form').onsubmit=e=>saveEntry(e,schema);const form=$('#entry-form');if(c.name==='parcerias')setupPartnerLocation(form);form.setAttribute('aria-modal',String(window.matchMedia('(max-width:1449px)').matches));form.dataset.dirty='false';form.addEventListener('input',()=>{form.dataset.dirty='true'});form.addEventListener('change',()=>{form.dataset.dirty='true'});document.body.classList.add('editor-open');form.querySelector('input,select,textarea,button')?.focus()}
 function setupPartnerLocation(form) {
   const latitude = form.elements.namedItem('latitude');
   const longitude = form.elements.namedItem('longitude');

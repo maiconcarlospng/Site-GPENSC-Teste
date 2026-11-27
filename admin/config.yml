@@ -47,7 +47,7 @@ collections:
               widget: "list"
               collapsed: true
               label_singular: "evento"
-              hint: "Use a data no formato AAAA-MM-DD. Eventos passados deixam de aparecer em próximos eventos."
+              hint: "Eventos alimentam a Agenda. Workshops, palestras, cursos, oficinas, seminários, simpósios e aulas abertas também aparecem em Ensino."
               summary: "{{fields.data}} - {{fields.titulo}}"
               fields:
                 - { label: "Data", name: "data", widget: "datetime", type: "date", picker_utc: true, hint: "Escolha a data no calendário; o site mantém o formato AAAA-MM-DD.", pattern: ['^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$', 'Use o formato AAAA-MM-DD (ex.: 2026-10-23).'] }
@@ -73,11 +73,11 @@ collections:
                 - { label: "Nome", name: "nome", widget: "string" }
                 - { label: "Descrição", name: "descricao", widget: "text", required: false }
                 - { label: "Palavras-chave", name: "palavras_chave", widget: "string", required: false }
-        - label: "Projetos"
+        - label: "Projetos de pesquisa e extensão"
           name: "projetos"
           file: "data/projetos.yml"
           fields:
-            - label: "Projetos"
+            - label: "Projetos de pesquisa e extensão"
               name: "itens"
               widget: "list"
               collapsed: true
@@ -86,7 +86,7 @@ collections:
               fields:
                 - { label: "ID do projeto", name: "id", widget: "string", hint: "Código único do projeto (ex.: PR01). Use este código para vincular integrantes e produções." }
                 - { label: "Título", name: "titulo", widget: "string" }
-                - { label: "Tipo", name: "tipo", widget: "select", options: ["Pesquisa", "Extensão"], hint: "Define em qual área o projeto será apresentado." }
+                - { label: "Tipo", name: "tipo", widget: "select", options: ["Pesquisa", "Extensão"], hint: "Pesquisa: aparece nas linhas vinculadas; Extensão: aparece também na página Extensão. Use o vínculo de linha para integrar à árvore." }
                 - { label: "Situação", name: "situacao", widget: "select", options: ["Em andamento", "Em planejamento", "Concluído", "Suspenso", "Não informado"], required: false, hint: "Escolha apenas uma situação confirmada; use “Não informado” quando o estado atual não estiver confirmado." }
                 - { label: "Coordenador", name: "coordenador", widget: "string", required: false }
                 - { label: "Início", name: "inicio", widget: "string", required: false, hint: "Use o ano com quatro dígitos (ex.: 2026).", pattern: ['^[0-9]{4}$', 'Informe somente o ano com quatro dígitos.'] }
@@ -166,11 +166,11 @@ collections:
                 - { label: "Editora", name: "editora", widget: "string", required: false }
                 - { label: "Link", name: "url", widget: "string", required: false, pattern: ['^https?://[^\s]+$', 'Use uma URL completa iniciada por http:// ou https://.'] }
                 - { label: "Capa do livro", name: "imagem", widget: "image", required: false, hint: "Prefira guardar a imagem permanentemente na mídia do site; links do Instagram podem expirar." }
-        - label: "Defesas e bancas"
+        - label: "Teses, dissertações e defesas"
           name: "defesas"
           file: "data/defesas.yml"
           fields:
-            - label: "Defesas e bancas"
+            - label: "Teses, dissertações e defesas"
               name: "itens"
               widget: "list"
               collapsed: true
@@ -187,7 +187,7 @@ collections:
                 - { label: "Orientador", name: "orientador", widget: "string", required: false }
                 - { label: "Link", name: "url", widget: "string", required: false, pattern: ['^https?://[^\s]+$', 'Use uma URL completa iniciada por http:// ou https://.'] }
   - name: "ensino_equipe"
-    label: "03 · Ensino e equipe"
+    label: "03 · Quem somos"
     files:
         - label: "Equipe e integrantes"
           name: "equipe"
@@ -233,23 +233,6 @@ collections:
                   multiple: true
                   required: false
                   hint: "Selecione os projetos em que a pessoa participa. Os vínculos aparecerão como frutos no ramo do projeto."
-        - label: "Disciplinas e ensino"
-          name: "disciplinas"
-          file: "data/disciplinas.yml"
-          fields:
-            - label: "Disciplinas e ensino"
-              name: "itens"
-              widget: "list"
-              collapsed: true
-              label_singular: "disciplina"
-              summary: "{{fields.nome}} — {{fields.codigo}}"
-              fields:
-                - { label: "Nível", name: "nivel", widget: "select", options: ["Graduação", "Pós-graduação"], required: false }
-                - { label: "Código", name: "codigo", widget: "string", required: false }
-                - { label: "Nome", name: "nome", widget: "string" }
-                - { label: "Docente", name: "docente", widget: "string", required: false }
-                - { label: "Período", name: "periodo", widget: "string", required: false }
-                - { label: "Ementa", name: "ementa", widget: "text", required: false }
   - name: "midia_parcerias"
     label: "04 · Mídia, galeria e parcerias"
     files:
@@ -347,11 +330,11 @@ collections:
                 - { label: "Nome", name: "nome", widget: "string" }
                 - { label: "Descrição", name: "descricao", widget: "text", required: false }
                 - { label: "Link", name: "url", widget: "string", pattern: ['^https?://[^\s]+$', 'Use uma URL completa iniciada por http:// ou https://.'] }
-        - label: "Instituições parceiras"
+        - label: "Parcerias nacionais e internacionais"
           name: "parcerias"
           file: "data/parcerias.yml"
           fields:
-            - label: "Instituições parceiras"
+            - label: "Parcerias nacionais e internacionais"
               name: "itens"
               widget: "list"
               collapsed: true
@@ -432,7 +415,7 @@ collections:
           name: "cfg_pesquisa_extensao"
           file: "data/configuracoes/06-pesquisa-extensao.yml"
           fields:
-            - { label: "Introdução da página Projetos", name: "intro_projetos", widget: "text" }
+            - { label: "Introdução do acervo de projetos vinculado às linhas", name: "intro_projetos", widget: "text" }
             - { label: "Introdução da página Extensão", name: "intro_extensao", widget: "text" }
 
         - label: "07 · Agenda"
@@ -491,12 +474,11 @@ collections:
           fields:
             - { label: "Ativar conteúdo da página Agenda", name: "mostrar_agenda", widget: "boolean", default: true }
             - { label: "Ativar conteúdo da página Linhas de pesquisa", name: "mostrar_linhas", widget: "boolean", default: true }
-            - { label: "Ativar conteúdo da página Projetos", name: "mostrar_projetos", widget: "boolean", default: true }
+            - { label: "Ativar acervo de detalhes dos projetos", name: "mostrar_projetos", widget: "boolean", default: true }
             - { label: "Ativar conteúdo da página Publicações", name: "mostrar_publicacoes", widget: "boolean", default: true }
             - { label: "Ativar conteúdo da página Extensão", name: "mostrar_extensao", widget: "boolean", default: true }
             - { label: "Ativar conteúdo da página Notícias", name: "mostrar_noticias", widget: "boolean", default: true }
             - { label: "Ativar conteúdo da página Contato", name: "mostrar_contato", widget: "boolean", default: true }
-            - { label: "Ativar conteúdo da página Disciplinas", name: "mostrar_disciplinas", widget: "boolean", default: true }
             - { label: "Ativar conteúdo da página Teses e dissertações", name: "mostrar_teses", widget: "boolean", default: true }
             - { label: "Ativar conteúdo da página Livros", name: "mostrar_livros", widget: "boolean", default: true }
             - { label: "Ativar conteúdo da página Vídeos", name: "mostrar_videos", widget: "boolean", default: true }
