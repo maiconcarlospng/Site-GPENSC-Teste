@@ -55,6 +55,14 @@ function searchRecords(collections,contents,query){
   }
   return out;
 }
+function validateVersion(c,old){
+  if(!old||typeof old!=='object'||Array.isArray(old))throw Error('Formato de dados inválido.');
+  const schema=c.fields||[],allowed=new Set(schema.map(x=>x.name));
+  if(Object.keys(old).some(k=>!allowed.has(k)))throw Error('A versão contém campos incompatíveis com a configuração atual.');
+  const list=schema.find(x=>Array.isArray(x.fields)&&x.widget==='list');
+  if(list){const known=new Set(list.fields.map(x=>x.name));if(!Array.isArray(old[list.name])||old[list.name].some(x=>!x||typeof x!=='object'||Object.keys(x).some(k=>!known.has(k))))throw Error('A estrutura antiga é incompatível com o editor atual. Consulte o histórico no GitHub.')}
+  return true;
+}
 function open(ctx){
   const {root,state,repo,branch,api,esc,toast,batch,openCollection,editItem,stage,review}=ctx;
   const tabs={quality:'Pendências',search:'Busca global',deploy:'Publicações',history:'Histórico e versões',backup:'Backup',help:'Ajuda'};
@@ -146,11 +154,7 @@ function open(ctx){
       if(!response.ok)throw Error('Versão não disponível.');
       const old=jsyaml.load(await response.text());
       if(!active()||id!==epoch||request!==versionEpoch)return;
-      if(!old||typeof old!=='object'||Array.isArray(old))throw Error('Formato de dados inválido.');
-      const schema=c.fields||[],allowed=new Set(schema.map(x=>x.name));
-      if(Object.keys(old).some(k=>!allowed.has(k)))throw Error('A versão contém campos incompatíveis com a configuração atual.');
-      const list=schema.find(x=>Array.isArray(x.fields)&&x.widget==='list');
-      if(list){const known=new Set(list.fields.map(x=>x.name));if(!Array.isArray(old[list.name])||old[list.name].some(x=>!x||typeof x!=='object'||Object.keys(x).some(k=>!known.has(k))))throw Error('A estrutura antiga é incompatível com o editor atual. Consulte o histórico no GitHub.')}
+      validateVersion(c,old);
       const current=state.contents[path];
       if(JSON.stringify(current)===JSON.stringify(old)){toast('Esta versão é igual aos dados atuais.');return}
       const oldCount=Array.isArray(old.itens)?old.itens.length:null,currentCount=Array.isArray(current?.itens)?current.itens.length:null;
@@ -160,7 +164,7 @@ function open(ctx){
     }catch(e){toast(e.message,true)}finally{button.disabled=false}
   }
   function backupPage(){
-    panel.innerHTML='<h2>Backup de conteúdo</h2><p>Baixe uma cópia dos arquivos de dados carregados no painel. A exportação JSON não inclui senhas, tokens, imagens nem o código do site. Para recuperar conteúdo publicado, use Histórico e versões. Para uma cópia completa dos arquivos versionados, baixe o repositório.</p><div class="maintenance-list"><article><div><strong>Dados publicados carregados</strong><small>Snapshot dos dados remotos, sem alterações locais.</small></div><button class="secondary-button" id="maint-backup-remote">Baixar JSON</button></article><article><div><strong>Dados com rascunhos</strong><small>Inclui alterações locais de conteúdo, mas não arquivos de mídia pendentes.</small></div><button class="secondary-button" id="maint-backup-local">Baixar JSON</button></article><article><div><strong>Repositório completo</strong><small>Código e arquivos versionados, sem histórico Git completo nem segredos externos.</small></div>'+link(gh+'/archive/refs/heads/'+encodeURIComponent(branch)+'.zip','Baixar ZIP')+'</article></div>';
+    panel.innerHTML='<h2>Backup de conteúdo</h2><p>Baixe uma cópia dos arquivos de dados carregados no painel. A exportação JSON não inclui senhas, tokens, imagens nem o código do site. Para recuperar conteúdo publicado, use Histórico e versões ou um backup JSON por seção. Para uma cópia completa dos arquivos versionados, baixe o repositório.</p><div class="maintenance-list"><article><div><strong>Dados publicados carregados</strong><small>Snapshot dos dados remotos, sem alterações locais.</small></div><button class="secondary-button" id="maint-backup-remote">Baixar JSON</button></article><article><div><strong>Dados com rascunhos</strong><small>Inclui alterações locais de conteúdo, mas não arquivos de mídia pendentes.</small></div><button class="secondary-button" id="maint-backup-local">Baixar JSON</button></article><article><div><strong>Repositório completo</strong><small>Código e arquivos versionados, sem histórico Git completo nem segredos externos.</small></div>'+link(gh+'/archive/refs/heads/'+encodeURIComponent(branch)+'.zip','Baixar ZIP')+'</article></div><h3>Recuperar backup JSON</h3><p>Escolha um backup desta central e uma seção. A recuperação será preparada na fila, sem publicar diretamente.</p><div class="maintenance-controls"><label>Backup<input type="file" id="maint-backup-file" accept=".json,application/json"></label><label>Seção<select id="maint-backup-section" disabled><option value="">Selecione o backup</option></select></label><button class="secondary-button" id="maint-backup-restore" disabled>Preparar recuperação</button></div><div id="maint-backup-info" role="status"></div>';
     function download(kind){
       const source=kind==='remote'?state.remoteContents:state.contents;
       if(!source||!Object.keys(source).length){toast('Nenhum conteúdo carregado para exportar.',true);return}
@@ -170,6 +174,43 @@ function open(ctx){
       const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='GPENSC-backup-'+kind+'-'+date.slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     }
     panel.querySelector('#maint-backup-remote').onclick=()=>download('remote');panel.querySelector('#maint-backup-local').onclick=()=>download('local');
+    const fileInput=panel.querySelector('#maint-backup-file'),section=panel.querySelector('#maint-backup-section'),restore=panel.querySelector('#maint-backup-restore'),info=panel.querySelector('#maint-backup-info');
+    let backup=null,allowed=[];
+    function showSelection(){
+      restore.disabled=true;const c=allowed[Number(section.value)];
+      if(!backup||section.value===''||!c)return;
+      try{
+        const data=backup.files[c.file];validateVersion(c,data);
+        const current=state.contents[c.file];
+        if(JSON.stringify(current)===JSON.stringify(data)){info.textContent='Esta seção já corresponde ao backup.';return}
+        const counts=Array.isArray(data.itens)?' Registros atuais: '+(current?.itens?.length||0)+'; backup: '+data.itens.length+'.':'';
+        info.textContent='Backup de '+isoDate(backup.createdAt)+'.'+counts+' A seção inteira será substituída na fila.';
+        restore.disabled=false;
+      }catch(e){info.textContent=e.message}
+    }
+    fileInput.onchange=async()=>{
+      backup=null;allowed=[];section.disabled=true;restore.disabled=true;section.innerHTML='<option value="">Selecione a seção</option>';info.textContent='';
+      const file=fileInput.files?.[0];if(!file)return;
+      try{
+        if(file.size>50*1024*1024)throw Error('O backup excede 50 MB.');
+        const data=JSON.parse(await file.text());
+        if(!active()||!fileInput.isConnected||fileInput.files?.[0]!==file)return;
+        if(data?.format!=='gpensc-content-backup-v1'||data.repo!==repo||data.branch!==branch||!data.files||typeof data.files!=='object'||Array.isArray(data.files))throw Error('Backup incompatível com este site.');
+        allowed=state.collections.filter(c=>/^data\/[\w./-]+\.ya?ml$/i.test(c.file)&&Object.hasOwn(data.files,c.file));
+        if(!allowed.length)throw Error('Nenhuma coleção compatível encontrada.');
+        backup=data;section.innerHTML='<option value="">Selecione a seção</option>'+allowed.map((c,i)=>'<option value="'+i+'">'+esc(c.label)+'</option>').join('');section.disabled=false;
+        info.textContent=allowed.length+' seção(ões) disponíveis no backup.';
+      }catch(e){if(active()&&fileInput.isConnected&&fileInput.files?.[0]===file)info.textContent=e.message}
+    };
+    section.onchange=showSelection;
+    restore.onclick=async()=>{
+      if(restore.disabled||!backup||section.value==='')return;
+      const c=allowed[Number(section.value)],data=backup.files[c.file];
+      if(!confirm('Substituir o conteúdo inteiro de '+c.label+' pelo backup escolhido? Isso pode substituir rascunhos locais e afetar vínculos. A mudança será enviada para a fila de revisão.'))return;
+      restore.disabled=true;
+      try{validateVersion(c,data);await stage(c,clone(data));toast('Recuperação preparada na fila de revisão.');review()}catch(e){toast(e.message,true);showSelection()}
+    };
+
   }
   function helpPage(){
     const entries=[
@@ -190,5 +231,5 @@ function open(ctx){
   }
   root.querySelectorAll('[data-maint-tab]').forEach(b=>b.onclick=()=>select(b.dataset.maintTab));select(ctx.tab||'quality');
 }
-window.GPENSCMaintenance={open,quality,searchRecords};
+window.GPENSCMaintenance={open,quality,searchRecords,validateVersion};
 })();
