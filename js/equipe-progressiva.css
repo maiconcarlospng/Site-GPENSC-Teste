@@ -17,3 +17,79 @@
  .pagina-sobre .equipe-filtros input,.pagina-sobre .equipe-filtros select{font-size:16px!important}
 }
 @media print{.pagina-sobre .gp-equipe-progress,.pagina-sobre .equipe-filtros{display:none!important}}
+/* Diretório compacto: apenas Quem somos, sem afetar outras páginas. */
+html body #quarto-content main.content .pagina-sobre .equipe-arquivo-egressos,
+html body #quarto-content main.content .pagina-sobre .equipe-egressos-lista{
+  box-sizing:border-box; width:100%; max-width:100%; min-width:0;
+}
+html body #quarto-content main.content .pagina-sobre .equipe-egressos-lista{
+  display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-rows:auto; align-items:start; gap:.75rem 1.25rem;
+  padding:0!important; margin:0!important; list-style:none!important;
+}
+html body #quarto-content main.content .pagina-sobre .equipe-egressos-lista > li{
+  box-sizing:border-box; display:block; position:relative;
+  width:100%; max-width:100%; min-width:0; height:auto; min-height:0;
+  margin:0!important; padding:.45rem .15rem .45rem .65rem!important;
+  border-left:2px solid #dce5d7; line-height:1.5;
+  white-space:normal!important; overflow-wrap:anywhere!important; word-break:normal;
+}
+html body #quarto-content main.content .pagina-sobre .equipe-egressos-lista > li > a{
+  display:inline-block; box-sizing:border-box; max-width:100%; min-width:0;
+  height:auto; white-space:normal!important; overflow-wrap:anywhere!important;
+  word-break:normal; line-height:inherit; padding:0;
+}
+html body #quarto-content main.content .pagina-sobre .equipe-egressos-lista > li[hidden]{display:none!important}
+@media(max-width:767px){
+  html body #quarto-content main.content .pagina-sobre .equipe-categoria-grupo[data-equipe-categoria="Pesquisadores"] > .equipe-grid{
+    display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:.8rem!important; align-items:stretch!important;
+  }
+  html body #quarto-content main.content .pagina-sobre .equipe-categoria-grupo[data-equipe-categoria="Pesquisadores"] .membro-card{
+    box-sizing:border-box!important; display:flex!important; flex-direction:column!important;
+    align-items:stretch!important; gap:.35rem!important; width:100%!important;
+    max-width:100%!important; min-width:0!important; height:auto!important;
+    margin:0!important; padding:.65rem .15rem .75rem!important;
+    transform:none!important;
+  }
+  html body #quarto-content main.content .pagina-sobre .equipe-categoria-grupo[data-equipe-categoria="Pesquisadores"] .membro-card[hidden]{display:none!important}
+  html body #quarto-content main.content .pagina-sobre .equipe-categoria-grupo[data-equipe-categoria="Pesquisadores"] .membro-identidade{
+    display:flex!important; flex-direction:column!important; flex-wrap:nowrap!important;
+    align-items:flex-start!important; gap:.4rem!important; margin:0!important;
+    width:100%; min-width:0;
+  }
+  html body #quarto-content main.content .pagina-sobre .equipe-categoria-grupo[data-equipe-categoria="Pesquisadores"] .membro-identidade-texto{
+    width:100%; min-width:0; max-width:100%; flex:initial;
+  }
+  html body #quarto-content main.content .pagina-sobre .equipe-categoria-grupo[data-equipe-categoria="Pesquisadores"] .membro-card .foto{
+    width:44px!important; height:44px!important; min-width:44px!important;
+    max-width:44px!important; flex:0 0 44px!important; font-size:.95rem!important;
+  }
+  html body #quarto-content main.content .pagina-sobre .equipe-categoria-grupo[data-equipe-categoria="Pesquisadores"] .membro-nome{
+    font-size:.9rem!important; line-height:1.35!important; margin:0!important;
+    white-space:normal!important; overflow-wrap:anywhere!important; word-break:normal;
+  }
+  html body #quarto-content main.content .pagina-sobre .equipe-categoria-grupo[data-equipe-categoria="Pesquisadores"] .membro-cargo{
+    font-size:.72rem!important; line-height:1.35; margin:0 0 .2rem!important;
+  }
+  html body #quarto-content main.content .pagina-sobre .equipe-categoria-grupo[data-equipe-categoria="Pesquisadores"] .membro-links{
+    display:flex!important; flex-wrap:wrap!important; gap:0 .35rem!important;
+    min-width:0; width:100%; margin-top:auto!important;
+  }
+  html body #quarto-content main.content .pagina-sobre .equipe-categoria-grupo[data-equipe-categoria="Pesquisadores"] .membro-links:empty{display:none!important}
+  html body #quarto-content main.content .pagina-sobre .equipe-categoria-grupo[data-equipe-categoria="Pesquisadores"] .membro-link{
+    box-sizing:border-box; max-width:100%!important; min-width:0;
+    white-space:normal!important; overflow-wrap:anywhere!important;
+    font-size:.76rem!important; margin:0!important; padding:.25rem .3rem!important;
+    min-height:44px!important; line-height:1.3!important;
+  }
+  html body #quarto-content main.content .pagina-sobre .equipe-egressos-lista{
+    gap:.55rem .8rem!important; font-size:.9rem!important;
+  }
+}
+@media(max-width:340px){
+  html body #quarto-content main.content .pagina-sobre .equipe-categoria-grupo[data-equipe-categoria="Pesquisadores"] > .equipe-grid,
+  html body #quarto-content main.content .pagina-sobre .equipe-egressos-lista{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
