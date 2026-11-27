@@ -3,7 +3,7 @@ itens:
     titulo: Vi no Rótulo
     tipo: Extensão
     situacao: Não informado
-    linha_id: ""
+    linha_id: "L12"
     resumo: "Educação e comunicação sobre rotulagem de alimentos."
     url: https://www.instagram.com/vinorotulo/
     imagem: img/marcas/vi-no-rotulo-oficial.png
@@ -19,7 +19,7 @@ itens:
     tipo: "Pesquisa"
     situacao: "Não informado"
     coordenador: ""
-    linha_id: ""
+    linha_id: "L19"
     resumo: "Avaliar a efetividade de intervenção nutricional para o controle da hipertensão na Atenção Primária à Saúde. Projeto apresentado pelo GPENSC em 2022."
     url: "https://www.instagram.com/p/CaqBcL7OPII/"
     imagem: "img/instagram/CaqBcL7OPII.jpg"
@@ -56,7 +56,7 @@ itens:
     tipo: "Pesquisa"
     situacao: "Não informado"
     coordenador: ""
-    linha_id: ""
+    linha_id: "L18"
     resumo: "Estudo divulgado pelo GPENSC sobre alimentação e experiências de participantes durante o período da pandemia."
     url: "https://www.instagram.com/p/C3leWiTOPX5/"
 
