@@ -685,7 +685,7 @@ function initializeCollectionSorting(collection,items,fields){
   apply();
 }
 
-function openCollection(index,scope){if(!canLeaveCurrentEditor())return;collectionScope=scope??(state.active===index?collectionScope:'');state.view='collection';state.active=index;updateMobileTabs();const c=state.collections[index];if(isConfigCollection(c)){openConfigCollection(index);return}if(isGalleryCollection(c)){openGalleryCollection(index);return}renderNav();$('#page-crumb').textContent=scopeTitle(collectionScope)||c.label;const items=entryList(c);const visibleItems=items.filter(item=>inCollectionScope(item,collectionScope));const real=visibleItems.filter(item=>!isExampleRecord(item)).length;const examples=visibleItems.length-real;const fields=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const columns=fields.filter(f=>!['object','list'].includes(f.widget)).slice(0,3);const table=items.length?'<div class="table-wrap"><table class="data-table"><thead><tr>'+columns.map(f=>'<th>'+esc(f.label||f.name)+'</th>').join('')+'<th></th></tr></thead><tbody>'+items.map((item,i)=>'<tr>'+columns.map(f=>'<td>'+esc(String(item[f.name]??'—').slice(0,120))+'</td>').join('')+'<td><div class="row-actions"><button class="small-button" data-edit="'+i+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'">Excluir</button></div></td></tr>').join('')+'</tbody></table></div>':'<div class="panel-card empty-state">Nenhum registro cadastrado nesta seção. Você pode começar adicionando o primeiro.</div>';const mobile=items.length?'<div class="mobile-record-list">'+items.map((item,i)=>'<article class="record-card"><div class="record-card-heading"><strong>'+esc(titleOf(item))+'</strong><span>'+(isExampleRecord(item)?'Exemplo para revisão':'Registro '+(i+1))+'</span></div><div class="record-card-meta">'+columns.filter(f=>f.name!=='titulo'&&f.name!=='nome').slice(0,2).map(f=>'<div><small>'+esc(f.label||f.name)+'</small><span>'+esc(String(item[f.name]??'—').slice(0,150))+'</span></div>').join('')+'</div><div class="record-card-actions"><button class="small-button" data-edit="'+i+'" aria-label="Editar '+esc(titleOf(item))+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'" aria-label="Excluir '+esc(titleOf(item))+'">Excluir</button></div></article>').join('')+'</div>':'';const canBatch=Array.isArray(fields)&&fields.length>0;$('#page-content').innerHTML='<div class="page-heading collection-heading"><div><span class="eyebrow">'+esc(collectionScope==='extensao'?'Extensão':collectionScope==='ensino'?'Ensino':siteArea(c))+'</span><h1>'+esc(scopeTitle(collectionScope)||c.label)+'</h1><p>'+real+' registros de conteúdo'+(examples?' · '+examples+' exemplos para revisão':'')+'.</p>'+(collectionScope?'<p>Esta lista usa o cadastro compartilhado. O Excel exporta e importa a coleção completa.</p>':c.name==='linhas'?'<p>Os vínculos são editados em Equipe, Projetos, Publicações e Teses. A Árvore do Conhecimento é atualizada a partir desses dados. <a href="../arvore.html" target="_blank" rel="noopener noreferrer">Ver árvore</a></p>':'')+'</div><div class="collection-tools">'+(canBatch?'<button class="secondary-button" id="export-xlsx">Exportar Excel</button><button class="secondary-button" id="import-xlsx">Importar planilha</button>':'')+'<a class="secondary-button collection-site-link" href="'+esc(sitePage(c))+'" target="_blank" rel="noopener noreferrer">Ver página no site</a><button class="primary-button" id="new-item">Adicionar registro</button></div></div>'+'<div class="collection-search"><label for="record-search">Buscar nesta seção</label><input id="record-search" type="search" placeholder="Título, nome ou conteúdo…"><p id="search-count" role="status"></p><div class="collection-sort-control"><label for="record-sort">Ordenar registros</label><select id="record-sort" aria-label="Ordenar registros desta seção"></select></div></div>'+table+mobile;initializeCollectionSorting(c,items,fields);$('#record-search').oninput=event=>{const term=event.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let count=0;items.forEach((item,i)=>{const match=inCollectionScope(item,collectionScope)&&JSON.stringify(item).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(term);if(match)count++;$('#page-content').querySelectorAll('[data-edit="'+i+'"]').forEach(b=>{b.closest('tr,.record-card').hidden=!match})});$('#search-count').textContent=count+' registros encontrados'};if(collectionScope)$('#record-search').dispatchEvent(new Event('input'));$('#new-item').onclick=()=>editItem(null);if(canBatch){$('#export-xlsx').onclick=()=>exportExcel(c,fields);$('#import-xlsx').onclick=()=>openExcelImport(c,fields)}$('#page-content').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editItem(Number(b.dataset.edit)));$('#page-content').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteItem(Number(b.dataset.delete)))}
+function openCollection(index,scope){if(!canLeaveCurrentEditor())return;collectionScope=scope??(state.active===index?collectionScope:'');state.view='collection';state.active=index;updateMobileTabs();const c=state.collections[index];if(isConfigCollection(c)){openConfigCollection(index);return}if(isGalleryCollection(c)){openGalleryCollection(index);return}renderNav();$('#page-crumb').textContent=scopeTitle(collectionScope)||c.label;const items=entryList(c);const visibleItems=items.filter(item=>inCollectionScope(item,collectionScope));const real=visibleItems.filter(item=>!isExampleRecord(item)).length;const examples=visibleItems.length-real;const fields=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const columns=fields.filter(f=>!['object','list'].includes(f.widget)).slice(0,3);const table=items.length?'<div class="table-wrap"><table class="data-table"><thead><tr>'+columns.map(f=>'<th>'+esc(f.label||f.name)+'</th>').join('')+'<th></th></tr></thead><tbody>'+items.map((item,i)=>'<tr>'+columns.map(f=>'<td>'+esc(String(item[f.name]??'—').slice(0,120))+'</td>').join('')+'<td><div class="row-actions"><button class="small-button" data-edit="'+i+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'">Excluir</button></div></td></tr>').join('')+'</tbody></table></div>':'<div class="panel-card empty-state">Nenhum registro cadastrado nesta seção. Você pode começar adicionando o primeiro.</div>';const mobile=items.length?'<div class="mobile-record-list">'+items.map((item,i)=>'<article class="record-card"><div class="record-card-heading"><strong>'+esc(titleOf(item))+'</strong><span>'+(isExampleRecord(item)?'Exemplo para revisão':'Registro '+(i+1))+'</span></div><div class="record-card-meta">'+columns.filter(f=>f.name!=='titulo'&&f.name!=='nome').slice(0,2).map(f=>'<div><small>'+esc(f.label||f.name)+'</small><span>'+esc(String(item[f.name]??'—').slice(0,150))+'</span></div>').join('')+'</div><div class="record-card-actions"><button class="small-button" data-edit="'+i+'" aria-label="Editar '+esc(titleOf(item))+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'" aria-label="Excluir '+esc(titleOf(item))+'">Excluir</button></div></article>').join('')+'</div>':'';const canBatch=Array.isArray(fields)&&fields.length>0;$('#page-content').innerHTML='<div class="page-heading collection-heading"><div><span class="eyebrow">'+esc(collectionScope==='extensao'?'Extensão':collectionScope==='ensino'?'Ensino':siteArea(c))+'</span><h1>'+esc(scopeTitle(collectionScope)||c.label)+'</h1><p>'+real+' registros de conteúdo'+(examples?' · '+examples+' exemplos para revisão':'')+'.</p>'+(collectionScope?'<p>Esta lista usa o cadastro compartilhado. O Excel respeita a seção selecionada.</p>':c.name==='linhas'?'<p>Os vínculos são editados em Equipe, Projetos, Publicações e Teses. A Árvore do Conhecimento é atualizada a partir desses dados. <a href="../arvore.html" target="_blank" rel="noopener noreferrer">Ver árvore</a></p>':'')+'</div><div class="collection-tools">'+(canBatch?'<button class="secondary-button" id="export-xlsx">Exportar Excel</button><button class="secondary-button" id="import-xlsx">Importar planilha</button>':'')+'<a class="secondary-button collection-site-link" href="'+esc(sitePage(c))+'" target="_blank" rel="noopener noreferrer">Ver página no site</a><button class="primary-button" id="new-item">Adicionar registro</button></div></div>'+'<div class="collection-search"><label for="record-search">Buscar nesta seção</label><input id="record-search" type="search" placeholder="Título, nome ou conteúdo…"><p id="search-count" role="status"></p><div class="collection-sort-control"><label for="record-sort">Ordenar registros</label><select id="record-sort" aria-label="Ordenar registros desta seção"></select></div></div>'+table+mobile;initializeCollectionSorting(c,items,fields);$('#record-search').oninput=event=>{const term=event.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let count=0;items.forEach((item,i)=>{const match=inCollectionScope(item,collectionScope)&&JSON.stringify(item).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(term);if(match)count++;$('#page-content').querySelectorAll('[data-edit="'+i+'"]').forEach(b=>{b.closest('tr,.record-card').hidden=!match})});$('#search-count').textContent=count+' registros encontrados'};if(collectionScope)$('#record-search').dispatchEvent(new Event('input'));$('#new-item').onclick=()=>editItem(null);if(canBatch){$('#export-xlsx').onclick=()=>exportExcel(c,fields);$('#import-xlsx').onclick=()=>openExcelImport(c,fields)}$('#page-content').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editItem(Number(b.dataset.edit)));$('#page-content').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteItem(Number(b.dataset.delete)))}
 
 
 function openSettingsHub(){
@@ -1603,19 +1603,184 @@ async function saveEntry(event,schema){event.preventDefault();const form=event.c
 
 function normalizeHeader(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
 function excelCell(value){if(value instanceof Date&&!isNaN(value))return value.toISOString().slice(0,10);return value??''}
-function exportExcel(c,fields){if(!window.XLSX){toast('A biblioteca de planilhas ainda não carregou. Atualize a página.',true);return}const rows=entryList(c).map(item=>Object.fromEntries(fields.map(f=>[f.label||f.name,((f.multiple||['list','object'].includes(f.widget))&&item[f.name]!=null)?JSON.stringify(item[f.name]):(item[f.name]??'')])));const ws=XLSX.utils.json_to_sheet(rows.length?rows:[Object.fromEntries(fields.map(f=>[f.label||f.name,'']))]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Registros');XLSX.writeFile(wb,'GPENSC-'+c.name+'.xlsx');toast('Planilha exportada.')}
-function openExcelImport(c,fields){if(!canLeaveCurrentEditor())return;if(!window.XLSX){toast('A biblioteca de planilhas ainda não carregou. Atualize a página.',true);return}$('#modal-root').innerHTML='<div class="modal-backdrop"><section class="modal excel-modal"><div class="modal-head"><div><span class="eyebrow">IMPORTAÇÃO EM LOTE</span><h2>Adicionar registros por Excel</h2></div><button type="button" class="small-button" id="close-excel">Fechar</button></div><div class="modal-body excel-body"><div class="excel-intro"><strong>Importe vários registros de uma só vez.</strong><p>Use uma planilha .xlsx, .xls ou .csv. A primeira linha deve conter os nomes dos campos. Os registros serão adicionados aos atuais, sem apagar o que já existe.</p></div><div class="field full"><label for="excel-file">Selecionar planilha</label><input id="excel-file" type="file" accept=".xlsx,.xls,.csv"></div><div id="excel-preview" class="excel-preview"><p>Depois de selecionar o arquivo, confira a prévia antes de adicionar os registros à fila.</p></div></div><div class="modal-foot"><span class="eyebrow">IMPORTAÇÃO LOCAL: REVISE ANTES DE PUBLICAR</span><div><button type="button" class="secondary-button" id="cancel-excel">Cancelar</button><button type="button" class="primary-button" id="confirm-excel" disabled>Adicionar registros</button></div></div></section></div>';$('#close-excel').onclick=$('#cancel-excel').onclick=()=>closeModal();let pending=[];const fileInput=$('#excel-file');fileInput.onchange=async()=>{pending=[];$('#confirm-excel').disabled=true;const file=fileInput.files?.[0];if(!file)return;try{const data=await file.arrayBuffer();if(!fileInput.isConnected||fileInput.files?.[0]!==file)return;const wb=XLSX.read(data,{type:'array',cellDates:true});const sheet=wb.Sheets[wb.SheetNames[0]];const rows=XLSX.utils.sheet_to_json(sheet,{defval:'',raw:true});if(!rows.length)throw new Error('A planilha está vazia ou não possui cabeçalho.');const headers=Object.keys(rows[0]);const mapping={};for(const f of fields){const candidates=[normalizeHeader(f.name),normalizeHeader(f.label)];mapping[f.name]=headers.find(h=>candidates.includes(normalizeHeader(h)))||null}const missing=fields.filter(f=>f.required!==false&&!mapping[f.name]).map(f=>f.label||f.name);if(missing.length)throw new Error('Colunas obrigatórias não encontradas: '+missing.join(', ')+'. Use os nomes dos campos exibidos no painel.');const issues=[];pending=rows.map((row,i)=>{const item=defaultItem(fields);for(const f of fields){const h=mapping[f.name];if(!h)continue;let v=excelCell(row[h]);if(typeof v==='string')v=v.trim();if(['date','datetime'].includes(f.widget)&&typeof v==='number'){const d=XLSX.SSF.parse_date_code(v);if(d)v=[d.y,String(d.m).padStart(2,'0'),String(d.d).padStart(2,'0')].join('-');}if((f.multiple||['list','object'].includes(f.widget))&&v){
-  try{
-    const list=f.multiple||f.widget==='list';
-    if(f.multiple&&typeof v==='string'&&!v.startsWith('[')&&!v.startsWith('"')){
-      v=v.split(/[|,;]/).map(value=>value.trim()).filter(Boolean);
-    }else{
-      v=JSON.parse(v);
-      if(f.multiple&&typeof v==='string')v=v.split(/[|,;]/).map(value=>value.trim()).filter(Boolean);
+const EXCEL_KEYS={
+  equipe:['nome'],linhas:['id'],projetos:['id'],noticias:['data','titulo'],eventos:['data','titulo'],
+  publicacoes:['ano','titulo','autores'],livros:['ano','titulo'],defesas:['data','autor','titulo'],
+  videos:['url'],sites:['url'],parcerias:['sigla'],linha_tempo:['ano','titulo'],
+  galeria_home:['arquivo'],noar:['titulo','programa'],materiais:['titulo'],metodos:['titulo'],
+  impactos:['titulo'],planejamento:['titulo','data'],pautas_instagram:['titulo']
+};
+const EXCEL_OPTIONAL_KEYS={publicacoes:['autores'],noar:['programa'],planejamento:['data']};
+function excelIdentity(c,item){
+  const keys=EXCEL_KEYS[c.name]||[];
+  const optional=EXCEL_OPTIONAL_KEYS[c.name]||[];
+  const values=keys.map(k=>String(item[k]??'').trim().normalize('NFC').toLocaleLowerCase('pt-BR'));
+  if(!keys.length||keys.some((k,i)=>!optional.includes(k)&&!values[i]))return '';
+  return JSON.stringify(values);
+}
+function excelSame(a,b){return JSON.stringify(a??'')===JSON.stringify(b??'')||((typeof a==='string'||typeof a==='number')&&(typeof b==='string'||typeof b==='number')&&String(a)===String(b))}
+function excelBlank(v){return v===undefined||v===null||v===''}
+function exportExcel(c,fields){
+  if(!window.XLSX){toast('A biblioteca de planilhas ainda não carregou. Atualize a página.',true);return}
+  const rows=entryList(c).filter(item=>inCollectionScope(item,collectionScope)).map(item=>Object.fromEntries(fields.map(f=>[f.label||f.name,((f.multiple||['list','object'].includes(f.widget))&&item[f.name]!=null)?JSON.stringify(item[f.name]):(item[f.name]??'')])));
+  const headers=fields.map(f=>f.label||f.name);
+  const ws=XLSX.utils.json_to_sheet(rows,{header:headers});
+  ws['!cols']=headers.map(label=>({wch:Math.min(38,Math.max(16,label.length+2))}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Registros');
+  const notes=[['Como importar com segurança'],['Atualizar e adicionar é o modo padrão.'],['Identificação: '+(EXCEL_KEYS[c.name]||[]).map(k=>fields.find(f=>f.name===k)?.label||k).join(' + ')],['Não altere os campos de identificação. Se precisar renomear um registro existente, use o editor do painel.'],['Células vazias não apagam dados existentes. Para limpar um campo, use o editor do painel.'],['Campos de lista podem usar JSON; para limpar uma lista, use [].'],['Revise e publique as alterações pelo painel.']];
+  const instructions=XLSX.utils.aoa_to_sheet(notes);instructions['!cols']=[{wch:105}];XLSX.utils.book_append_sheet(wb,instructions,'Instruções');
+  XLSX.writeFile(wb,'GPENSC-'+c.name+(collectionScope?'-'+collectionScope:'')+'.xlsx');toast('Planilha exportada.');
+}
+function excelParse(c,fields,rows,scope){
+  const issues=[],patches=[];
+  const headers=Object.keys(rows[0]||{});
+  const mapping={};
+  for(const f of fields){
+    const candidates=[normalizeHeader(f.name),normalizeHeader(f.label||f.name)];
+    const matches=headers.filter(h=>candidates.includes(normalizeHeader(h)));
+    if(matches.length>1)issues.push('Colunas repetidas para '+(f.label||f.name)+'.');
+    mapping[f.name]=matches[0]||null;
+  }
+  const keys=EXCEL_KEYS[c.name]||[];
+  if(!keys.length)issues.push('Esta coleção não possui uma chave de identificação segura.');
+  for(const k of keys)if(!mapping[k]&&!(EXCEL_OPTIONAL_KEYS[c.name]||[]).includes(k))issues.push('Falta a coluna de identificação: '+(fields.find(f=>f.name===k)?.label||k)+'.');
+  rows.forEach((row,i)=>{
+    const line=i+2,patch={};
+    for(const f of fields){
+      const h=mapping[f.name];if(!h)continue;
+      let v=excelCell(row[h]);if(typeof v==='string')v=v.trim();
+      if(excelBlank(v))continue; // Preserve blanks and unmapped fields when updating.
+      try{
+        if(['date','datetime'].includes(f.widget)&&typeof v==='number'){
+          const d=XLSX.SSF.parse_date_code(v);if(!d)throw Error('data inválida');
+          v=[d.y,String(d.m).padStart(2,'0'),String(d.d).padStart(2,'0')].join('-');
+        }else if(f.multiple||['list','object'].includes(f.widget)){
+          if(typeof v==='string'){
+            if(f.multiple&&!v.startsWith('[')&&!v.startsWith('"'))v=v.split(/[|,;]/).map(x=>x.trim()).filter(Boolean);
+            else v=JSON.parse(v);
+          }
+          if(f.multiple&&typeof v==='string')v=v.split(/[|,;]/).map(x=>x.trim()).filter(Boolean);
+          if((f.multiple||f.widget==='list')?!Array.isArray(v):!v||typeof v!=='object'||Array.isArray(v))throw Error('lista ou objeto inválido');
+        }else if(f.widget==='boolean'){
+          const b=normalizeHeader(v);
+          if(!['true','false','sim','nao','1','0'].includes(b))throw Error('use Sim/Não ou TRUE/FALSE');
+          v=['true','sim','1'].includes(b);
+        }else if(f.widget==='number'){
+          v=Number(String(v).replace(',','.'));if(!Number.isFinite(v))throw Error('número inválido');
+          if((f.min!=null&&v<f.min)||(f.max!=null&&v>f.max))throw Error('valor fora do intervalo permitido');
+        }else v=String(v);
+        if(Array.isArray(f.pattern)&&f.pattern[0]&&!new RegExp(f.pattern[0]).test(String(v)))throw Error(f.pattern[1]||'formato inválido');
+        if(f.widget==='select'&&f.options?.length&&!f.options.some(o=>String(typeof o==='object'?o.value:o)===String(v)))throw Error('opção não reconhecida');
+        patch[f.name]=v;
+      }catch(error){issues.push('Linha '+line+' · '+(f.label||f.name)+': '+error.message+'.')}
     }
-    if(list?!Array.isArray(v):!v||typeof v!=='object'||Array.isArray(v))throw new Error('Tipo inválido');
-  }catch{issues.push('Linha '+(i+2)+': '+(f.label||f.name)+' deve conter '+(f.multiple||f.widget==='list'?'uma lista':'um objeto')+' em formato válido.')}
-}else if(f.widget==='boolean'){v=String(v).toLowerCase()==='true'||String(v).toLowerCase()==='sim'||String(v)==='1'}else if(f.widget==='number'&&v!==''){v=Number(String(v).replace(',','.'));if(!Number.isFinite(v))issues.push('Linha '+(i+2)+': valor numérico inválido em '+(f.label||f.name)+'.')}if(v!==''&&v!==undefined&&Array.isArray(f.pattern)&&f.pattern[0]&&!new RegExp(f.pattern[0]).test(String(v)))issues.push('Linha '+(i+2)+': '+(f.pattern[1]||'formato inválido em '+(f.label||f.name)));if(v!==''&&v!==undefined)item[f.name]=v}for(const f of fields.filter(x=>x.required!==false)){if(item[f.name]===''||item[f.name]===undefined)issues.push('Linha '+(i+2)+': falta preencher '+(f.label||f.name)+'.')}return item});const preview=$('#excel-preview');preview.innerHTML='<div class="excel-summary"><strong>'+pending.length+' linhas encontradas</strong><span>'+Object.values(mapping).filter(Boolean).length+' de '+fields.length+' colunas reconhecidas</span></div><div class="excel-columns">'+fields.map(f=>'<span class="'+(mapping[f.name]?'mapped':'unmapped')+'">'+esc(f.label||f.name)+(mapping[f.name]?' · '+esc(mapping[f.name]):' · não encontrada')+'</span>').join('')+'</div>'+(issues.length?'<div class="excel-errors"><strong>Corrija antes de importar:</strong><ul>'+issues.slice(0,12).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(issues.length>12?'<small>e mais '+(issues.length-12)+' ocorrência(s).</small>':'')+'</div>':'<p class="excel-ready">Prévia validada. Os registros serão acrescentados ao final da lista.</p>');$('#confirm-excel').disabled=issues.length>0||!pending.length; }catch(e){if(!fileInput.isConnected||fileInput.files?.[0]!==file)return;$('#excel-preview').innerHTML='<div class="excel-errors">'+esc(e.message)+'</div>';pending=[]}};$('#confirm-excel').onclick=async()=>{if(!pending.length)return;const button=$('#confirm-excel');button.disabled=true;button.textContent='Preparando…';const modal=button.closest('.modal');if(modal)modal.dataset.saving='true';try{await saveCollection(c,{...state.contents[c.file],[listKey(c)]:[...entryList(c),...pending]});const count=pending.length;closeModal(true);openCollection(state.active);renderNav();toast(count+' registro(s) adicionados à fila para revisão.')}catch(e){if(modal)delete modal.dataset.saving;button.disabled=false;button.textContent='Tentar novamente';toast(e.message,true)}}}
+    if(!Object.keys(patch).length)return;
+    if(scope==='extensao'&&excelBlank(patch.tipo))patch.tipo='Extensão';
+    if(scope&&patch.tipo&&!inCollectionScope(patch,scope))issues.push('Linha '+line+': tipo fora da seção selecionada.');
+    if(!excelIdentity(c,patch))issues.push('Linha '+line+': preencha os campos de identificação.');
+    patches.push({patch,line});
+  });
+  return {patches,issues,mapping};
+}
+function excelPlan(c,fields,current,parsed,mode,scope){
+  const issues=[...parsed.issues],changes=[],seen=new Set(),index=new Map();
+  const counts={add:0,update:0,skip:0,remove:0};
+  const next=current.slice();
+  current.forEach((item,i)=>{const key=excelIdentity(c,item);if(key){if(!index.has(key))index.set(key,[]);index.get(key).push(i)}});
+  const retained=new Set();
+  const keyFields=EXCEL_KEYS[c.name]||[];
+  for(const {patch,line} of parsed.patches){
+    const key=excelIdentity(c,patch);if(!key)continue;
+    if(seen.has(key)){issues.push('Linha '+line+': identificação repetida na planilha.');continue}
+    seen.add(key);
+    const hits=index.get(key)||[];
+    if(hits.length>1){issues.push('Linha '+line+': há mais de um registro com essa identificação no painel. Resolva a duplicidade antes de importar.');continue}
+    const old=hits.length?current[hits[0]]:null;
+    if(old&&scope&&!inCollectionScope(old,scope)){issues.push('Linha '+line+': o registro pertence a outra seção.');continue}
+    if(old&&mode==='add'){counts.skip++;changes.push({kind:'Ignorado',name:titleOf(old),fields:[]});retained.add(hits[0]);continue}
+    if(old){
+      retained.add(hits[0]);
+      const updated={...old},changed=[];
+      for(const [k,v] of Object.entries(patch)){
+        if(keyFields.includes(k))continue; // identity fields remain stable.
+        if(!excelSame(old[k],v)){updated[k]=v;changed.push(fields.find(f=>f.name===k)?.label||k)}
+      }
+      if(scope&&!inCollectionScope(updated,scope)){issues.push('Linha '+line+': tipo fora da seção selecionada.');continue}
+      next[hits[0]]=updated;
+      if(changed.length){counts.update++;changes.push({kind:'Atualizado',name:titleOf(old),fields:changed})}
+      else{counts.skip++;changes.push({kind:'Sem alteração',name:titleOf(old),fields:[]})}
+    }else{
+      const item={};
+      for(const f of fields)if(f.default!==undefined)item[f.name]=structuredClone(f.default);
+      Object.assign(item,patch);
+      for(const f of fields)if(f.required!==false&&(excelBlank(item[f.name])||(Array.isArray(item[f.name])&&!item[f.name].length)))issues.push('Linha '+line+': falta preencher '+(f.label||f.name)+' para um novo registro.');
+      if(scope&&!inCollectionScope(item,scope))issues.push('Linha '+line+': selecione um tipo válido para esta seção.');
+      if(c.name==='projetos'&&current.some(p=>String(p.titulo||'').trim().toLocaleLowerCase('pt-BR')===String(item.titulo||'').trim().toLocaleLowerCase('pt-BR')))issues.push('Linha '+line+': título de projeto já cadastrado com outro ID. Corrija o ID na planilha.');
+      next.push(item);counts.add++;changes.push({kind:'Adicionado',name:titleOf(item),fields:[]});
+    }
+  }
+  let result=next;
+  if(mode==='replace'){
+    if(scope||['linhas','projetos'].includes(c.name))issues.push('Substituição total indisponível nesta coleção ou vista, para preservar vínculos e registros de outras áreas.');
+    if(!parsed.patches.length)issues.push('Não é permitido substituir por uma planilha vazia.');
+    result=next.filter((item,i)=>i>=current.length||retained.has(i));
+    current.forEach((item,i)=>{if(!retained.has(i)){counts.remove++;changes.push({kind:'Excluído',name:titleOf(item),fields:[]})}});
+  }
+  if(c.name==='projetos'){
+    const titles=new Set();
+    for(const item of result){const key=String(item.titulo||'').trim().toLocaleLowerCase('pt-BR');if(!key)continue;if(titles.has(key))issues.push('Há projetos com títulos repetidos na lista resultante: '+item.titulo+'.');titles.add(key)}
+  }
+  return {result,issues,counts,changes};
+}
+function openExcelImport(c,fields){
+  if(!canLeaveCurrentEditor())return;
+  if(!window.XLSX){toast('A biblioteca de planilhas ainda não carregou. Atualize a página.',true);return}
+  const scope=collectionScope,allowReplace=!scope&&!['linhas','projetos'].includes(c.name);
+  const keys=(EXCEL_KEYS[c.name]||[]).map(k=>fields.find(f=>f.name===k)?.label||k).join(' + ');
+  $('#modal-root').innerHTML='<div class="modal-backdrop"><section class="modal excel-modal" role="dialog" aria-modal="true" aria-label="Importar planilha Excel"><div class="modal-head"><div><span class="eyebrow">IMPORTAÇÃO EM LOTE</span><h2>Importar planilha Excel</h2></div><button type="button" class="small-button" id="close-excel">Fechar</button></div><div class="modal-body excel-body"><div class="excel-intro"><strong>Atualize os registros sem duplicar.</strong><p>Use a planilha exportada ou um arquivo .xlsx, .xls ou .csv. Identificação: <strong>'+esc(keys||'indisponível')+'</strong>. Não altere esses campos para atualizar um registro existente. Células vazias preservam os dados atuais. Para limpar um campo ou renomear uma identificação, use o editor individual.</p></div><div class="field full"><label for="excel-mode">Modo de importação</label><select id="excel-mode"><option value="upsert">Atualizar e adicionar (recomendado)</option><option value="add">Somente adicionar novos</option>'+(allowReplace?'<option value="replace">Substituir a coleção inteira</option>':'')+'</select><small id="excel-mode-hint"></small></div><div class="field full"><label for="excel-file">Selecionar planilha</label><input id="excel-file" type="file" accept=".xlsx,.xls,.csv"></div><div id="excel-preview" class="excel-preview" aria-live="polite"><p>Selecione um arquivo para conferir a prévia.</p></div></div><div class="modal-foot"><span class="eyebrow">RASCUNHO LOCAL · REVISE ANTES DE PUBLICAR</span><div><button type="button" class="secondary-button" id="cancel-excel">Cancelar</button><button type="button" class="primary-button" id="confirm-excel" disabled>Adicionar à fila</button></div></div></section></div>';
+  $('#close-excel').onclick=$('#cancel-excel').onclick=()=>closeModal();
+  const fileInput=$('#excel-file'),modeInput=$('#excel-mode'),button=$('#confirm-excel'),preview=$('#excel-preview');
+  let parsed=null,plan=null,snapshot='';
+  function render(){
+    const mode=modeInput.value;
+    $('#excel-mode-hint').textContent=mode==='replace'?'Atenção: registros ausentes da planilha serão excluídos. Exige confirmação.':mode==='add'?'Registros já cadastrados são ignorados.':'Atualiza os campos preenchidos e acrescenta os novos, sem excluir registros.';
+    button.disabled=true;plan=null;
+    if(!parsed)return;
+    const current=entryList(c);snapshot=JSON.stringify(current);
+    plan=excelPlan(c,fields,current,parsed,mode,scope);
+    const n=plan.counts;
+    const changed=n.add+n.update+n.remove;
+    const examples=plan.changes.filter(x=>x.kind!=='Sem alteração'&&x.kind!=='Ignorado');
+    preview.innerHTML='<div class="excel-summary"><strong>'+parsed.patches.length+' linhas encontradas</strong><span>'+n.add+' novos · '+n.update+' atualizados · '+n.skip+' ignorados/sem alteração · '+n.remove+' excluídos</span></div>'+
+      (plan.issues.length?'<div class="excel-errors"><strong>Corrija antes de importar:</strong><ul>'+plan.issues.slice(0,16).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(plan.issues.length>16?'<small>e mais '+(plan.issues.length-16)+' ocorrência(s).</small>':'')+'</div>':'<p class="excel-ready">'+(changed?'Prévia validada. Nenhuma mudança será publicada automaticamente.':'Nenhuma alteração necessária.')+'</p>')+
+      (examples.length?'<details open><summary>Conferir mudanças ('+examples.length+')</summary><ul>'+examples.slice(0,60).map(x=>'<li><strong>'+esc(x.kind)+':</strong> '+esc(x.name)+(x.fields.length?' · '+esc(x.fields.join(', ')):'')+'</li>').join('')+'</ul>'+(examples.length>60?'<small>Mais '+(examples.length-60)+' alterações serão incluídas na fila.</small>':'')+'</details>':'');
+    button.disabled=!!plan.issues.length||!changed;
+  }
+  modeInput.onchange=render;render();
+  fileInput.onchange=async()=>{
+    parsed=null;plan=null;button.disabled=true;preview.textContent='Lendo planilha…';
+    const file=fileInput.files?.[0];if(!file){preview.textContent='Selecione um arquivo.';return}
+    try{
+      const data=await file.arrayBuffer();if(!fileInput.isConnected||fileInput.files?.[0]!==file)return;
+      const wb=XLSX.read(data,{type:'array',cellDates:true});
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:true});
+      if(!rows.length)throw Error('A planilha está vazia ou não possui cabeçalho.');
+      parsed=excelParse(c,fields,rows,scope);render();
+    }catch(error){if(!fileInput.isConnected||fileInput.files?.[0]!==file)return;preview.innerHTML='<div class="excel-errors">'+esc(error.message)+'</div>';parsed=null;plan=null}
+  };
+  button.onclick=async()=>{
+    if(!plan||button.disabled||plan.issues.length)return;
+    if(JSON.stringify(entryList(c))!==snapshot){render();toast('Os registros mudaram. Confira a nova prévia.',true);return}
+    if(modeInput.value==='replace'&&!confirm('Substituir toda a coleção? '+plan.counts.remove+' registro(s) serão excluídos da fila de conteúdo. Confirme somente se a planilha estiver completa.'))return;
+    const selected=plan;button.disabled=true;button.textContent='Preparando…';fileInput.disabled=true;modeInput.disabled=true;
+    const modal=button.closest('.modal');modal.dataset.saving='true';
+    try{
+      await saveCollection(c,{...state.contents[c.file],[listKey(c)]:selected.result});
+      closeModal(true);openCollection(state.active);renderNav();
+      toast(selected.counts.add+' novos, '+selected.counts.update+' atualizados e '+selected.counts.remove+' excluídos na fila de revisão.');
+    }catch(error){delete modal.dataset.saving;fileInput.disabled=false;modeInput.disabled=false;button.textContent='Adicionar à fila';render();toast(error.message,true)}
+  };
+}
 async function saveCollection(c,content){return batch.stage(c,content)}
 async function uploadImage(file,folder=null){
   if(!folder)return batch.stageMedia(file);
