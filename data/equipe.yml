@@ -9,7 +9,8 @@ itens:
       https://enut.ufop.br/sites/default/files/styles/profile_full/public/enut/files/ariene.jpg?m=1762799994&itok=V_mXXVmX
     lattes: https://lattes.cnpq.br/8634950985711897
     orcid: ""
-    linhas_ids: [L11]
+    linhas_ids:
+      - L11
     projetos_ids: []
   - nome: Raquel de Deus Mendonça
     categoria: Líderes
@@ -20,7 +21,12 @@ itens:
     email: raquel.mendonca@ufop.edu.br
     lattes: https://lattes.cnpq.br/7479109757532910
     orcid: ""
-    linhas_ids: [L1, L2, L3, L18, L19]
+    linhas_ids:
+      - L1
+      - L2
+      - L3
+      - L18
+      - L19
     projetos_ids: []
   - nome: Adriana Lúcia Meireles
     categoria: Líderes
@@ -31,7 +37,14 @@ itens:
     foto: https://servicosweb.cnpq.br/wspessoa/servletrecuperafoto?tipo=1&id=K4235480J3
     lattes: https://buscatextual.cnpq.br/buscatextual/visualizacv.do?id=K4235480J3
     orcid: ""
-    linhas_ids: [L2, L3, L6, L17, L18, L19, L11]
+    linhas_ids:
+      - L2
+      - L3
+      - L6
+      - L17
+      - L18
+      - L19
+      - L11
     projetos_ids: []
   - nome: Camila Carvalho Menezes Salierno
     categoria: Líderes
@@ -42,7 +55,9 @@ itens:
     foto: https://servicosweb.cnpq.br/wspessoa/servletrecuperafoto?tipo=1&id=K4282696Y3
     lattes: https://buscatextual.cnpq.br/buscatextual/visualizacv.do?id=K4282696Y3
     orcid: ""
-    linhas_ids: [L12, L2]
+    linhas_ids:
+      - L12
+      - L2
     projetos_ids: []
   - nome: Erica Costa Rodrigues
     categoria: Pesquisadores
@@ -52,7 +67,10 @@ itens:
     foto: ""
     lattes: ""
     orcid: ""
-    linhas_ids: [L3, L18, L11]
+    linhas_ids:
+      - L3
+      - L18
+      - L11
     projetos_ids: []
   - nome: Júlia Cristina Cardoso Carraro
     categoria: Líderes
@@ -63,10 +81,13 @@ itens:
     foto: https://servicosweb.cnpq.br/wspessoa/servletrecuperafoto?tipo=1&id=K4297221E1
     lattes: https://buscatextual.cnpq.br/buscatextual/visualizacv.do?id=K4297221E1
     orcid: ""
-    linhas_ids: [L1, L18, L19]
+    linhas_ids:
+      - L1
+      - L18
+      - L19
     projetos_ids: []
   - nome: Luiz Antônio Alves de Menezes Júnior
-    categoria: Pesquisadores
+    categoria: Colaboradores
     situacao_vinculo: Ativo
     papel: Pesquisador
     formacao: ""
@@ -74,7 +95,8 @@ itens:
     email: luiz.menezes@ufop.edu.br
     lattes: https://lattes.cnpq.br/3393658844126714
     orcid: ""
-    linhas_ids: [L16]
+    linhas_ids:
+      - L16
     projetos_ids: []
   - nome: Samara Silva de Moura
     categoria: Pesquisadores
@@ -98,7 +120,7 @@ itens:
     linhas_ids: []
     projetos_ids: []
   - nome: Thais da Silva Sabião
-    categoria: Pesquisadores
+    categoria: Colaboradores
     situacao_vinculo: Ativo
     papel: Pesquisadora
     formacao: ""
@@ -121,7 +143,9 @@ itens:
     papel: Pesquisadora
     formacao: Em formação · Doutorado
     lattes: ""
-    linhas_ids: [L17, L6]
+    linhas_ids:
+      - L17
+      - L6
     projetos_ids: []
   - nome: Camila de Souza Lima
     categoria: Pesquisadores
@@ -137,7 +161,9 @@ itens:
     papel: Pesquisadora
     formacao: Em formação · Mestrado
     lattes: ""
-    linhas_ids: [L3, L18]
+    linhas_ids:
+      - L3
+      - L18
     projetos_ids: []
   - nome: Fernanda Segurasse de Moraes
     categoria: Pesquisadores
@@ -145,7 +171,8 @@ itens:
     papel: Pesquisadora
     formacao: Em formação · Mestrado
     lattes: ""
-    linhas_ids: [L6]
+    linhas_ids:
+      - L6
     projetos_ids: []
   - nome: Filipe Carvalho Viana
     categoria: Pesquisadores
@@ -161,7 +188,8 @@ itens:
     papel: Pesquisadora
     formacao: Em formação · Doutorado
     lattes: ""
-    linhas_ids: [L12]
+    linhas_ids:
+      - L12
     projetos_ids: []
   - nome: Gabriela da Silva Machado
     categoria: Pesquisadores
@@ -185,7 +213,8 @@ itens:
     papel: Pesquisadora
     formacao: Em formação · Graduação
     lattes: ""
-    linhas_ids: [L11]
+    linhas_ids:
+      - L11
     projetos_ids: []
   - nome: João Lucas Araújo Rocha
     categoria: Pesquisadores
@@ -209,7 +238,8 @@ itens:
     papel: Pesquisadora
     formacao: Em formação · Doutorado
     lattes: ""
-    linhas_ids: [L6]
+    linhas_ids:
+      - L6
     projetos_ids: []
   - nome: Leidiane Rafaela Fernandes de Oliveira
     categoria: Pesquisadores
@@ -217,7 +247,8 @@ itens:
     papel: Pesquisadora
     formacao: Em formação · Mestrado
     lattes: ""
-    linhas_ids: [L11]
+    linhas_ids:
+      - L11
     projetos_ids: []
   - nome: Liz Oliveira dos Santos
     categoria: Pesquisadores
@@ -233,7 +264,8 @@ itens:
     papel: Pesquisadora
     formacao: Em formação · Doutorado
     lattes: ""
-    linhas_ids: [L12]
+    linhas_ids:
+      - L12
     projetos_ids: []
   - nome: Luciene Teixeira Paixão
     categoria: Pesquisadores
@@ -241,7 +273,8 @@ itens:
     papel: Pesquisadora
     formacao: Em formação · Doutorado
     lattes: ""
-    linhas_ids: [L1]
+    linhas_ids:
+      - L1
     projetos_ids: []
   - nome: Marcos Salgario Deo Da Silva
     categoria: Pesquisadores
@@ -265,7 +298,8 @@ itens:
     papel: Pesquisadora
     formacao: Em formação · Doutorado
     lattes: ""
-    linhas_ids: [L17]
+    linhas_ids:
+      - L17
     projetos_ids: []
   - nome: Melissa Ionara Ribeiro Sabbagh
     categoria: Pesquisadores
@@ -273,7 +307,8 @@ itens:
     papel: Pesquisadora
     formacao: Em formação · Doutorado
     lattes: ""
-    linhas_ids: [L6]
+    linhas_ids:
+      - L6
     projetos_ids: []
   - nome: Miriam Aparecida de Assis Silva
     categoria: Pesquisadores
@@ -289,7 +324,8 @@ itens:
     papel: Pesquisadora
     formacao: Em formação · Mestrado
     lattes: ""
-    linhas_ids: [L12]
+    linhas_ids:
+      - L12
     projetos_ids: []
   - nome: Paloma Letícia Gonçalves
     categoria: Pesquisadores
@@ -305,7 +341,8 @@ itens:
     papel: Pesquisadora
     formacao: Em formação · Doutorado
     lattes: ""
-    linhas_ids: [L1]
+    linhas_ids:
+      - L1
     projetos_ids: []
   - nome: Sarah Beatriz Resende Tinoco Diniz
     categoria: Pesquisadores
@@ -329,7 +366,9 @@ itens:
     papel: Pesquisadora
     formacao: Em formação · Doutorado
     lattes: ""
-    linhas_ids: [L1, L19]
+    linhas_ids:
+      - L1
+      - L19
     projetos_ids: []
   - nome: Vitória Regina Pinto
     categoria: Pesquisadores
@@ -337,7 +376,8 @@ itens:
     papel: Pesquisadora
     formacao: Em formação · Doutorado
     lattes: ""
-    linhas_ids: [L1]
+    linhas_ids:
+      - L1
     projetos_ids: []
   - nome: Daiane Aparecida Nogueira
     categoria: Colaboradores
@@ -675,7 +715,8 @@ itens:
     papel: Pesquisadora
     situacao_vinculo: Ativo
     lattes: ""
-    linhas_ids: [L17]
+    linhas_ids:
+      - L17
     projetos_ids: []
   - nome: Wanessa Cecília de Oliveira
     categoria: ""
