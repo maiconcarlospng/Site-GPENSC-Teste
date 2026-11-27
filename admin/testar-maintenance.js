@@ -14,3 +14,21 @@ assert.throws(()=>validateVersion(collections[0],{itens:[{nome:'Joana',campo_obs
 assert.throws(()=>validateVersion(collections[0],{itens:'inválido'}));
 assert.throws(()=>validateVersion(collections[0],{desconhecido:true}));
 console.log('Central de manutenção: verificações aprovadas.');
+const {githubLogin,canManageGitHub}=window.GPENSCMaintenance;
+assert.equal(githubLogin('@pessoa-ufop'),'pessoa-ufop');
+for(const name of ['../foo','a--b','a-','-a','a/b','a b',''])assert.equal(githubLogin(name),'');
+const repository={owner:{login:'owner',type:'User'},permissions:{admin:true}};
+assert.equal(canManageGitHub(repository,{login:'OWNER'},'github'),true);
+assert.equal(canManageGitHub(repository,{login:'editor'},'github'),false);
+assert.equal(canManageGitHub(repository,{login:'owner'},'access-code'),false);
+assert.equal(canManageGitHub({...repository,permissions:{push:true}},{login:'owner'},'github'),false);
+console.log('Acessos GitHub: verificações aprovadas.');
+
+const {commitAuthor,authorMarkup}=window.GPENSCMaintenance;
+const person=commitAuthor({author:{login:'pessoa-ufop',avatar_url:'https://avatars.githubusercontent.com/u/123?v=4'},commit:{author:{name:'Nome'}}});
+assert.equal(person.name,'pessoa-ufop');assert.equal(person.profile,'https://github.com/pessoa-ufop');assert.equal(person.avatar,'https://avatars.githubusercontent.com/u/123?v=4');
+assert.equal(commitAuthor({commit:{author:{name:'Autor sem conta vinculada'}}}).name,'Autor sem conta vinculada');
+assert.equal(commitAuthor({author:{avatar_url:'javascript:alert(1)'}}).avatar,'');
+assert.equal(authorMarkup(person,v=>String(v)).includes('<img'),true);
+assert.equal(authorMarkup(commitAuthor({}),v=>String(v)).includes('gp-author-initial'),true);
+console.log('Autoria GitHub: verificações aprovadas.');

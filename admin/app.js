@@ -98,6 +98,13 @@ async function initialize(){
     const user=state.authMode==='access-code'
       ?{name:'Acesso por código',login:'Colaborador'}
       :await api('/user');
+    if(state.authMode==='github'){
+      const repository=await api('/repos/'+REPO);
+      if(!repository.permissions?.push&&!repository.permissions?.admin){
+        const denied=new Error('Sua conta do GitHub não possui acesso de escrita ao repositório. Solicite um convite à coordenação e aceite-o antes de entrar.');
+        denied.accessDenied=true;throw denied;
+      }
+    }
     state.user=user;
     await loadConfig();
     await loadAnalyticsConfig();
@@ -110,7 +117,7 @@ async function initialize(){
     loadMediaFiles();
   }catch(error){
     const expired=error.status===401;
-    if(expired){
+    if(expired||error.accessDenied){
       state.token='';
       state.authMode='github';
       sessionStorage.removeItem('gpen_admin_token');
@@ -121,8 +128,8 @@ async function initialize(){
     $('#login-status').textContent=expired
       ?'Sua sessão expirou. Entre novamente.'
       :'Não foi possível carregar os dados: '+(error.message||'falha de conexão')+'.';
-    if(retry)retry.hidden=expired||!state.token;
-    toast(expired?'Entre novamente para continuar.':'Falha no carregamento. Sua sessão foi preservada.',true);
+    if(retry)retry.hidden=expired||error.accessDenied||!state.token;
+    toast(error.accessDenied?error.message:expired?'Entre novamente para continuar.':'Falha no carregamento. Sua sessão foi preservada.',true);
   }finally{
     loadingSession=false;
   }
@@ -361,7 +368,7 @@ function renderRecentActivity(){
     '<li class="activity-entry"><span class="activity-marker" aria-hidden="true"></span><div class="activity-entry-main">'+
     '<div class="activity-entry-top"><strong>'+esc(item.title)+'</strong><time datetime="'+esc(item.date)+'">'+esc(activityDate(item.date))+'</time></div>'+
     '<p>'+esc(item.collections.join(', '))+'</p>'+
-    '<div class="activity-entry-meta"><span class="activity-added">+'+item.added+' '+(item.added===1?'registro':'registros')+'</span><span>por '+esc(item.author||'Colaborador')+'</span></div>'+
+    '<div class="activity-entry-meta"><span class="activity-added">+'+item.added+' '+(item.added===1?'registro':'registros')+'</span><span class="gp-activity-byline">por '+window.GPENSCMaintenance.authorMarkup(item.author,esc)+'</span></div>'+
     '</div><a class="activity-commit-link" href="'+esc(item.url)+'" target="_blank" rel="noopener" aria-label="Ver alteração no GitHub">Ver commit ↗</a></li>'
   ).join('')+'</ol>';
 }
@@ -399,7 +406,7 @@ async function loadRecentActivity(force=false){
           title:String(detail.commit?.message||'Novos registros adicionados').split('\n')[0],
           added,
           collections:additionsByFile.map(item=>item.label),
-          author:detail.author?.login||detail.commit?.author?.name||'Colaborador',
+          author:window.GPENSCMaintenance.commitAuthor(detail),
           date:detail.commit?.author?.date||detail.commit?.committer?.date||'',
           url:detail.html_url||'#'
         });
