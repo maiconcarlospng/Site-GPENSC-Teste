@@ -312,7 +312,7 @@ div(
 
 
 ```{=html}
-<link rel="stylesheet" href="js/equipe-progressiva.css?v=20261127">
+<link rel="stylesheet" href="js/equipe-progressiva.css?v=20261127-compacto">
 <script defer src="js/galeria-sobre.js"></script>
 <script defer src="js/equipe-progressiva.js?v=20261127"></script>
 ```
