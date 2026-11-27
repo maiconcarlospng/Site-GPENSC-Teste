@@ -98,6 +98,13 @@ async function initialize(){
     const user=state.authMode==='access-code'
       ?{name:'Acesso por código',login:'Colaborador'}
       :await api('/user');
+    if(state.authMode==='github'){
+      const repository=await api('/repos/'+REPO);
+      if(!repository.permissions?.push&&!repository.permissions?.admin){
+        const denied=new Error('Sua conta do GitHub não possui acesso de escrita ao repositório. Solicite um convite à coordenação e aceite-o antes de entrar.');
+        denied.accessDenied=true;throw denied;
+      }
+    }
     state.user=user;
     await loadConfig();
     await loadAnalyticsConfig();
@@ -110,7 +117,7 @@ async function initialize(){
     loadMediaFiles();
   }catch(error){
     const expired=error.status===401;
-    if(expired){
+    if(expired||error.accessDenied){
       state.token='';
       state.authMode='github';
       sessionStorage.removeItem('gpen_admin_token');
@@ -121,8 +128,8 @@ async function initialize(){
     $('#login-status').textContent=expired
       ?'Sua sessão expirou. Entre novamente.'
       :'Não foi possível carregar os dados: '+(error.message||'falha de conexão')+'.';
-    if(retry)retry.hidden=expired||!state.token;
-    toast(expired?'Entre novamente para continuar.':'Falha no carregamento. Sua sessão foi preservada.',true);
+    if(retry)retry.hidden=expired||error.accessDenied||!state.token;
+    toast(error.accessDenied?error.message:expired?'Entre novamente para continuar.':'Falha no carregamento. Sua sessão foi preservada.',true);
   }finally{
     loadingSession=false;
   }

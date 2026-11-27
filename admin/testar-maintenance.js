@@ -14,3 +14,12 @@ assert.throws(()=>validateVersion(collections[0],{itens:[{nome:'Joana',campo_obs
 assert.throws(()=>validateVersion(collections[0],{itens:'inválido'}));
 assert.throws(()=>validateVersion(collections[0],{desconhecido:true}));
 console.log('Central de manutenção: verificações aprovadas.');
+const {githubLogin,canManageGitHub}=window.GPENSCMaintenance;
+assert.equal(githubLogin('@pessoa-ufop'),'pessoa-ufop');
+for(const name of ['../foo','a--b','a-','-a','a/b','a b',''])assert.equal(githubLogin(name),'');
+const repository={owner:{login:'owner',type:'User'},permissions:{admin:true}};
+assert.equal(canManageGitHub(repository,{login:'OWNER'},'github'),true);
+assert.equal(canManageGitHub(repository,{login:'editor'},'github'),false);
+assert.equal(canManageGitHub(repository,{login:'owner'},'access-code'),false);
+assert.equal(canManageGitHub({...repository,permissions:{push:true}},{login:'owner'},'github'),false);
+console.log('Acessos GitHub: verificações aprovadas.');

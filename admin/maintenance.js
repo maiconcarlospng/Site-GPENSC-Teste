@@ -63,9 +63,13 @@ function validateVersion(c,old){
   if(list){const known=new Set(list.fields.map(x=>x.name));if(!Array.isArray(old[list.name])||old[list.name].some(x=>!x||typeof x!=='object'||Object.keys(x).some(k=>!known.has(k))))throw Error('A estrutura antiga é incompatível com o editor atual. Consulte o histórico no GitHub.')}
   return true;
 }
+function githubLogin(value){const login=clean(value).replace(/^@/,'');return /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i.test(login)?login:''}
+function canManageGitHub(repository,user,mode){
+  return mode==='github'&&repository?.permissions?.admin===true&&!!user?.login&&(repository.owner?.type!=='User'||norm(repository.owner.login)===norm(user.login));
+}
 function open(ctx){
   const {root,state,repo,branch,api,esc,toast,batch,openCollection,editItem,stage,review}=ctx;
-  const tabs={quality:'Pendências',search:'Busca global',deploy:'Publicações',history:'Histórico e versões',backup:'Backup',help:'Ajuda'};
+  const tabs={quality:'Pendências',search:'Busca global',deploy:'Publicações',history:'Histórico e versões',backup:'Backup',access:'Acessos GitHub',help:'Ajuda'};
   const prefix='/repos/'+repo;
   const gh='https://github.com/'+repo;
   root.innerHTML='<div class="page-heading"><div><span class="eyebrow">GESTÃO EDITORIAL</span><h1>Central de manutenção</h1><p>Qualidade, acompanhamento e recuperação do conteúdo em um só lugar.</p></div></div><nav class="maintenance-tabs" aria-label="Ferramentas de manutenção">'+Object.entries(tabs).map(([k,v])=>'<button type="button" data-maint-tab="'+k+'" class="secondary-button">'+esc(v)+'</button>').join('')+'</nav><section class="maintenance-panel" id="maintenance-panel"></section>';
@@ -212,13 +216,83 @@ function open(ctx){
     };
 
   }
+  async function accessPage(id){
+    if(state.authMode!=='github'){
+      panel.innerHTML='<h2>Acessos pelo GitHub</h2><p>O gerenciamento individual só está disponível ao proprietário autenticado pelo GitHub. O código compartilhado não pode administrar colaboradores.</p>'+link(gh+'/settings/access','Configurações de acesso no GitHub');
+      return;
+    }
+    busy();
+    const session=state.token;
+    const stillHere=()=>active()&&id===epoch&&state.authMode==='github'&&state.token===session;
+    try{
+      const repository=await api(prefix);
+      if(!stillHere())return;
+      const owner=repository.owner?.login||repo.split('/')[0];
+      if(!canManageGitHub(repository,state.user,state.authMode)){
+        panel.innerHTML='<h2>Acessos pelo GitHub</h2><p>Somente o proprietário do repositório, ou um administrador autorizado quando pertencente a uma organização, pode convidar e remover integrantes. Solicite acesso à coordenação.</p>'+link(gh,'Abrir repositório');
+        return;
+      }
+      async function pages(path){
+        const result=[];
+        for(let page=1;page<=30;page++){
+          const chunk=await api(prefix+path+(path.includes('?')?'&':'?')+'per_page=100&page='+page);
+          if(!Array.isArray(chunk))throw Error('Resposta de acesso inválida.');
+          result.push(...chunk);
+          if(chunk.length<100)return result;
+        }
+        throw Error('Lista muito extensa. Consulte a configuração de acesso no GitHub.');
+      }
+      const [members,invitations]=await Promise.all([pages('/collaborators?affiliation=direct'),pages('/invitations')]);
+      if(!stillHere())return;
+      const current=members.filter(x=>norm(x.login)!==norm(owner));
+      const permission=x=>x.permissions?.admin?'Administrador':x.permissions?.push?'Colaborador · escrita':x.permissions?.pull?'Leitura':(x.role_name||'Permissão definida no GitHub');
+      const avatar=x=>'<span class="maintenance-status">'+esc(permission(x))+'</span>';
+      panel.innerHTML='<h2>Gerenciamento de acessos</h2><p>Os convites e remoções são feitos diretamente no GitHub. Cada pessoa entra com sua própria conta. O repositório atual pertence a uma conta pessoal: colaboradores recebem acesso de escrita ao repositório, não apenas às páginas do painel. Não há papéis editoriais personalizados.</p><div class="maintenance-controls">'+link(gh+'/settings/access','Configurações oficiais do GitHub')+'<button class="secondary-button" id="maint-access-refresh">Atualizar lista</button></div><form id="maint-invite"><h3>Convidar integrante</h3><div class="maintenance-controls"><label>Usuário do GitHub<input id="maint-login" type="text" placeholder="@usuario" autocomplete="off" autocapitalize="none" required maxlength="40"></label><button class="primary-button" type="submit">Enviar convite</button></div><p>O convite deve ser aceito no GitHub antes que a pessoa possa editar o site.</p></form><h3>Equipe com acesso</h3><div class="maintenance-list"><article><div><strong>'+esc(owner)+'</strong><small>Proprietário do repositório</small></div><span>Protegido</span></article>'+current.map(x=>'<article><div><strong>'+link('https://github.com/'+encodeURIComponent(x.login),x.login)+'</strong>'+avatar(x)+'</div>'+ (norm(x.login)===norm(state.user?.login)?'<span>Você</span>':'<button class="small-button danger-button" data-maint-remove="'+esc(x.login)+'">Remover acesso</button>')+'</article>').join('')+'</div><h3>Convites pendentes ('+invitations.length+')</h3><div class="maintenance-list">'+(invitations.length?invitations.map(x=>'<article><div><strong>'+esc(x.invitee?.login||x.email||'Convite pendente')+'</strong><small>Enviado em '+esc(isoDate(x.created_at))+'</small></div><button class="small-button danger-button" data-maint-cancel="'+esc(x.id)+'">Cancelar convite</button></article>').join(''):'<p>Nenhum convite pendente.</p>')+'</div><p id="maint-access-status" role="status"></p>';
+      const status=panel.querySelector('#maint-access-status');
+      let changing=false;
+      async function mutate(path,options,message){
+        if(changing||!stillHere())return;
+        changing=true;
+        const controls=[...panel.querySelectorAll('button,input')];
+        controls.forEach(el=>el.disabled=true);status.textContent='Confirmando permissões no GitHub…';
+        try{
+          const fresh=await api(prefix);
+          if(!stillHere())return;
+          if(!canManageGitHub(fresh,state.user,state.authMode))throw Error('Sua conta não pode mais administrar os acessos.');
+          await api(prefix+path,options);
+          if(!stillHere())return;
+          toast(message);accessPage(++epoch);
+        }catch(e){if(stillHere()){status.textContent=e.message;toast(e.message,true)}}
+        finally{changing=false;controls.forEach(el=>el.disabled=false)}
+      }
+      panel.querySelector('#maint-access-refresh').onclick=()=>accessPage(++epoch);
+      panel.querySelector('#maint-invite').onsubmit=async e=>{
+        e.preventDefault();
+        const login=githubLogin(panel.querySelector('#maint-login').value);
+        if(!login){status.textContent='Informe um nome de usuário válido do GitHub.';return}
+        if(norm(login)===norm(owner)||current.some(x=>norm(x.login)===norm(login))){status.textContent='Essa conta já possui acesso.';return}
+        if(invitations.some(x=>norm(x.invitee?.login)===norm(login))){status.textContent='Essa conta já tem um convite pendente.';return}
+        if(!confirm('Convidar @'+login+' para colaborar no repositório? A pessoa terá acesso de escrita ao código e ao conteúdo do site.'))return;
+        await mutate('/collaborators/'+encodeURIComponent(login),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({permission:'push'})},'Solicitação de convite enviada ao GitHub.');
+      };
+      panel.querySelectorAll('[data-maint-remove]').forEach(b=>b.onclick=()=>{
+        const login=githubLogin(b.dataset.maintRemove);
+        if(!login||norm(login)===norm(owner)||norm(login)===norm(state.user?.login))return;
+        if(confirm('Remover o acesso de @'+login+' ao repositório? A pessoa não poderá mais publicar usando essa conta.'))mutate('/collaborators/'+encodeURIComponent(login),{method:'DELETE'},'Acesso removido no GitHub.');
+      });
+      panel.querySelectorAll('[data-maint-cancel]').forEach(b=>b.onclick=()=>{
+        const invitation=b.dataset.maintCancel;if(!/^\d+$/.test(invitation))return;
+        if(confirm('Cancelar este convite pendente?'))mutate('/invitations/'+invitation,{method:'DELETE'},'Convite cancelado.');
+      });
+    }catch(e){if(stillHere())panel.innerHTML=error(e,link(gh+'/settings/access','Gerenciar acessos diretamente no GitHub'))}
+  }
   function helpPage(){
     const entries=[
       ['Como editar e publicar?','Abra Conteúdos, escolha a seção e edite um registro. Adicione à fila, revise as mudanças e publique. Confira o resultado em Publicações.'],
       ['Como atualizar uma planilha?','Exporte o Excel, mantenha os identificadores originais e complete os campos. Importe em Atualizar e adicionar. Células vazias preservam dados existentes. Revise a prévia.'],
       ['Como resolver conflitos?','Se outra pessoa alterou a mesma coleção, preserve as informações necessárias, revise a versão atual e reaplique a edição. Não force uma publicação.'],
       ['Como restaurar uma versão?','Abra Histórico e versões, selecione o commit e o arquivo, escolha a versão e revise a fila. A restauração afeta o arquivo inteiro e deve ser conferida antes de publicar.'],
-      ['Como proteger os acessos?','Prefira contas individuais do GitHub. O código compartilhado não identifica cada colaborador. A coordenação deve controlar os acessos e revogar credenciais quando necessário.'],
+      ['Como proteger os acessos?','Use Acessos GitHub na Central de manutenção para convidar ou remover colaboradores. Somente o proprietário ou administrador autorizado pode gerenciar esses acessos. O código compartilhado é separado e não identifica cada colaborador.'],
       ['O que contém o backup?','O JSON guarda dados de conteúdo carregados; o ZIP guarda os arquivos versionados do repositório. Mídia local pendente e segredos de serviços externos não são incluídos.'],
       ['Como preparar uma revisão anual?','Em Pendências, filtre Revisão anual ou a seção Equipe. Confira a situação, foto, e-mail e Lattes e atualize a data de revisão.']
     ];
@@ -227,9 +301,9 @@ function open(ctx){
   function select(tab){
     const id=++epoch;
     root.querySelectorAll('[data-maint-tab]').forEach(b=>{const on=b.dataset.maintTab===tab;b.setAttribute('aria-pressed',String(on));b.classList.toggle('primary-button',on);b.classList.toggle('secondary-button',!on)});
-    ({quality:qualityPage,search:searchPage,deploy:()=>deployPage(id),history:()=>historyPage(id),backup:backupPage,help:helpPage}[tab]||qualityPage)();
+    ({quality:qualityPage,search:searchPage,deploy:()=>deployPage(id),history:()=>historyPage(id),backup:backupPage,access:()=>accessPage(id),help:helpPage}[tab]||qualityPage)();
   }
   root.querySelectorAll('[data-maint-tab]').forEach(b=>b.onclick=()=>select(b.dataset.maintTab));select(ctx.tab||'quality');
 }
-window.GPENSCMaintenance={open,quality,searchRecords,validateVersion};
+window.GPENSCMaintenance={open,quality,searchRecords,validateVersion,githubLogin,canManageGitHub};
 })();
