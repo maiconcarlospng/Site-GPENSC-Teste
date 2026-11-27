@@ -1441,7 +1441,83 @@ async function saveMediaFile(file,replacePath,sourceElement){
   finally{if(button){button.disabled=false;if(button.tagName!=='INPUT')button.textContent=button.dataset.originalLabel||'Adicionar materiais'}}
 }
 function defaultItem(fields){const item={};fields.forEach(f=>{if(f.widget==='list')item[f.name]=[];else if(f.widget==='object')item[f.name]=defaultItem(f.fields||[]);else if(f.widget==='boolean')item[f.name]=false;else item[f.name]=''});return item}
-function editItem(index){if(!canLeaveCurrentEditor())return;const c=state.collections[state.active];const schema=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const original=index===null?defaultItem(schema):structuredClone(entryList(c)[index]);state.editing={index,original};const fields=schema.map(f=>renderField(f,original[f.name])).join('');$('#modal-root').innerHTML='<div class="modal-backdrop"><form class="modal" id="entry-form" role="dialog" aria-modal="true" aria-label="Editar conteúdo"><div class="modal-head"><h2>'+(index===null?'Novo registro':'Editar registro')+'</h2><button type="button" class="small-button" id="close-modal">Fechar</button></div><div class="modal-body">'+fields+'</div><div class="modal-foot"><span class="eyebrow">RASCUNHO LOCAL · AINDA NÃO PUBLICADO</span><div><button type="button" class="secondary-button" id="cancel-modal">Cancelar</button><button type="submit" class="primary-button" id="save-entry">Adicionar à fila</button></div></div></form></div>';$('#close-modal').onclick=$('#cancel-modal').onclick=()=>closeModal();$('#entry-form').onsubmit=e=>saveEntry(e,schema);const form=$('#entry-form');form.setAttribute('aria-modal',String(window.matchMedia('(max-width:1449px)').matches));form.dataset.dirty='false';form.addEventListener('input',()=>{form.dataset.dirty='true'});form.addEventListener('change',()=>{form.dataset.dirty='true'});document.body.classList.add('editor-open');form.querySelector('input,select,textarea,button')?.focus()}
+function editItem(index){if(!canLeaveCurrentEditor())return;const c=state.collections[state.active];const schema=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const original=index===null?defaultItem(schema):structuredClone(entryList(c)[index]);state.editing={index,original};const fields=schema.map(f=>renderField(f,original[f.name])).join('');$('#modal-root').innerHTML='<div class="modal-backdrop"><form class="modal" id="entry-form" role="dialog" aria-modal="true" aria-label="Editar conteúdo"><div class="modal-head"><h2>'+(index===null?'Novo registro':'Editar registro')+'</h2><button type="button" class="small-button" id="close-modal">Fechar</button></div><div class="modal-body">'+fields+'</div><div class="modal-foot"><span class="eyebrow">RASCUNHO LOCAL · AINDA NÃO PUBLICADO</span><div><button type="button" class="secondary-button" id="cancel-modal">Cancelar</button><button type="submit" class="primary-button" id="save-entry">Adicionar à fila</button></div></div></form></div>';$('#close-modal').onclick=$('#cancel-modal').onclick=()=>closeModal();$('#entry-form').onsubmit=e=>saveEntry(e,schema);const form=$('#entry-form');if(c.name==='parcerias')setupPartnerLocation(form);form.setAttribute('aria-modal',String(window.matchMedia('(max-width:1449px)').matches));form.dataset.dirty='false';form.addEventListener('input',()=>{form.dataset.dirty='true'});form.addEventListener('change',()=>{form.dataset.dirty='true'});document.body.classList.add('editor-open');form.querySelector('input,select,textarea,button')?.focus()}
+function setupPartnerLocation(form) {
+  const latitude = form.elements.namedItem('latitude');
+  const longitude = form.elements.namedItem('longitude');
+  if (!latitude || !longitude) return;
+  const latitudeField = latitude.closest('.field');
+  const longitudeField = longitude.closest('.field');
+  const panel = document.createElement('div');
+  panel.className = 'field full';
+  panel.innerHTML = `<label for="partner-place">Localização no mapa</label>
+    <input id="partner-place" type="search" placeholder="Nome da instituição, endereço ou cidade">
+    <small>Deixe a busca em branco para usar o nome e a cidade do cadastro.</small>
+    <button type="button" class="secondary-button" data-find>Buscar localização</button>
+    <div data-results></div>
+    <small role="status" data-status></small>
+    <small>Busca por Photon · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></small>
+    <details><summary>Coordenadas (opcional)</summary></details>`;
+  latitudeField.before(panel);
+  panel.querySelector('details').append(latitudeField, longitudeField);
+  const search = panel.querySelector('input');
+  const button = panel.querySelector('[data-find]');
+  const status = panel.querySelector('[data-status]');
+  const results = panel.querySelector('[data-results]');
+  if (latitude.value && longitude.value) status.textContent = 'Esta instituição já tem localização cadastrada.';
+  function selectPlace(label, lat, lon) {
+    latitude.value = String(lat);
+    longitude.value = String(lon);
+    latitude.dispatchEvent(new Event('change', { bubbles: true }));
+    results.replaceChildren();
+    status.textContent = 'Local selecionado: ' + label;
+  }
+  async function findPlaces() {
+    if (button.disabled) return;
+    const query = search.value.trim() || ['nome', 'cidade'].map(key => form.elements.namedItem(key)?.value.trim()).filter(Boolean).join(', ');
+    results.replaceChildren();
+    if (!query) {
+      status.textContent = 'Digite o nome da instituição, um endereço ou uma cidade.';
+      search.focus();
+      return;
+    }
+    button.disabled = true;
+    status.textContent = 'Buscando locais…';
+    try {
+      const url = new URL('https://photon.komoot.io/api/');
+      url.search = new URLSearchParams({ q: query, limit: '5' });
+      const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
+      if (!response.ok) throw new Error();
+      const { features } = await response.json();
+      for (const place of features) {
+        if (place.geometry?.type !== 'Point') continue;
+        const [lon, lat] = place.geometry.coordinates;
+        if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
+        const p = place.properties || {};
+        const label = [...new Set([p.name, [p.street, p.housenumber].filter(Boolean).join(' '), p.district, p.city, p.state, p.country].filter(Boolean))].join(', ');
+        if (!label) continue;
+        const choice = document.createElement('button');
+        choice.type = 'button';
+        choice.className = 'small-button';
+        choice.textContent = label;
+        choice.onclick = () => selectPlace(label, lat, lon);
+        results.append(choice);
+      }
+      status.textContent = results.childElementCount ? 'Selecione o local correspondente.' : 'Nenhum local encontrado. Tente o endereço do campus ou o nome da cidade.';
+    } catch {
+      status.textContent = 'A busca está indisponível. Tente novamente em instantes.';
+    } finally {
+      button.disabled = false;
+    }
+  }
+  button.onclick = findPlaces;
+  search.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      findPlaces();
+    }
+  });
+}
 function photoCropFormat(field){
   const collection=state.collections[state.active]?.name;
   return field.name==='foto'?'portrait':collection==='livros'?'book':collection==='videos'?'video':'wide';

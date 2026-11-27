@@ -361,7 +361,7 @@ collections:
               fields:
                 - { label: "Nome da instituição", name: "nome", widget: "string" }
                 - { label: "Sigla", name: "sigla", widget: "string" }
-                - { label: "UF", name: "uf", widget: "string", hint: "Ex.: MG." }
+                - { label: "UF", name: "uf", widget: "string", required: false, hint: "Estado ou província, quando aplicável." }
                 - { label: "Cidade", name: "cidade", widget: "string", required: false }
                 - { label: "País", name: "pais", widget: "string", required: false, default: "Brasil" }
                 - { label: "Latitude", name: "latitude", widget: "string", required: false, hint: "Coordenada decimal aproximada do município ou campus." }
