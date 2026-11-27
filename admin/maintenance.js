@@ -87,13 +87,30 @@ function open(ctx){
   const tabs={quality:'Pendências',search:'Busca global',deploy:'Publicações',history:'Histórico e versões',backup:'Backup',access:'Acessos GitHub',help:'Ajuda'};
   const prefix='/repos/'+repo;
   const gh='https://github.com/'+repo;
-  root.innerHTML='<div class="page-heading"><div><span class="eyebrow">GESTÃO EDITORIAL</span><h1>Central de manutenção</h1><p>Qualidade, acompanhamento e recuperação do conteúdo em um só lugar.</p></div></div><nav class="maintenance-tabs" aria-label="Ferramentas de manutenção">'+Object.entries(tabs).map(([k,v])=>'<button type="button" data-maint-tab="'+k+'" class="secondary-button">'+esc(v)+'</button>').join('')+'</nav><section class="maintenance-panel" id="maintenance-panel"></section>';
+  const icons={
+    quality:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 13l2 2 4-5"/>',
+    search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+    deploy:'<path d="M4 17a4 4 0 0 1 1-8 7 7 0 0 1 13-1 4.5 4.5 0 0 1 0 9M12 21V10m-4 4 4-4 4 4"/>',
+    history:'<path d="M3 12a9 9 0 1 1 3 7M3 4v8h8m1-5v5l4 2"/>',
+    backup:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 4 16 4 16 0V5M4 12v6c0 4 16 4 16 0v-6"/>',
+    access:'<circle cx="9" cy="7" r="3"/><path d="M3 21v-4a6 6 0 0 1 12 0v4m4-10v6m-3-3h6"/>',
+    help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 3h.01"/>',
+    review:'<path d="M4 20h16M6 15l10-10 3 3L9 18H6z"/>'
+  };
+  const icon=name=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>';
+  const descriptions={quality:'Qualidade dos dados',search:'Localizar conteúdo',deploy:'Status do site',history:'Alterações e recuperação',backup:'Cópias de segurança',access:'Equipe autorizada',help:'Manual de utilização'};
+  const issuesAtOpen=quality(state.collections,state.contents);
+  const pending=issuesAtOpen.filter(x=>x.level!=='informativo').length;
+  const errors=issuesAtOpen.filter(x=>x.level==='erro').length;
+  const drafts=batch.count();
+  const metric=(type,label,value,detail,action)=>'<button type="button" class="maintenance-metric" data-maint-jump="'+action+'"><span class="maintenance-metric-icon">'+icon(type)+'</span><span class="maintenance-metric-label">'+esc(label)+'</span><strong'+(type==='deploy'?' id="maint-deploy-status"':'')+'>'+esc(value)+'</strong><small'+(type==='deploy'?' id="maint-deploy-detail"':'')+'>'+esc(detail)+'</small></button>';
+  root.innerHTML='<div class="maintenance-shell"><header class="maintenance-hero"><div><span class="maintenance-kicker">GPENSC / Gestão editorial</span><h1>Central de manutenção</h1><p>Cuide do conteúdo, acompanhe publicações e gerencie a continuidade do site.</p></div><span class="maintenance-hero-mark" aria-hidden="true">'+icon('quality')+'</span></header><div class="maintenance-overview" aria-label="Resumo da manutenção">'+metric('quality','Pendências',pending,errors+' erro(s) de dados','quality')+metric('review','Fila de revisão',drafts,drafts?'Alterações locais':'Nenhuma alteração pendente','review')+metric('deploy','Última publicação','Consultando…','GitHub Actions','deploy')+'</div><div class="maintenance-workspace"><nav class="maintenance-tabs" aria-label="Ferramentas de manutenção"><div class="maintenance-nav-label">Ferramentas</div>'+Object.entries(tabs).map(([k,v])=>'<button type="button" data-maint-tab="'+k+'" class="maintenance-tab"><span class="maintenance-tab-icon">'+icon(k)+'</span><span class="maintenance-tab-copy"><strong>'+esc(v)+'</strong><small>'+esc(descriptions[k])+'</small></span></button>').join('')+'</nav><section class="maintenance-panel" id="maintenance-panel"></section></div></div>';
   const panel=root.querySelector('#maintenance-panel');
   let epoch=0;
   const active=()=>panel.isConnected&&state.view==='maintenance';
   const link=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
   const error=(e,more='')=>'<div class="maintenance-message"><strong>Não foi possível carregar.</strong><p>'+esc(e.message||e)+'</p>'+more+'</div>';
-  const busy=()=>{panel.innerHTML='<p role="status">Consultando dados…</p>'};
+  const busy=()=>{panel.innerHTML='<div class="maintenance-loading" role="status"><span></span> Consultando dados…</div>'};
   const record=(name,index)=>{
     const i=state.collections.findIndex(c=>c.name===name);if(i<0)return;
     openCollection(i,'');if(state.active===i&&state.view==='collection'&&Number.isInteger(index))editItem(index);
@@ -107,15 +124,28 @@ function open(ctx){
     if(!response.ok)throw Error(data.message||'Consulta pública indisponível.');
     return data;
   }
+  const deployLabels={success:'Publicado',failure:'Falhou',cancelled:'Cancelado',in_progress:'Em andamento',queued:'Na fila',skipped:'Ignorado',timed_out:'Tempo excedido'};
+  function updateDeployMetric(row){
+    const status=root.querySelector('#maint-deploy-status'),detail=root.querySelector('#maint-deploy-detail');
+    if(!status||!detail||!active())return;
+    const value=row?.conclusion||row?.status||'';
+    status.textContent=deployLabels[value]||value||'Sem execução';
+    status.dataset.status=value;
+    detail.textContent=row?.created_at?isoDate(row.created_at):'GitHub Actions';
+  }
+  async function refreshDeployMetric(){
+    try{const data=await get('/actions/workflows/publish.yml/runs?per_page=1&branch='+encodeURIComponent(branch));updateDeployMetric(data.workflow_runs?.[0])}
+    catch{const status=root.querySelector('#maint-deploy-status'),detail=root.querySelector('#maint-deploy-detail');if(active()&&status&&detail){status.textContent='Indisponível';detail.textContent='Consulte Publicações'}}
+  }
   function qualityPage(){
     const issues=quality(state.collections,state.contents);
     const collections=new Map(state.collections.map(c=>[c.name,c.label]));
-    panel.innerHTML='<h2>Qualidade do conteúdo</h2><p>Verificação local dos dados atuais, incluindo rascunhos. Pendências de foto, e-mail e Lattes não bloqueiam publicações. Eventos antigos são informativos. Não é uma verificação de disponibilidade de links externos.</p><div class="maintenance-stats">'+[['Erros de dados',issues.filter(x=>x.level==='erro').length],['Revisões sugeridas',issues.filter(x=>x.level==='revisar').length],['Informativos',issues.filter(x=>x.level==='informativo').length]].map(([a,b])=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>').join('')+'</div><div class="maintenance-controls"><label>Tipo <select id="maint-kind"><option value="">Todos</option>'+[...new Set(issues.map(x=>x.type))].sort().map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></label><label>Seção <select id="maint-col"><option value="">Todas</option>'+[...new Set(issues.map(x=>x.collection))].map(x=>'<option value="'+esc(x)+'">'+esc(collections.get(x)||x)+'</option>').join('')+'</select></label><label>Buscar <input type="search" id="maint-query" placeholder="Nome ou título"></label></div><div id="maint-results"></div>';
+    panel.innerHTML='<h2>Qualidade do conteúdo</h2><p>Verificação local dos dados atuais, incluindo rascunhos. Pendências de foto, e-mail e Lattes não bloqueiam publicações. Eventos antigos são informativos. Não é uma verificação de disponibilidade de links externos.</p><div class="maintenance-stats">'+[['Erros de dados',issues.filter(x=>x.level==='erro').length,'erro'],['Revisões sugeridas',issues.filter(x=>x.level==='revisar').length,'revisar'],['Informativos',issues.filter(x=>x.level==='informativo').length,'informativo']].map(([a,b,level])=>'<div data-level="'+level+'"><small>'+a+'</small><strong>'+b+'</strong></div>').join('')+'</div><div class="maintenance-controls maintenance-filters"><label>Prioridade <select id="maint-level"><option value="">Todas</option><option value="erro">Erros</option><option value="revisar">Revisões</option><option value="informativo">Informativos</option></select></label><label>Tipo <select id="maint-kind"><option value="">Todos</option>'+[...new Set(issues.map(x=>x.type))].sort().map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></label><label>Seção <select id="maint-col"><option value="">Todas</option>'+[...new Set(issues.map(x=>x.collection))].map(x=>'<option value="'+esc(x)+'">'+esc(collections.get(x)||x)+'</option>').join('')+'</select></label><label>Buscar <input type="search" id="maint-query" placeholder="Nome ou título"></label></div><div id="maint-results"></div>';
     let limit=40;
     const render=()=>{
-      const kind=panel.querySelector('#maint-kind').value,col=panel.querySelector('#maint-col').value,q=norm(panel.querySelector('#maint-query').value);
-      const matches=issues.filter(x=>(!kind||x.type===kind)&&(!col||x.collection===col)&&(!q||norm(x.label).includes(q)));
-      panel.querySelector('#maint-results').innerHTML='<p role="status">'+matches.length+' ocorrência(s)</p><div class="maintenance-list">'+matches.slice(0,limit).map(x=>'<article><div><small>'+esc(x.type)+' · '+esc(collections.get(x.collection)||x.collection)+'</small><strong>'+esc(x.label)+'</strong></div><button type="button" class="small-button" data-maint-record="'+esc(x.collection)+'" data-record-index="'+x.index+'">Abrir</button></article>').join('')+'</div>'+(matches.length>limit?'<button class="secondary-button" id="maint-more">Mostrar mais</button>':'');
+      const level=panel.querySelector('#maint-level').value,kind=panel.querySelector('#maint-kind').value,col=panel.querySelector('#maint-col').value,q=norm(panel.querySelector('#maint-query').value);
+      const matches=issues.filter(x=>(!level||x.level===level)&&(!kind||x.type===kind)&&(!col||x.collection===col)&&(!q||norm(x.label).includes(q)));
+      panel.querySelector('#maint-results').innerHTML='<p role="status">'+matches.length+' ocorrência(s)</p><div class="maintenance-list">'+matches.slice(0,limit).map(x=>'<article class="maintenance-issue" data-level="'+esc(x.level)+'"><div><small><span class="maintenance-level" data-level="'+esc(x.level)+'">'+esc({erro:'Erro',revisar:'Revisar',informativo:'Informativo'}[x.level]||x.level)+'</span> '+esc(x.type)+' · '+esc(collections.get(x.collection)||x.collection)+'</small><strong>'+esc(x.label)+'</strong></div><button type="button" class="small-button" data-maint-record="'+esc(x.collection)+'" data-record-index="'+x.index+'">Abrir</button></article>').join('')+'</div>'+(!matches.length?'<div class="maintenance-empty">Nenhuma pendência corresponde aos filtros.</div>':'')+(matches.length>limit?'<button class="secondary-button" id="maint-more">Mostrar mais</button>':'');
       bindRecords();panel.querySelector('#maint-more')?.addEventListener('click',()=>{limit+=40;render()});
     };
     panel.querySelectorAll('select,input').forEach(el=>el.addEventListener(el.tagName==='INPUT'?'input':'change',()=>{limit=40;render()}));render();
@@ -134,6 +164,7 @@ function open(ctx){
       if(!active()||id!==epoch)return;
       const labels={success:'Publicado com sucesso',failure:'Falhou',cancelled:'Cancelado',in_progress:'Em andamento',queued:'Na fila',skipped:'Ignorado',timed_out:'Tempo excedido'};
       const rows=data.workflow_runs||[];
+      updateDeployMetric(rows[0]);
       panel.innerHTML='<h2>Publicações do site</h2><p>Status real das últimas execuções do fluxo de publicação. Um commit salvo não significa que o site já foi atualizado.</p><div class="maintenance-controls"><button class="secondary-button" id="maint-refresh">Atualizar status</button>'+link(gh+'/actions','Abrir GitHub Actions')+'</div><div class="maintenance-list">'+rows.map(x=>'<article><div><small>'+esc(isoDate(x.created_at))+' · '+esc(String(x.head_sha||'').slice(0,7))+'</small><strong>'+esc(x.display_title||x.name||'Publicação')+'</strong><span class="maintenance-status" data-status="'+esc(x.conclusion||x.status)+'">'+esc(labels[x.conclusion||x.status]||x.status)+'</span></div>'+link(x.html_url,'Ver detalhes')+'</article>').join('')+'</div>';
       panel.querySelector('#maint-refresh').onclick=()=>deployPage(++epoch);
     }catch(e){if(active()&&id===epoch)panel.innerHTML=error(e,link(gh+'/actions','Consultar publicação no GitHub'))}
@@ -143,7 +174,7 @@ function open(ctx){
     try{
       const commits=await get('/commits?path=data&per_page=15&sha='+encodeURIComponent(branch));
       if(!active()||id!==epoch)return;
-      panel.innerHTML='<h2>Histórico de conteúdo</h2><p>Últimos 15 commits que alteraram os dados, incluindo edições e exclusões. O acesso compartilhado identifica a conta de serviço, não o colaborador individual.</p><div class="maintenance-controls">'+link(gh+'/commits/'+branch+'/data','Histórico completo no GitHub')+'<button class="secondary-button" id="maint-refresh">Atualizar</button></div><div class="maintenance-list">'+commits.map(x=>'<article><div><div class="gp-history-byline">'+authorMarkup(commitAuthor(x),esc)+'<time datetime="'+esc(x.commit?.author?.date||'')+'">'+esc(isoDate(x.commit?.author?.date))+'</time></div><strong>'+esc(String(x.commit?.message||'').split('\n')[0])+'</strong><small>'+esc(x.sha.slice(0,7))+'</small></div><button class="small-button" data-maint-commit="'+esc(x.sha)+'">Ver arquivos</button></article>').join('')+'</div><div id="maint-version"></div>';
+      panel.innerHTML='<h2>Histórico de conteúdo</h2><p>Últimos 15 commits que alteraram os dados, incluindo edições e exclusões. O acesso compartilhado identifica a conta de serviço, não o colaborador individual.</p><div class="maintenance-controls">'+link(gh+'/commits/'+branch+'/data','Histórico completo no GitHub')+'<button class="secondary-button" id="maint-refresh">Atualizar</button></div><div class="maintenance-list maintenance-timeline">'+commits.map(x=>'<article><div><div class="gp-history-byline">'+authorMarkup(commitAuthor(x),esc)+'<time datetime="'+esc(x.commit?.author?.date||'')+'">'+esc(isoDate(x.commit?.author?.date))+'</time></div><strong>'+esc(String(x.commit?.message||'').split('\n')[0])+'</strong><small>'+esc(x.sha.slice(0,7))+'</small></div><button class="small-button" data-maint-commit="'+esc(x.sha)+'">Ver arquivos</button></article>').join('')+'</div><div id="maint-version"></div>';
       panel.querySelector('#maint-refresh').onclick=()=>historyPage(++epoch);
       panel.querySelectorAll('[data-maint-commit]').forEach(b=>b.onclick=()=>versionDetails(b.dataset.maintCommit,id));
     }catch(e){if(active()&&id===epoch)panel.innerHTML=error(e,link(gh+'/commits/'+branch+'/data','Consultar histórico no GitHub'))}
@@ -315,10 +346,11 @@ function open(ctx){
   }
   function select(tab){
     const id=++epoch;
-    root.querySelectorAll('[data-maint-tab]').forEach(b=>{const on=b.dataset.maintTab===tab;b.setAttribute('aria-pressed',String(on));b.classList.toggle('primary-button',on);b.classList.toggle('secondary-button',!on)});
+    panel.dataset.tab=tab;
+    root.querySelectorAll('[data-maint-tab]').forEach(b=>{const on=b.dataset.maintTab===tab;b.setAttribute('aria-pressed',String(on));b.classList.toggle('is-active',on)});
     ({quality:qualityPage,search:searchPage,deploy:()=>deployPage(id),history:()=>historyPage(id),backup:backupPage,access:()=>accessPage(id),help:helpPage}[tab]||qualityPage)();
   }
-  root.querySelectorAll('[data-maint-tab]').forEach(b=>b.onclick=()=>select(b.dataset.maintTab));select(ctx.tab||'quality');
+  root.querySelectorAll('[data-maint-tab]').forEach(b=>b.onclick=()=>select(b.dataset.maintTab));root.querySelectorAll('[data-maint-jump]').forEach(b=>b.onclick=()=>{const target=b.dataset.maintJump;if(target==='review')review();else select(target)});select(ctx.tab||'quality');if(ctx.tab!=='deploy')refreshDeployMetric();
 }
 window.GPENSCMaintenance={open,quality,searchRecords,validateVersion,githubLogin,canManageGitHub,commitAuthor,authorMarkup};
 })();
