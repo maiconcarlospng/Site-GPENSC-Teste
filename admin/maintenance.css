@@ -1,0 +1,28 @@
+/* Central de manutenção — integra a interface existente. */
+.maintenance-home{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-block:1rem}
+.maintenance-home h2{margin:0 0 .3rem;font-size:1.1rem}
+.maintenance-home p{margin:0}
+.maintenance-tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}
+.maintenance-tabs button{min-height:44px}
+.maintenance-panel{min-width:0;padding:1rem;border:1px solid var(--border,#dce5d7);border-radius:12px;background:var(--surface,transparent)}
+.maintenance-panel h2{margin-top:0}
+.maintenance-panel p{line-height:1.5;overflow-wrap:anywhere}
+.maintenance-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:1rem 0}
+.maintenance-stats>div{border:1px solid var(--border,#dce5d7);padding:.8rem;border-radius:8px;min-width:0}
+.maintenance-stats small,.maintenance-list small{display:block;font-size:.78rem}
+.maintenance-stats strong{display:block;font-size:1.6rem;margin-top:.3rem}
+.maintenance-controls{display:flex;flex-wrap:wrap;align-items:end;gap:.75rem;margin:.9rem 0}
+.maintenance-controls label,.maintenance-search{display:grid;gap:.35rem;min-width:0;flex:1}
+.maintenance-controls input,.maintenance-controls select,.maintenance-search input{min-height:44px;max-width:100%;min-width:0;font:inherit}
+.maintenance-list{display:grid;gap:.5rem;margin:.75rem 0}
+.maintenance-list article{display:flex;justify-content:space-between;align-items:center;gap:.75rem;border-bottom:1px solid var(--border,#dce5d7);padding:.75rem 0;min-width:0}
+.maintenance-list article>div{min-width:0;overflow-wrap:anywhere}
+.maintenance-list strong{display:block;margin:.2rem 0}
+.maintenance-list button,.maintenance-list a{flex-shrink:0}
+.maintenance-actions{display:flex;flex-wrap:wrap;gap:.4rem}
+.maintenance-status{font-weight:600;font-size:.8rem}
+.maintenance-help{padding:.8rem 0;border-bottom:1px solid var(--border,#dce5d7)}
+.maintenance-help summary{cursor:pointer;font-weight:600}
+.maintenance-message{padding:.75rem;border:1px solid var(--border,#dce5d7);border-radius:8px}
+@media(max-width:700px){.maintenance-home{flex-direction:column;align-items:stretch}.maintenance-panel{padding:.75rem}.maintenance-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.maintenance-tabs button{white-space:normal}.maintenance-stats{gap:.4rem}.maintenance-stats>div{padding:.5rem}.maintenance-stats strong{font-size:1.35rem}.maintenance-controls{display:grid;grid-template-columns:1fr}.maintenance-list article{align-items:flex-start}.maintenance-list button{min-height:44px}.maintenance-controls input,.maintenance-controls select,.maintenance-search input{font-size:16px}.maintenance-actions{flex-direction:column}}
+@media(max-width:360px){.maintenance-list article{flex-direction:column}.maintenance-stats{grid-template-columns:1fr}}

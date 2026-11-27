@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+global.window={};require('./maintenance.js');
+const {quality,searchRecords,validateVersion}=window.GPENSCMaintenance;
+const collections=[{name:'equipe',file:'data/equipe.yml',label:'Equipe',fields:[{name:'itens',widget:'list',fields:[{name:'nome'},{name:'categoria'},{name:'lattes'},{name:'situacao_vinculo'}]}]},{name:'linhas',file:'data/linhas.yml',fields:[]}];
+const contents={'data/equipe.yml':{itens:[{nome:'Joana',categoria:'Pesquisadores',linhas_ids:['X']},{nome:'Maria',situacao_vinculo:'Egresso'}]},'data/linhas.yml':{itens:[{id:'L1'}]}};
+const result=quality(collections,contents,new Date('2026-11-27'));
+assert.equal(result.filter(x=>x.type==='Lattes').length,2);
+assert.equal(result.filter(x=>x.type==='Foto').length,1);
+assert.equal(result.filter(x=>x.type==='Vínculo').length,1);
+assert.equal(searchRecords(collections,contents,'JOANA').length,1);
+assert.equal(searchRecords(collections,contents,'').length,0);
+assert.equal(validateVersion(collections[0],{itens:[{nome:'Joana'}]}),true);
+assert.throws(()=>validateVersion(collections[0],{itens:[{nome:'Joana',campo_obsoleto:true}]}));
+assert.throws(()=>validateVersion(collections[0],{itens:'inválido'}));
+assert.throws(()=>validateVersion(collections[0],{desconhecido:true}));
+console.log('Central de manutenção: verificações aprovadas.');
