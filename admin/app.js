@@ -368,7 +368,7 @@ function renderRecentActivity(){
     '<li class="activity-entry"><span class="activity-marker" aria-hidden="true"></span><div class="activity-entry-main">'+
     '<div class="activity-entry-top"><strong>'+esc(item.title)+'</strong><time datetime="'+esc(item.date)+'">'+esc(activityDate(item.date))+'</time></div>'+
     '<p>'+esc(item.collections.join(', '))+'</p>'+
-    '<div class="activity-entry-meta"><span class="activity-added">+'+item.added+' '+(item.added===1?'registro':'registros')+'</span><span>por '+esc(item.author||'Colaborador')+'</span></div>'+
+    '<div class="activity-entry-meta"><span class="activity-added">+'+item.added+' '+(item.added===1?'registro':'registros')+'</span><span class="gp-activity-byline">por '+window.GPENSCMaintenance.authorMarkup(item.author,esc)+'</span></div>'+
     '</div><a class="activity-commit-link" href="'+esc(item.url)+'" target="_blank" rel="noopener" aria-label="Ver alteração no GitHub">Ver commit ↗</a></li>'
   ).join('')+'</ol>';
 }
@@ -406,7 +406,7 @@ async function loadRecentActivity(force=false){
           title:String(detail.commit?.message||'Novos registros adicionados').split('\n')[0],
           added,
           collections:additionsByFile.map(item=>item.label),
-          author:detail.author?.login||detail.commit?.author?.name||'Colaborador',
+          author:window.GPENSCMaintenance.commitAuthor(detail),
           date:detail.commit?.author?.date||detail.commit?.committer?.date||'',
           url:detail.html_url||'#'
         });

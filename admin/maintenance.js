@@ -67,6 +67,21 @@ function githubLogin(value){const login=clean(value).replace(/^@/,'');return /^[
 function canManageGitHub(repository,user,mode){
   return mode==='github'&&repository?.permissions?.admin===true&&!!user?.login&&(repository.owner?.type!=='User'||norm(repository.owner.login)===norm(user.login));
 }
+function commitAuthor(commit){
+  const account=commit?.author;
+  const login=clean(account?.login);
+  const name=login||clean(commit?.commit?.author?.name)||'Autor não identificado';
+  const avatar=clean(account?.avatar_url);
+  const safeAvatar=/^https:\/\/avatars\.githubusercontent\.com\/[^\s\\]+$/i.test(avatar)?avatar:'';
+  return {name,login,avatar:safeAvatar,profile:githubLogin(login)?'https://github.com/'+encodeURIComponent(login):''};
+}
+function authorMarkup(author,esc){
+  const name=author?.name||'Autor não identificado';
+  const initial=Array.from(name)[0]?.toUpperCase()||'?';
+  const face=author?.avatar?'<span class="gp-author-avatar"><img src="'+esc(author.avatar)+'" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer"></span>':'<span class="gp-author-avatar gp-author-initial" aria-hidden="true">'+esc(initial)+'</span>';
+  const label=author?.profile?'<a href="'+esc(author.profile)+'" target="_blank" rel="noopener noreferrer">'+esc(name)+'</a>':esc(name);
+  return '<span class="gp-commit-author">'+face+'<span>'+label+'</span></span>';
+}
 function open(ctx){
   const {root,state,repo,branch,api,esc,toast,batch,openCollection,editItem,stage,review}=ctx;
   const tabs={quality:'Pendências',search:'Busca global',deploy:'Publicações',history:'Histórico e versões',backup:'Backup',access:'Acessos GitHub',help:'Ajuda'};
@@ -128,7 +143,7 @@ function open(ctx){
     try{
       const commits=await get('/commits?path=data&per_page=15&sha='+encodeURIComponent(branch));
       if(!active()||id!==epoch)return;
-      panel.innerHTML='<h2>Histórico de conteúdo</h2><p>Últimos 15 commits que alteraram os dados, incluindo edições e exclusões. O acesso compartilhado identifica a conta de serviço, não o colaborador individual.</p><div class="maintenance-controls">'+link(gh+'/commits/'+branch+'/data','Histórico completo no GitHub')+'<button class="secondary-button" id="maint-refresh">Atualizar</button></div><div class="maintenance-list">'+commits.map(x=>'<article><div><small>'+esc(isoDate(x.commit?.author?.date))+' · '+esc(x.author?.login||x.commit?.author?.name||'Autor não identificado')+'</small><strong>'+esc(String(x.commit?.message||'').split('\n')[0])+'</strong><small>'+esc(x.sha.slice(0,7))+'</small></div><button class="small-button" data-maint-commit="'+esc(x.sha)+'">Ver arquivos</button></article>').join('')+'</div><div id="maint-version"></div>';
+      panel.innerHTML='<h2>Histórico de conteúdo</h2><p>Últimos 15 commits que alteraram os dados, incluindo edições e exclusões. O acesso compartilhado identifica a conta de serviço, não o colaborador individual.</p><div class="maintenance-controls">'+link(gh+'/commits/'+branch+'/data','Histórico completo no GitHub')+'<button class="secondary-button" id="maint-refresh">Atualizar</button></div><div class="maintenance-list">'+commits.map(x=>'<article><div><div class="gp-history-byline">'+authorMarkup(commitAuthor(x),esc)+'<time datetime="'+esc(x.commit?.author?.date||'')+'">'+esc(isoDate(x.commit?.author?.date))+'</time></div><strong>'+esc(String(x.commit?.message||'').split('\n')[0])+'</strong><small>'+esc(x.sha.slice(0,7))+'</small></div><button class="small-button" data-maint-commit="'+esc(x.sha)+'">Ver arquivos</button></article>').join('')+'</div><div id="maint-version"></div>';
       panel.querySelector('#maint-refresh').onclick=()=>historyPage(++epoch);
       panel.querySelectorAll('[data-maint-commit]').forEach(b=>b.onclick=()=>versionDetails(b.dataset.maintCommit,id));
     }catch(e){if(active()&&id===epoch)panel.innerHTML=error(e,link(gh+'/commits/'+branch+'/data','Consultar histórico no GitHub'))}
@@ -142,7 +157,7 @@ function open(ctx){
       if(!active()||id!==epoch||request!==versionEpoch)return;
       const changed=(commit.files||[]).filter(f=>state.collections.some(c=>c.file===f.filename));
       const parent=commit.parents?.[0]?.sha;
-      slot.innerHTML='<h3>Arquivos alterados · '+esc(sha.slice(0,7))+'</h3><p>'+link(commit.html_url,'Ver diferenças completas no GitHub')+'. Para desfazer uma alteração, escolha a versão anterior de um arquivo. Isso prepara um rascunho, não publica diretamente.</p><div class="maintenance-list">'+changed.map((f,i)=>'<article><div><strong>'+esc(state.collections.find(c=>c.file===f.filename)?.label||f.filename)+'</strong><small>'+esc(f.filename)+' · +'+f.additions+' / −'+f.deletions+'</small></div><div class="maintenance-actions">'+(f.status!=='removed'?'<button class="small-button" data-version-index="'+i+'" data-version-ref="'+sha+'">Usar esta versão</button>':'')+(parent&&f.status!=='added'&&f.status!=='renamed'?'<button class="small-button" data-version-index="'+i+'" data-version-ref="'+parent+'">Usar versão anterior</button>':'')+'</div></article>').join('')+'</div>';
+      slot.innerHTML='<h3>Arquivos alterados · '+esc(sha.slice(0,7))+'</h3><div class="gp-history-byline">'+authorMarkup(commitAuthor(commit),esc)+'<time datetime="'+esc(commit.commit?.author?.date||'')+'">'+esc(isoDate(commit.commit?.author?.date))+'</time></div><p>'+link(commit.html_url,'Ver diferenças completas no GitHub')+'. Para desfazer uma alteração, escolha a versão anterior de um arquivo. Isso prepara um rascunho, não publica diretamente.</p><div class="maintenance-list">'+changed.map((f,i)=>'<article><div><strong>'+esc(state.collections.find(c=>c.file===f.filename)?.label||f.filename)+'</strong><small>'+esc(f.filename)+' · +'+f.additions+' / −'+f.deletions+'</small></div><div class="maintenance-actions">'+(f.status!=='removed'?'<button class="small-button" data-version-index="'+i+'" data-version-ref="'+sha+'">Usar esta versão</button>':'')+(parent&&f.status!=='added'&&f.status!=='renamed'?'<button class="small-button" data-version-index="'+i+'" data-version-ref="'+parent+'">Usar versão anterior</button>':'')+'</div></article>').join('')+'</div>';
       slot.querySelectorAll('[data-version-ref]').forEach(b=>b.onclick=()=>restoreVersion(changed[Number(b.dataset.versionIndex)].filename,b.dataset.versionRef,b,id,request));
       slot.scrollIntoView({block:'nearest'});
     }catch(e){if(active()&&id===epoch&&request===versionEpoch)slot.innerHTML=error(e)}
@@ -305,5 +320,5 @@ function open(ctx){
   }
   root.querySelectorAll('[data-maint-tab]').forEach(b=>b.onclick=()=>select(b.dataset.maintTab));select(ctx.tab||'quality');
 }
-window.GPENSCMaintenance={open,quality,searchRecords,validateVersion,githubLogin,canManageGitHub};
+window.GPENSCMaintenance={open,quality,searchRecords,validateVersion,githubLogin,canManageGitHub,commitAuthor,authorMarkup};
 })();

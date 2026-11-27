@@ -26,3 +26,12 @@
 .maintenance-message{padding:.75rem;border:1px solid var(--border,#dce5d7);border-radius:8px}
 @media(max-width:700px){.maintenance-home{flex-direction:column;align-items:stretch}.maintenance-panel{padding:.75rem}.maintenance-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.maintenance-tabs button{white-space:normal}.maintenance-stats{gap:.4rem}.maintenance-stats>div{padding:.5rem}.maintenance-stats strong{font-size:1.35rem}.maintenance-controls{display:grid;grid-template-columns:1fr}.maintenance-list article{align-items:flex-start}.maintenance-list button{min-height:44px}.maintenance-controls input,.maintenance-controls select,.maintenance-search input{font-size:16px}.maintenance-actions{flex-direction:column}}
 @media(max-width:360px){.maintenance-list article{flex-direction:column}.maintenance-stats{grid-template-columns:1fr}}
+
+/* Autoria real do GitHub, com avatar e perfil. */
+.gp-commit-author{display:inline-flex;align-items:center;gap:.4rem;min-width:0;max-width:100%;vertical-align:middle;font-size:.83rem;font-weight:600;line-height:1.35}
+.gp-commit-author>span:last-child{min-width:0;overflow-wrap:anywhere}
+.gp-commit-author a{color:inherit;text-decoration:underline;text-underline-offset:.15em}
+.gp-author-avatar{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:28px;overflow:hidden;border-radius:50%;background:#dcebd3;color:#1f4d2b;font-weight:700}
+.gp-author-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.gp-history-byline,.gp-activity-byline{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;min-width:0}
+.gp-history-byline time{font-size:.77rem;overflow-wrap:anywhere}
