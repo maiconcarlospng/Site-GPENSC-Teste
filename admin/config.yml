@@ -206,7 +206,7 @@ collections:
                 - { label: "Situação do vínculo", name: "situacao_vinculo", widget: "select", options: ["Ativo", "Egresso"], required: false, default: "Ativo", hint: "Egressos são preservados no arquivo histórico, separado dos três grupos da equipe ativa." }
                 - { label: "Última revisão do perfil", name: "revisado_em", widget: "date", required: false, hint: "Revise a cada 12 meses: foto, e-mail e Lattes dos ativos; somente Lattes dos egressos. Registre a data após conferir os dados." }
                 - { label: "Papel", name: "papel", widget: "string", required: false, hint: "Para a categoria Pesquisadores, use Pesquisador(a), Pesquisador ou Pesquisadora; informe o nível de formação no campo Formação." }
-                - { label: "Formação", name: "formacao", widget: "string", required: false }
+                - { label: "Formação", name: "formacao", widget: "string", required: false, hint: "Informação acadêmica opcional. Nos pesquisadores, registros iniciados por Em formação não são exibidos no perfil público." }
                 - { label: "E-mail de contato", name: "email", widget: "string", required: false }
                 - { label: "Foto", name: "foto", widget: "image", required: false }
                 - { label: "Lattes", name: "lattes", widget: "string", required: false, pattern: ['^https?://[^\s]+$', 'Use uma URL completa iniciada por http:// ou https://.'] }

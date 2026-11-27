@@ -146,6 +146,11 @@ div(
         papel <- NULL
       }
       formacao <- valor_publico(e$formacao)
+      # O nível em curso permanece no cadastro, sem rotular o pesquisador no site.
+      if (categoria == "Pesquisadores" && !is.null(formacao) &&
+          grepl("^em forma[cç][aã]o", trimws(formacao), ignore.case = TRUE)) {
+        formacao <- NULL
+      }
       email <- valor_publico(e$email)
       lattes <- valor_publico(e$lattes)
       orcid <- valor_publico(e$orcid)
