@@ -93,3 +93,24 @@ html body #quarto-content main.content .pagina-sobre .equipe-egressos-lista > li
     grid-template-columns:minmax(0,1fr)!important;
   }
 }
+
+/* Currículo Lattes no nome, com distinção visual e quebra natural em telas estreitas. */
+html body #quarto-content main.content .pagina-sobre .gp-nome-lattes{
+  color:inherit!important; text-decoration:underline!important;
+  text-decoration-thickness:1px; text-underline-offset:.17em;
+  white-space:normal!important; overflow-wrap:anywhere!important;
+  word-break:normal; max-width:100%; line-height:inherit;
+}
+html body #quarto-content main.content .pagina-sobre .gp-nome-lattes:hover{
+  color:var(--gp-orange-dark,#a84913)!important;
+}
+html body #quarto-content main.content .pagina-sobre .gp-nome-lattes:focus-visible{
+  outline:2px solid currentColor; outline-offset:3px; border-radius:2px;
+}
+html body #quarto-content main.content .pagina-sobre .gp-lattes-externo{
+  display:inline-block; margin-inline-start:.3em; font-size:.68em;
+  line-height:1; vertical-align:baseline; white-space:nowrap;
+}
+html body #quarto-content main.content .pagina-sobre .gp-lattes-nota{
+  color:#536056; font-size:.85rem; line-height:1.5; margin:.35rem 0 .8rem;
+}

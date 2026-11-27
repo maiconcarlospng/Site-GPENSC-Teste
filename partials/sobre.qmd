@@ -49,6 +49,20 @@ if (!tem(dgp_url) || grepl("\\[|ID-DO-GRUPO|SEU_ID_AQUI", dgp_url, ignore.case =
   dgp_url <- "https://dgp.cnpq.br"
 }
 
+# O mesmo padrão de currículo é utilizado em todas as categorias.
+nome_com_lattes <- function(nome, lattes) {
+  if (is.null(lattes) || !grepl("^https?://", lattes, ignore.case = TRUE)) return(nome)
+  tags$a(
+    class = "gp-nome-lattes",
+    href = lattes, target = "_blank", rel = "noopener noreferrer",
+    title = paste("Currículo Lattes de", nome),
+    `aria-label` = paste(nome, "— Currículo Lattes (nova aba)"),
+    nome,
+    tags$span(class = "gp-lattes-externo", `aria-hidden` = "true",
+      tags$i(class = "bi bi-box-arrow-up-right"))
+  )
+}
+
 div(
   class = "pagina-institucional pagina-sobre",
   div(
@@ -184,23 +198,16 @@ div(
           div(
             class = "membro-identidade-texto",
             if (!is.null(papel)) div(class = "membro-cargo", papel),
-            div(class = "membro-nome", nome)
+            div(class = "membro-nome", nome_com_lattes(nome, lattes))
           )
         ),
         if (!is.null(formacao)) p(class = "membro-bio", formacao),
-        div(
+        if (!is.null(email) || !is.null(orcid_url)) div(
           class = "membro-links",
           if (!is.null(email)) tags$a(
             class = "membro-link",
             href = paste0("mailto:", email),
             "E-mail"
-          ),
-          if (!is.null(lattes)) tags$a(
-            class = "membro-link",
-            href = lattes,
-            target = "_blank",
-            rel = "noopener noreferrer",
-            "Currículo Lattes"
           ),
           if (!is.null(orcid_url)) tags$a(
             class = "membro-link membro-link-secundario",
@@ -216,6 +223,7 @@ div(
     tagList(
       div(
         class = "equipe-diretorio",
+        p(class = "gp-lattes-nota", "Clique no nome do integrante para acessar seu Currículo Lattes, quando disponível."),
         div(
           class = "equipe-filtros",
           div(
@@ -298,10 +306,7 @@ div(
           pessoa <- integrantes_egressos[i, , drop = FALSE]
           nome <- as.character(pessoa$nome[1])
           curriculo <- valor_publico(pessoa$lattes)
-          tags$li(if (!is.null(curriculo) && grepl("^https?://", curriculo)) {
-            tags$a(nome, href = curriculo, target = "_blank", rel = "noopener noreferrer",
-                   title = paste("Currículo Lattes de", nome))
-          } else nome)
+          tags$li(nome_com_lattes(nome, curriculo))
         })),
         div(class = "gp-equipe-progress", `aria-hidden` = "true", hidden = "hidden")
       )
@@ -312,7 +317,7 @@ div(
 
 
 ```{=html}
-<link rel="stylesheet" href="js/equipe-progressiva.css?v=20261127-compacto">
+<link rel="stylesheet" href="js/equipe-progressiva.css?v=20261127-lattes">
 <script defer src="js/galeria-sobre.js"></script>
 <script defer src="js/equipe-progressiva.js?v=20261127"></script>
 ```
