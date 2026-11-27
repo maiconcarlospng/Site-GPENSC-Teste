@@ -1,0 +1,194 @@
+/* Maintenance tools for the GPENSC editorial workspace. */
+(() => {
+'use strict';
+const clean=v=>String(v??'').trim();
+const norm=v=>clean(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const isBlank=v=>!clean(v);
+const isHttp=v=>/^https?:\/\/[^\s]+$/i.test(clean(v));
+const isAlumni=x=>[x.categoria,x.situacao_vinculo,x.papel].some(v=>/egresso|ex-integrante/.test(norm(v)));
+const isoDate=v=>{const d=new Date(v);return Number.isNaN(d.getTime())?'Data não informada':d.toLocaleString('pt-BR')};
+const clone=x=>JSON.parse(JSON.stringify(x));
+function quality(collections,contents,now=new Date()){
+  const out=[],threshold=new Date(now);threshold.setFullYear(now.getFullYear()-1);
+  const byName=name=>collections.find(c=>c.name===name);
+  const items=c=>Array.isArray(contents[c?.file]?.itens)?contents[c.file].itens:[];
+  const lineIds=new Set(items(byName('linhas')).map(x=>clean(x.id)).filter(Boolean));
+  const projectIds=new Set(items(byName('projetos')).map(x=>clean(x.id)).filter(Boolean));
+  const push=(c,index,type,label,level='revisar')=>out.push({collection:c.name,index,type,label,level});
+  for(const c of collections){
+    const schema=c.fields?.find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];
+    if(!schema.length)continue;
+    const rows=items(c);
+    rows.forEach((x,i)=>{
+      if(!x||typeof x!=='object')return;
+      const name=x.nome||x.titulo||x.autor||x.codigo||'Registro '+(i+1);
+      for(const f of schema){
+        const v=x[f.name];
+        if(f.required!==false&&(v==null||v===''||(Array.isArray(v)&&!v.length)))push(c,i,'Obrigatório',name+' · '+(f.label||f.name)+' ausente','erro');
+        if(typeof v==='string'&&v.trim()&&Array.isArray(f.pattern)&&f.pattern[0]){try{if(!new RegExp(f.pattern[0]).test(v))push(c,i,'Formato',name+' · '+(f.label||f.name)+' inválido','erro')}catch{}}
+      }
+      if(c.name==='equipe'){
+        if(!isAlumni(x)){
+          if(isBlank(x.email))push(c,i,'E-mail',name+' · sem e-mail');
+          if(isBlank(x.foto))push(c,i,'Foto',name+' · sem foto');
+          const d=new Date(clean(x.revisado_em)+'T12:00:00');
+          if(Number.isNaN(d.getTime())||d<threshold)push(c,i,'Revisão anual',name+' · revisão anual pendente');
+        }
+        if(isBlank(x.lattes))push(c,i,'Lattes',name+' · sem Lattes');
+        else if(!isHttp(x.lattes))push(c,i,'Lattes',name+' · endereço de Lattes inválido','erro');
+      }
+      for(const [field,set] of [['linhas_ids',lineIds],['projetos_ids',projectIds]]){
+        if(Array.isArray(x[field]))for(const id of x[field])if(clean(id)&&!set.has(clean(id)))push(c,i,'Vínculo',name+' · referência inexistente: '+id,'erro');
+      }
+      if(c.name==='eventos'&&/^\d{4}-\d{2}-\d{2}$/.test(clean(x.data))&&clean(x.data)<now.toLocaleDateString('sv-SE'))push(c,i,'Evento passado',name+' · evento encerrado','informativo');
+    });
+  }
+  return out;
+}
+function searchRecords(collections,contents,query){
+  const term=norm(query);if(!term)return [];
+  const out=[];
+  for(const c of collections){
+    const items=contents[c.file]?.itens;
+    if(!Array.isArray(items))continue;
+    items.forEach((x,index)=>{if(x&&norm(JSON.stringify(x)).includes(term))out.push({collection:c.name,index,title:x.nome||x.titulo||x.autor||x.episodio||'Registro '+(index+1),label:c.label})});
+  }
+  return out;
+}
+function open(ctx){
+  const {root,state,repo,branch,api,esc,toast,batch,openCollection,editItem,stage,review}=ctx;
+  const tabs={quality:'Pendências',search:'Busca global',deploy:'Publicações',history:'Histórico e versões',backup:'Backup',help:'Ajuda'};
+  const prefix='/repos/'+repo;
+  const gh='https://github.com/'+repo;
+  root.innerHTML='<div class="page-heading"><div><span class="eyebrow">GESTÃO EDITORIAL</span><h1>Central de manutenção</h1><p>Qualidade, acompanhamento e recuperação do conteúdo em um só lugar.</p></div></div><nav class="maintenance-tabs" aria-label="Ferramentas de manutenção">'+Object.entries(tabs).map(([k,v])=>'<button type="button" data-maint-tab="'+k+'" class="secondary-button">'+esc(v)+'</button>').join('')+'</nav><section class="maintenance-panel" id="maintenance-panel"></section>';
+  const panel=root.querySelector('#maintenance-panel');
+  let epoch=0;
+  const active=()=>panel.isConnected&&state.view==='maintenance';
+  const link=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
+  const error=(e,more='')=>'<div class="maintenance-message"><strong>Não foi possível carregar.</strong><p>'+esc(e.message||e)+'</p>'+more+'</div>';
+  const busy=()=>{panel.innerHTML='<p role="status">Consultando dados…</p>'};
+  const record=(name,index)=>{
+    const i=state.collections.findIndex(c=>c.name===name);if(i<0)return;
+    openCollection(i,'');if(state.active===i&&state.view==='collection'&&Number.isInteger(index))editItem(index);
+  };
+  const bindRecords=()=>panel.querySelectorAll('[data-maint-record]').forEach(b=>b.onclick=()=>record(b.dataset.maintRecord,Number(b.dataset.recordIndex)));
+  async function get(path){
+    if(state.authMode!=='access-code')return api(prefix+path);
+    // Repositório público: não transmitir o token do Worker a outro domínio.
+    const response=await fetch('https://api.github.com'+prefix+path,{headers:{Accept:'application/vnd.github+json'}});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw Error(data.message||'Consulta pública indisponível.');
+    return data;
+  }
+  function qualityPage(){
+    const issues=quality(state.collections,state.contents);
+    const collections=new Map(state.collections.map(c=>[c.name,c.label]));
+    panel.innerHTML='<h2>Qualidade do conteúdo</h2><p>Verificação local dos dados atuais, incluindo rascunhos. Pendências de foto, e-mail e Lattes não bloqueiam publicações. Eventos antigos são informativos. Não é uma verificação de disponibilidade de links externos.</p><div class="maintenance-stats">'+[['Erros de dados',issues.filter(x=>x.level==='erro').length],['Revisões sugeridas',issues.filter(x=>x.level==='revisar').length],['Informativos',issues.filter(x=>x.level==='informativo').length]].map(([a,b])=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>').join('')+'</div><div class="maintenance-controls"><label>Tipo <select id="maint-kind"><option value="">Todos</option>'+[...new Set(issues.map(x=>x.type))].sort().map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></label><label>Seção <select id="maint-col"><option value="">Todas</option>'+[...new Set(issues.map(x=>x.collection))].map(x=>'<option value="'+esc(x)+'">'+esc(collections.get(x)||x)+'</option>').join('')+'</select></label><label>Buscar <input type="search" id="maint-query" placeholder="Nome ou título"></label></div><div id="maint-results"></div>';
+    let limit=40;
+    const render=()=>{
+      const kind=panel.querySelector('#maint-kind').value,col=panel.querySelector('#maint-col').value,q=norm(panel.querySelector('#maint-query').value);
+      const matches=issues.filter(x=>(!kind||x.type===kind)&&(!col||x.collection===col)&&(!q||norm(x.label).includes(q)));
+      panel.querySelector('#maint-results').innerHTML='<p role="status">'+matches.length+' ocorrência(s)</p><div class="maintenance-list">'+matches.slice(0,limit).map(x=>'<article><div><small>'+esc(x.type)+' · '+esc(collections.get(x.collection)||x.collection)+'</small><strong>'+esc(x.label)+'</strong></div><button type="button" class="small-button" data-maint-record="'+esc(x.collection)+'" data-record-index="'+x.index+'">Abrir</button></article>').join('')+'</div>'+(matches.length>limit?'<button class="secondary-button" id="maint-more">Mostrar mais</button>':'');
+      bindRecords();panel.querySelector('#maint-more')?.addEventListener('click',()=>{limit+=40;render()});
+    };
+    panel.querySelectorAll('select,input').forEach(el=>el.addEventListener(el.tagName==='INPUT'?'input':'change',()=>{limit=40;render()}));render();
+  }
+  function searchPage(){
+    panel.innerHTML='<h2>Busca global</h2><p>Localize nomes, títulos, identificadores e textos em todas as coleções de registros.</p><label class="maintenance-search">Buscar conteúdo<input type="search" id="maint-global" placeholder="Digite pelo menos 2 caracteres"></label><div id="maint-results" aria-live="polite"></div>';
+    const input=panel.querySelector('#maint-global');input.oninput=()=>{
+      const matches=norm(input.value).length>=2?searchRecords(state.collections,state.contents,input.value):[];
+      panel.querySelector('#maint-results').innerHTML='<p>'+matches.length+' resultado(s)'+(matches.length>100?' · exibindo os primeiros 100':'')+'</p><div class="maintenance-list">'+matches.slice(0,100).map(x=>'<article><div><small>'+esc(x.label)+'</small><strong>'+esc(x.title)+'</strong></div><button type="button" class="small-button" data-maint-record="'+esc(x.collection)+'" data-record-index="'+x.index+'">Abrir</button></article>').join('')+'</div>';bindRecords();
+    };input.focus();
+  }
+  async function deployPage(id){
+    busy();
+    try{
+      const data=await get('/actions/workflows/publish.yml/runs?per_page=15&branch='+encodeURIComponent(branch));
+      if(!active()||id!==epoch)return;
+      const labels={success:'Publicado com sucesso',failure:'Falhou',cancelled:'Cancelado',in_progress:'Em andamento',queued:'Na fila',skipped:'Ignorado',timed_out:'Tempo excedido'};
+      const rows=data.workflow_runs||[];
+      panel.innerHTML='<h2>Publicações do site</h2><p>Status real das últimas execuções do fluxo de publicação. Um commit salvo não significa que o site já foi atualizado.</p><div class="maintenance-controls"><button class="secondary-button" id="maint-refresh">Atualizar status</button>'+link(gh+'/actions','Abrir GitHub Actions')+'</div><div class="maintenance-list">'+rows.map(x=>'<article><div><small>'+esc(isoDate(x.created_at))+' · '+esc(String(x.head_sha||'').slice(0,7))+'</small><strong>'+esc(x.display_title||x.name||'Publicação')+'</strong><span class="maintenance-status" data-status="'+esc(x.conclusion||x.status)+'">'+esc(labels[x.conclusion||x.status]||x.status)+'</span></div>'+link(x.html_url,'Ver detalhes')+'</article>').join('')+'</div>';
+      panel.querySelector('#maint-refresh').onclick=()=>deployPage(++epoch);
+    }catch(e){if(active()&&id===epoch)panel.innerHTML=error(e,link(gh+'/actions','Consultar publicação no GitHub'))}
+  }
+  async function historyPage(id){
+    busy();
+    try{
+      const commits=await get('/commits?path=data&per_page=15&sha='+encodeURIComponent(branch));
+      if(!active()||id!==epoch)return;
+      panel.innerHTML='<h2>Histórico de conteúdo</h2><p>Últimos 15 commits que alteraram os dados, incluindo edições e exclusões. O acesso compartilhado identifica a conta de serviço, não o colaborador individual.</p><div class="maintenance-controls">'+link(gh+'/commits/'+branch+'/data','Histórico completo no GitHub')+'<button class="secondary-button" id="maint-refresh">Atualizar</button></div><div class="maintenance-list">'+commits.map(x=>'<article><div><small>'+esc(isoDate(x.commit?.author?.date))+' · '+esc(x.author?.login||x.commit?.author?.name||'Autor não identificado')+'</small><strong>'+esc(String(x.commit?.message||'').split('\n')[0])+'</strong><small>'+esc(x.sha.slice(0,7))+'</small></div><button class="small-button" data-maint-commit="'+esc(x.sha)+'">Ver arquivos</button></article>').join('')+'</div><div id="maint-version"></div>';
+      panel.querySelector('#maint-refresh').onclick=()=>historyPage(++epoch);
+      panel.querySelectorAll('[data-maint-commit]').forEach(b=>b.onclick=()=>versionDetails(b.dataset.maintCommit,id));
+    }catch(e){if(active()&&id===epoch)panel.innerHTML=error(e,link(gh+'/commits/'+branch+'/data','Consultar histórico no GitHub'))}
+  }
+  let versionEpoch=0;
+  async function versionDetails(sha,id){
+    const slot=panel.querySelector('#maint-version'),request=++versionEpoch;if(!slot)return;
+    slot.innerHTML='<p>Carregando arquivos alterados…</p>';
+    try{
+      const commit=await get('/commits/'+sha);
+      if(!active()||id!==epoch||request!==versionEpoch)return;
+      const changed=(commit.files||[]).filter(f=>state.collections.some(c=>c.file===f.filename));
+      const parent=commit.parents?.[0]?.sha;
+      slot.innerHTML='<h3>Arquivos alterados · '+esc(sha.slice(0,7))+'</h3><p>'+link(commit.html_url,'Ver diferenças completas no GitHub')+'. Para desfazer uma alteração, escolha a versão anterior de um arquivo. Isso prepara um rascunho, não publica diretamente.</p><div class="maintenance-list">'+changed.map((f,i)=>'<article><div><strong>'+esc(state.collections.find(c=>c.file===f.filename)?.label||f.filename)+'</strong><small>'+esc(f.filename)+' · +'+f.additions+' / −'+f.deletions+'</small></div><div class="maintenance-actions">'+(f.status!=='removed'?'<button class="small-button" data-version-index="'+i+'" data-version-ref="'+sha+'">Usar esta versão</button>':'')+(parent&&f.status!=='added'&&f.status!=='renamed'?'<button class="small-button" data-version-index="'+i+'" data-version-ref="'+parent+'">Usar versão anterior</button>':'')+'</div></article>').join('')+'</div>';
+      slot.querySelectorAll('[data-version-ref]').forEach(b=>b.onclick=()=>restoreVersion(changed[Number(b.dataset.versionIndex)].filename,b.dataset.versionRef,b,id,request));
+      slot.scrollIntoView({block:'nearest'});
+    }catch(e){if(active()&&id===epoch&&request===versionEpoch)slot.innerHTML=error(e)}
+  }
+  async function restoreVersion(path,ref,button,id,request){
+    if(!/^[a-f0-9]{40}$/i.test(ref))return;
+    const c=state.collections.find(x=>x.file===path);
+    if(!c||!/^data\/[\w./-]+\.ya?ml$/i.test(path))return;
+    button.disabled=true;
+    try{
+      // Read the historical file at an immutable public commit, never sending credentials.
+      const response=await fetch('https://raw.githubusercontent.com/'+repo+'/'+ref+'/'+path.split('/').map(encodeURIComponent).join('/'));
+      if(!response.ok)throw Error('Versão não disponível.');
+      const old=jsyaml.load(await response.text());
+      if(!active()||id!==epoch||request!==versionEpoch)return;
+      if(!old||typeof old!=='object'||Array.isArray(old))throw Error('Formato de dados inválido.');
+      const schema=c.fields||[],allowed=new Set(schema.map(x=>x.name));
+      if(Object.keys(old).some(k=>!allowed.has(k)))throw Error('A versão contém campos incompatíveis com a configuração atual.');
+      const list=schema.find(x=>Array.isArray(x.fields)&&x.widget==='list');
+      if(list){const known=new Set(list.fields.map(x=>x.name));if(!Array.isArray(old[list.name])||old[list.name].some(x=>!x||typeof x!=='object'||Object.keys(x).some(k=>!known.has(k))))throw Error('A estrutura antiga é incompatível com o editor atual. Consulte o histórico no GitHub.')}
+      const current=state.contents[path];
+      if(JSON.stringify(current)===JSON.stringify(old)){toast('Esta versão é igual aos dados atuais.');return}
+      const oldCount=Array.isArray(old.itens)?old.itens.length:null,currentCount=Array.isArray(current?.itens)?current.itens.length:null;
+      const details=oldCount===null?'':(' Registros: '+currentCount+' atuais → '+oldCount+' na versão selecionada.');
+      if(!confirm('Restaurar o arquivo inteiro de '+c.label+' na versão '+ref.slice(0,7)+'?'+details+' Isso pode substituir edições locais e alterar vínculos. A alteração irá para a fila de revisão.'))return;
+      await stage(c,clone(old));toast('Versão preparada na fila de revisão.');review();
+    }catch(e){toast(e.message,true)}finally{button.disabled=false}
+  }
+  function backupPage(){
+    panel.innerHTML='<h2>Backup de conteúdo</h2><p>Baixe uma cópia dos arquivos de dados carregados no painel. A exportação JSON não inclui senhas, tokens, imagens nem o código do site. Para recuperar conteúdo publicado, use Histórico e versões. Para uma cópia completa dos arquivos versionados, baixe o repositório.</p><div class="maintenance-list"><article><div><strong>Dados publicados carregados</strong><small>Snapshot dos dados remotos, sem alterações locais.</small></div><button class="secondary-button" id="maint-backup-remote">Baixar JSON</button></article><article><div><strong>Dados com rascunhos</strong><small>Inclui alterações locais de conteúdo, mas não arquivos de mídia pendentes.</small></div><button class="secondary-button" id="maint-backup-local">Baixar JSON</button></article><article><div><strong>Repositório completo</strong><small>Código e arquivos versionados, sem histórico Git completo nem segredos externos.</small></div>'+link(gh+'/archive/refs/heads/'+encodeURIComponent(branch)+'.zip','Baixar ZIP')+'</article></div>';
+    function download(kind){
+      const source=kind==='remote'?state.remoteContents:state.contents;
+      if(!source||!Object.keys(source).length){toast('Nenhum conteúdo carregado para exportar.',true);return}
+      const files={};for(const c of state.collections)if(/^data\/[\w./-]+\.ya?ml$/i.test(c.file)&&Object.hasOwn(source,c.file))files[c.file]=source[c.file];
+      const date=new Date().toISOString();
+      const blob=new Blob([JSON.stringify({format:'gpensc-content-backup-v1',createdAt:date,repo,branch,kind,files},null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='GPENSC-backup-'+kind+'-'+date.slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+    panel.querySelector('#maint-backup-remote').onclick=()=>download('remote');panel.querySelector('#maint-backup-local').onclick=()=>download('local');
+  }
+  function helpPage(){
+    const entries=[
+      ['Como editar e publicar?','Abra Conteúdos, escolha a seção e edite um registro. Adicione à fila, revise as mudanças e publique. Confira o resultado em Publicações.'],
+      ['Como atualizar uma planilha?','Exporte o Excel, mantenha os identificadores originais e complete os campos. Importe em Atualizar e adicionar. Células vazias preservam dados existentes. Revise a prévia.'],
+      ['Como resolver conflitos?','Se outra pessoa alterou a mesma coleção, preserve as informações necessárias, revise a versão atual e reaplique a edição. Não force uma publicação.'],
+      ['Como restaurar uma versão?','Abra Histórico e versões, selecione o commit e o arquivo, escolha a versão e revise a fila. A restauração afeta o arquivo inteiro e deve ser conferida antes de publicar.'],
+      ['Como proteger os acessos?','Prefira contas individuais do GitHub. O código compartilhado não identifica cada colaborador. A coordenação deve controlar os acessos e revogar credenciais quando necessário.'],
+      ['O que contém o backup?','O JSON guarda dados de conteúdo carregados; o ZIP guarda os arquivos versionados do repositório. Mídia local pendente e segredos de serviços externos não são incluídos.'],
+      ['Como preparar uma revisão anual?','Em Pendências, filtre Revisão anual ou a seção Equipe. Confira a situação, foto, e-mail e Lattes e atualize a data de revisão.']
+    ];
+    panel.innerHTML='<h2>Manual rápido de manutenção</h2><p>Orientações para a equipe editorial do GPENSC.</p>'+entries.map(([q,a])=>'<details class="maintenance-help"><summary>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>').join('')+'<p>'+link(gh+'/issues','Registro de problemas técnicos no GitHub')+'</p>';
+  }
+  function select(tab){
+    const id=++epoch;
+    root.querySelectorAll('[data-maint-tab]').forEach(b=>{const on=b.dataset.maintTab===tab;b.setAttribute('aria-pressed',String(on));b.classList.toggle('primary-button',on);b.classList.toggle('secondary-button',!on)});
+    ({quality:qualityPage,search:searchPage,deploy:()=>deployPage(id),history:()=>historyPage(id),backup:backupPage,help:helpPage}[tab]||qualityPage)();
+  }
+  root.querySelectorAll('[data-maint-tab]').forEach(b=>b.onclick=()=>select(b.dataset.maintTab));select(ctx.tab||'quality');
+}
+window.GPENSCMaintenance={open,quality,searchRecords};
+})();
