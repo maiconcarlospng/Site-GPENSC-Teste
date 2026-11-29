@@ -56,20 +56,9 @@ const openedLines=new Set(),openedFruits=new Set();
 let trunkOpen=true;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const camera={x:0,y:0,w:W,h:H};
-// Tudo permanece desenhado e interativo em qualquer nível de zoom. O zoom altera apenas a câmera.
-function refreshLeafLabels(){
- // Folhas pequenas continuam visíveis e clicáveis; só o texto ilegível some.
- // A palavra completa fica disponível via aria-label, hover e cartão de detalhes.
- const px=Math.min(map.clientWidth/Math.max(1,camera.w),map.clientHeight/Math.max(1,camera.h));
- for(const leaf of leafLayout){
-   const width=leaf.r*2.16*px;
-   const font=leaf.font*leaf.r*px;
-   leaf.group.classList.toggle('gp49-leaf--compact',width<62||font<9);
- }
-}
+// O zoom altera apenas a câmera: nenhum nome é ocultado por escala.
 function paint(){
  svg.setAttribute('viewBox',[camera.x,camera.y,camera.w,camera.h].join(' '));
- refreshLeafLabels();
 }
 function animate(to){const animation=++zoomAnimation;const start={...camera},t0=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:420;function frame(now){if(animation!==zoomAnimation)return;const t=duration?clamp((now-t0)/duration,0,1):1,k=t*t*(3-2*t);for(const key of ['x','y','w','h'])camera[key]=start[key]+(to[key]-start[key])*k;paint();if(t<1)requestAnimationFrame(frame);}requestAnimationFrame(frame);}
 function focus(p,w=350){const h=w*map.clientHeight/Math.max(1,map.clientWidth);const panel=root.querySelector('#gp49-detail');const mobile=map.clientWidth<768;const obscured=panel&&!panel.hidden?Math.min(panel.offsetHeight/map.clientHeight,.65):0;const visibleCenterY=mobile?(1-obscured)*.5:.5;const visibleCenterX=mobile?.5:panel&&!panel.hidden?.37:.5;animate({x:p.x-w*visibleCenterX,y:p.y-h*visibleCenterY,w,h});}
@@ -141,12 +130,6 @@ function leaf(origin, angle, scale, index) {
     if(lines[last] && lines[last].length+1+word.length>maxChars)lines.push(word);
     else lines[last]+=(lines[last]?' ':'')+word;
   }
-  if(lines.length>4){
-    const remaining=lines.slice(3).join(' ');
-    lines.length=3;
-    lines.push(remaining.length>maxChars
-      ?remaining.slice(0,Math.max(3,maxChars-1)).trimEnd()+'…':remaining);
-  }
   const longest=Math.max(...lines.map(line=>line.length),1);
   const font=Math.min(.37,span/(longest*.54+1),.94/(lines.length*1.22));
   const title=el('text',{'text-anchor':'middle','font-size':font,
@@ -180,8 +163,8 @@ function fruits(index,origin,angle,scale){
  if(!Array.isArray(items)||!items.length)return;
  // Pequenos frutos clicáveis, distribuídos ao redor da extremidade do ramo.
  const unique=[...new Map(items.filter(x=>x&&x.nome).map(x=>[(x.tipo||'')+'|'+x.nome,x])).values()];
- const n=Math.min(unique.length,48),radius=Math.max(2.5,scale*.22);
- unique.slice(0,n).forEach((item,j)=>{
+ const n=unique.length,radius=Math.max(2.5,scale*.22);
+ unique.forEach((item,j)=>{
   const a=angle+(j-(n-1)/2)*Math.min(.48,2.7/Math.max(n,1));
   const d=scale*(1.8+.24*(j%3));
   const p=point(origin,a,d),tone=item.tipo==='pessoa'?'gp49-fruit-person':
@@ -193,7 +176,23 @@ function fruits(index,origin,angle,scale){
   g.style.cursor='pointer';
   el('circle',{cx:p.x,cy:p.y,r:radius,fill:'url(#'+tone+')',
     stroke:'#fffdf5','stroke-width':Math.max(1,radius*.16)},g);
-  // O degradê interno já fornece o volume; sem reflexo sobreposto.
+  // Rótulo completo e permanente, com contorno claro para contraste.
+  const font=Math.max(5,Math.min(13,scale*.28));
+  const side=Math.cos(a)>=0?1:-1;
+  const labelX=p.x+side*(radius+font*.45);
+  const label=el('text',{x:labelX,y:p.y,'text-anchor':side>0?'start':'end',
+    'dominant-baseline':'middle','font-size':font,'font-weight':'650',
+    'font-family':'system-ui,sans-serif',fill:'#214c31',stroke:'#fbfcf8',
+    'stroke-width':font*.23,'stroke-linejoin':'round','paint-order':'stroke',
+    'pointer-events':'none',class:'gp49-fruit-label'},g);
+  const labelLines=[''];
+  for(const word of item.nome.trim().split(/\s+/)){
+    const last=labelLines.length-1;
+    if(labelLines[last]&&labelLines[last].length+word.length+1>32)labelLines.push(word);
+    else labelLines[last]+=(labelLines[last]?' ':'')+word;
+  }
+  labelLines.forEach((line,i)=>el('tspan',{x:labelX,
+    y:p.y+(i-(labelLines.length-1)/2)*font*1.14},label).textContent=line);
   const select=()=>{setSelectedNode(g);show(index,{title:item.nome,kind:item.tipo==='pessoa'?'Integrante':item.tipo==='defesa'?'Tese, dissertação ou defesa':'Produção científica'});};
   g.addEventListener('click',select);
   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});
@@ -476,5 +475,5 @@ function sizeViewport(){const header=document.querySelector('#quarto-header,head
  paint();
 }
 // Inicialização integral num único quadro: os mesmos elementos já estão montados.
-focusTrunk();refreshVisibility();root.classList.add('gp49-ready');
+refreshVisibility();root.classList.add('gp49-ready');fit();
 })();
