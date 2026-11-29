@@ -263,10 +263,6 @@ La alimentación sostenible es un modelo de dieta que promueve la salud humana r
   function anunciarIdioma(message) {
     var status = document.getElementById('gp-language-status');
     if (status) status.textContent = message;
-    var accessibilityStatus = document.getElementById('gp-a11y-status');
-    if (accessibilityStatus && !document.getElementById('gp-access-panel')?.hidden) {
-      accessibilityStatus.textContent = message;
-    }
   }
 
   function servicoTraduzido() {
@@ -517,39 +513,6 @@ La alimentación sostenible es un modelo de dieta que promueve la salud humana r
 
 <!-- Carrosséis originais de fotos do Instagram; somente URLs de imagens externas. -->
 <script defer src="js/carrosseis-instagram.js?v=20261129-capas"></script>
-
-<!-- Preferências de leitura do site. -->
-<link rel="stylesheet" href="js/acessibilidade-gpensc.css">
-<div id="gp-access" class="notranslate" translate="no" hidden="">
-  <button id="gp-access-trigger" type="button" aria-label="Acessibilidade" aria-controls="gp-access-panel" aria-expanded="false">
-    <svg width="26" height="26" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="12" cy="4.5" r="2"></circle><path d="M4 8l8 2 8-2M12 10v4m0 0-4 7m4-7 4 7"></path>
-    </svg>
-  </button>
-  <section id="gp-access-panel" aria-labelledby="gp-access-title" hidden="">
-    <header class="gp-a11y-header">
-      <h2 id="gp-access-title">Acessibilidade</h2>
-      <button id="gp-access-close" type="button" aria-label="Fechar acessibilidade">×</button>
-    </header>
-    <div class="gp-a11y-body">
-      <div class="gp-a11y-row">
-        <label for="gp-a11y-profile">Perfil de leitura</label>
-        <select id="gp-a11y-profile">
-          <option value="">Personalizado</option>
-          <option value="vision">Baixa visão</option>
-          <option value="reading">Leitura</option>
-          <option value="motion">Movimento reduzido</option>
-          <option value="focus">Foco no texto</option>
-        </select>
-      </div>
-      <div id="gp-a11y-grid" class="gp-a11y-grid"></div>
-      <nav id="gp-a11y-outline" aria-label="Estrutura da página" hidden=""></nav>
-      <button id="gp-a11y-reset" class="gp-a11y-reset" type="button">Restaurar padrão</button>
-      <p id="gp-a11y-status" class="gp-a11y-status" role="status"></p>
-    </div>
-  </section>
-</div>
-<script defer src="js/acessibilidade-gpensc.js?v=20261129-auditoria"></script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -1045,11 +1008,11 @@ Escola de Nutrição · Universidade Federal de Ouro Preto
 </p>
 </div>
 <nav class="gp-footer-links" aria-label="Links do rodapé">
-<a href="grupo.html#sobre">O grupo</a><a href="pesquisa.html">Pesquisa</a><a href="agenda.html">Agenda</a><a href="contato.html">Contato</a>
+<a href="grupo.html#sobre"><i class="bi bi-house-door" aria-hidden="true"></i><span>O grupo</span></a><a href="pesquisa.html"><i class="bi bi-search" aria-hidden="true"></i><span>Pesquisa</span></a><a href="agenda.html"><i class="bi bi-calendar3" aria-hidden="true"></i><span>Agenda</span></a><a href="contato.html"><i class="bi bi-envelope" aria-hidden="true"></i><span>Contato</span></a>
 </nav>
 </div>
 <div class="gp-footer-base">
-<span>© GPENSC · UFOP</span><a class="gp-footer-admin" href="admin/" aria-label="Acessar o painel administrativo">Admin</a>
+<span>© GPENSC · UFOP. Todos os direitos reservados.</span><a class="gp-footer-admin" href="admin/" aria-label="Acessar o painel administrativo">Admin</a>
 </div>
 </div>
 </div>   
