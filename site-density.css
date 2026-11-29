@@ -130,3 +130,105 @@ html body:has(.hero) #quarto-content > .cell:has(> .cell-output-display > .hero)
     padding-inline:clamp(16px,4.5vw,22px)!important;
   }
 }
+
+/* Auditoria mobile 29/11/2026 — proteção de largura e legibilidade.
+   Escopo público; desktop, cores, ordem de menus e conteúdo preservados. */
+@media (max-width:767.98px){
+  /* Cabeçalhos novos: títulos longos devem quebrar sem empurrar a ilustração. */
+  html body #quarto-content main#quarto-document-content:is(
+    :has(> .gp-illustrated-lead), :has(> .gp-sobre-anchor)
+  ) > #title-block-header.quarto-title-block {
+    box-sizing:border-box!important;max-width:100%!important;
+    padding:14px 14px!important;margin:0 0 10px!important;
+  }
+  html body #quarto-content main#quarto-document-content:is(
+    :has(> .gp-illustrated-lead), :has(> .gp-sobre-anchor)
+  ) > #title-block-header h1.title {
+    min-width:0!important;max-width:100%!important;
+    font-size:clamp(1.45rem,5.7vw,1.95rem)!important;
+    line-height:1.18!important;overflow-wrap:anywhere!important;
+  }
+  html body #quarto-content main#quarto-document-content:is(
+    :has(> .gp-illustrated-lead), :has(> .gp-sobre-anchor)
+  ) > #title-block-header .quarto-title {
+    min-height:66px!important;gap:10px!important;
+  }
+  html body #quarto-content main#quarto-document-content > .gp-illustrated-lead > p {
+    overflow-wrap:anywhere!important;line-height:1.5!important;
+  }
+  /* Conteúdo de tabelas rola dentro da própria região, nunca na página. */
+  html body #quarto-content main.content :is(.gp-listagem-tabela,.pagina-defesas,.pagina-projetos,.dataTables_wrapper,.dataTables_scroll,.dataTables_scrollBody,.gp-tabela-rolagem) {
+    box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
+  }
+  html body #quarto-content main.content :is(.gp-tabela-rolagem,.dataTables_scrollBody) {
+    overflow-x:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+  }
+  html body #quarto-content main.content .pagina-defesas .dataTables_wrapper {
+    padding:12px!important;width:100%!important;min-width:0!important;
+  }
+  html body #quarto-content .pagina-defesas :is(.gp-thesis-toolbar,.gp-thesis-bottom,.gp-thesis-filters) {
+    box-sizing:border-box;min-width:0;max-width:100%;
+  }
+  html body #quarto-content .pagina-defesas .gp-thesis-filters > label {
+    min-width:0;max-width:100%;overflow-wrap:anywhere;
+  }
+  html body #quarto-content .pagina-defesas .dataTables_wrapper :is(input,select) {
+    font-size:16px!important;min-height:44px!important;box-sizing:border-box;
+  }
+  html body #quarto-content .pagina-defesas .dataTables_paginate {
+    display:flex!important;flex-wrap:wrap!important;align-items:center;justify-content:flex-start;gap:4px;
+  }
+  html body #quarto-content .pagina-defesas .dataTables_paginate > span {
+    display:inline-flex;flex-wrap:wrap;gap:2px;
+  }
+  html body #quarto-content .pagina-defesas .dataTables_wrapper .dataTables_paginate .paginate_button {
+    min-height:40px;display:inline-flex;align-items:center;justify-content:center;
+  }
+  html body #quarto-content main#quarto-document-content > .gp-thesis-hero {
+    box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
+    gap:10px!important;padding:18px 14px!important;
+  }
+  html body #quarto-content main.content .gp-thesis-heading {min-width:0;overflow-wrap:anywhere}
+  html body #quarto-content main.content .gp-thesis-heading h1 {font-size:clamp(1.4rem,5.7vw,1.95rem)!important}
+  /* Mapas, mídias e cartões: contenção sem cortar o conteúdo interno. */
+  html body #quarto-content main.content :is(.gpensc-mapa-parcerias,.parcerias-catalogo,.historia-linha-tempo,.pagina-agenda,.gp-ensino-conteudo,.gp-extensao-lista,.gp-research-index) {
+    box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
+  }
+  html body #quarto-content main.content .gpensc-mapa-parcerias {
+    width:100%!important;height:clamp(260px,53vh,350px)!important;min-height:260px!important;
+  }
+  html body #quarto-content main.content .gpensc-mapa-parcerias .leaflet-popup-content {
+    max-width:min(205px,calc(100vw - 110px));overflow-wrap:anywhere;
+  }
+  html body #quarto-content main.content:not(:has(#gp49)) :is(iframe,video) {max-width:100%!important}
+  html body #quarto-content main.content:not(:has(#gp49)) :is(.membro-nome,.gp-tabela-links a,.contato-card a,.nt-titulo,.agenda-defesa-conteudo) {
+    min-width:0;max-width:100%;overflow-wrap:anywhere;
+  }
+  html body #quarto-content main.content:not(:has(#gp49)) :is(input[type="search"],input[type="email"],input[type="text"],select,textarea) {
+    max-width:100%!important;box-sizing:border-box;font-size:16px!important;
+  }
+  /* Rodapé: mantém o visual verde e evita sobreposição entre copyright/Admin. */
+  html body footer.footer #gp-institutional-footer .gp-footer-base {
+    flex-wrap:wrap!important;gap:5px 14px!important;
+  }
+  html body footer.footer #gp-institutional-footer .gp-footer-base > span {
+    flex:1 1 160px;min-width:0;overflow-wrap:anywhere;
+  }
+  html body footer.footer #gp-institutional-footer .gp-footer-admin {
+    flex:0 0 auto;min-height:44px!important;
+  }
+  html body footer.footer #gp-institutional-footer .gp-footer-links a {
+    min-width:0!important;white-space:normal!important;
+  }
+}
+@media (max-width:375px){
+  html body #quarto-content main#quarto-document-content:is(
+    :has(> .gp-illustrated-lead), :has(> .gp-sobre-anchor)
+  ) > #title-block-header .quarto-title::after {
+    flex-basis:48px!important;width:48px!important;height:48px!important;
+  }
+  html body #quarto-content main.content .gp-thesis-art {width:48px!important}
+  html body #quarto-content .pagina-defesas .gp-thesis-filters {padding:8px;gap:8px}
+  html body footer.footer #gp-institutional-footer .gp-footer-main {padding-inline:18px!important}
+  html body footer.footer #gp-institutional-footer .gp-footer-base {padding-inline:18px!important}
+}
