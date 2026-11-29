@@ -1016,11 +1016,21 @@ html body:has(#gp49) #gp49 .gp49-step-hint{
 }
 
 
-/* Rótulos permanentes: o zoom nunca controla a visibilidade dos nomes. */
+/* Visão geral: nomes apenas nas linhas de pesquisa. */
 #gp49 #gp49-map svg .gp49-leaf-text,
 #gp49 #gp49-map svg .gp49-fruit-label {
-  display:inline!important;
   text-rendering:optimizeLegibility;
+}
+#gp49 #gp49-map svg .gp49-line-label {
+  display:inline!important;
+}
+#gp49 #gp49-map svg .gp49-project-label,
+#gp49 #gp49-map svg .gp49-fruit-label {
+  display:none!important;
+}
+#gp49.gp49-zoom-details #gp49-map svg .gp49-project-label,
+#gp49.gp49-zoom-details #gp49-map svg .gp49-fruit-label {
+  display:inline!important;
 }
 
 
@@ -1085,7 +1095,7 @@ g.gp49-selected[data-gp-fruit-owner] > circle {
 }
 
 </style>
-<script src="js/arvore.js?v=20261129-nomes-visiveis" defer></script>
+<script src="js/arvore.js?v=20261129-rotulos-linhas" defer></script>
 
 
 

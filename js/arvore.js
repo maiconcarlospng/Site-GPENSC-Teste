@@ -56,9 +56,14 @@ const openedLines=new Set(),openedFruits=new Set();
 let trunkOpen=true;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const camera={x:0,y:0,w:W,h:H};
-// O zoom altera apenas a câmera: nenhum nome é ocultado por escala.
+// Na visão geral, somente as linhas de pesquisa têm nomes visíveis.
+let overviewWidth=0;
+function refreshLabelVisibility(){
+ root.classList.toggle('gp49-zoom-details',overviewWidth>0&&camera.w<overviewWidth*.82);
+}
 function paint(){
  svg.setAttribute('viewBox',[camera.x,camera.y,camera.w,camera.h].join(' '));
+ refreshLabelVisibility();
 }
 function animate(to){const animation=++zoomAnimation;const start={...camera},t0=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:420;function frame(now){if(animation!==zoomAnimation)return;const t=duration?clamp((now-t0)/duration,0,1):1,k=t*t*(3-2*t);for(const key of ['x','y','w','h'])camera[key]=start[key]+(to[key]-start[key])*k;paint();if(t<1)requestAnimationFrame(frame);}requestAnimationFrame(frame);}
 function focus(p,w=350){const h=w*map.clientHeight/Math.max(1,map.clientWidth);const panel=root.querySelector('#gp49-detail');const mobile=map.clientWidth<768;const obscured=panel&&!panel.hidden?Math.min(panel.offsetHeight/map.clientHeight,.65):0;const visibleCenterY=mobile?(1-obscured)*.5:.5;const visibleCenterX=mobile?.5:panel&&!panel.hidden?.37:.5;animate({x:p.x-w*visibleCenterX,y:p.y-h*visibleCenterY,w,h});}
@@ -136,7 +141,7 @@ function leaf(origin, angle, scale, index) {
     'font-weight':'720','font-family':'system-ui,sans-serif',
     fill:'#fffef7','pointer-events':'none','dominant-baseline':'middle',
     'paint-order':'stroke',stroke:'#244b31','stroke-opacity':'.28',
-    'stroke-width':'.013',class:'gp49-leaf-text'},g);
+    'stroke-width':'.013',class:'gp49-leaf-text '+(rows[index].dataset.branchType==='linha'?'gp49-line-label':'gp49-project-label')},g);
   lines.forEach((line,i)=>el('tspan',{x:0,
     y:(i-(lines.length-1)/2)*font*1.18,'dominant-baseline':'middle'},title).textContent=line);
   leafLayout.push({index,anchor:p,center:{...p},angle,r,group:g,font});
@@ -176,7 +181,7 @@ function fruits(index,origin,angle,scale){
   g.style.cursor='pointer';
   el('circle',{cx:p.x,cy:p.y,r:radius,fill:'url(#'+tone+')',
     stroke:'#fffdf5','stroke-width':Math.max(1,radius*.16)},g);
-  // Rótulo completo e permanente, com contorno claro para contraste.
+  // Rótulo completo revelado ao aproximar a árvore.
   const font=Math.max(5,Math.min(13,scale*.28));
   const side=Math.cos(a)>=0?1:-1;
   const labelX=p.x+side*(radius+font*.45);
@@ -397,6 +402,7 @@ for(const target of [trunkPath,trunkLabel]){
 }
 function fit(){
  clearSelectedNode();
+ root.classList.remove('gp49-zoom-details');
  const boxes=[limbs,nodes].map(layer=>layer.getBBox());
  const minX=Math.min(...boxes.map(b=>b.x)),minY=Math.min(...boxes.map(b=>b.y));
  const maxX=Math.max(...boxes.map(b=>b.x+b.width)),maxY=Math.max(...boxes.map(b=>b.y+b.height));
@@ -406,6 +412,7 @@ function fit(){
  camera.h=camera.w/aspect;
  camera.x=(minX+maxX-camera.w)/2;
  camera.y=(minY+maxY-camera.h)/2;
+ overviewWidth=camera.w;
  paint();
 }
 function zoom(f,pt){const w=clamp(camera.w*f,90,3500),scale=w/camera.w,h=camera.h*scale;const a=pt||{x:camera.x+camera.w/2,y:camera.y+camera.h/2};animate({x:a.x-(a.x-camera.x)*scale,y:a.y-(a.y-camera.y)*scale,w,h});}
