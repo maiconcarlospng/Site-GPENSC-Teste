@@ -60,7 +60,7 @@ div(
             infoFiltered = "(filtrados de _MAX_ registros)",
             zeroRecords = "Nenhum registro encontrado",
             emptyTable = "Nenhum registro cadastrado",
-            paginate = list(previous = "Anterior", next = "Próximo"),
+            paginate = list(previous = "Anterior", "next" = "Próximo"),
             aria = list(sortAscending = ": ordenar de forma crescente",
                         sortDescending = ": ordenar de forma decrescente")
           ),
