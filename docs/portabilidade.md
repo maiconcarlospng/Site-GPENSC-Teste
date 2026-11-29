@@ -1,0 +1,185 @@
+# Portabilidade institucional do GPENSC
+
+[Voltar ao índice da documentação](README.md)
+
+## Portabilidade futura para a conta do GPENSC
+
+> **Plano para executar depois — não iniciado.** Nenhum repositório, domínio, token ou serviço foi transferido por esta documentação. Até a migração ser aprovada e testada, os links e a configuração de produção continuam apontando para a infraestrutura de desenvolvimento.
+
+**Objetivo:** que o próprio GPENSC seja capaz de administrar o código, editar conteúdo, publicar o site, acessar o Instagram e as métricas, renovar serviços e recuperar contas **sem depender das credenciais pessoais utilizadas na criação do protótipo**.
+
+### Cenários de renomeação e troca de domínio (sem migração imediata)
+
+O endereço atual é provisório. A coordenação poderá escolher **uma ou mais** das opções abaixo, em momentos diferentes:
+
+| Cenário | O que muda | O que deve ser conferido |
+| --- | --- | --- |
+| **Renomear somente o repositório** | `maiconcarlospng/Site-GPENSC-Teste` passa a ter outro nome, mas continua na mesma conta | URL do Pages, caminhos com o nome antigo, `REPO` no painel e no Worker, `backend.repo` no Sveltia, links externos e Actions |
+| **Transferir para a conta/organização GPENSC** | Muda o proprietário GitHub; o repositório pode manter o nome ou ser renomeado depois | Permissões de colaboradores, Pages, Actions, tokens, OAuth, Workers, links, URLs e controle institucional dos serviços |
+| **Usar domínio próprio** | O público acessa um endereço institucional escolhido posteriormente | DNS, domínio personalizado no Pages, HTTPS, `CNAME` quando aplicável, URLs públicas, origens autorizadas, links absolutos, Umami e OAuth |
+| **Usar Pages da conta GPENSC** | O site pode usar `CONTA.github.io/REPOSITORIO/` ou `CONTA.github.io`, conforme o tipo de repositório | Caminho-base, URLs internas, links da galeria, imagens, scripts, páginas de idiomas e painel |
+
+**Não confundir nome do repositório com domínio:** renomear o repositório não cria um domínio próprio. Um repositório comum no GitHub Pages normalmente usa `USUARIO.github.io/REPOSITORIO/`; o formato `USUARIO.github.io` é reservado ao repositório de site do usuário/organização com esse nome. Um domínio personalizado pode ser configurado separadamente.
+
+O GitHub pode redirecionar URLs antigas de repositórios após renomeação ou transferência, mas **não se deve depender desses redirecionamentos para o site, o GitHub Pages, a API, o OAuth ou o painel**. Os endereços definitivos devem ser configurados e testados explicitamente. Se a mudança envolver a conta pessoal, também deve ser decidido quem será o proprietário institucional de cada serviço.
+
+#### Checklist de referências antes de trocar o nome ou endereço
+
+1. Pesquisar no repositório por `maiconcarlospng`, `Site-GPENSC-Teste`, `github.io`, `workers.dev`, `site_url`, `display_url`, `base_url`, `ALLOWED_ORIGIN`, `REPO` e URLs absolutas. **Não substituir cegamente**: distinguir endereço público, identificador GitHub, nome de Worker, identificador de analytics e exemplo histórico.
+2. Revisar `_quarto.yml`, `_variables.yml`, páginas `.qmd`, scripts em `js/`, `admin/app.js`, `admin/config.yml`, `admin/cms.html`, os arquivos `wrangler.toml` e os Workers de autenticação, acesso e analytics.
+3. Revisar `.github/workflows/`, Secrets e permissões do repositório; conferir também os endereços em `README.md` e `COMO-EDITAR.md`.
+4. Configurar primeiro o novo endereço, autenticação e permissões; depois validar login GitHub, acesso por código, edição e publicação, galeria, árvore, navegação, imagens, idiomas, Instagram e métricas.
+5. Atualizar links públicos e comunicar a mudança **somente depois dos testes**. Manter cópia de segurança e plano de retorno durante a transição.
+
+**Importante:** o nome definitivo da conta, o nome do repositório e o domínio **ainda não foram definidos**. Não substituir as configurações atuais por nomes hipotéticos, nem desativar os serviços existentes antes de confirmar a alternativa escolhida.
+
+### 1. Definir o destino e os responsáveis
+
+Antes de mudar qualquer configuração:
+
+1. A coordenação aprova a institucionalização do site e define quem responde pela administração técnica e editorial.
+2. Definir um **e-mail de referência institucional**, acessível à coordenação, para convites, notificações, recuperação de conta e cobrança. Evitar depender de uma caixa pessoal.
+3. Criar ou identificar a **organização GitHub** do grupo; confirmar o nome disponível. Usar contas individuais para os responsáveis, com **pelo menos dois administradores** e autenticação em dois fatores.
+4. Definir se o endereço será um **GitHub Pages de projeto** (por exemplo, `ORGANIZACAO.github.io/NOME-DO-REPOSITORIO/`), um **site de organização** (que exige repositório específico para esse formato) ou um **domínio próprio**. Nenhum desses nomes de exemplo é um endereço já reservado.
+5. Registrar proprietários e responsáveis por GitHub, Cloudflare, OAuth, Apify, Umami, domínio e acervos de mídia. Documentar também onde ficam as credenciais, os meios de recuperação e os custos recorrentes, **fora do repositório público**.
+
+**Critério de conclusão:** pelo menos duas pessoas designadas conseguem administrar o conjunto essencial de serviços e recuperar os acessos sem o desenvolvedor original.
+
+### 2. Fazer inventário e cópias de segurança
+
+- Guardar um backup Git com todas as branches e tags relevantes, especialmente `main` (fontes, YAML e painel) e `render-published` (saída publicada e capas de publicações históricas). Conferir também as branches experimentais que a equipe deseja preservar.
+- Conferir `data/`, `img/`, `admin/`, `.github/workflows/`, `R/`, `js/`, os arquivos `.qmd` e os guias antes de migrar. Imagens externas vinculadas ao Instagram podem expirar; revisar o acervo publicado e as capas arquivadas.
+- Inventariar variáveis, segredos, URLs dos Workers, aplicativo OAuth, propriedade Umami e conta Apify **sem copiar valores de segredos para o Git**.
+- Anotar o estado inicial: último commit da `main`, última publicação bem-sucedida, URL pública, acesso ao painel, coleta do Instagram e disponibilidade das métricas.
+- Combinar um período de transição para evitar edições simultâneas no protótipo e no destino. Não excluir ou arquivar a origem antes dos testes.
+
+### 3. Transferir o repositório (caminho preferencial)
+
+Para manter o histórico e a identidade do projeto:
+
+1. Na origem, abrir **Settings → General → Danger Zone → Transfer ownership**.
+2. Escolher a **organização institucional confirmada** e seguir as validações exigidas pelo GitHub; o destino deve aceitar a transferência quando solicitado.
+3. Conferir no destino a `main`, `render-published`, branches adicionais, tags, histórico, imagens e permissões dos colaboradores.
+4. Revisar **Settings → Actions** e **Settings → Pages**, porque as permissões e a publicação podem exigir nova autorização após a transferência.
+
+**Alternativa quando não for possível transferir:** criar um repositório vazio no destino e copiar o histórico. O exemplo abaixo deve ser adaptado aos nomes reais e executado por alguém com autorização de escrita:
+
+```bash
+git clone --bare https://github.com/maiconcarlospng/Site-GPENSC-Teste.git
+cd Site-GPENSC-Teste.git
+git remote add institucional https://github.com/ORGANIZACAO/REPOSITORIO.git
+git push institucional --all
+git push institucional --tags
+```
+
+O comando `--all` inclui as branches locais existentes nesse clone, inclusive `render-published` quando disponível. Validar as branches e os tags recebidos antes de prosseguir. Esse procedimento **não transfere** automaticamente segredos, administradores, GitHub Pages, Workers, domínio, configurações organizacionais ou outros serviços externos.
+
+### 4. Preparar GitHub Actions, Pages e endereço definitivo
+
+O repositório usa `.github/workflows/publish.yml` para validar, compilar Quarto/R, atualizar a branch `render-published` e publicar o artefato no GitHub Pages.
+
+1. Em **Settings → Actions**, habilitar os workflows autorizados e garantir a permissão de gravação necessária para o workflow que atualiza `render-published`.
+2. Em **Settings → Pages**, selecionar **GitHub Actions** como origem de publicação e verificar o ambiente `github-pages` e suas regras.
+3. Executar manualmente **Actions → Publicar site Quarto → Run workflow** na `main`. Conferir os jobs de validação, compilação e implantação.
+4. Abrir no endereço novo: home, páginas internas, agenda, Árvore do Conhecimento, galeria, arquivos de mídia, notícias, navegação de idiomas e `/admin/`. Verificar também no celular.
+5. Se houver domínio próprio, registrar a titularidade institucional e configurar DNS, domínio personalizado em Pages, certificado HTTPS e, quando aplicável, o arquivo `CNAME` na saída publicada. Não pressupor que a URL antiga continuará válida sem redirecionamentos.
+6. Atualizar a comunicação externa e links internos **apenas depois** de o endereço definitivo estar funcionando.
+
+**Atenção ao caminho:** mudar de `USUARIO.github.io/REPOSITORIO/` para um domínio raiz ou outro nome de repositório pode alterar caminhos absolutos de imagens, scripts e links. Testar essas referências na instalação final.
+
+### 5. Reconfigurar o painel e os dois modos de login
+
+O painel próprio está em `admin/app.html` e `admin/app.js`; o editor Sveltia alternativo está em `admin/cms.html`. Na configuração atual o painel grava na branch `main`. **A transferência GitHub não migra automaticamente os serviços de autenticação da Cloudflare.**
+
+**Login individual com GitHub (OAuth):**
+
+1. Colocar o aplicativo GitHub OAuth e o **Worker de autenticação** sob responsabilidade institucional (criar novos, se necessário, ou transferir formalmente a gestão quando possível).
+2. Configurar na Cloudflare os segredos exigidos pelo Worker, como `GITHUB_CLIENT_ID` e `GITHUB_CLIENT_SECRET`, e as origens/domínios permitidos. O callback deve corresponder **exatamente** à URL do Worker efetivamente publicado.
+3. Atualizar `WORKER` em `admin/app.js`, `backend.base_url` em `admin/config.yml` e a referência ao serviço em `admin/cms.html`. Atualizar também as URLs permitidas no OAuth App.
+4. Conceder permissões de escrita no repositório de destino apenas às contas editoras autorizadas. Validar login, logout, conta sem acesso, leitura, edição e upload.
+
+**Entrada por código compartilhado:**
+
+1. Publicar `admin-access-worker/worker.js` na conta Cloudflare do grupo (consulte [o guia desse Worker](../admin-access-worker/README.md)).
+2. Atualizar o `REPO` em `admin-access-worker/worker.js` e o `ALLOWED_ORIGIN` em `admin-access-worker/wrangler.toml` para a **origem exata** do novo site, sem caminho.
+3. Configurar na Cloudflare, como **Secrets**, `GITHUB_TOKEN` (token restrito ao repositório institucional, com permissão de conteúdo necessária), `ACCESS_CODE` e `SESSION_SECRET`. Gerar valores novos e limitar as permissões; não copiar segredos pessoais de desenvolvimento.
+4. Atualizar `ACCESS_WORKER` em `admin/app.js`. Testar o código em janela privada, a criação de sessão, a gravação de dados e a revogação do código antigo.
+5. Aplicar controle de tentativas no endpoint de login. O código é compartilhado: ele **não identifica individualmente** quem editou um registro; para rastreabilidade, preferir acessos GitHub individuais.
+
+**Em ambos os modos:** atualizar `REPO` em `admin/app.js`, `backend.repo`, `site_url` e `display_url` em `admin/config.yml`. Preservar a estrutura das coleções YAML. Não liberar edição geral antes de testar permissões, erros de concorrência, importação de planilhas e publicação.
+
+### 6. Migrar coleta do Instagram e Apify
+
+O workflow `.github/workflows/instagram.yml` executa **Sincronizar Instagram**, atualmente agendado para `10:23 UTC` (07h23 em Brasília), além da execução manual. O importador `scripts/instagram/importar-instagram.py` consulta o perfil `@gpenscufop` pelo Apify, registra notícias e links de mídia; a rotina de publicação pode arquivar capas históricas na saída publicada.
+
+1. Criar um workspace/conta Apify controlado pelo GPENSC e definir o responsável por créditos, custos e recuperação.
+2. Cadastrar o token do Apify institucional como Secret **`APIFY_TOKEN`** em **Settings → Secrets and variables → Actions** do repositório definitivo.
+3. Executar manualmente **Sincronizar Instagram → Run workflow** na `main`. Conferir logs, alterações em `data/noticias.yml` e `data/instagram/carrosseis-recentes.json`, links originais, capas e publicação.
+4. Conferir o acervo anterior, inclusive o que depende de mídias externas; se necessário, salvar uma cópia dos datasets relevantes mantidos na antiga conta Apify.
+5. Evitar **dois agendamentos em paralelo**: após validar o workflow institucional, desativar o agendamento do protótipo antigo. Rever o consumo de créditos e a janela de coleta (`POST_LIMIT`, normalmente 50).
+6. No primeiro ciclo automático seguinte, confirmar que a rotina continua funcionando sem a conta de desenvolvimento.
+
+A conexão Apify usada no ChatGPT não substitui o Secret do GitHub Actions; as duas integrações são independentes.
+
+### 7. Migrar Umami, Workers de métricas e mídias externas
+
+**Umami e estatísticas:**
+
+1. Definir com a coordenação se a propriedade Umami atual será administrada pelo grupo ou se será criada outra. **O histórico não é transferido automaticamente entre propriedades diferentes.**
+2. Conferir o domínio no Umami e atualizar o Website ID em `analytics.html` e `data/analytics.json` **somente se houver mudança de propriedade**.
+3. Publicar `analytics-worker/worker.js` na Cloudflare institucional, com `ALLOWED_ORIGIN` atualizado no `analytics-worker/wrangler.toml`.
+4. Cadastrar `UMAMI_API_KEY` e `UMAMI_WEBSITE_ID` como Secrets do Worker, ajustar a URL em `apiUrl` de `data/analytics.json` e testar as estatísticas públicas e os períodos de 7, 30 e 90 dias no painel. Ver [guia de analytics](../analytics-worker/README.md).
+
+**Outras integrações e conteúdos:**
+
+- Conferir logotipos, imagens e direitos de uso, links Lattes, redes sociais, vídeos e mídias externas; arquivos no Git não concedem direitos sobre conteúdos de terceiros.
+- Se o grupo assumir a administração de canais como **GPENSC no Ar**, Spotify e serviços de podcasts, a equipe precisa receber acesso editorial **nessas plataformas**. O repositório guarda apenas a integração pública.
+- Se adotar domínio próprio, confirmar o titular, a renovação, os registros DNS e o acesso ao registrador em nome da equipe institucional.
+
+### 8. Arquivos e configurações que exigem revisão
+
+Após conhecer o destino definitivo, buscar no código por `maiconcarlospng`, `Site-GPENSC-Teste`, `maicon-carlos.workers.dev`, pela URL antiga do Pages e por caminhos absolutos. Conferir pelo menos:
+
+| Local | Revisar na migração |
+| --- | --- |
+| `admin/app.js` | `REPO`, `WORKER` e `ACCESS_WORKER` |
+| `admin/config.yml` | `backend.repo`, `backend.base_url`, `site_url`, `display_url` |
+| `admin/cms.html` | Preconnect e referência do editor ao Worker OAuth |
+| `admin-access-worker/worker.js` e `wrangler.toml` | `REPO`, `ALLOWED_ORIGIN` e Secrets na Cloudflare |
+| `analytics-worker/wrangler.toml` e configuração do Worker | Origem, API Umami e Secrets |
+| `analytics.html` e `data/analytics.json` | Website ID, domínio e URL da API quando necessário |
+| `_quarto.yml`, arquivos `.qmd`, `js/` e estilos | Links absolutos e caminhos afetados pelo novo endereço |
+| `.github/workflows/publish.yml` | Permissões, publicação, `render-published` e GitHub Pages |
+| `.github/workflows/instagram.yml` e `scripts/instagram/importar-instagram.py` | Secret do Apify, rotina e destino de commits |
+| `README.md`, `COMO-EDITAR.md` e demais guias | URLs, nomes, responsáveis e instruções definitivas |
+
+### 9. Testes de aceite e desativação da infraestrutura pessoal
+
+A migração estará concluída **apenas depois** de a equipe testar, usando suas próprias contas:
+
+- [ ] A organização institucional tem pelo menos dois administradores e recuperação configurada.
+- [ ] O histórico Git, `main`, `render-published`, tags e imagens foram preservados.
+- [ ] O novo Pages publica por Actions sem erros; links, idiomas e mídia funcionam no celular e no computador.
+- [ ] O login GitHub individual e o acesso por código funcionam, com permissões apropriadas.
+- [ ] É possível criar, editar e excluir um registro de teste, enviar imagem e publicar a alteração.
+- [ ] O GitHub Actions confirma a atualização no endereço definitivo.
+- [ ] O Apify executa a coleta manual e automática com a conta institucional.
+- [ ] Umami recebe visitas e o painel consulta métricas sem expor a API key.
+- [ ] As credenciais, recuperação, pagamentos e renovações estão sob responsabilidade institucional.
+- [ ] README e guias mostram endereços e responsáveis oficiais, não placeholders.
+- [ ] Foram revogados os tokens e códigos antigos, removidos acessos pessoais desnecessários e desligados workflows duplicados, **somente depois dos testes**.
+- [ ] O repositório antigo foi arquivado ou mantido apenas como histórico, conforme decisão da coordenação.
+
+**Teste final de independência:** alguém da coordenação entra no painel, publica uma alteração, acompanha o deploy, consulta as métricas e confirma a coleta automática **sem utilizar nenhuma conta, token ou código pessoal do desenvolvimento**. Se algum passo falhar, registrar a pendência e manter a infraestrutura de origem disponível até corrigir.
+
+## Checklist antes da institucionalização
+
+- [ ] Substituir textos e registros de demonstração por conteúdo revisado.
+- [ ] Conferir links, e-mail, redes sociais e endereço institucional.
+- [ ] Confirmar autorização para fotos e informações pessoais.
+- [ ] Revisar acessibilidade, contraste, navegação por teclado e textos alternativos.
+- [ ] Testar todas as páginas e a navegação em celular e desktop.
+- [ ] Testar o painel, autenticação, permissões e upload.
+- [ ] Definir responsáveis por conteúdo, infraestrutura e recuperação de acesso.
+- [ ] Definir domínio público definitivo.
+- [ ] Concluir a portabilidade descrita acima antes de declarar a versão como institucional.

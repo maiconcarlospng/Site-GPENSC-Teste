@@ -229,5 +229,6 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("directory", nargs="?", type=Path, default=Path("_site"))
     args = cli.parse_args()
-    website = yaml.safe_load(Path("_quarto.yml").read_text(encoding="utf-8"))["website"]
+    project = Path(__file__).resolve().parents[2]
+    website = yaml.safe_load((project / "_quarto.yml").read_text(encoding="utf-8"))["website"]
     build(args.directory, website["site-url"], website["description"])

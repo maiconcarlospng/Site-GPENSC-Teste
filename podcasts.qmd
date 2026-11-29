@@ -4,4 +4,4 @@ title: "Podcasts"
 
 <div id="podcasts" class="gp-illustrated-lead"><p>Conversas e programas de áudio sobre nutrição e saúde coletiva.</p><img src="img/ilustracoes/podcasts.svg" alt="" aria-hidden="true" loading="lazy" width="130" height="91"></div>
 
-{{< include partials/podcasts.qmd >}}
+{{< include partials/comunicacao/podcasts.qmd >}}

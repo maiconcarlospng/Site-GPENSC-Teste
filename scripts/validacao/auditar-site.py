@@ -11,13 +11,15 @@ import re
 import sys
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
-PAGES = sorted(ROOT.glob("*.qmd")) + sorted((ROOT / "partials").glob("*.qmd"))
+ROOT = Path(__file__).resolve().parents[2]
+PARTIALS = ROOT / "partials"
+PAGES = sorted(ROOT.glob("*.qmd")) + sorted(PARTIALS.rglob("*.qmd"))
 APP = ROOT / "admin" / "app.html"
 QUARTO = ROOT / "_quarto.yml"
 
 HTML_LOCAL = re.compile(r"""(?:href|src)\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
 MARKDOWN_LINK = re.compile(r"""\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)""")
+QUARTO_INCLUDE = re.compile(r"\{\{<\s+include\s+([^\s>]+)\s+>\}\}")
 SKIP = ("#", "mailto:", "tel:", "https:", "http:", "//", "data:",
         "javascript:", "{{", "$")
 errors: list[str] = []
@@ -34,7 +36,7 @@ def resolve_link(source: Path, value: str) -> Path | None:
     if parsed.scheme or not parsed.path:
         return None
     path = unquote(parsed.path)
-    base = ROOT if source.parent.name == "partials" else source.parent
+    base = ROOT if source.is_relative_to(PARTIALS) else source.parent
     target = ROOT / path.lstrip("/") if path.startswith("/") else base / path
     if target.suffix.lower() == ".html":
         qmd = target.with_suffix(".qmd")
@@ -46,7 +48,7 @@ def resolve_link(source: Path, value: str) -> Path | None:
 def check(path: Path, text: str) -> int:
     refs = list(HTML_LOCAL.findall(text))
     if path.suffix.lower() == ".qmd":
-        refs += MARKDOWN_LINK.findall(text)
+        refs += MARKDOWN_LINK.findall(text) + QUARTO_INCLUDE.findall(text)
     found = set()
     for raw in refs:
         if raw in found:

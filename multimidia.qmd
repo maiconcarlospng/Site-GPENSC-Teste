@@ -11,11 +11,11 @@ title: "Multimídia"
 
 ## Podcasts e episódios {#podcasts}
 
-{{< include partials/podcasts.qmd >}}
+{{< include partials/comunicacao/podcasts.qmd >}}
 
 ## Vídeos {#videos}
 
-{{< include partials/videos.qmd >}}
+{{< include partials/comunicacao/videos.qmd >}}
 
 [Voltar à Divulgação científica](conteudos.qmd)
 

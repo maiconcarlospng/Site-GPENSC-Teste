@@ -6,4 +6,4 @@ title: "Extensão"
 
 ## Projetos e iniciativas de extensão {#iniciativas}
 
-{{< include partials/extensao.qmd >}}
+{{< include partials/academico/extensao.qmd >}}

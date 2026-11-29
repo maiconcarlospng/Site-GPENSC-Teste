@@ -9,7 +9,7 @@ import re
 import sys
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "data/configuracoes/13-acervo-instagram.yml"
 DIRECTORY = ROOT / "data/instagram"
 

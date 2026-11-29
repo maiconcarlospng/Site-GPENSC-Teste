@@ -12,11 +12,11 @@ title: "Biblioteca"
 
 ## Materiais educativos {#materiais}
 
-{{< include partials/materiais.qmd >}}
+{{< include partials/acervo/materiais.qmd >}}
 
 ## Livros e e-books {#livros}
 
-{{< include partials/livros.qmd >}}
+{{< include partials/acervo/livros.qmd >}}
 
 ## Anuário GPENSC {#anuario}
 

@@ -1,9 +1,9 @@
-/* Testes offline do fluxo de edição em lote. Executar: node admin/testar-lote.js */
+/* Testes offline do fluxo de edição em lote. Executar: node scripts/validacao/testar-lote.js */
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const src=fs.readFileSync(require('node:path').join(__dirname,'lote-edicoes.js'),'utf8');
+const src=fs.readFileSync(require('node:path').join(__dirname,'../../admin/lote-edicoes.js'),'utf8');
 const store={};
 const localStorage={
   getItem(key){return store[key]??null},

@@ -4,4 +4,4 @@ title: "Notícias"
 
 <div id="noticias" class="gp-illustrated-lead"><p>Comunicados e notícias publicadas pelo GPENSC.</p><img src="img/ilustracoes/noticias.svg" alt="" aria-hidden="true" loading="lazy" width="130" height="91"></div>
 
-{{< include partials/noticias.qmd >}}
+{{< include partials/comunicacao/noticias.qmd >}}

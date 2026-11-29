@@ -16,7 +16,7 @@ import sys
 import urllib.parse
 import urllib.request
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 DESTINO = ROOT / "img" / "instagram"
 DADOS = (
     "data/noticias.yml",

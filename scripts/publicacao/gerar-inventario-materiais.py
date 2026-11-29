@@ -3,7 +3,7 @@
 
 O inventário NÃO apaga arquivos. Ele habilita a revisão de exclusões no painel,
 bloqueando mídias referenciadas por código, conteúdo, dados ou HTML publicado.
-Uso: python3 scripts/gerar-inventario-materiais.py [--output CAMINHO]
+Uso: python3 scripts/publicacao/gerar-inventario-materiais.py [--output CAMINHO]
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 from urllib.parse import quote, unquote
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 TEXT_SUFFIXES = {".qmd", ".r", ".css", ".scss", ".js", ".html", ".yml",
                  ".yaml", ".json", ".md", ".toml", ".py"}
 ASSET_SUFFIXES = {".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif",
