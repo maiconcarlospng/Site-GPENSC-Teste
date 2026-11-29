@@ -765,39 +765,105 @@ html body:has(#gp49) #gp49 #gp49-map svg [role="button"]:focus-visible{
 }
 
 
-/* GPENSC — identidade institucional escura e catálogo acadêmico (29/11/2026). */
+/* GPENSC — rodapé institucional conforme referência visual, 29/11/2026.
+   Somente o rodapé público; não altera navbar, páginas ou painel. */
 html body footer.footer:has(#gp-institutional-footer) {
-  background:linear-gradient(118deg,#1f4d2b 0%,#153b25 70%,#143623 100%)!important;
-  color:#fff!important; border:0!important; padding-top:18px!important;
-  isolation:isolate;
+  position:relative!important;isolation:isolate;width:100%!important;
+  background:linear-gradient(105deg,#1b4828 0%,#174027 54%,#153e26 100%)!important;
+  color:#fff!important;border:0!important;padding:25px 0 0!important;
+  box-shadow:none!important;margin-top:clamp(30px,5vw,58px)!important;
 }
+/* Faixa de transição branca para o verde com curvas institucionais em camadas. */
 html body footer.footer:has(#gp-institutional-footer)::before {
-  content:""!important;position:absolute;inset:0 0 auto;height:22px;z-index:0;pointer-events:none;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1440V13Q1240 39 1010 19T0 29Z' fill='%235f9a3e'/%3E%3Cpath d='M1030 18Q1230 29 1440 0V34Q1270 39 1030 18Z' fill='%23d9731f'/%3E%3Cpath d='M1335 23L1440 0V25Z' fill='%23d43a2f'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  content:""!important;position:absolute;inset:-1px 0 auto;height:29px;
+  z-index:0;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 42' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 0H1440V15Q1300 36 1185 30Q1110 17 1040 31Q660 22 0 20Z'/%3E%3Cpath fill='%235f9a3e' d='M0 18Q490 17 1040 30Q1230 7 1440 24L1440 30Q1260 43 1040 31Q480 25 0 42Z'/%3E%3Cpath fill='%234b7837' d='M330 21Q730 23 1040 30Q1160 28 1235 35L1235 42Q1110 33 1040 33Q600 28 330 21Z'/%3E%3Cpath fill='%23eeb33e' d='M1210 35Q1320 23 1440 12V39Q1340 42 1210 35Z'/%3E%3Cpath fill='%23d9731f' d='M1280 38Q1360 24 1440 12V39Q1360 44 1280 38Z'/%3E%3Cpath fill='%23d43a2f' d='M1345 28L1440 12V24Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+}
+html body footer.footer:has(#gp-institutional-footer) .nav-footer,
+html body footer.footer:has(#gp-institutional-footer) .nav-footer-left {
+  display:block!important;width:100%!important;max-width:none!important;
+  margin:0!important;padding:0!important;background:transparent!important;border:0!important;
 }
 html body footer.footer:has(#gp-institutional-footer) .nav-footer::before,
 html body footer.footer:has(#gp-institutional-footer) .nav-footer::after {display:none!important;content:none!important}
-html body footer.footer #gp-institutional-footer {position:relative;z-index:1;padding-top:30px!important;color:#fff!important}
-html body footer.footer #gp-institutional-footer .gp-footer-main {align-items:center!important;padding-bottom:25px!important}
-html body footer.footer #gp-institutional-footer .gp-footer-identity {border-left:1px solid #ffffff60;padding-left:clamp(16px,2.6vw,36px)}
-html body footer.footer #gp-institutional-footer .gp-footer-name {color:#fff!important;font-size:clamp(1.45rem,2vw,1.85rem)!important;margin-bottom:3px!important}
-html body footer.footer #gp-institutional-footer .gp-footer-identity > p {color:#fff!important;line-height:1.48!important}
-html body footer.footer #gp-institutional-footer .gp-footer-identity .gp-footer-affiliation {color:#e1eae0!important;margin-top:6px!important}
-html body footer.footer #gp-institutional-footer .gp-footer-links {border-left:1px solid #ffffff60;padding-left:clamp(14px,2.5vw,35px)!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px 12px!important}
-html body footer.footer #gp-institutional-footer .gp-footer-links a {color:#fff!important;gap:10px!important;min-height:44px!important;padding:7px 5px!important;width:100%!important}
-html body footer.footer #gp-institutional-footer .gp-footer-links .bi {font-size:1.15rem;flex:0 0 auto}
+html body footer.footer #gp-institutional-footer {
+  box-sizing:border-box!important;position:relative;z-index:1;color:#fff!important;
+  width:100%!important;max-width:none!important;padding:0!important;margin:0!important;
+}
+html body footer.footer #gp-institutional-footer .gp-footer-main {
+  box-sizing:border-box!important;display:grid!important;
+  grid-template-columns:minmax(135px,18.5fr) minmax(0,43.5fr) minmax(190px,34fr)!important;
+  gap:0!important;align-items:center!important;
+  width:100%!important;max-width:1530px!important;
+  margin:0 auto!important;padding:clamp(22px,2.8vw,35px) clamp(20px,4.4vw,66px) clamp(22px,2.8vw,35px)!important;
+}
+html body footer.footer #gp-institutional-footer .gp-footer-logos {
+  grid-column:1!important;grid-row:1!important;display:flex!important;justify-content:flex-start!important;
+  width:100%!important;max-width:none!important;gap:clamp(8px,1.5vw,20px)!important;
+  padding:0 clamp(10px,1.8vw,24px) 0 0!important;margin:0!important;
+}
+html body footer.footer #gp-institutional-footer .gp-footer-logos a {
+  flex:1 1 0!important;min-width:0!important;height:clamp(54px,6.1vw,78px)!important;padding:0!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html body footer.footer #gp-institutional-footer .gp-footer-logos img {
+  width:100%!important;max-width:64px!important;height:100%!important;max-height:78px!important;
+  object-fit:contain!important;filter:none!important;box-shadow:none!important;background:none!important;
+}
+html body footer.footer #gp-institutional-footer .gp-footer-identity {
+  grid-column:2!important;grid-row:1!important;min-width:0!important;max-width:none!important;
+  border-left:1px solid #e3ebe3b3!important;
+  padding:0 clamp(16px,2.6vw,38px)!important;margin:0!important;
+}
+html body footer.footer #gp-institutional-footer .gp-footer-name {
+  display:inline-block!important;min-height:0!important;margin:0 0 4px!important;padding:0!important;
+  color:#fff!important;font-size:clamp(1.35rem,2.1vw,1.75rem)!important;
+  font-weight:800!important;line-height:1.15!important;letter-spacing:-.025em!important;
+}
+html body footer.footer #gp-institutional-footer .gp-footer-identity > p {
+  max-width:none!important;margin:0!important;color:#fff!important;
+  font-size:clamp(.78rem,1.23vw,.97rem)!important;font-weight:400!important;line-height:1.28!important;
+}
+html body footer.footer #gp-institutional-footer .gp-footer-identity .gp-footer-affiliation {
+  color:#fff!important;margin-top:5px!important;font-size:clamp(.75rem,1.12vw,.91rem)!important;
+}
+html body footer.footer #gp-institutional-footer .gp-footer-links {
+  grid-column:3!important;grid-row:1!important;display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px clamp(8px,2.2vw,30px)!important;
+  border:0!important;border-left:1px solid #e3ebe3b3!important;
+  padding:0 0 0 clamp(16px,4vw,48px)!important;margin:0!important;min-width:0!important;max-width:none!important;
+}
+html body footer.footer #gp-institutional-footer .gp-footer-links a {
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:clamp(7px,1.2vw,14px)!important;width:100%!important;min-width:0!important;
+  min-height:36px!important;margin:0!important;padding:5px 0!important;
+  color:#fff!important;font-size:clamp(.77rem,1.13vw,.93rem)!important;font-weight:500!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;text-decoration:none!important;
+}
+html body footer.footer #gp-institutional-footer .gp-footer-links .bi {font-size:1.25rem;flex:0 0 auto;line-height:1}
 html body footer.footer #gp-institutional-footer .gp-footer-links a:is(:hover,:focus-visible,:active),
 html body footer.footer #gp-institutional-footer .gp-footer-logos a:is(:hover,:focus-visible) {background:#ffffff19!important;color:#fff!important}
 html body footer.footer #gp-institutional-footer a:focus-visible {outline:2px solid #f1b65e!important;outline-offset:3px!important}
-html body footer.footer #gp-institutional-footer .gp-footer-base {border-top:1px solid #ffffff50!important;color:#ecf2e9!important;font-size:.78rem!important;min-height:50px!important}
-html body footer.footer #gp-institutional-footer .gp-footer-admin {color:#fff!important}
-@media(max-width:760px){
-  html body footer.footer #gp-institutional-footer {padding-top:18px!important}
-  html body footer.footer #gp-institutional-footer .gp-footer-identity {padding-left:0;border:0}
-  html body footer.footer #gp-institutional-footer .gp-footer-links {border-left:0;border-top:1px solid #ffffff40!important;padding:12px 0 0!important}
-  html body footer.footer #gp-institutional-footer .gp-footer-base {gap:6px 14px!important;flex-wrap:nowrap!important}
-  html body footer.footer #gp-institutional-footer .gp-footer-base span {min-width:0}
+html body footer.footer #gp-institutional-footer .gp-footer-base {
+  display:flex!important;box-sizing:border-box!important;justify-content:space-between!important;align-items:center!important;
+  width:100%!important;max-width:none!important;min-height:54px!important;
+  border-top:1px solid #e2ece0b3!important;color:#fff!important;background:#102f1714!important;
+  margin:0!important;padding:10px clamp(20px,4.4vw,66px)!important;
+  font-size:.75rem!important;line-height:1.4!important;gap:14px!important;
 }
+html body footer.footer #gp-institutional-footer .gp-footer-admin {color:#fff!important;font-size:.75rem!important;font-weight:400!important;min-height:30px!important;padding:2px 0!important}
+@media(max-width:760px){
+  html body footer.footer #gp-institutional-footer .gp-footer-main {grid-template-columns:minmax(0,1fr)!important;gap:20px!important;padding:20px 24px 24px!important}
+  html body footer.footer #gp-institutional-footer .gp-footer-logos {grid-column:1!important;grid-row:1!important;width:min(220px,100%)!important;padding:0!important}
+  html body footer.footer #gp-institutional-footer .gp-footer-identity {grid-column:1!important;grid-row:2!important;border:0!important;padding:0!important}
+  html body footer.footer #gp-institutional-footer .gp-footer-links {grid-column:1!important;grid-row:3!important;border:0!important;border-top:1px solid #ffffff60!important;padding:12px 0 0!important;gap:6px 18px!important}
+  html body footer.footer #gp-institutional-footer .gp-footer-base {padding:10px 24px!important;flex-wrap:nowrap!important}
+  html body footer.footer #gp-institutional-footer .gp-footer-base span {min-width:0}
+  html body footer.footer #gp-institutional-footer .gp-footer-identity > p {font-size:.88rem!important}
+  html body footer.footer #gp-institutional-footer .gp-footer-links a {font-size:.88rem!important;min-height:44px!important}
+}
+/* A visualização imersiva da árvore continua sem rodapé. */
+html body:has(#gp49) footer.footer:has(#gp-institutional-footer) {display:none!important}
 
 /* Catálogo de teses: estilos isolados para não modificar outras tabelas DT. */
 html body:has(.gp-thesis-hero) {--gp-page-width:1280px}
