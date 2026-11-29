@@ -284,3 +284,28 @@ html body:has(.hero) #quarto-content > .cell:has(> .cell-output-display > .hero)
     padding-right:max(14px,env(safe-area-inset-right,0px))!important;
   }
 }
+
+/* Acabamento mobile do rodapé: faixa desenhada para proporção de celular,
+   com continuidade nas bordas e sem pontas soltas. */
+@media(max-width:760px){
+  html body footer.footer:has(#gp-institutional-footer){
+    padding-top:22px!important;
+    margin-top:24px!important;
+  }
+  html body footer.footer:has(#gp-institutional-footer)::before{
+    height:24px!important;inset:-1px 0 auto!important;
+    background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%2030%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M0%200H400V12C350%2012%20326%2017%20290%2017C210%2017%20140%207%200%207Z%22%2F%3E%3Cpath%20fill%3D%22%235f9a3e%22%20d%3D%22M0%207C140%207%20210%2017%20290%2017C335%2017%20356%209%20400%209V30H0Z%22%2F%3E%3Cpath%20fill%3D%22%2383ac53%22%20d%3D%22M245%2017C310%2020%20345%209%20400%208V30H245Z%22%2F%3E%3Cpath%20fill%3D%22%23e9b33e%22%20d%3D%22M286%2023C335%2020%20360%2011%20400%208V30H286Z%22%2F%3E%3Cpath%20fill%3D%22%23d9731f%22%20d%3D%22M330%2025C361%2020%20379%2013%20400%209V30H330Z%22%2F%3E%3Cpath%20fill%3D%22%23d43a2f%22%20d%3D%22M368%2024C380%2019%20390%2015%20400%2013V30H368Z%22%2F%3E%3Cpath%20fill%3D%22%23194328%22%20d%3D%22M0%2022C125%208%20210%2026%20290%2026C338%2026%20364%2027%20400%2023V30H0Z%22%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat!important;
+  }
+  html body footer.footer #gp-institutional-footer .gp-footer-base{
+    display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important;
+    align-items:center!important;gap:10px!important;
+  }
+  html body footer.footer #gp-institutional-footer .gp-footer-base>span{
+    min-width:0!important;white-space:normal!important;overflow-wrap:normal!important;
+  }
+  html body footer.footer #gp-institutional-footer .gp-footer-base>a.gp-footer-admin{
+    width:auto!important;min-width:max-content!important;max-width:none!important;
+    white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;
+    padding-inline:4px!important;justify-self:end!important;
+  }
+}

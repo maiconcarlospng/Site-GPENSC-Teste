@@ -202,12 +202,10 @@ function titleOf(item){return item.titulo||item.nome||item.episodio||item.codigo
 const ADMIN_ART={
   eventos:'agenda',noticias:'noticias',projetos:'projetos',linhas:'linhas',
   equipe:'sobre',galeria:'sobre',galeria_home:'home-circuito',linha_tempo:'historia',
-  parcerias:'parcerias',apoio:'parcerias',sites:'parcerias',
+  parcerias:'parcerias',apoio:'parcerias',
   publicacoes:'publicacoes',defesas:'teses',metodos:'metodos',
-  conteudos_vi_no_rotulo:'rotulo-projeto',equipe_vi_no_rotulo:'rotulo-resumo',
-  capacitacao_atividades:'epidemiologia-projeto',disciplinas:'ensino',
   materiais:'materiais',videos:'videos',livros:'livros',noar:'podcasts',
-  impactos:'impacto',planejamento:'gestao',pautas_instagram:'divulgacao'
+  impactos:'impacto',planejamento:'gestao'
 };
 const AREA_ART={
   'Página inicial':'home-circuito','Quem somos':'sobre','Nossa história':'historia',
@@ -243,13 +241,11 @@ const EDITOR_ICONS={
   grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'
 };
 const EDITOR_ICON_BY_SECTION={
-  admin:'settings',planejamento:'check',pautas_instagram:'news',
+  admin:'settings',planejamento:'check',
   eventos:'calendar',noticias:'news',projetos:'folder',linhas:'network',
   equipe:'users',galeria:'image',galeria_home:'image',linha_tempo:'history',
-  parcerias:'handshake',apoio:'handshake',sites:'globe',
+  parcerias:'handshake',apoio:'handshake',
   publicacoes:'publication',defesas:'academic',metodos:'chart',
-  conteudos_vi_no_rotulo:'extension',equipe_vi_no_rotulo:'users',
-  capacitacao_atividades:'academic',disciplinas:'book',
   materiais:'folderOpen',videos:'media',livros:'book',noar:'mic',
   impactos:'chart',home:'home',
   'Página inicial':'home','Quem somos':'users','Nossa história':'history',
@@ -265,14 +261,14 @@ const SITE_AREAS=[
   {title:'Página inicial',names:['galeria_home']},
   {title:'Quem somos',names:['equipe','galeria']},
   {title:'Nossa história',names:['linha_tempo']},
-  {title:'Parcerias nacionais e internacionais',names:['parcerias','apoio','sites']},
+  {title:'Parcerias nacionais e internacionais',names:['parcerias','apoio']},
   {title:'Pesquisa',names:['linhas','projetos','publicacoes','defesas','metodos']},
   {title:'Extensão',names:[],shortcut:{name:'projetos',scope:'extensao',label:'Projetos de extensão'}},
   {title:'Ensino',names:[],shortcut:{name:'eventos',scope:'ensino',label:'Workshops, palestras, cursos e simpósios'}},
   {title:'Divulgação científica',names:['materiais','videos','livros','noar','impactos']},
   {title:'Agenda',names:['eventos']},
   {title:'Notícias',names:['noticias']},
-  {title:'Gestão editorial',names:['planejamento','pautas_instagram']}
+  {title:'Gestão editorial',names:['planejamento']}
 ];
 function siteArea(entry){
   if(isConfigCollection(entry))return 'Configurações';
@@ -282,13 +278,11 @@ const SITE_PAGES={
   equipe:'grupo.html#equipe',linha_tempo:'historia.html#historia',galeria:'grupo.html#gp-sobre-fotos',galeria_home:'index.html',
   parcerias:'parcerias.html',apoio:'parcerias.html',
   linhas:'linhas.html',projetos:'projetos.html',publicacoes:'publicacoes.html',defesas:'teses.html',
-  metodos:'metodos.html',conteudos_vi_no_rotulo:'extensao.html#projeto-PR-VR',
-  equipe_vi_no_rotulo:'extensao.html#projeto-PR-VR',
-  capacitacao_atividades:'extensao.html#projeto-PR-CEP',disciplinas:'ensino.html',
+  metodos:'metodos.html',
   impactos:'ciencia-sociedade.html#impacto',materiais:'biblioteca.html#materiais',
   videos:'multimidia.html#videos',livros:'biblioteca.html#livros',
-  noar:'multimidia.html#podcasts',sites:'parcerias.html',noticias:'noticias.html',
-  eventos:'agenda.html',planejamento:'index.html',pautas_instagram:'acervo-instagram.html'
+  noar:'multimidia.html#podcasts',noticias:'noticias.html',
+  eventos:'agenda.html'
 };
 const TEACHING_EVENT_TYPES=['Workshop','Palestra','Curso','Oficina','Seminário','Simpósio','Aula aberta'];
 let collectionScope='';
@@ -705,7 +699,7 @@ function initializeCollectionSorting(collection,items,fields){
   apply();
 }
 
-function openCollection(index,scope){if(!canLeaveCurrentEditor())return;collectionScope=scope??(state.active===index?collectionScope:'');state.view='collection';state.active=index;updateMobileTabs();const c=state.collections[index];if(isConfigCollection(c)){openConfigCollection(index);return}if(isGalleryCollection(c)){openGalleryCollection(index);return}renderNav();$('#page-crumb').textContent=scopeTitle(collectionScope)||c.label;const items=entryList(c);const visibleItems=items.filter(item=>inCollectionScope(item,collectionScope));const real=visibleItems.filter(item=>!isExampleRecord(item)).length;const examples=visibleItems.length-real;const fields=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const columns=fields.filter(f=>!['object','list'].includes(f.widget)).slice(0,3);const table=items.length?'<div class="table-wrap"><table class="data-table"><thead><tr>'+columns.map(f=>'<th>'+esc(f.label||f.name)+'</th>').join('')+'<th></th></tr></thead><tbody>'+items.map((item,i)=>'<tr>'+columns.map(f=>'<td>'+esc(String(item[f.name]??'—').slice(0,120))+'</td>').join('')+'<td><div class="row-actions"><button class="small-button" data-edit="'+i+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'">Excluir</button></div></td></tr>').join('')+'</tbody></table></div>':'<div class="panel-card empty-state">Nenhum registro cadastrado nesta seção. Você pode começar adicionando o primeiro.</div>';const mobile=items.length?'<div class="mobile-record-list">'+items.map((item,i)=>'<article class="record-card"><div class="record-card-heading"><strong>'+esc(titleOf(item))+'</strong><span>'+(isExampleRecord(item)?'Exemplo para revisão':'Registro '+(i+1))+'</span></div><div class="record-card-meta">'+columns.filter(f=>f.name!=='titulo'&&f.name!=='nome').slice(0,2).map(f=>'<div><small>'+esc(f.label||f.name)+'</small><span>'+esc(String(item[f.name]??'—').slice(0,150))+'</span></div>').join('')+'</div><div class="record-card-actions"><button class="small-button" data-edit="'+i+'" aria-label="Editar '+esc(titleOf(item))+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'" aria-label="Excluir '+esc(titleOf(item))+'">Excluir</button></div></article>').join('')+'</div>':'';const canBatch=Array.isArray(fields)&&fields.length>0;$('#page-content').innerHTML='<div class="page-heading collection-heading"><div><span class="eyebrow">'+esc(collectionScope==='extensao'?'Extensão':collectionScope==='ensino'?'Ensino':siteArea(c))+'</span><h1>'+esc(scopeTitle(collectionScope)||c.label)+'</h1><p>'+real+' registros de conteúdo'+(examples?' · '+examples+' exemplos para revisão':'')+'.</p>'+(collectionScope?'<p>Esta lista usa o cadastro compartilhado. O Excel respeita a seção selecionada.</p>':c.name==='linhas'?'<p>Os vínculos são editados em Equipe, Projetos, Publicações e Teses. A Árvore do Conhecimento é atualizada a partir desses dados. <a href="../arvore.html" target="_blank" rel="noopener noreferrer">Ver árvore</a></p>':'')+'</div><div class="collection-tools">'+(canBatch?'<button class="secondary-button" id="export-xlsx">Exportar Excel</button><button class="secondary-button" id="import-xlsx">Importar planilha</button>':'')+'<a class="secondary-button collection-site-link" href="'+esc(sitePage(c))+'" target="_blank" rel="noopener noreferrer">Ver página no site</a><button class="primary-button" id="new-item">Adicionar registro</button></div></div>'+'<div class="collection-search"><label for="record-search">Buscar nesta seção</label><input id="record-search" type="search" placeholder="Título, nome ou conteúdo…"><p id="search-count" role="status"></p><div class="collection-sort-control"><label for="record-sort">Ordenar registros</label><select id="record-sort" aria-label="Ordenar registros desta seção"></select></div></div>'+table+mobile;initializeCollectionSorting(c,items,fields);$('#record-search').oninput=event=>{const term=event.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let count=0;items.forEach((item,i)=>{const match=inCollectionScope(item,collectionScope)&&JSON.stringify(item).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(term);if(match)count++;$('#page-content').querySelectorAll('[data-edit="'+i+'"]').forEach(b=>{b.closest('tr,.record-card').hidden=!match})});$('#search-count').textContent=count+' registros encontrados'};if(collectionScope)$('#record-search').dispatchEvent(new Event('input'));$('#new-item').onclick=()=>editItem(null);if(canBatch){$('#export-xlsx').onclick=()=>exportExcel(c,fields);$('#import-xlsx').onclick=()=>openExcelImport(c,fields)}$('#page-content').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editItem(Number(b.dataset.edit)));$('#page-content').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteItem(Number(b.dataset.delete)))}
+function openCollection(index,scope){if(!canLeaveCurrentEditor())return;collectionScope=scope??(state.active===index?collectionScope:'');state.view='collection';state.active=index;updateMobileTabs();const c=state.collections[index];if(isConfigCollection(c)){openConfigCollection(index);return}if(isGalleryCollection(c)){openGalleryCollection(index);return}renderNav();$('#page-crumb').textContent=scopeTitle(collectionScope)||c.label;const items=entryList(c);const visibleItems=items.filter(item=>inCollectionScope(item,collectionScope));const real=visibleItems.filter(item=>!isExampleRecord(item)).length;const examples=visibleItems.length-real;const fields=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const columns=fields.filter(f=>!['object','list'].includes(f.widget)).slice(0,3);const table=items.length?'<div class="table-wrap"><table class="data-table"><thead><tr>'+columns.map(f=>'<th>'+esc(f.label||f.name)+'</th>').join('')+'<th></th></tr></thead><tbody>'+items.map((item,i)=>'<tr>'+columns.map(f=>'<td>'+esc(String(item[f.name]??'—').slice(0,120))+'</td>').join('')+'<td><div class="row-actions"><button class="small-button" data-edit="'+i+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'">Excluir</button></div></td></tr>').join('')+'</tbody></table></div>':'<div class="panel-card empty-state">Nenhum registro cadastrado nesta seção. Você pode começar adicionando o primeiro.</div>';const mobile=items.length?'<div class="mobile-record-list">'+items.map((item,i)=>'<article class="record-card"><div class="record-card-heading"><strong>'+esc(titleOf(item))+'</strong><span>'+(isExampleRecord(item)?'Exemplo para revisão':'Registro '+(i+1))+'</span></div><div class="record-card-meta">'+columns.filter(f=>f.name!=='titulo'&&f.name!=='nome').slice(0,2).map(f=>'<div><small>'+esc(f.label||f.name)+'</small><span>'+esc(String(item[f.name]??'—').slice(0,150))+'</span></div>').join('')+'</div><div class="record-card-actions"><button class="small-button" data-edit="'+i+'" aria-label="Editar '+esc(titleOf(item))+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'" aria-label="Excluir '+esc(titleOf(item))+'">Excluir</button></div></article>').join('')+'</div>':'';const canBatch=Array.isArray(fields)&&fields.length>0;$('#page-content').innerHTML='<div class="page-heading collection-heading"><div><span class="eyebrow">'+esc(collectionScope==='extensao'?'Extensão':collectionScope==='ensino'?'Ensino':siteArea(c))+'</span><h1>'+esc(scopeTitle(collectionScope)||c.label)+'</h1><p>'+real+' registros de conteúdo'+(examples?' · '+examples+' exemplos para revisão':'')+'.</p>'+(collectionScope?'<p>Esta lista usa o cadastro compartilhado. O Excel respeita a seção selecionada.</p>':c.name==='linhas'?'<p>Os vínculos são editados em Equipe, Projetos, Publicações e Teses. A Árvore do Conhecimento é atualizada a partir desses dados. <a href="../arvore.html" target="_blank" rel="noopener noreferrer">Ver árvore</a></p>':'')+'</div><div class="collection-tools">'+(canBatch?'<button class="secondary-button" id="export-xlsx">Exportar Excel</button><button class="secondary-button" id="import-xlsx">Importar planilha</button>':'')+(c.name==='planejamento'?'':'<a class="secondary-button collection-site-link" href="'+esc(sitePage(c))+'" target="_blank" rel="noopener noreferrer">Ver página no site</a>')+'<button class="primary-button" id="new-item">Adicionar registro</button></div></div>'+'<div class="collection-search"><label for="record-search">Buscar nesta seção</label><input id="record-search" type="search" placeholder="Título, nome ou conteúdo…"><p id="search-count" role="status"></p><div class="collection-sort-control"><label for="record-sort">Ordenar registros</label><select id="record-sort" aria-label="Ordenar registros desta seção"></select></div></div>'+table+mobile;initializeCollectionSorting(c,items,fields);$('#record-search').oninput=event=>{const term=event.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let count=0;items.forEach((item,i)=>{const match=inCollectionScope(item,collectionScope)&&JSON.stringify(item).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(term);if(match)count++;$('#page-content').querySelectorAll('[data-edit="'+i+'"]').forEach(b=>{b.closest('tr,.record-card').hidden=!match})});$('#search-count').textContent=count+' registros encontrados'};if(collectionScope)$('#record-search').dispatchEvent(new Event('input'));$('#new-item').onclick=()=>editItem(null);if(canBatch){$('#export-xlsx').onclick=()=>exportExcel(c,fields);$('#import-xlsx').onclick=()=>openExcelImport(c,fields)}$('#page-content').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editItem(Number(b.dataset.edit)));$('#page-content').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteItem(Number(b.dataset.delete)))}
 
 
 function openMaintenance(tab='quality'){
@@ -1634,9 +1628,9 @@ function excelCell(value){if(value instanceof Date&&!isNaN(value))return value.t
 const EXCEL_KEYS={
   equipe:['nome'],linhas:['id'],projetos:['id'],noticias:['data','titulo'],eventos:['data','titulo'],
   publicacoes:['ano','titulo','autores'],livros:['ano','titulo'],defesas:['data','autor','titulo'],
-  videos:['url'],sites:['url'],parcerias:['sigla'],linha_tempo:['ano','titulo'],
+  videos:['url'],parcerias:['sigla'],linha_tempo:['ano','titulo'],
   galeria_home:['arquivo'],noar:['titulo','programa'],materiais:['titulo'],metodos:['titulo'],
-  impactos:['titulo'],planejamento:['titulo','data'],pautas_instagram:['titulo']
+  impactos:['titulo'],planejamento:['titulo','data']
 };
 const EXCEL_OPTIONAL_KEYS={publicacoes:['autores'],noar:['programa'],planejamento:['data']};
 function excelIdentity(c,item){

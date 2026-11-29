@@ -430,3 +430,29 @@
  html[data-admin-theme="dark"] #app .mobile-dock button:not(.active){color:#c9d9ca!important}
  html[data-admin-theme="dark"] #app .mobile-dock button.has-pending:not(.active){color:#ffc288!important}
 }
+
+/* Fechar a biblioteca editorial: ícone explícito e área de toque fixa. */
+@media(max-width:700px){
+  #app .sidebar.mobile-open .mobile-nav-head #mobile-menu-close{
+    box-sizing:border-box!important;display:inline-flex!important;
+    align-items:center!important;justify-content:center!important;
+    flex:0 0 44px!important;width:44px!important;min-width:44px!important;
+    height:44px!important;min-height:44px!important;padding:0!important;
+    color:#285636!important;background:#fff!important;
+    border:1px solid #cfded0!important;border-radius:12px!important;
+    position:relative!important;
+  }
+  #app .sidebar.mobile-open .mobile-nav-head #mobile-menu-close>svg{
+    display:block!important;visibility:visible!important;opacity:1!important;
+    flex:0 0 22px!important;width:22px!important;height:22px!important;
+    min-width:22px!important;min-height:22px!important;
+    max-width:22px!important;max-height:22px!important;
+    stroke:currentColor!important;fill:none!important;pointer-events:none;
+  }
+  #app .sidebar.mobile-open #mobile-menu-close>svg>path{
+    stroke:currentColor!important;stroke-width:2.2!important;
+  }
+  html[data-admin-theme="dark"] #app .sidebar.mobile-open .mobile-nav-head #mobile-menu-close{
+    color:#e6f1e5!important;background:#243a2c!important;border-color:#46634c!important;
+  }
+}
