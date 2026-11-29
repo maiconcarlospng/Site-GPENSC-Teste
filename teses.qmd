@@ -3,6 +3,7 @@ title: "Teses e dissertações"
 lang: pt-BR
 ---
 
+```{=html}
 <div class="gp-thesis-hero">
   <div class="gp-thesis-heading">
     <span class="gp-thesis-kicker">Produção acadêmica</span>
@@ -11,6 +12,7 @@ lang: pt-BR
   </div>
   <div class="gp-thesis-art"><img src="img/ilustracoes/teses.svg" alt="" aria-hidden="true" width="130" height="91"></div>
 </div>
+```
 
 ```{r}
 source("R/helpers.R")
