@@ -309,3 +309,51 @@ html body:has(.hero) #quarto-content > .cell:has(> .cell-output-display > .hero)
     padding-inline:4px!important;justify-self:end!important;
   }
 }
+
+/* Home mobile — régua única para os ícones e divisores dos quatro cartões. */
+@media(max-width:767.98px){
+  html body #quarto-content .pq-blocos > a.pq.gp-pesquisa-card:nth-child(n){
+    box-sizing:border-box!important;
+    padding:16px 48px 16px clamp(12px,4vw,18px)!important;
+    min-height:112px!important;height:auto!important;
+  }
+  html body #quarto-content .pq-blocos > a.pq.gp-pesquisa-card:nth-child(n) > .pq-conteudo{
+    display:grid!important;grid-template-columns:36px minmax(0,1fr)!important;
+    align-items:center!important;gap:10px!important;
+    width:100%!important;min-width:0!important;
+    margin:0!important;padding:0!important;transform:none!important;
+  }
+  html body #quarto-content .pq-blocos > a.pq.gp-pesquisa-card:nth-child(n) > .pq-conteudo > .pq-icone{
+    display:grid!important;place-items:center!important;
+    position:static!important;box-sizing:border-box!important;
+    width:36px!important;min-width:36px!important;max-width:36px!important;
+    height:40px!important;min-height:40px!important;
+    margin:0!important;padding:0!important;transform:none!important;
+    font-size:23px!important;line-height:1!important;text-align:center!important;
+    justify-self:center!important;align-self:center!important;
+  }
+  html body #quarto-content .pq-blocos > a.pq.gp-pesquisa-card:nth-child(n) > .pq-conteudo > .pq-icone::before{
+    display:block!important;margin:0!important;line-height:1!important;
+  }
+  html body #quarto-content .pq-blocos > a.pq.gp-pesquisa-card:nth-child(n) > .pq-conteudo > .gp-pesquisa-texto{
+    position:relative!important;box-sizing:border-box!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    margin:0!important;padding:0 0 0 12px!important;
+    border-left:0!important;align-self:center!important;
+  }
+  html body #quarto-content .pq-blocos > a.pq.gp-pesquisa-card:nth-child(n) > .pq-conteudo > .gp-pesquisa-texto::before{
+    content:""!important;display:block!important;
+    position:absolute!important;left:0!important;top:50%!important;
+    width:2px!important;height:clamp(48px,100%,62px)!important;
+    background:var(--gp-card-accent)!important;
+    transform:translateY(-50%)!important;pointer-events:none!important;
+  }
+}
+@media(max-width:359px){
+  html body #quarto-content .pq-blocos > a.pq.gp-pesquisa-card:nth-child(n){
+    padding-inline:12px 43px!important;
+  }
+  html body #quarto-content .pq-blocos > a.pq.gp-pesquisa-card:nth-child(n) > .pq-conteudo{
+    gap:8px!important;
+  }
+}
