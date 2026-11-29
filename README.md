@@ -459,11 +459,15 @@ cd Site-GPENSC-Teste
 quarto preview
 ```
 
-Para compilar sem iniciar a prévia:
+Para gerar o mesmo HTML preparado para publicação, compile e finalize as páginas:
 
 ```bash
+python3 -m pip install lxml PyYAML
 quarto render
+python3 scripts/finalizar-site.py
 ```
+
+A finalização gera as páginas individuais das notícias, a paginação por categoria e o sitemap.
 
 O resultado é gerado em `_site/`. Essa pasta é artefato de publicação; não edite os arquivos gerados como substitutos das fontes.
 

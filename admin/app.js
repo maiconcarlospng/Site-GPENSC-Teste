@@ -21,7 +21,8 @@ async function api(path,options={}){
   if(!r.ok){const error=new Error(data.message||data.error||'Falha ao comunicar com o GitHub.');error.status=r.status;throw error;}
   return data;
 }
-const batch=window.GPENSCBatchQueue.create({state,api,repo:REPO,branch:BRANCH,toast});
+let batch;
+const CODE_DRAFT_SESSION='gpen_admin_code_draft_session';
 async function loginWithCode(){
   const code=$('#access-code').value.trim();
   const button=$('#token-login-button');
@@ -34,6 +35,7 @@ async function loginWithCode(){
     const data=await response.json().catch(()=>({}));
     if(!response.ok||!data.token)throw new Error(data.error||'Não foi possível validar o código.');
     state.token=data.token;state.authMode='access-code';
+    sessionStorage.setItem(CODE_DRAFT_SESSION,crypto.randomUUID());
     sessionStorage.setItem('gpen_admin_token',state.token);
     sessionStorage.setItem('gpen_admin_auth_mode',state.authMode);
     $('#access-code').value='';
@@ -98,14 +100,22 @@ async function initialize(){
     const user=state.authMode==='access-code'
       ?{name:'Acesso por código',login:'Colaborador'}
       :await api('/user');
-    if(state.authMode==='github'){
-      const repository=await api('/repos/'+REPO);
+    const repository=state.authMode==='github'?await api('/repos/'+REPO):null;
+    if(repository){
       if(!repository.permissions?.push&&!repository.permissions?.admin){
         const denied=new Error('Sua conta do GitHub não possui acesso de escrita ao repositório. Solicite um convite à coordenação e aceite-o antes de entrar.');
         denied.accessDenied=true;throw denied;
       }
     }
     state.user=user;
+    let scope='github:'+(user.id||user.login.toLowerCase());
+    if(state.authMode==='access-code'){
+      const session=sessionStorage.getItem(CODE_DRAFT_SESSION)||crypto.randomUUID();
+      sessionStorage.setItem(CODE_DRAFT_SESSION,session);
+      scope='code:'+session;
+    }
+    batch=window.GPENSCBatchQueue.create({state,api,repo:REPO,branch:BRANCH,scope,
+      canRecoverLegacy:repository?.permissions?.admin===true,toast});
     await loadConfig();
     await loadAnalyticsConfig();
     await loadAll();
@@ -1778,7 +1788,13 @@ function openExcelImport(c,fields){
     const file=fileInput.files?.[0];if(!file){preview.textContent='Selecione um arquivo.';return}
     try{
       const data=await file.arrayBuffer();if(!fileInput.isConnected||fileInput.files?.[0]!==file)return;
-      const wb=XLSX.read(data,{type:'array',cellDates:true});
+      const csv=/\.csv$/i.test(file.name);
+      let input=data;
+      if(csv){
+        try{input=new TextDecoder('utf-8',{fatal:true}).decode(data)}
+        catch{input=new TextDecoder('windows-1252').decode(data)}
+      }
+      const wb=XLSX.read(input,{type:csv?'string':'array',cellDates:true,raw:csv});
       const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:true});
       if(!rows.length)throw Error('A planilha está vazia ou não possui cabeçalho.');
       parsed=excelParse(c,fields,rows,scope);render();
@@ -1828,7 +1844,7 @@ function canLeaveCurrentEditor(){
 }
 window.addEventListener('beforeunload',event=>{
   const form=$('#entry-form')||$('#config-form')||$('#gallery-form');
-  if(batch.isPublishing()||form?.dataset.dirty==='true'){event.preventDefault();event.returnValue='';}
+  if(batch?.isPublishing()||form?.dataset.dirty==='true'){event.preventDefault();event.returnValue='';}
 });
 $('#login-button').addEventListener('click',login);
 $('#pending-trigger').addEventListener('click',openPendingReview);
@@ -1881,7 +1897,23 @@ $('#mobile-sections').addEventListener('click',()=>{
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('.photo-crop-dialog[open]'))closeMobileMenu()});
 $('#mobile-media')?.addEventListener('click',()=>{closeMobileMenu();openMediaLibrary();window.scrollTo({top:0,behavior:'smooth'})});
 $('#mobile-review').addEventListener('click',()=>{closeMobileMenu();openPendingReview();window.scrollTo({top:0,behavior:'smooth'})});
-$('#logout-button').addEventListener('click',()=>{if(!canLeaveCurrentEditor())return;sessionStorage.removeItem('gpen_admin_token');sessionStorage.removeItem('gpen_admin_auth_mode');state.token='';state.authMode='github';state.user=null;closeMobileMenu();$('#workspace').hidden=true;$('#login-view').hidden=false;$('#login-status').textContent='Sessão encerrada.'});
+$('#logout-button').addEventListener('click',async()=>{
+  if(!canLeaveCurrentEditor())return;
+  if(state.authMode==='access-code'&&batch.count()){
+    if(!confirm('Ainda há rascunhos nesta sessão por código. Descartar os rascunhos e sair?'))return;
+    try{await batch.clearAll()}catch(error){toast(error.message,true);return}
+  }
+  sessionStorage.removeItem(CODE_DRAFT_SESSION);
+  sessionStorage.removeItem('gpen_admin_token');
+  sessionStorage.removeItem('gpen_admin_auth_mode');
+  sessionStorage.setItem('gpen_admin_signed_out','1');
+  location.reload();
+});
+if(sessionStorage.getItem('gpen_admin_signed_out')){
+  sessionStorage.removeItem('gpen_admin_signed_out');
+  $('#login-status').textContent='Sessão encerrada.';
+}
+
 // Keep full-screen editors inside the visible area when the mobile keyboard opens.
 function updateVisibleViewport(){
   const viewport=window.visualViewport;

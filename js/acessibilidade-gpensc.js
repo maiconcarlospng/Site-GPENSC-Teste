@@ -16,7 +16,7 @@ const controls=[
 ];
 const root=document.documentElement;
 const fontBase=new WeakMap();
-const fontTargets='#quarto-content main.content :is(h1,h2,h3,h4,h5,h6,p,li,td,th,dt,dd,blockquote,figcaption)';
+const fontTargets=':is(#quarto-content main,#quarto-content[role=main]) :is(h1,h2,h3,h4,h5,h6,p,li,td,th,dt,dd,blockquote,figcaption)';
 const persist=()=>{try{localStorage.setItem('gp-access-preferences',JSON.stringify(state));}catch(_){}};
 const alignValues=['','left','center','right','justify'];
 function apply(){
@@ -102,7 +102,7 @@ function init(){
       return;
     }
     const selected=String(window.getSelection()||'').trim()||savedSelection;
-    const content=document.querySelector('#quarto-content main.content')||document.querySelector('#quarto-content main')||document.querySelector('main');
+    const content=document.querySelector('#quarto-content main.content')||document.querySelector('#quarto-content main,#quarto-content[role=main]')||document.querySelector('main');
     const value=(selected||(content?content.innerText:'')).replace(/\s+/g,' ').trim().slice(0,30000);
     if(!value){setStatus('Nenhum texto disponível para leitura.');return;}
     // Frases curtas contornam cortes de leitura de blocos longos no Chrome/Safari.
@@ -190,6 +190,7 @@ function init(){
     apply();structure();setStatus('Perfil de acessibilidade aplicado.');
   });
   apply();if(state.structure)structure();
+  holder.hidden=false;
   // Reaplicar ampliação a conteúdo criado após o carregamento (galerias, traduções).
   let scheduled=false;
   const observer=new MutationObserver(records=>{

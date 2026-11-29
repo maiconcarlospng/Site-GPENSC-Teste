@@ -40,6 +40,7 @@ if (nrow(noticias_publicadas) == 0) {
       div(
         id = id_noticia(titulo, n$imagem),
         class = "noticia-detalhe-item",
+        `data-gp-resumo` = valor_publico(n$resumo),
         style = "display: none;",
         if (!is.null(categoria)) span(class = "noticia-detalhe-categoria", categoria),
         h1(titulo),
@@ -66,37 +67,4 @@ if (nrow(noticias_publicadas) == 0) {
     })
   )
 }
-```
-
-```{=html}
-<script>
-(() => {
-  const mostrarNoticia = () => {
-    const id = decodeURIComponent(window.location.hash.replace(/^#/, ""));
-    const artigos = Array.from(document.querySelectorAll(".noticia-detalhe-item"));
-    const selecionada = artigos.find((artigo) => artigo.id === id);
-    const vazio = document.getElementById("noticia-detalhe-vazio");
-
-    artigos.forEach((artigo) => {
-      artigo.style.display = artigo === selecionada ? "block" : "none";
-    });
-
-    if (vazio) vazio.style.display = selecionada ? "none" : "block";
-
-    if (selecionada) {
-      const titulo = selecionada.querySelector("h1");
-      if (titulo) document.title = titulo.textContent + " | GPENSC";
-    } else {
-      document.title = "Detalhamento da notícia | GPENSC";
-    }
-  };
-
-  window.addEventListener("hashchange", mostrarNoticia);
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mostrarNoticia, { once: true });
-  } else {
-    mostrarNoticia();
-  }
-})();
-</script>
 ```

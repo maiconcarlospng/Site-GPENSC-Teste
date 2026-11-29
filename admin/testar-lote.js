@@ -13,6 +13,7 @@ const localStorage={
 const context={
   window:{},
   localStorage,
+  sessionStorage:localStorage,
   document:{getElementById:()=>null,querySelectorAll:()=>[]},
   jsyaml:{dump:JSON.stringify},
   console,Date,JSON,Promise,Map,Set,URL,String,Array,Object,Number,
@@ -53,9 +54,9 @@ const initialSha={'data/noticias.yml':'sha-noticias','data/eventos.yml':'sha-eve
 function state(mode='github'){
   return {authMode:mode,collections,contents:structuredClone(initial),sha:{...initialSha}};
 }
-function create(st,api){
+function create(st,api,scope=st.authMode){
   return context.window.GPENSCBatchQueue.create({
-    state:st,api,repo:'maiconcarlospng/Site-GPENSC-Teste',branch:'main',toast:()=>{}
+    state:st,api,repo:'maiconcarlospng/Site-GPENSC-Teste',branch:'main',scope,toast:()=>{}
   });
 }
 function stageTwo(q){
@@ -71,6 +72,10 @@ async function test(){
   q2.afterLoad();
   assert.equal(restoredState.contents['data/noticias.yml'].itens.length,2);
   assert.equal(q2.count(),2,'Rascunhos precisam resistir a um recarregamento');
+  const otherState=state(),other=create(otherState,first.api,'github:outro');
+  other.afterLoad();
+  assert.equal(other.count(),0,'Contas diferentes devem ter filas independentes');
+  assert.equal(otherState.contents['data/noticias.yml'].itens.length,1);
   await q2.publish();
   assert.equal(first.log.filter(x=>x.path.endsWith('/git/trees')&&x.method==='POST').length,1);
   assert.equal(first.log.filter(x=>x.path.endsWith('/git/refs/heads/main')&&x.method==='PATCH').length,1);

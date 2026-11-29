@@ -259,7 +259,7 @@ div(id = "gp49", class = "gp49-shell",
         do.call(tags$label, c(list("for" = "gp49-search"), list("Buscar por nome ou tema"))),
         tags$input(id = "gp49-search", type = "search", placeholder = "Buscar linha ou projeto…")),
       tags$ol(id = "gp49-lines", ramos),
-      p(id = "gp49-empty", hidden = "hidden", "Nenhuma linha ou projeto corresponde à busca.")
+      p(id = "gp49-empty", role = "status", hidden = "hidden", "Nenhuma linha ou projeto corresponde à busca.")
     )
   ) else p("Linhas e projetos em atualização.")
 )
@@ -283,7 +283,21 @@ body:has(#gp49) #title-block-header,body:has(#gp49) footer.footer,body:has(#gp49
 #gp49 #gp49-map{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;touch-action:none!important}
 #gp49 #gp49-map svg{width:100%;height:100%;display:block}
 #gp49 .gp49-hint,#gp49 .gp49-link-note{display:none!important}
-#gp49 #gp49-directory{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;padding:0!important;margin:0!important;border:0!important}
+#gp49.gp49-ready #gp49-directory{
+  position:absolute;z-index:21;left:12px;top:12px;
+  width:min(340px,calc(100% - 24px));max-height:50%;overflow:auto;
+  padding:8px;background:#fff;border:1px solid #cbd9c7;border-radius:12px;
+  box-shadow:0 3px 12px #19391e30
+}
+#gp49.gp49-ready #gp49-directory :is(h2,label){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#gp49.gp49-ready .gp49-directory-heading{display:flex;align-items:center;gap:6px;margin:0}
+#gp49.gp49-ready #gp49-search{min-width:0;flex:1;padding:6px 8px;font-size:16px}
+#gp49.gp49-ready #gp49-directory button{min-height:34px}
+#gp49.gp49-ready #gp49-directory #gp49-lines{padding:0;margin:6px 0;list-style:none}
+#gp49.gp49-ready #gp49-directory #gp49-empty{margin:5px 3px;font-size:.85rem}
+#gp49.gp49-ready #gp49-directory .gp49-line-body{display:none}
+#gp49 #gp49-directory [hidden]{display:none!important}
+
 #gp49 .gp49-tools{position:absolute!important;z-index:20!important;right:16px!important;bottom:18px!important;top:auto!important;left:auto!important;transform:none!important;display:flex!important;flex-direction:column!important;gap:6px!important;margin:0!important;padding:8px!important;border-radius:16px!important;background:rgba(255,255,255,.93)!important;box-shadow:0 4px 20px #173b2630!important}
 #gp49 .gp49-tools button{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;font-size:25px!important;font-weight:600!important;line-height:1!important;padding:0!important;white-space:nowrap!important;display:grid!important;place-items:center!important}
 #gp49 .gp49-search-float{position:absolute;z-index:21;left:16px;top:16px;width:min(320px,calc(100% - 90px));padding:10px 14px;border:1px solid #cbd9c7;border-radius:999px;background:#ffffffed;box-shadow:0 3px 15px #173b2620;font:inherit}
@@ -608,4 +622,4 @@ g.gp49-selected[data-gp-fruit-owner] > circle {
 </style>
 ```
 
-<script src="js/arvore.js?v=gp49-leaf-labels-20261119-2" defer></script>
+<script src="js/arvore.js?v=20261129-busca" defer></script>

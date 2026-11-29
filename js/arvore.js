@@ -81,10 +81,11 @@ function show(i, options={}){
  kind.textContent=options.kind||(row.dataset.branchType==='projeto'?'Projeto':'Linha de pesquisa');
  const title=document.createElement('h2');title.textContent=options.title||names[i];
  heading.append(kind,title);
+ const returnFocus=document.activeElement;
  const close=document.createElement('button');
  close.type='button';close.textContent='Fechar';close.className='gp49-close';
  close.setAttribute('aria-label','Fechar detalhes da árvore');
- close.onclick=()=>{panel.hidden=true;clearSelectedNode();rows.forEach(r=>r.querySelector('button')?.setAttribute('aria-pressed','false'));row.querySelector('button')?.focus({preventScroll:true});};
+ close.onclick=()=>{panel.hidden=true;clearSelectedNode();rows.forEach(r=>r.querySelector('button')?.setAttribute('aria-pressed','false'));(returnFocus?.closest('#gp49')?returnFocus:root.querySelector('#gp49-search'))?.focus({preventScroll:true});};
  header.append(heading,close);
  const content=document.createElement('div');content.className='gp49-detail-content';
  const body=row.querySelector('.gp49-line-body')?.cloneNode(true);
@@ -382,11 +383,12 @@ function revealBranch(index){
   if(parent!==undefined)openedLines.add(parent);
   refreshVisibility();
 }
-function openNode(index){
+function openNode(index,moveCamera=false){
   // A seleção abre detalhes, nunca recolhe ramos já desenhados.
   revealBranch(index);
   setSelectedNode(leafVisuals.get(index));
   show(index);
+  if(moveCamera&&tips[index])focus(tips[index],270);
 }
 for(const target of [trunkPath,trunkLabel]){
   target.addEventListener('click',openTrunk);
@@ -417,8 +419,53 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture'])svg.addEventL
 root.querySelector('#gp49-home')?.addEventListener('click',fit);
 root.querySelector('#gp49-in')?.addEventListener('click',()=>zoom(.72));
 root.querySelector('#gp49-out')?.addEventListener('click',()=>zoom(1.38));
-const search=root.querySelector('#gp49-search');if(search){const floating=document.createElement('input');floating.type='search';floating.className='gp49-search-float';floating.placeholder='Buscar linha ou projeto…';floating.setAttribute('aria-label','Buscar na árvore');map.parentElement.appendChild(floating);floating.addEventListener('input',()=>{search.value=floating.value;const q=floating.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const i=names.findIndex(n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q));if(q&&i>=0&&tips[i]){revealBranch(i);focus(tips[i],270);}});}
-rows.forEach((r,i)=>r.querySelector('button')?.addEventListener('click',()=>openNode(i)));
+const directory=root.querySelector('#gp49-directory');
+const search=directory.querySelector('#gp49-search');
+const list=directory.querySelector('#gp49-lines');
+const status=directory.querySelector('#gp49-empty');
+const toggle=document.createElement('button');
+toggle.type='button';
+toggle.setAttribute('aria-controls',list.id);
+toggle.textContent='Ver lista';
+search.after(toggle);
+map.parentElement.appendChild(directory);
+const normalize=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
+const normalizedNames=names.map(normalize);
+let listOpen=false;
+let matches=[];
+function filterDirectory(){
+  const term=normalize(search.value);
+  matches=[];
+  rows.forEach((row,i)=>{
+    row.hidden=!normalizedNames[i].includes(term);
+    if(!row.hidden)matches.push(i);
+  });
+  list.hidden=!listOpen||!matches.length;
+  toggle.setAttribute('aria-expanded',String(listOpen));
+  toggle.textContent=listOpen?'Fechar lista':'Ver lista';
+  status.hidden=!listOpen;
+  status.textContent=matches.length===0?'Nenhuma linha ou projeto corresponde à busca.':
+    matches.length===1?'1 resultado':matches.length+' resultados';
+}
+function selectResult(index){
+  listOpen=false;
+  filterDirectory();
+  search.focus({preventScroll:true});
+  openNode(index,true);
+  root.querySelector('#gp49-detail .gp49-close')?.focus({preventScroll:true});
+}
+search.addEventListener('input',()=>{listOpen=true;filterDirectory()});
+directory.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&listOpen){
+    event.preventDefault();listOpen=false;filterDirectory();search.focus();
+  }
+  if(event.target===search&&event.key==='Enter'&&matches.length){
+    event.preventDefault();selectResult(matches[0]);
+  }
+});
+toggle.addEventListener('click',()=>{listOpen=!listOpen;filterDirectory()});
+rows.forEach((row,i)=>row.querySelector('button')?.addEventListener('click',()=>selectResult(i)));
+filterDirectory();
 map.addEventListener('keydown',e=>{if(e.target!==map)return;if(e.key==='+'||e.key==='=')zoom(.75);else if(e.key==='-')zoom(1.3);else if(e.key==='Home')fit();else return;e.preventDefault();});
 function sizeViewport(){const header=document.querySelector('#quarto-header,header.navbar,nav.navbar');const top=Math.max(0,root.getBoundingClientRect().top);root.style.setProperty('--gp49-measured-top',top+'px');}sizeViewport();window.addEventListener('resize',sizeViewport,{passive:true});window.addEventListener('resize',()=>{const center={x:camera.x+camera.w/2,y:camera.y+camera.h/2};const h=camera.w*map.clientHeight/Math.max(1,map.clientWidth);camera.x=center.x-camera.w/2;camera.y=center.y-h/2;camera.h=h;paint();},{passive:true});function focusTrunk(){
  const aspect=map.clientWidth/Math.max(1,map.clientHeight);

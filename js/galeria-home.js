@@ -158,13 +158,13 @@
         retomada = setTimeout(iniciarAutomatico, 7000);
       };
 
-      anterior.addEventListener("click", () => {
+      anterior.addEventListener("click", event => {
         mover(atual - 1, true);
-        anterior.blur();
+        if (event.detail > 0) anterior.blur();
       });
-      proximo.addEventListener("click", () => {
+      proximo.addEventListener("click", event => {
         mover(atual + 1, true);
-        proximo.blur();
+        if (event.detail > 0) proximo.blur();
       });
       document.addEventListener("gp:a11y-change", () => {
         if (document.documentElement.classList.contains("gp-a11y-motion")) parar();
