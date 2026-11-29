@@ -221,3 +221,62 @@ h2.gp-heading-art--noticias::after{background-image:url("img/ilustracoes/noticia
   }
   h2.gp-heading-art::after{flex-basis:45px;width:45px;height:38px}
 }
+
+/* GPENSC — curvas botânicas discretas nos cabeçalhos ilustrados.
+   Decoração exclusivamente CSS: preserva títulos, textos, SVGs, navegação e conteúdo. */
+html body #quarto-content main#quarto-document-content:is(
+  :has(> .gp-illustrated-lead), :has(> .gp-sobre-anchor), :has(> .gp-thesis-hero)
+) {
+  --gp-header-waves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 220' preserveAspectRatio='none'%3E%3Cpath fill='%23edf4ea' d='M0 220C140 212 190 178 300 155S480 165 595 95 730 21 800 12V220Z'/%3E%3Cpath fill='%23e3efdf' d='M140 220C275 213 347 182 451 153S628 86 800 82V220Z'/%3E%3Cpath fill='%23d5e7cf' fill-opacity='.8' d='M445 220C545 189 638 166 800 157V220Z'/%3E%3C/svg%3E");
+  --gp-header-hills: linear-gradient(112deg,#f8faf7 0%,#f1f6ef 100%);
+}
+html body #quarto-content main#quarto-document-content:is(
+  :has(> .gp-illustrated-lead), :has(> .gp-sobre-anchor)
+) > #title-block-header.quarto-title-block {
+  background:var(--gp-header-waves) right bottom / 72% 100% no-repeat,var(--gp-header-hills)!important;
+  border-radius:12px!important;
+  overflow:hidden!important;
+  padding:clamp(12px,2.1vw,26px) clamp(15px,2.8vw,34px)!important;
+}
+html body #quarto-content main#quarto-document-content:is(
+  :has(> .gp-illustrated-lead), :has(> .gp-sobre-anchor)
+) > #title-block-header .quarto-title::after {
+  background-image:var(--gp-editorial-icon,none),radial-gradient(ellipse at center,#d8e9d0 0%,#d8e9d0 56%,transparent 57%)!important;
+  background-size:contain,90% 100%!important;
+  background-position:center,center!important;
+  background-repeat:no-repeat,no-repeat!important;
+}
+html body #quarto-content main#quarto-document-content > .gp-illustrated-lead > p {
+  padding-inline:clamp(15px,2.8vw,34px)!important;
+  box-sizing:border-box!important;
+}
+/* Mesmo fundo na página de teses, sem alterar a tabela ou o rodapé. */
+html body #quarto-content main#quarto-document-content > .gp-thesis-hero {
+  background:var(--gp-header-waves) right bottom / 76% 100% no-repeat,var(--gp-header-hills)!important;
+}
+html body #quarto-content main#quarto-document-content > .gp-thesis-hero::before,
+html body #quarto-content main#quarto-document-content > .gp-thesis-hero::after {
+  content:none!important;
+}
+@media(max-width:640px){
+  html body #quarto-content main#quarto-document-content:is(
+    :has(> .gp-illustrated-lead), :has(> .gp-sobre-anchor)
+  ) > #title-block-header.quarto-title-block {
+    background-size:100% 100%,100% 100%!important;
+    padding:12px 14px!important;border-radius:10px!important;
+  }
+  html body #quarto-content main#quarto-document-content > .gp-illustrated-lead > p {
+    padding-inline:14px!important;
+  }
+  html body #quarto-content main#quarto-document-content > .gp-thesis-hero {
+    background-size:100% 100%,100% 100%!important;
+  }
+}
+@media print{
+  html body #quarto-content main#quarto-document-content:is(
+    :has(> .gp-illustrated-lead), :has(> .gp-sobre-anchor)
+  ) > #title-block-header.quarto-title-block,
+  html body #quarto-content main#quarto-document-content > .gp-thesis-hero {
+    background:transparent!important;
+  }
+}
