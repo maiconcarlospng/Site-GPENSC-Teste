@@ -68,3 +68,23 @@ if (nrow(noticias_publicadas) == 0) {
   )
 }
 ```
+
+```{=html}
+<script id="gp-noticia-preview">
+(() => {
+  // A prévia Quarto também usa os links por âncora, antes da finalização.
+  function show() {
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { id = ""; }
+    const article = document.getElementById(id);
+    const selected = article?.classList.contains("noticia-detalhe-item") ? article : null;
+    document.querySelectorAll(".noticia-detalhe-item").forEach(node => {
+      node.style.display = node === selected ? "block" : "none";
+    });
+    document.getElementById("noticia-detalhe-vazio").hidden = !!selected;
+  }
+  addEventListener("hashchange", show);
+  show();
+})();
+</script>
+```

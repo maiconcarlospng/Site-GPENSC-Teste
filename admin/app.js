@@ -1586,16 +1586,18 @@ document.addEventListener('click',async event=>{
   const original=field.querySelector('input[type=text]')?.value??button.dataset.photoSource;
   await cropInputPhoto(input,Number(button.dataset.photoIndex||0),original,button.dataset.photoCrop);
 });
-document.addEventListener('imagecropped',event=>{
+document.addEventListener('imagecropped',async event=>{
   const form=event.target.closest('form');
   if(form)form.dataset.dirty='true';
   const row=event.target.closest('[data-gallery-row]');
   if(!row)return;
   row.querySelectorAll('[data-gallery-focus-x],[data-gallery-focus-y]').forEach(control=>control.value='');
   const image=row.querySelector('.gallery-photo-preview img');
-  const url=URL.createObjectURL(selectedPhotos(event.target)[0]);
-  image.addEventListener('load',()=>URL.revokeObjectURL(url),{once:true});
-  image.src=url;
+  const file=selectedPhotos(event.target)[0];
+  try{
+    const preview=await window.GPENSCPhotoCrop.readPhoto(file);
+    if(image.isConnected&&selectedPhotos(event.target)[0]===file)image.src=preview;
+  }catch(error){toast('O recorte foi preparado. Não foi possível atualizar a miniatura.',true)}
 });
 function renderField(f,value){
   const name=esc(f.name),label=esc(f.label||f.name),full=['text','list','object','markdown'].includes(f.widget)?' full':'';

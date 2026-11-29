@@ -69,6 +69,8 @@ def rewrite_article_links(doc, routable):
 
 
 def split_articles(doc, site_url):
+    for preview in doc.xpath('//script[@id="gp-noticia-preview"]'):
+        preview.drop_tree()
     articles = doc.find_class("noticia-detalhe-item")
     routes = {}
     for article in articles:
