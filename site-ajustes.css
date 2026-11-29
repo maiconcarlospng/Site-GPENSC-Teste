@@ -763,3 +763,102 @@ html body:has(#gp49) #gp49 #gp49-map svg [role="button"]:focus-visible{
     text-align:left!important;
   }
 }
+
+
+/* GPENSC — identidade institucional escura e catálogo acadêmico (29/11/2026). */
+html body footer.footer:has(#gp-institutional-footer) {
+  background:linear-gradient(118deg,#1f4d2b 0%,#153b25 70%,#143623 100%)!important;
+  color:#fff!important; border:0!important; padding-top:18px!important;
+  isolation:isolate;
+}
+html body footer.footer:has(#gp-institutional-footer)::before {
+  content:""!important;position:absolute;inset:0 0 auto;height:22px;z-index:0;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1440V13Q1240 39 1010 19T0 29Z' fill='%235f9a3e'/%3E%3Cpath d='M1030 18Q1230 29 1440 0V34Q1270 39 1030 18Z' fill='%23d9731f'/%3E%3Cpath d='M1335 23L1440 0V25Z' fill='%23d43a2f'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+}
+html body footer.footer:has(#gp-institutional-footer) .nav-footer::before,
+html body footer.footer:has(#gp-institutional-footer) .nav-footer::after {display:none!important;content:none!important}
+html body footer.footer #gp-institutional-footer {position:relative;z-index:1;padding-top:30px!important;color:#fff!important}
+html body footer.footer #gp-institutional-footer .gp-footer-main {align-items:center!important;padding-bottom:25px!important}
+html body footer.footer #gp-institutional-footer .gp-footer-identity {border-left:1px solid #ffffff60;padding-left:clamp(16px,2.6vw,36px)}
+html body footer.footer #gp-institutional-footer .gp-footer-name {color:#fff!important;font-size:clamp(1.45rem,2vw,1.85rem)!important;margin-bottom:3px!important}
+html body footer.footer #gp-institutional-footer .gp-footer-identity > p {color:#fff!important;line-height:1.48!important}
+html body footer.footer #gp-institutional-footer .gp-footer-identity .gp-footer-affiliation {color:#e1eae0!important;margin-top:6px!important}
+html body footer.footer #gp-institutional-footer .gp-footer-links {border-left:1px solid #ffffff60;padding-left:clamp(14px,2.5vw,35px)!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px 12px!important}
+html body footer.footer #gp-institutional-footer .gp-footer-links a {color:#fff!important;gap:10px!important;min-height:44px!important;padding:7px 5px!important;width:100%!important}
+html body footer.footer #gp-institutional-footer .gp-footer-links .bi {font-size:1.15rem;flex:0 0 auto}
+html body footer.footer #gp-institutional-footer .gp-footer-links a:is(:hover,:focus-visible,:active),
+html body footer.footer #gp-institutional-footer .gp-footer-logos a:is(:hover,:focus-visible) {background:#ffffff19!important;color:#fff!important}
+html body footer.footer #gp-institutional-footer a:focus-visible {outline:2px solid #f1b65e!important;outline-offset:3px!important}
+html body footer.footer #gp-institutional-footer .gp-footer-base {border-top:1px solid #ffffff50!important;color:#ecf2e9!important;font-size:.78rem!important;min-height:50px!important}
+html body footer.footer #gp-institutional-footer .gp-footer-admin {color:#fff!important}
+@media(max-width:760px){
+  html body footer.footer #gp-institutional-footer {padding-top:18px!important}
+  html body footer.footer #gp-institutional-footer .gp-footer-identity {padding-left:0;border:0}
+  html body footer.footer #gp-institutional-footer .gp-footer-links {border-left:0;border-top:1px solid #ffffff40!important;padding:12px 0 0!important}
+  html body footer.footer #gp-institutional-footer .gp-footer-base {gap:6px 14px!important;flex-wrap:nowrap!important}
+  html body footer.footer #gp-institutional-footer .gp-footer-base span {min-width:0}
+}
+
+/* Catálogo de teses: estilos isolados para não modificar outras tabelas DT. */
+html body:has(.gp-thesis-hero) {--gp-page-width:1280px}
+html body:has(.gp-thesis-hero) #title-block-header {display:none!important}
+html body #quarto-content main.content .gp-thesis-hero {
+  display:flex;align-items:center;justify-content:space-between;gap:24px;position:relative;
+  isolation:isolate;overflow:hidden;padding:clamp(24px,4vw,52px) clamp(20px,4vw,50px);
+  border-radius:16px;margin:12px 0 28px!important;
+  background:linear-gradient(110deg,#f4f8f3,#eaf2e6);
+}
+.gp-thesis-hero::before,.gp-thesis-hero::after {content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;background:#dcebd3}
+.gp-thesis-hero::before {width:75%;height:140%;right:-35%;bottom:-100%;transform:rotate(-12deg)}
+.gp-thesis-hero::after {width:52%;height:110%;right:-14%;bottom:-91%;background:#cfe2c7}
+.gp-thesis-heading {min-width:0;border-left:4px solid #5f9a3e;padding-left:clamp(12px,2.5vw,28px)}
+.gp-thesis-kicker {font-weight:750;color:#356b35;text-transform:uppercase;letter-spacing:.055em;font-size:.78rem}
+html body #quarto-content main.content .gp-thesis-heading h1 {margin:7px 0 10px!important;padding:0!important;color:#1f4d2b!important;font-size:clamp(1.65rem,3.4vw,2.8rem)!important;line-height:1.12!important}
+html body #quarto-content main.content .gp-thesis-heading p {margin:0!important;color:#465b4c!important;font-size:clamp(.86rem,1.3vw,1.02rem)!important}
+.gp-thesis-art {flex:0 0 auto;display:grid;place-items:center;width:clamp(88px,15vw,164px);aspect-ratio:1;border-radius:50%;background:#dcebd3}
+.gp-thesis-art img {width:82%;height:auto;object-fit:contain}
+html body #quarto-content main.content .pagina-defesas {width:100%!important;max-width:none!important;min-width:0}
+html body #quarto-content main.content .pagina-defesas .dataTables_wrapper {
+  padding:clamp(12px,2vw,24px)!important;border:1px solid #dce5d9!important;border-radius:16px!important;
+  background:#fff!important;box-shadow:0 8px 26px #24482c0e!important;margin:0 0 36px!important;overflow:visible!important;
+}
+.gp-thesis-toolbar,.gp-thesis-bottom {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.gp-thesis-toolbar {margin-bottom:18px}
+.gp-thesis-bottom {margin-top:16px}
+html body #quarto-content .pagina-defesas .dataTables_wrapper :is(.dataTables_length,.dataTables_filter,.dataTables_info,.dataTables_paginate) {float:none!important;margin:0!important;padding:0!important;width:auto!important;color:#465b4c!important}
+html body #quarto-content .pagina-defesas .dataTables_filter input {min-width:210px;border-radius:11px!important;margin:0!important}
+html body #quarto-content .pagina-defesas .dataTables_wrapper :is(input,select) {background:#fff!important;color:#263b2c!important;border:1px solid #cdd9ca!important;border-radius:8px!important;padding:7px 10px!important;min-height:39px!important;max-width:100%!important}
+.gp-thesis-filters {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.7fr) minmax(0,1.3fr) minmax(0,.8fr);gap:9px;padding:13px;background:#edf3e9;border-radius:11px;margin-bottom:16px}
+.gp-thesis-filters label {display:grid;gap:5px;min-width:0;color:#1f4d2b;font-weight:700;font-size:.77rem;margin:0}
+.gp-thesis-filters select {width:100%;min-width:0;font-size:.78rem;font-weight:400;text-overflow:ellipsis}
+html body #quarto-content .pagina-defesas .dataTables_scroll {border:1px solid #dce5d9;border-radius:10px;overflow:hidden;max-width:100%}
+html body #quarto-content .pagina-defesas .dataTables_scrollBody {overflow-x:auto!important;border:0!important}
+html body #quarto-content .pagina-defesas .dataTables_wrapper table.dataTable {border:0!important;border-collapse:collapse!important;min-width:790px;margin:0!important;font-size:.82rem!important;table-layout:auto!important;box-shadow:none!important}
+html body #quarto-content .pagina-defesas .dataTables_wrapper table.dataTable thead th {background:#1f4d2b!important;color:#fff!important;font-weight:700!important;border:0!important;padding:12px 18px 12px 10px!important;text-align:left!important;white-space:nowrap}
+html body #quarto-content .pagina-defesas .dataTables_wrapper table.dataTable tbody td {color:#253a2a!important;background:transparent!important;border:0!important;border-bottom:1px solid #e4ebe1!important;padding:13px 10px!important;vertical-align:middle!important;line-height:1.45!important;white-space:normal!important;overflow-wrap:break-word}
+html body #quarto-content .pagina-defesas .dataTables_wrapper table.dataTable tbody td:nth-child(1) {white-space:nowrap!important}
+html body #quarto-content .pagina-defesas .dataTables_wrapper table.dataTable tbody td:nth-child(5) {min-width:220px}
+html body #quarto-content .pagina-defesas .dataTables_wrapper table.dataTable tbody tr:nth-child(odd) {background:#fff!important}
+html body #quarto-content .pagina-defesas .dataTables_wrapper table.dataTable tbody tr:nth-child(even) {background:#f2f6f0!important}
+html body #quarto-content .pagina-defesas .dataTables_wrapper table.dataTable tbody tr:hover {background:#e8f0e5!important}
+.gp-thesis-tag {display:inline-block;border-radius:999px;padding:4px 9px;white-space:nowrap;font-weight:650;font-size:.73rem}
+.gp-thesis-level {background:#e0efd7;border:1px solid #bad4ac;color:#234b2c}
+.gp-thesis-stage {background:#f3ead9;color:#5c452b}
+html body #quarto-content .pagina-defesas table.dataTable tbody td:last-child a {display:inline-flex;align-items:center;gap:6px;background:#e7f1de!important;color:#1f4d2b!important;border-radius:7px;padding:7px 9px;font-weight:700;text-decoration:none!important;white-space:nowrap}
+html body #quarto-content .pagina-defesas table.dataTable tbody td:last-child a::before {content:"↗";font-size:1rem;line-height:1}
+html body #quarto-content .pagina-defesas table.dataTable tbody td:last-child a:hover {background:#d4e7c6!important;text-decoration:underline!important}
+html body #quarto-content .pagina-defesas .dataTables_wrapper .dataTables_paginate .paginate_button {background:#fff!important;color:#1f4d2b!important;border:1px solid #d6e1d3!important;border-radius:7px!important;padding:7px 11px!important;margin:2px!important;box-shadow:none!important}
+html body #quarto-content .pagina-defesas .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+html body #quarto-content .pagina-defesas .dataTables_wrapper .dataTables_paginate .paginate_button:not(.disabled):hover {background:#1f4d2b!important;color:#fff!important;border-color:#1f4d2b!important}
+html body #quarto-content .pagina-defesas .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {color:#647067!important;background:#f5f6f4!important}
+.pagina-defesas :is(a,input,select,button):focus-visible {outline:2px solid #b9560f!important;outline-offset:2px}
+@media(max-width:900px){.gp-thesis-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){
+  html body #quarto-content main.content .gp-thesis-hero {padding:22px 14px;margin:8px 0 18px!important;gap:8px}
+  .gp-thesis-art{width:62px}
+  .gp-thesis-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}
+  .gp-thesis-toolbar,.gp-thesis-bottom{align-items:stretch;gap:10px}
+  html body #quarto-content .pagina-defesas .dataTables_wrapper :is(.dataTables_length,.dataTables_filter,.dataTables_info,.dataTables_paginate){width:100%!important;text-align:left!important}
+  html body #quarto-content .pagina-defesas .dataTables_filter input{width:100%!important;min-width:0!important;font-size:16px!important}
+  html body #quarto-content .pagina-defesas .gp-thesis-filters select{font-size:16px!important}
+}
