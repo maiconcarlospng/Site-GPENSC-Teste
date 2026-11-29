@@ -31,12 +31,8 @@ ul.task-list li input[type="checkbox"] {
 
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="site_libs/quarto-nav/headroom.min.js"></script>
-<script src="site_libs/clipboard/clipboard.min.js"></script>
-<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
-<script src="site_libs/quarto-search/fuse.min.js"></script>
-<script src="site_libs/quarto-search/quarto-search.js"></script>
-<meta name="quarto:offset" content="./">
 <link href="./img/logo_gpensc.png" rel="icon" type="image/png">
+<script src="site_libs/clipboard/clipboard.min.js"></script>
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -49,18 +45,6 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-a0553aa4c99fb9d39e550b19c082de55.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
-  "location": "navbar",
-  "copy-button": false,
-  "collapse-after": 3,
-  "panel-placement": "end",
-  "type": "overlay",
-  "limit": 50,
-  "keyboard-shortcut": [
-    "f",
-    "/",
-    "s"
-  ],
-  "show-item-context": false,
   "language": {
     "search-no-results-text": "Nenhum resultado",
     "search-matching-documents-text": "documentos correspondentes",
@@ -77,7 +61,7 @@ ul.task-list li input[type="checkbox"] {
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
 <!-- Umami Analytics · GPENSC -->
-<script defer="" src="https://cloud.umami.is/script.js" data-website-id="1591f591-4f93-4697-8457-60c32ded8eac"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="1591f591-4f93-4697-8457-60c32ded8eac"></script>
 
 
 <link rel="stylesheet" href="styles.css">
@@ -86,7 +70,7 @@ ul.task-list li input[type="checkbox"] {
 <link rel="stylesheet" href="site-escala.css">
 <link rel="stylesheet" href="home-refinamentos.css">
 <link rel="stylesheet" href="site-density.css">
-</head>
+<link rel="canonical" href="https://maiconcarlospng.github.io/Site-GPENSC-Teste/livros.html"><meta content="Livros, capítulos e produções editoriais do GPENSC." name="description"><meta content="Livros e e-books – GPENSC" property="og:title"><meta content="Livros, capítulos e produções editoriais do GPENSC." property="og:description"><meta content="https://maiconcarlospng.github.io/Site-GPENSC-Teste/livros.html" property="og:url"><meta content="website" property="og:type"><meta content="pt_BR" property="og:locale"></head>
 
 <body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Pular para o conteúdo principal</a>
 
@@ -181,7 +165,6 @@ ul.task-list li input[type="checkbox"] {
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
-            <div id="quarto-search" class="" title="Procurar"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -278,57 +261,90 @@ Livros, capítulos e produções editoriais do GPENSC.
     }
   }
 
-  function recuperarIdiomaSalvo() {
-    var correspondencia = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
-    if (!correspondencia) {
-      aplicarIdiomaVisual('pt');
-      return;
-    }
+  var gpIdiomaAtivo = 'pt';
+  var gpPedidoIdioma = 0;
+  var gpTemPedido = false;
 
-    try {
-      var partes = decodeURIComponent(correspondencia[1]).split('/').filter(Boolean);
-      aplicarIdiomaVisual(partes.length ? partes[partes.length - 1] : 'pt');
-    } catch (erro) {
-      aplicarIdiomaVisual('pt');
+  function idiomaDoTradutor() {
+    var value = document.querySelector('.goog-te-combo')?.value;
+    if (value === 'en' || value === 'es') return value;
+    var cookie = document.cookie.match(/(?:^|;\s*)googtrans=\/pt\/(en|es)(?:;|$)/);
+    return cookie?.[1] || '';
+  }
+
+  function anunciarIdioma(message) {
+    var status = document.getElementById('gp-language-status');
+    if (status) status.textContent = message;
+    var accessibilityStatus = document.getElementById('gp-a11y-status');
+    if (accessibilityStatus && !document.getElementById('gp-access-panel')?.hidden) {
+      accessibilityStatus.textContent = message;
     }
   }
 
-  function traduzirPagina(langCode) {
-    aplicarIdiomaVisual(langCode);
-    var langPair = '/pt/' + langCode;
-    document.cookie = 'googtrans=' + langPair + '; path=/;';
-    if (window.location.hostname.includes('.')) document.cookie = 'googtrans=' + langPair + '; path=/; domain=' + window.location.hostname;
+  function servicoTraduzido() {
+    return document.documentElement.classList.contains('translated-ltr');
+  }
 
-    var select = document.querySelector('.goog-te-combo');
-    if (select) {
-      select.value = langCode;
-      select.dispatchEvent(new Event('change'));
-    } else if (langCode === 'pt') {
-      window.location.reload();
-    } else {
-      // O widget do Google pode demorar a surgir. Aguardar o select na
-      // própria página preserva a URL e a escala de 90% do site.
-      // Nunca redirecionar para translate.google.com (outro documento/viewport).
-      var tentativas = 0;
-      var idiomaSolicitado = langCode;
-      function aguardarSeletorTradutor() {
-        var pendente = document.querySelector('.goog-te-combo');
-        if (pendente) {
-          pendente.value = idiomaSolicitado;
-          pendente.dispatchEvent(new Event('change', { bubbles: true }));
-        } else if (++tentativas < 40) {
-          window.setTimeout(aguardarSeletorTradutor, 200);
-        } else {
-          console.warn('GPENSC: o serviço de tradução automática não ficou disponível nesta página.');
-        }
-      }
-      aguardarSeletorTradutor();
+  function atualizarIdiomaAutomatico() {
+    if (gpTemPedido || !servicoTraduzido()) return;
+    var idioma = idiomaDoTradutor();
+    if (!idioma || idioma === gpIdiomaAtivo) return;
+    gpIdiomaAtivo = idioma;
+    aplicarIdiomaVisual(idioma);
+  }
+
+  function traduzirPagina(langCode) {
+    if (!['pt','en','es'].includes(langCode)) return;
+    var pedido = ++gpPedidoIdioma;
+    if (langCode === 'pt') {
+      gpTemPedido = false;
+      var expirar = 'googtrans=; Max-Age=0; path=/;';
+      document.cookie = expirar;
+      if (location.hostname.includes('.')) document.cookie = expirar + ' domain=' + location.hostname;
+      if (gpIdiomaAtivo !== 'pt' || servicoTraduzido() || idiomaDoTradutor()) location.reload();
+      else anunciarIdioma('');
+      return;
     }
+    if (langCode === gpIdiomaAtivo && !gpTemPedido) return;
+    gpTemPedido = true;
+    anunciarIdioma('Carregando tradução…');
+    var conteudo = document.querySelector('#quarto-content');
+    var textoAnterior = conteudo?.textContent;
+    var jaTraduzido = servicoTraduzido();
+    var solicitada = false;
+    var limite = Date.now() + 8000;
+
+    function verificar() {
+      if (pedido !== gpPedidoIdioma) return;
+      var select = document.querySelector('.goog-te-combo');
+      if (!solicitada && select && Array.from(select.options).some(function(option) { return option.value === langCode; })) {
+        solicitada = true;
+        select.value = langCode;
+        select.dispatchEvent(new Event('change', {bubbles:true}));
+      }
+      if (solicitada && servicoTraduzido() && idiomaDoTradutor() === langCode &&
+          (!jaTraduzido || conteudo?.textContent !== textoAnterior)) {
+        gpIdiomaAtivo = langCode;
+        gpTemPedido = false;
+        aplicarIdiomaVisual(langCode);
+        anunciarIdioma('');
+      } else if (Date.now() < limite) {
+        window.setTimeout(verificar, 200);
+      } else {
+        gpTemPedido = false;
+        aplicarIdiomaVisual(gpIdiomaAtivo);
+        anunciarIdioma('Tradução indisponível. Tente novamente em instantes.');
+      }
+    }
+    verificar();
   }
 
   // Injeção com eventos otimizados para touch no celular
   document.addEventListener("DOMContentLoaded", function() {
-    recuperarIdiomaSalvo();
+    aplicarIdiomaVisual(gpIdiomaAtivo);
+    var observer = new MutationObserver(atualizarIdiomaAutomatico);
+    observer.observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+    atualizarIdiomaAutomatico();
 
     var navbarTitle = document.querySelector(".navbar-brand .navbar-title") || document.querySelector(".navbar-brand");
     
@@ -353,6 +369,11 @@ Livros, capítulos e produções editoriais do GPENSC.
         botao.style.setProperty('color', ativo ? '#fff' : '#284c36', 'important');
         botao.style.setProperty('text-shadow', ativo ? '0 1px 2px #111,0 0 3px #111' : 'none', 'important');
       });
+      var status = document.createElement('p');
+      status.id = 'gp-language-status';
+      status.className = 'gp-language-status';
+      status.setAttribute('role','status');
+      container.append(status);
       navbarTitle.after(container);
       aplicarIdiomaVisual((document.documentElement.getAttribute("data-gp-current-language") || "pt"));
     }
@@ -456,9 +477,14 @@ Livros, capítulos e produções editoriais do GPENSC.
     observadorBusca.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });  });
 </script>
 
-<script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+<script async="" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
 <style>
+  .bandeiras-container {position:relative}
+  .gp-language-status {position:absolute;top:calc(100% + 7px);right:0;z-index:20;
+    width:min(235px,75vw);margin:0;padding:8px 10px;border:1px solid #cbd9c7;
+    border-radius:7px;background:#fff;color:#173b26;font-size:.82rem;line-height:1.4}
+  .gp-language-status:empty {visibility:hidden}
   /* Esconde popups e barras nativas do Google */
   body { top: 0 !important; }
   .goog-te-banner-frame, .skiptranslate, #goog-gt-tt, .goog-te-spinner-pos { display: none !important; }
@@ -496,13 +522,46 @@ Livros, capítulos e produções editoriais do GPENSC.
 </style>
 
 <!-- Faixa fotográfica da home: avanço automático, deslize e controles discretos. -->
-<script defer="" src="js/galeria-home.js?v=20261119-autoplay-desktop-01"></script>
+<script defer src="js/galeria-home.js?v=20261129-auditoria"></script>
 
 <!-- Paginação numérica por categoria para notícias e atualizações. -->
-<script defer="" src="js/paginacao-noticias.js?v=20261118-01"></script>
+<script defer src="js/paginacao-noticias.js?v=20261129-auditoria"></script>
 
 <!-- Carrosséis originais de fotos do Instagram; somente URLs de imagens externas. -->
-<script defer="" src="js/carrosseis-instagram.js?v=20261118-02"></script>
+<script defer src="js/carrosseis-instagram.js?v=20261129-capas"></script>
+
+<!-- Preferências de leitura do site. -->
+<link rel="stylesheet" href="js/acessibilidade-gpensc.css">
+<div id="gp-access" class="notranslate" translate="no" hidden="">
+  <button id="gp-access-trigger" type="button" aria-label="Acessibilidade" aria-controls="gp-access-panel" aria-expanded="false">
+    <svg width="26" height="26" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="4.5" r="2"></circle><path d="M4 8l8 2 8-2M12 10v4m0 0-4 7m4-7 4 7"></path>
+    </svg>
+  </button>
+  <section id="gp-access-panel" aria-labelledby="gp-access-title" hidden="">
+    <header class="gp-a11y-header">
+      <h2 id="gp-access-title">Acessibilidade</h2>
+      <button id="gp-access-close" type="button" aria-label="Fechar acessibilidade">×</button>
+    </header>
+    <div class="gp-a11y-body">
+      <div class="gp-a11y-row">
+        <label for="gp-a11y-profile">Perfil de leitura</label>
+        <select id="gp-a11y-profile">
+          <option value="">Personalizado</option>
+          <option value="vision">Baixa visão</option>
+          <option value="reading">Leitura</option>
+          <option value="motion">Movimento reduzido</option>
+          <option value="focus">Foco no texto</option>
+        </select>
+      </div>
+      <div id="gp-a11y-grid" class="gp-a11y-grid"></div>
+      <nav id="gp-a11y-outline" aria-label="Estrutura da página" hidden=""></nav>
+      <button id="gp-a11y-reset" class="gp-a11y-reset" type="button">Restaurar padrão</button>
+      <p id="gp-a11y-status" class="gp-a11y-status" role="status"></p>
+    </div>
+  </section>
+</div>
+<script defer src="js/acessibilidade-gpensc.js?v=20261129-auditoria"></script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -576,7 +635,7 @@ Livros, capítulos e produções editoriais do GPENSC.
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/maiconcarlospng\.github\.io\/Site-GPENSC-Teste\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
@@ -1007,10 +1066,10 @@ Escola de Nutrição · Universidade Federal de Ouro Preto
 </div>
 </div>   
     <div class="nav-footer-center">
-      &nbsp;
+       
     </div>
     <div class="nav-footer-right">
-      &nbsp;
+       
     </div>
   </div>
 </footer>

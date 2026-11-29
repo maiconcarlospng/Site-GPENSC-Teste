@@ -661,7 +661,7 @@ html body #quarto-content .gp-listagem-tabela .gp-tabela-links li{
 }
 html body #quarto-content .gp-listagem-tabela .gp-tabela-links li::marker{content:""}
 html body #quarto-content .gp-listagem-tabela .gp-tabela-auxiliar{
-  font-size:.79rem;color:#819084;font-style:italic
+  font-size:.79rem;color:#526257;font-style:italic
 }
 html body #quarto-content .gp-listagem-tabela .gp-tabela-dados a{
   color:#28613c;text-decoration:none!important;font-weight:700;
@@ -690,7 +690,7 @@ html body #quarto-content .gp-listagem-tabela .gp-tabela-fonte{
   display:inline-flex;align-items:center;margin-top:8px
 }
 html body #quarto-content .gp-listagem-tabela .gp-tabela-nota{
-  margin:10px 3px 0;font-size:.73rem;color:#718174
+  margin:10px 3px 0;font-size:.73rem;color:#526257
 }
 html body #quarto-content .gp-listagem-tabela .gp-tabela-projetos th:first-child,
 html body #quarto-content .gp-listagem-tabela .gp-tabela-projetos td:first-child{width:38%}
