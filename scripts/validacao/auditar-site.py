@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 import re
+import json
 import sys
 import yaml
 
@@ -16,6 +17,7 @@ PARTIALS = ROOT / "partials"
 PAGES = sorted(ROOT.glob("*.qmd")) + sorted(PARTIALS.rglob("*.qmd"))
 APP = ROOT / "admin" / "app.html"
 QUARTO = ROOT / "_quarto.yml"
+REDIRECTS = json.loads((ROOT / "scripts/publicacao/redirecionamentos.json").read_text(encoding="utf-8"))
 
 HTML_LOCAL = re.compile(r"""(?:href|src)\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
 MARKDOWN_LINK = re.compile(r"""\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)""")
@@ -42,6 +44,8 @@ def resolve_link(source: Path, value: str) -> Path | None:
         qmd = target.with_suffix(".qmd")
         if qmd.is_file():
             return qmd
+        if target.parent.resolve() == ROOT.resolve() and target.name in REDIRECTS:
+            return ROOT / urlsplit(REDIRECTS[target.name]["target"]).path.replace(".html", ".qmd")
     return target
 
 
@@ -103,6 +107,12 @@ def main() -> None:
             '<section class="gp-home-projects"' in home or
             '<section class="gp-initiatives"' in home):
         errors.append("index.qmd: vitrine antiga de projetos; mantenha os projetos em Extensão.")
+    for old, route in REDIRECTS.items():
+        if (ROOT / old).with_suffix(".qmd").exists():
+            errors.append(f"Página redundante ainda presente: {old}")
+        for dest in (route["target"], *route.get("anchors", {}).values()):
+            if not (ROOT / urlsplit(dest).path).with_suffix(".qmd").is_file():
+                errors.append(f"Redirecionamento sem destino: {old} -> {dest}")
     checked = 0
     for path in PAGES:
         content = path.read_text(encoding="utf-8")

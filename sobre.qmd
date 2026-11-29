@@ -1,9 +1,0 @@
----
-title: "GPENSC"
-search: false
----
-
-```{=html}
-<meta http-equiv="refresh" content="0; url=grupo.html#sobre">
-<p><a href="grupo.html#sobre">Ir para a seção</a></p>
-```

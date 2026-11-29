@@ -1,0 +1,65 @@
+{
+  "acervo-instagram.html": {
+    "target": "conteudos.html"
+  },
+  "anuario.html": {
+    "target": "biblioteca.html#anuario"
+  },
+  "atualizacoes.html": {
+    "target": "noticias.html",
+    "anchors": {
+      "#agenda": "agenda.html#agenda",
+      "#noticias": "noticias.html#noticias"
+    }
+  },
+  "capacitacao-epidemiologia.html": {
+    "target": "extensao.html#projeto-PR-CEP"
+  },
+  "disciplinas.html": {
+    "target": "ensino.html"
+  },
+  "divulgacao.html": {
+    "target": "conteudos.html"
+  },
+  "ensino-extensao.html": {
+    "target": "ensino.html",
+    "anchors": {
+      "#iniciativas": "extensao.html#iniciativas",
+      "#extensao": "extensao.html",
+      "#ensino": "ensino.html",
+      "#projetos": "projetos.html"
+    }
+  },
+  "impacto.html": {
+    "target": "ciencia-sociedade.html#impacto"
+  },
+  "livros.html": {
+    "target": "biblioteca.html#livros"
+  },
+  "materiais.html": {
+    "target": "biblioteca.html#materiais"
+  },
+  "noar.html": {
+    "target": "multimidia.html#podcasts"
+  },
+  "podcasts.html": {
+    "target": "multimidia.html#podcasts"
+  },
+  "sites.html": {
+    "target": "parcerias.html"
+  },
+  "sobre.html": {
+    "target": "grupo.html#sobre",
+    "anchors": {
+      "#historia": "historia.html#historia",
+      "#parcerias": "parcerias.html#parcerias",
+      "#contato": "contato.html#contato"
+    }
+  },
+  "vi-no-rotulo.html": {
+    "target": "extensao.html#projeto-PR-VR"
+  },
+  "videos.html": {
+    "target": "multimidia.html#videos"
+  }
+}

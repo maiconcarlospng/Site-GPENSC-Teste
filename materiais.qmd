@@ -1,7 +1,0 @@
----
-title: "Materiais educativos"
----
-
-<div id="materiais" class="gp-illustrated-lead"><p>Cartilhas, infográficos e outros recursos educativos produzidos pelo GPENSC.</p><img src="img/ilustracoes/materiais.svg" alt="" aria-hidden="true" loading="lazy" width="130" height="91"></div>
-
-{{< include partials/acervo/materiais.qmd >}}

@@ -1,5 +1,6 @@
 """Finalize the published Quarto HTML, article routes and search metadata."""
 import argparse
+import json
 from copy import deepcopy
 from pathlib import Path
 import re
@@ -180,6 +181,42 @@ def excludes_indexing(doc):
     return any("noindex" in value.lower() for value in doc.xpath('//meta[@name="robots"]/@content'))
 
 
+def publish_redirects(directory, site_url):
+    """Manter URLs antigas sem renderizar páginas duplicadas no Quarto."""
+    routes = json.loads(Path(__file__).with_name("redirecionamentos.json").read_text(encoding="utf-8"))
+    for name, route in routes.items():
+        default = route["target"]
+        anchors = route.get("anchors", {})
+        for target in (default, *anchors.values()):
+            target_file = urlsplit(target).path
+            if not (directory / target_file).is_file():
+                raise FileNotFoundError(f"Redirecionamento {name}: destino ausente {target}")
+        doc = html.Element("html", lang="pt-BR")
+        head = element("head")
+        head.extend((
+            element("meta", charset="utf-8"),
+            element("meta", name="viewport", content="width=device-width, initial-scale=1"),
+            element("meta", name="robots", content="noindex,follow"),
+            element("title", "Página transferida | GPENSC"),
+            element("link", rel="canonical", href=urljoin(site_url, default)),
+        ))
+        if not anchors:
+            head.append(element("meta", **{"http-equiv": "refresh", "content": "0; url=" + default}))
+        body = element("body")
+        body.append(element("h1", "Página transferida"))
+        body.append(element("a", "Acessar o conteúdo atual", href=default))
+        for target in dict.fromkeys(anchors.values()):
+            if target != default:
+                body.append(element("p"))
+                body[-1].append(element("a", "Acessar seção: " + target.split(".html")[0].replace("-", " "), href=target))
+        destinations = json.dumps(anchors, ensure_ascii=True)
+        fallback = json.dumps(default, ensure_ascii=True)
+        body.append(element("script", "location.replace((" + destinations + ")[location.hash.toLowerCase()] || " + fallback + ");"))
+        doc.extend((head, body))
+        write(directory / name, doc)
+    print(f"Redirecionamentos publicados: {len(routes)}.")
+
+
 def build(directory, site_url, site_description):
     for required in ("index.html", "noticias.html", "noticia.html"):
         if not (directory / required).is_file():
@@ -216,6 +253,7 @@ def build(directory, site_url, site_description):
         rewrite_article_links(page, routable)
         write(directory / name, page)
         locations.append(canonical)
+    publish_redirects(directory, site_url)
     ET.register_namespace("", SITEMAP_NS)
     urlset = ET.Element(f"{{{SITEMAP_NS}}}urlset")
     for location in sorted(set(locations)):
