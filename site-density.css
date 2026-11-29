@@ -232,3 +232,55 @@ html body:has(.hero) #quarto-content > .cell:has(> .cell-output-display > .hero)
   html body footer.footer #gp-institutional-footer .gp-footer-main {padding-inline:18px!important}
   html body footer.footer #gp-institutional-footer .gp-footer-base {padding-inline:18px!important}
 }
+
+/* Régua mobile compacta: mais área útil, sem encostar nas bordas.
+   A árvore imersiva e a navegação mantêm as próprias dimensões. */
+@media (max-width:767.98px) {
+  html body {
+    --gp-mobile-gutter:clamp(10px,3vw,14px);
+    --gp-page-gutter:var(--gp-mobile-gutter);
+  }
+  html body #quarto-content > main#quarto-document-content.content:not(:has(#gp49)) {
+    box-sizing:border-box!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    padding-left:max(var(--gp-mobile-gutter),env(safe-area-inset-left,0px))!important;
+    padding-right:max(var(--gp-mobile-gutter),env(safe-area-inset-right,0px))!important;
+    margin-inline:0!important;
+  }
+  html body:has(.hero) #quarto-content > section.secao {
+    box-sizing:border-box!important;
+    width:calc(100% - var(--gp-mobile-gutter) - var(--gp-mobile-gutter))!important;
+    max-width:100%!important;min-width:0!important;
+    margin-inline:auto!important;padding-inline:0!important;
+  }
+  /* Os cartões já dentro da régua não recebem outra margem lateral. */
+  html body:has(.home-arvore-destaque) #quarto-content > section.secao :is(.home-arvore-destaque,.faixa-agenda,.gp-ag-programa[data-agenda="inicio"]) {
+    box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+    min-width:0!important;margin-inline:0!important;
+  }
+  html body:has(.home-arvore-destaque) #quarto-content > :is(.faixa-agenda,.home-arvore-destaque,.gp-ag-programa[data-agenda="inicio"]) {
+    box-sizing:border-box!important;width:calc(100% - var(--gp-mobile-gutter) - var(--gp-mobile-gutter))!important;
+    max-width:100%!important;min-width:0!important;margin-inline:auto!important;
+  }
+  html body:has(.hero) #quarto-content > .cell:has(> .cell-output-display > .hero) .hero .hero-texto {
+    padding-inline:max(var(--gp-mobile-gutter),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))!important;
+  }
+  html body #quarto-content main#quarto-document-content:is(
+    :has(> .gp-illustrated-lead), :has(> .gp-sobre-anchor)
+  ) > #title-block-header.quarto-title-block {
+    padding-inline:12px!important;
+  }
+  html body #quarto-content main#quarto-document-content > .gp-illustrated-lead > p {
+    padding-inline:4px!important;
+  }
+  html body #quarto-content main#quarto-document-content > .gp-thesis-hero {
+    padding-inline:12px!important;
+  }
+  html body #quarto-content main.content .pagina-defesas .dataTables_wrapper {
+    padding-inline:10px!important;
+  }
+  html body footer.footer #gp-institutional-footer :is(.gp-footer-main,.gp-footer-base) {
+    padding-left:max(14px,env(safe-area-inset-left,0px))!important;
+    padding-right:max(14px,env(safe-area-inset-right,0px))!important;
+  }
+}
