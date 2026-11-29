@@ -121,6 +121,20 @@ O workflow `.github/workflows/instagram.yml` executa **Sincronizar Instagram**, 
 
 A conexão Apify usada no ChatGPT não substitui o Secret do GitHub Actions; as duas integrações são independentes.
 
+#### Recuperar publicações acumuladas durante a migração
+
+Enquanto o Secret não estiver configurado, o workflow não coleta publicações. Isso não apaga postagens no Instagram nem os registros já cadastrados no GitHub.
+
+1. Identificar a data e o código da última postagem efetivamente integrada ao site, comparando `data/noticias.yml` com o perfil público. Conferir também o inventário histórico em `data/instagram/registros-*.json`: o importador considera seus códigos como conhecidos, mesmo quando um registro não se tornou notícia.
+2. Estimar quantas publicações foram feitas desde esse ponto e reservar créditos suficientes no Apify. A consulta diária usa 50 registros; a execução manual permite escolher uma janela maior.
+3. Em **Actions → Sincronizar Instagram → Run workflow**, selecionar `main` e preencher `post_limit` com uma quantidade suficiente para alcançar a última postagem já integrada, com uma margem de sobreposição (por exemplo, 100 ou 200, conforme o volume real). O limite de segurança do formulário é 1000; a disponibilidade real depende do Apify e do perfil. Não é preciso alterar o código.
+4. Após a execução, verificar o número de novos registros nos logs e conferir datas, títulos, resumos, textos, categorias e links em `data/noticias.yml`. Códigos conhecidos não são importados novamente e os textos previamente revisados não são sobrescritos.
+5. Confirmar que o período de atraso foi coberto, inclusive eventuais posts omitidos pelo provedor ou presentes apenas no inventário histórico. Se houver lacunas, recuperar os registros disponíveis por coleta complementar ou cadastro editorial manual. Postagens removidas, privadas ou indisponíveis não têm recuperação garantida.
+6. Conferir o deploy do site e os novos registros no painel. As próximas execuções agendadas voltam à janela padrão de 50 publicações. Se o volume ou o intervalo entre coletas aumentar, revisar esse limite e o orçamento.
+
+A recuperação deve ser considerada concluída apenas depois da comparação com o perfil, não somente porque o workflow terminou com sucesso. As legendas são tratadas por regras editoriais; títulos sugeridos podem exigir revisão. As URLs de mídia externas podem expirar.
+
+
 ### 7. Migrar Umami, Workers de métricas e mídias externas
 
 **Umami e estatísticas:**
