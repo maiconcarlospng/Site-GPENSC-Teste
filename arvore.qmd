@@ -396,14 +396,6 @@ body:has(#gp49) #quarto-content,body:has(#gp49) main.content,body:has(#gp49) .pa
 
 /* A folha reage ao mouse apenas com um contorno sutil, sem bolha,
    tooltip HTML, sombra SVG ou ampliação. Os detalhes abrem no clique. */
-#gp49 #gp49-map svg .gp49-leaf-text {
-  text-rendering:optimizeLegibility;
-  font-weight:730;
-  letter-spacing:-.013em;
-  paint-order:stroke fill;
-  transition:none!important;
-  filter:none!important;
-}
 #gp49 #gp49-map svg [data-gp-node-index] {cursor:pointer}
 #gp49 .gp49-hover-name {display:none!important} /* compatibilidade com caches antigos */
 @media(hover:hover) and (pointer:fine) {
@@ -548,15 +540,49 @@ html body:has(#gp49) #gp49 .gp49-step-hint{
 }
 
 
-/* Uma folha continua clicável mesmo quando o nome não cabe nela.
-   O nome completo aparece ao passar o mouse, focar ou abrir detalhes. */
-#gp49 #gp49-map svg [data-gp-node-index].gp49-leaf--compact .gp49-leaf-text {
-  display:none!important;
+/* As duas colunas mantêm os nomes legíveis em qualquer escala do mapa. */
+#gp49.gp49-ready {
+  height:max(calc(100dvh - var(--gp49-measured-top,60px)), var(--gp49-names-height,480px))!important;
 }
-#gp49 #gp49-map svg [data-gp-node-index].gp49-leaf--compact:is(:hover,:focus-visible) > path:first-of-type {
-  stroke:#e5f0da;
-  stroke-width:.025;
+#gp49.gp49-ready #gp49-directory {width:min(340px,calc(100% - 132px))}
+#gp49.gp49-ready .gp49-tools {
+  top:10px!important;bottom:auto!important;flex-direction:row!important;
 }
+html body:has(#gp49) #quarto-content #gp49.gp49-ready .gp49-landscape > #gp49-detail {
+  inset-block-start:var(--gp49-detail-top,18px)!important;
+  inset-block-end:auto!important;
+  max-height:min(55dvh,450px)!important;
+}
+#gp49 .gp49-name-column {
+  position:absolute;top:72px;z-index:12;box-sizing:border-box;
+  width:min(24%, 270px);display:grid;gap:4px;margin:0!important;
+  padding:0!important;list-style:none!important;
+}
+#gp49 .gp49-name-column--left {left:10px}
+#gp49 .gp49-name-column--right {right:10px}
+#gp49 .gp49-name-column li {min-width:0;margin:0;padding:0}
+#gp49 .gp49-name-button {
+  display:block;width:100%;min-height:28px;padding:4px 7px;
+  border:1px solid #d7e2d2;border-inline-start:3px solid #4f774d;
+  border-radius:6px;background:#fffffc;color:#214c31;
+  font:650 .78rem/1.3 system-ui,sans-serif;text-align:left;
+  white-space:normal;overflow-wrap:anywhere;cursor:pointer;
+}
+#gp49 .gp49-name-button--projeto {border-inline-start-color:#956132}
+#gp49 .gp49-name-button--pessoa {border-inline-start-color:#bd641f}
+#gp49 .gp49-name-button--defesa {border-inline-start-color:#b93832}
+#gp49 .gp49-name-button--producao {border-inline-start-color:#4e803f}
+#gp49 .gp49-name-button:hover {background:#eaf2e6}
+#gp49 .gp49-name-button:focus-visible {outline:2px solid #a8490d;outline-offset:2px}
+#gp49 .gp49-name-leader {stroke:#758d70;stroke-width:1;opacity:.55}
+#gp49 :is(.gp49-name-leader--pessoa,.gp49-name-leader--projeto) {stroke:#a46a3f}
+@media(max-width:767px){
+  #gp49 .gp49-name-column {width:32%}
+  #gp49 .gp49-name-column--left {left:6px}
+  #gp49 .gp49-name-column--right {right:6px}
+  #gp49 .gp49-name-button {padding:4px 5px}
+}
+
 
 
 /* Foco das folhas: substitui o outline padrão aplicado a SVGs transformados,
@@ -622,4 +648,4 @@ g.gp49-selected[data-gp-fruit-owner] > circle {
 </style>
 ```
 
-<script src="js/arvore.js?v=20261129-busca" defer></script>
+<script src="js/arvore.js?v=20261129-nomes-visiveis" defer></script>
