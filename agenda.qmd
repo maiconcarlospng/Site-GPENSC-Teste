@@ -4,7 +4,7 @@ title: "Agenda"
 
 <div class="gp-illustrated-lead"><p>Reuniões, defesas, cursos e atividades do GPENSC.</p><img src="img/ilustracoes/agenda.svg" alt="" aria-hidden="true" loading="lazy" width="130" height="91"></div>
 
-{{< include partials/dados-calendario.qmd >}}
+{{< include partials/agenda/dados-calendario.qmd >}}
 
 ```{=html}
 <section class="gp-ag-programa" id="agenda" data-agenda="mes" hidden aria-label="Calendário de atividades do GPENSC">
@@ -49,4 +49,4 @@ title: "Agenda"
 <script defer src="js/agenda-mensal.js?v=agenda-20261118-v2"></script>
 ```
 
-{{< include partials/agenda.qmd >}}
+{{< include partials/agenda/agenda.qmd >}}

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-global.window={};require('./maintenance.js');
+global.window={};require('../../admin/maintenance.js');
 const {quality,searchRecords,validateVersion}=window.GPENSCMaintenance;
 const collections=[{name:'equipe',file:'data/equipe.yml',label:'Equipe',fields:[{name:'itens',widget:'list',fields:[{name:'nome'},{name:'categoria'},{name:'lattes'},{name:'situacao_vinculo'}]}]},{name:'linhas',file:'data/linhas.yml',fields:[]}];
 const contents={'data/equipe.yml':{itens:[{nome:'Joana',categoria:'Pesquisadores',linhas_ids:['X']},{nome:'Maria',situacao_vinculo:'Egresso'}]},'data/linhas.yml':{itens:[{id:'L1'}]}};

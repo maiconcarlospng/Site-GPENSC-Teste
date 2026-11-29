@@ -21,8 +21,9 @@ on:
       - "site-escala.css"
       - "site-density.css"
       - "home-refinamentos.css"
-      - "scripts/gerar-inventario-materiais.py"
-      - "scripts/finalizar-site.py"
+      - "scripts/publicacao/**"
+      - "scripts/validacao/**"
+      - "scripts/instagram/arquivar-capas-instagram.py"
       - "js/**"
       - "custom.scss"
       - "lupa.html"
@@ -66,17 +67,17 @@ jobs:
       - name: Instalar validador YAML
         run: python -m pip install --disable-pip-version-check PyYAML
       - name: Construir índice de vínculos dos materiais
-        run: python scripts/gerar-inventario-materiais.py
+        run: python scripts/publicacao/gerar-inventario-materiais.py
       - name: Validar configuração, arquivos, YAML e CSS
-        run: python admin/validar-painel.py
+        run: python scripts/validacao/validar-painel.py
       - name: Verificar links, páginas e recursos estáticos
-        run: python admin/auditar-site.py
+        run: python scripts/validacao/auditar-site.py
       - name: Validar integridade do acervo Instagram
-        run: python admin/validar-acervo-instagram.py
+        run: python scripts/validacao/validar-acervo-instagram.py
       - name: Validar sintaxe das rotinas do Instagram
-        run: python -m py_compile admin/arquivar-capas-instagram.py scripts/importar-instagram.py
+        run: python -m py_compile scripts/instagram/arquivar-capas-instagram.py scripts/instagram/importar-instagram.py
       - name: Validar sintaxe do painel, árvore e Workers
-        run: node --check js/carrosseis-instagram.js && node --check js/paginacao-noticias.js && node --check admin/galeria-multipla.js && node --check admin/app.js && node --check admin/maintenance.js && node admin/testar-maintenance.js && node --check admin/lote-edicoes.js && node --check admin/testar-lote.js && node admin/testar-lote.js && node --check js/acessibilidade-gpensc.js && node --check js/acervo-instagram.js && node --check js/galeria-home.js && node --check js/arvore.js && node --check js/arvore-interativa.js && node --check js/galeria-sobre.js && node --check admin-access-worker/worker.js && node --check analytics-worker/worker.js
+        run: node --check js/carrosseis-instagram.js && node --check js/paginacao-noticias.js && node --check admin/galeria-multipla.js && node --check admin/app.js && node --check admin/maintenance.js && node scripts/validacao/testar-maintenance.js && node --check admin/lote-edicoes.js && node --check scripts/validacao/testar-lote.js && node scripts/validacao/testar-lote.js && node --check js/acessibilidade-gpensc.js && node --check js/acervo-instagram.js && node --check js/galeria-home.js && node --check js/arvore.js && node --check js/arvore-interativa.js && node --check js/galeria-sobre.js && node --check admin-access-worker/worker.js && node --check analytics-worker/worker.js
 
   build:
     name: Compilar site (Quarto + R)
@@ -138,7 +139,6 @@ jobs:
           if [[ -d js ]]; then mkdir -p _site/js; cp -a js/. _site/js/; fi
           test -s _site/index.html
           test -s _site/styles.css
-          rm -f _site/admin/validar-painel.py _site/admin/auditar-site.py _site/admin/arquivar-capas-instagram.py
 
       - name: Instalar Quarto
         if: steps.mode.outputs.fast != 'true'
@@ -182,7 +182,7 @@ jobs:
 
       - name: Arquivar imagens das publicações importadas
         if: steps.mode.outputs.fast != 'true'
-        run: python3 admin/arquivar-capas-instagram.py
+        run: python3 scripts/instagram/arquivar-capas-instagram.py
 
       - name: Instalar dependências para finalizar as páginas
         if: steps.mode.outputs.fast != 'true'
@@ -193,11 +193,10 @@ jobs:
         run: |
           rm -rf _site _freeze
           quarto render
-          python3 scripts/finalizar-site.py
-          rm -f _site/admin/validar-painel.py _site/admin/auditar-site.py _site/admin/arquivar-capas-instagram.py
+          python3 scripts/publicacao/finalizar-site.py
 
       - name: Atualizar inventário de materiais do site publicado
-        run: python3 scripts/gerar-inventario-materiais.py --output _site/admin/static-media-references.js
+        run: python3 scripts/publicacao/gerar-inventario-materiais.py --output _site/admin/static-media-references.js
 
       - name: Sincronizar o site compilado com o Render
         if: github.event_name != 'pull_request'

@@ -11,10 +11,10 @@ title: "Ciência para a sociedade"
 
 ## Resultados de pesquisas {#resultados}
 
-{{< include partials/resultados.qmd >}}
+{{< include partials/impacto/resultados.qmd >}}
 
 ## Impacto social {#impacto}
 
-{{< include partials/impacto.qmd >}}
+{{< include partials/impacto/impacto.qmd >}}
 
 [Voltar à Divulgação científica](conteudos.qmd)

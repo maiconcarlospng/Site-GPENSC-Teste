@@ -4,4 +4,4 @@ title: "Livros e e-books"
 
 <div id="livros" class="gp-illustrated-lead"><p>Livros, capítulos e produções editoriais do GPENSC.</p><img src="img/ilustracoes/livros.svg" alt="" aria-hidden="true" loading="lazy" width="130" height="91"></div>
 
-{{< include partials/livros.qmd >}}
+{{< include partials/acervo/livros.qmd >}}

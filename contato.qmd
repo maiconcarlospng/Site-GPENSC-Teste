@@ -6,4 +6,4 @@ title: "Contato"
 
 ## Fale com o GPENSC {#contato .gp-heading-art .gp-heading-art--contato}
 
-{{< include partials/contato.qmd >}}
+{{< include partials/institucional/contato.qmd >}}

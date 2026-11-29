@@ -390,11 +390,11 @@ if (nrow(noticias_recentes) > 0) {
 }
 ```
 
-{{< include partials/link-acervo-instagram.qmd >}}
+{{< include partials/comunicacao/link-acervo-instagram.qmd >}}
 
 :::::
 
-{{< include partials/dados-calendario.qmd >}}
+{{< include partials/agenda/dados-calendario.qmd >}}
 
 ```{=html}
 <section class="gp-ag-programa" data-agenda="inicio" hidden>

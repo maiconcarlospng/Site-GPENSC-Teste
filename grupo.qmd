@@ -20,4 +20,4 @@ title: "Quem somos"
 </script>
 ```
 
-{{< include partials/sobre.qmd >}}
+{{< include partials/institucional/sobre.qmd >}}

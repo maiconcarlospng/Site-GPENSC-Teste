@@ -4,7 +4,7 @@ title: "Nossa história"
 
 <div id="historia" class="gp-illustrated-lead"><p>Marcos coletivos da trajetória do GPENSC, organizados em ordem cronológica.</p><img src="img/ilustracoes/historia.svg" alt="" aria-hidden="true" loading="lazy" width="130" height="91"></div>
 
-{{< include partials/historia.qmd >}}
+{{< include partials/institucional/historia.qmd >}}
 
-{{< include partials/link-acervo-instagram.qmd >}}
+{{< include partials/comunicacao/link-acervo-instagram.qmd >}}
 
