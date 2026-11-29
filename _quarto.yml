@@ -18,8 +18,9 @@ lang: pt-BR
 website:
   title: "GPENSC"
   description: "Grupo de Pesquisa e Ensino em Nutrição e Saúde Coletiva – UFOP"
+  site-url: https://maiconcarlospng.github.io/Site-GPENSC-Teste/
   favicon: img/logo_gpensc.png
-  search: true                # Lupa de busca no menu
+  search: false
 
   navbar:
     logo: img/logo_gpensc.png

@@ -398,14 +398,14 @@
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:5px;min-width:0;min-height:54px;padding:7px 3px;
   background:transparent!important;border:0!important;border-radius:12px!important;
-  color:#829087!important;font-size:10px!important;font-weight:650;line-height:1.2
+  color:#526257!important;font-size:10px!important;font-weight:650;line-height:1.2
  }
  #app .mobile-dock button svg{width:20px!important;height:20px!important}
  #app .mobile-dock button span{white-space:nowrap}
  #app .mobile-dock button.active{
   color:var(--app-green)!important;background:var(--app-pale)!important;
  }
- #app .mobile-dock button.has-pending:not(.active){color:#b36c30!important}
+ #app .mobile-dock button.has-pending:not(.active){color:#895020!important}
  body.mobile-menu-open,body.editor-open{overflow:hidden}
  body.mobile-menu-open .mobile-dock,body.editor-open .mobile-dock{display:none!important}
  #toast-root{bottom:calc(93px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:none}
@@ -424,4 +424,9 @@
 }
 @media (prefers-reduced-motion:reduce){
  #app .mobile-dock *,#app .mobile-app-intro *,#app .sidebar.mobile-open *{transition:none!important}
+}
+
+@media(max-width:700px){
+ html[data-admin-theme="dark"] #app .mobile-dock button:not(.active){color:#c9d9ca!important}
+ html[data-admin-theme="dark"] #app .mobile-dock button.has-pending:not(.active){color:#ffc288!important}
 }

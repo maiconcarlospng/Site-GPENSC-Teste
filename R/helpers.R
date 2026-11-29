@@ -271,7 +271,7 @@ faixa_galeria <- function(exibir = c("ambos", "hero", "fotos")) {
     div(
       class = "hero-texto",
       span(class = "hero-sigla", cfg$sigla),
-      div(class = "hero-titulo", cfg$nome_completo),
+      h1(class = "hero-titulo", cfg$nome_completo),
       div(class = "hero-inst", cfg$instituicao),
       div(
         class = "hero-botoes",
@@ -424,7 +424,7 @@ id_noticia <- function(titulo, imagem = NULL) {
   slug <- gsub("(^-+|-+$)", "", slug)
   if (!nzchar(slug)) slug <- "noticia"
 
-  paste0("noticia-", slug)
+  paste0("noticia-", substr(slug, 1L, 160L))
 }
 
 # Capas de notícias com imagem original e fallback por assunto.

@@ -45,10 +45,10 @@
         } else {
           b.setAttribute("aria-label", kind === "prev" ? "Página anterior" : "Próxima página");
         }
-        b.addEventListener("click", () => changePage(page, true));
+        b.addEventListener("click", () => changePage(page, true, kind));
         buttons.append(b);
       }
-      function changePage(next, scroll) {
+      function changePage(next, scroll, kind) {
         if (next < 1 || next > total) return;
         current = next;
         pages.forEach((section, index) => {
@@ -74,8 +74,10 @@
         const last = Math.min(itemCount, current * perPage);
         status.textContent = "Página " + current + " de " + total + " · Exibindo " + first + "–" + last + " de " + itemCount + " notícias";
         if (scroll) {
+          const equivalent = buttons.querySelector(".gp-noticias-pagina-btn--" + kind + ":not(:disabled)");
+          (kind === "number" ? buttons.querySelector("[aria-current=page]") : equivalent || buttons.querySelector("[aria-current=page]"))?.focus({preventScroll:true});
           const y = root.getBoundingClientRect().top;
-          if (y < 60 || y > window.innerHeight * .6) root.scrollIntoView({behavior:"smooth",block:"start"});
+          if (y < 60 || y > window.innerHeight * .6) root.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",block:"start"});
         }
       }
       changePage(1, false);

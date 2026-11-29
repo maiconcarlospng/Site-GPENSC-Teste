@@ -2,7 +2,7 @@
    Sem credenciais em armazenamento persistente; apenas conteúdo e metadados. */
 (() => {
   'use strict';
-  const KEY='gpensc_admin_pendentes_v3';
+  const LEGACY_KEY='gpensc_admin_pendentes_v3';
   const DB_NAME='gpensc_admin_midia_pendente_v1';
   const STORE='arquivos';
   const clone=value=>JSON.parse(JSON.stringify(value));
@@ -34,8 +34,12 @@
       });
     } finally {db.close()}
   }
-  const dbPut=(path,blob)=>dbDo('readwrite',store=>store.put(blob,path));
-  const dbGet=path=>dbDo('readonly',store=>store.get(path));
+  const dbPut=(key,data)=>dbDo('readwrite',store=>store.put(data,key));
+  async function dbGet(key){
+    const data=await dbDo('readonly',store=>store.get(key));
+    if(!data||!data.bytes)return data;
+    return new Blob([data.bytes],{type:data.type});
+  }
   const dbDelete=path=>dbDo('readwrite',store=>store.delete(path));
   function toBase64(file){
     return new Promise((resolve,reject)=>{
@@ -80,18 +84,27 @@
     }
     return output;
   }
-  function create({state,api,repo,branch,toast}){
+  function create({state,api,repo,branch,scope,canRecoverLegacy=false,toast}){
+    const key=['gpensc_admin_pendentes_v4',repo,branch,scope].join(':');
+    const storage=state.authMode==='access-code'?sessionStorage:localStorage;
+    const mediaKey=(path,meta=assets[path])=>meta?.legacyBlob?path:key+':'+path;
     let pending={},assets={},publishing=false,loaded=false,notice='';
-    try{
-      const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
-      if(saved&&typeof saved==='object'){
-        pending=saved.pending&&typeof saved.pending==='object'?saved.pending:{};
-        assets=saved.assets&&typeof saved.assets==='object'?saved.assets:{};
-      }
-    }catch(error){notice='Não foi possível restaurar os rascunhos deste navegador.'}
+    function readQueue(store,itemKey){
+      const saved=JSON.parse(store.getItem(itemKey)||'{}');
+      return {pending:saved?.pending||{},assets:saved?.assets||{}};
+    }
+    try{({pending,assets}=readQueue(storage,key))}
+    catch{notice='Não foi possível restaurar os rascunhos deste navegador.'}
     function persist(nextPending=pending,nextAssets=assets){
-      try{localStorage.setItem(KEY,JSON.stringify({pending:nextPending,assets:nextAssets,version:3}))}
-      catch(error){throw new Error('Sem espaço para guardar os rascunhos neste navegador. Publique ou remova alterações antigas antes de continuar.')}
+      try{storage.setItem(key,JSON.stringify({pending:nextPending,assets:nextAssets,version:4}))}
+      catch{throw new Error('Sem espaço para guardar os rascunhos neste navegador. Publique ou remova alterações antigas antes de continuar.')}
+    }
+    function legacyQueue(){
+      if(!canRecoverLegacy||total())return null;
+      try{
+        const queue=readQueue(localStorage,LEGACY_KEY);
+        return Object.keys(queue.pending).length||Object.keys(queue.assets).length?queue:null;
+      }catch{return null}
     }
     function total(){return Object.keys(pending).length+Object.keys(assets).length}
     function updateUI(){
@@ -107,12 +120,15 @@
     }
     function afterLoad(){
       state.remoteContents=clone(state.contents);
+      applyDrafts();
+      loaded=true;
+      updateUI();
+    }
+    function applyDrafts(){
       for(const [path,draft] of Object.entries(pending)){
         if(!state.collections.some(c=>c.file===path)||!draft||!draft.content){delete pending[path];continue}
         state.contents[path]=clone(draft.content);
       }
-      loaded=true;
-      persist();updateUI();
     }
     function stage(entry,content){
       if(publishing)throw new Error('Publicação em andamento. Aguarde a conclusão da operação.');
@@ -136,10 +152,13 @@
       const safe=file.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9._-]/g,'-');
       const path=replacePath||'img/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'-'+safe;
       if(!path.startsWith('img/')||path.includes('..')||/[\u0000-\u001f]/.test(path))throw new Error('Caminho de mídia inválido.');
-      await dbPut(path,file);
+      const blobKey=mediaKey(path,{});
+      const bytes=await file.arrayBuffer();
+      await dbPut(blobKey,{bytes,type:file.type});
       const next=clone(assets);
       next[path]={path,name:file.name,size:file.size,sha:existingSha||null,action:existingSha?'substituir':'adicionar',date:new Date().toISOString()};
-      try{persist(pending,next)}catch(error){await dbDelete(path);throw error}
+      try{persist(pending,next)}catch(error){await dbDelete(blobKey);throw error}
+      if(assets[path]?.legacyBlob)await dbDelete(path).catch(()=>{});
       assets=next;updateUI();
       return path;
     }
@@ -163,18 +182,20 @@
       if(linked.length)throw new Error('Material vinculado aos cadastros de '+linked.slice(0,5).join(', ')+'. Remova os vínculos nas edições primeiro e confira a fila.');
       const next=clone(assets);
       if(next[path]?.action==='adicionar'){ // Um novo arquivo ainda não publicado só precisa ser retirado da fila.
-        delete next[path];persist(pending,next);assets=next;await dbDelete(path).catch(()=>{});updateUI();return 'cancelado';
+        const blobKey=mediaKey(path);
+        delete next[path];persist(pending,next);assets=next;await dbDelete(blobKey).catch(()=>{});updateUI();return 'cancelado';
       }
       next[path]={path,name:path.split('/').pop(),size,sha,action:'remover',date:new Date().toISOString()};
-      persist(pending,next);assets=next;await dbDelete(path).catch(()=>{});updateUI();return 'pendente';
+      const blobKey=mediaKey(path);
+      persist(pending,next);assets=next;await dbDelete(blobKey).catch(()=>{});updateUI();return 'pendente';
     }
     async function deleteAsset(path){
       if(publishing)return;
       if(Object.values(pending).some(x=>JSON.stringify(x.content).includes(path))){
         toast('Esta mídia é usada em um rascunho. Remova o vínculo no editor antes de descartá-la.',true);return false
       }
-      const next=clone(assets);delete next[path];
-      persist(pending,next);assets=next;await dbDelete(path).catch(()=>{});updateUI();return true;
+      const next=clone(assets),blobKey=mediaKey(path);delete next[path];
+      persist(pending,next);assets=next;await dbDelete(blobKey).catch(()=>{});updateUI();return true;
     }
     function removeDraft(path){
       if(publishing)return false;
@@ -185,7 +206,7 @@
     }
     async function clearAll(){
       if(publishing)return;
-      const oldAssets=Object.keys(assets);
+      const oldAssets=Object.keys(assets).map(path=>mediaKey(path));
       persist({},{});
       pending={};assets={};
       for(const [path,remote] of Object.entries(state.remoteContents||{}))state.contents[path]=clone(remote);
@@ -211,13 +232,26 @@
       return {rows,media};
     }
     function renderReview(container,handlers={}){
-      const count=total(),parts=reviewSections();
+      const count=total(),parts=reviewSections(),legacy=legacyQueue();
       container.innerHTML='<div class="page-heading batch-review-heading"><div><span class="eyebrow">REVISÃO ANTES DA PUBLICAÇÃO</span><h1>Alterações pendentes</h1><p>Prepare várias mudanças e confira o conteúdo como em uma lista de revisão. Nada nesta fila foi enviado ao site.</p></div></div>'+
         '<div class="batch-summary-bar"><div><strong>'+count+'</strong><span>itens na fila</span></div><div><strong>'+Object.keys(pending).length+'</strong><span>seções editadas</span></div><div><strong>'+Object.keys(assets).length+'</strong><span>mídias</span></div></div>'+
         (notice?'<p class="batch-notice">'+esc(notice)+'</p>':'')+
+        (legacy?'<div class="batch-notice"><p>Há rascunhos de uma versão anterior neste navegador. A conta de autoria não foi registrada.</p><button type="button" class="secondary-button" id="batch-recover-legacy">Recuperar rascunhos anteriores</button></div>':'')+
         (count?'<section class="batch-review-list" aria-label="Resumo das alterações">'+parts.rows+parts.media+'</section>':'<div class="batch-empty"><h2>Nenhuma alteração pendente</h2><p>Edite notícias, equipe, agenda, projetos ou outras seções. Cada edição ficará aqui até a publicação.</p></div>')+
         '<div class="batch-checkout"><div><strong>Conferência final</strong><p>'+(state.authMode==='access-code'?'No acesso por código, os arquivos são enviados em sequência após sua confirmação. Se houver erro, os restantes continuam pendentes.':'No acesso com GitHub, as alterações são reunidas em um único commit.')+'</p></div><div class="batch-checkout-actions"><button type="button" class="secondary-button" id="batch-discard-all"'+(!count||publishing?' disabled':'')+'>Descartar tudo</button><button type="button" class="primary-button" id="batch-publish-all"'+(!count||publishing?' disabled':'')+'>Publicar tudo ('+count+' arquivo'+(count===1?'':'s')+')</button></div></div>'+
         '<p class="batch-publish-status" id="batch-publish-status" role="status"></p>';
+      container.querySelector('#batch-recover-legacy')?.addEventListener('click',()=>{
+        const saved=legacyQueue();
+        if(!saved||!confirm('Incluir na sua fila os rascunhos antigos deste navegador? Confira a autoria e o conteúdo antes de publicar.'))return;
+        const oldAssets=Object.fromEntries(Object.entries(saved.assets).map(([path,meta])=>[path,{...meta,legacyBlob:true}]));
+        try{
+          persist(saved.pending,oldAssets);
+          localStorage.removeItem(LEGACY_KEY);
+          pending=saved.pending;assets=oldAssets;
+          applyDrafts();
+          updateUI();renderReview(container,handlers);handlers.changed?.();
+        }catch(error){toast(error.message,true)}
+      });
       container.querySelectorAll('[data-batch-remove]').forEach(btn=>btn.onclick=()=>{
         if(!confirm('Descartar as alterações pendentes de '+btn.dataset.batchRemove+'?'))return;
         removeDraft(btn.dataset.batchRemove);renderReview(container,handlers);handlers.changed?.();
@@ -268,7 +302,7 @@
           if(current.sha!==meta.sha)throw new Error('A mídia '+meta.name+' foi alterada no GitHub depois do rascunho. Remova-a da fila e selecione novamente.');
         }
         if(meta.action!=='remover'){
-          const blob=await dbGet(meta.path);
+          const blob=await dbGet(mediaKey(meta.path,meta));
           if(!blob)throw new Error('A mídia "'+meta.name+'" não está mais armazenada neste dispositivo. Descarte-a e selecione o arquivo novamente.');
         }
       }
@@ -318,7 +352,7 @@
           }
           if(!preparedBlobs.has(meta.path)){
             progress('Preparando mídia: '+meta.name+'…');
-            const blob=await dbGet(meta.path);
+            const blob=await dbGet(mediaKey(meta.path,meta));
             const body={content:await toBase64(blob),encoding:'base64'};
             const created=await api('/repos/'+repo+'/git/blobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
             preparedBlobs.set(meta.path,created.sha);
@@ -371,7 +405,7 @@
           sha:entry.meta.sha,branch
         }:{
           message:'GPENSC: '+entry.meta.action+' mídia revisada',
-          content:await toBase64(await dbGet(entry.meta.path)),branch,
+          content:await toBase64(await dbGet(mediaKey(entry.meta.path,entry.meta))),branch,
           ...(entry.meta.sha?{sha:entry.meta.sha}:{})
         };
         let saved;
@@ -385,7 +419,8 @@
           delete pending[entry.path];
           if(state.remoteContents)state.remoteContents[entry.path]=clone(entry.draft.content);
         }else{
-          delete assets[entry.path];await dbDelete(entry.path).catch(()=>{});
+          const blobKey=mediaKey(entry.path);
+          delete assets[entry.path];await dbDelete(blobKey).catch(()=>{});
         }
         persist();completed++;updateUI();
       }
@@ -401,7 +436,7 @@
         if(byCode)await verify();
         const result=byCode?await submitSequential(progress):await submitAtomic(progress);
         if(state.authMode!=='access-code'){
-          const pendingAssets=Object.keys(assets);
+          const pendingAssets=Object.keys(assets).map(path=>mediaKey(path));
           for(const [path,draft] of Object.entries(pending)){
             if(state.remoteContents)state.remoteContents[path]=clone(draft.content);
             if(result.contentShas?.[path])state.sha[path]=result.contentShas[path];

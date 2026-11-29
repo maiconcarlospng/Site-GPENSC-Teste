@@ -192,16 +192,6 @@ html,body{background:var(--editor-bg);color:var(--editor-ink)}
   }
   #app #collection-nav .menu-section-title {color:var(--editor-muted)!important;}
   #app #collection-nav .nav-count {color:#526257!important;}
-  #app :is(.chart-legend-label,.dashboard-chart-heading p,.dashboard-activity-heading p,
-       .dashboard-analytics-heading p,.activity-entry-main p,.activity-entry-meta,
-       .activity-entry-top time,.activity-empty,.analytics-setup p,.analytics-loading,
-       .analytics-data-note,.analytics-empty-chart,.analytics-list-empty,
-       .analytics-detail-heading span,.analytics-chart-axis,
-       .analytics-rank-list li span,.analytics-metric span,.analytics-metric small,
-       .media-breadcrumb,.media-browser .media-filter label,.media-browser .media-usage-note,
-       .media-folder-nav-item small,.media-folder-panel-head .eyebrow) {
-    color:#526257!important;
-  }
   #app .donut-caption {fill:#526257;}
   #app .chart-legend-label {font-size:12px;line-height:1.45;white-space:normal;}
   #app .chart-legend-item strong {font-size:12px;}
@@ -483,3 +473,15 @@ html,body{background:var(--editor-bg);color:var(--editor-ink)}
   #app .collection-search .collection-sort-control>select{grid-column:1;grid-row:4;}
   #app .collection-search:has(.collection-sort-control)>p{grid-column:1;grid-row:5;}
 }
+
+/* Resumos e legendas da visão geral devem ser legíveis em qualquer largura. */
+html:not([data-admin-theme="dark"]) #app :is(.chart-legend-label,.dashboard-chart-heading p,.dashboard-activity-heading p,
+       .dashboard-analytics-heading p,.activity-entry-main p,.activity-entry-meta,
+       .activity-entry-top time,.activity-empty,.analytics-setup p,.analytics-loading,
+       .analytics-data-note,.analytics-empty-chart,.analytics-list-empty,
+       .analytics-detail-heading span,.analytics-chart-axis,
+       .analytics-rank-list li span,.analytics-metric span,.analytics-metric small,
+       .media-breadcrumb,.media-browser .media-filter label,.media-browser .media-usage-note,
+       .media-folder-nav-item small,.media-folder-panel-head .eyebrow) {
+    color:#526257!important;
+  }

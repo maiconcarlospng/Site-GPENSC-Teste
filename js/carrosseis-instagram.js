@@ -1,127 +1,169 @@
-/* Carrosséis de notícias reproduzidos com URLs externas, sem copiar imagens. */
+/* Reaproveita a capa do site e complementa com fotos do Instagram enquanto disponíveis. */
 (() => {
   "use strict";
   const prefix = "data/instagram/carrosseis-";
   const files = [1, 2, 3, 4].map(n => prefix + String(n).padStart(2, "0") + ".json").concat("data/instagram/carrosseis-recentes.json");
-  const getCode = (url) => {
-    const m = String(url || "").match(/instagram\.com\/(?:p|reel|tv)\/([\w-]+)/i);
-    return m ? m[1] : null;
-  };
-  const imageUrl = (value) => typeof value === "string" && /^https:\/\//.test(value);
-  const build = (frame, urls, link) => {
-    if (frame.querySelector(".gp-ig-gallery")) return;
-    frame.classList.add("gp-ig-gallery-active");
+
+  function availableImage(value) {
+    if (typeof value !== "string" || !value.startsWith("https://")) return false;
+    try {
+      const url = new URL(value);
+      if (!/\.(?:cdninstagram\.com|fbcdn\.net)$/i.test(url.hostname)) return true;
+      const expiration = url.searchParams.get("oe");
+      return !expiration || !/^[0-9a-f]+$/i.test(expiration) || parseInt(expiration, 16) * 1000 > Date.now();
+    } catch {
+      return false;
+    }
+  }
+
+  function button(label, symbol, className) {
+    const control = document.createElement("button");
+    control.className = className;
+    control.type = "button";
+    control.setAttribute("aria-label", label);
+    control.textContent = symbol;
+    return control;
+  }
+
+  function build(frame, original) {
+    const cover = frame.querySelector(".nt-photo");
+    const localCover = cover && new URL(cover.src).origin === location.origin ? cover.src : null;
+    const urls = original.map((url, i) => i === 0 && localCover ? localCover : availableImage(url) ? url : null).filter(Boolean);
+    if (urls.length < 2 || frame.querySelector(".gp-ig-gallery")) return;
+
     const holder = document.createElement("div");
     holder.className = "gp-ig-gallery";
     holder.setAttribute("role", "group");
-    holder.setAttribute("aria-label", "Carrossel original do Instagram com " + urls.length + " imagens");
-    holder.tabIndex = 0;
-    const img = document.createElement("img");
-    img.className = "gp-ig-photo";
-    img.alt = "Imagem 1 de " + urls.length + " da publicação do GPENSC";
-    img.loading = "lazy";
-    img.decoding = "async";
-    const error = document.createElement("a");
-    error.className = "gp-ig-image-error";
-    error.href = link;
-    error.target = "_blank";
-    error.rel = "noopener noreferrer";
-    error.textContent = "Imagem temporariamente indisponível · Ver no Instagram";
-    error.hidden = true;
-    const back = document.createElement("button");
-    back.className = "gp-ig-arrow gp-ig-arrow--back";
-    back.type = "button";
-    back.setAttribute("aria-label", "Imagem anterior");
-    back.textContent = "‹";
-    const next = document.createElement("button");
-    next.className = "gp-ig-arrow gp-ig-arrow--next";
-    next.type = "button";
-    next.setAttribute("aria-label", "Próxima imagem");
-    next.textContent = "›";
+    holder.setAttribute("aria-label", "Fotos da publicação do GPENSC");
+    const back = button("Imagem anterior", "‹", "gp-ig-arrow gp-ig-arrow--back");
+    const next = button("Próxima imagem", "›", "gp-ig-arrow gp-ig-arrow--next");
     const nav = document.createElement("div");
     nav.className = "gp-ig-indicators";
     nav.setAttribute("aria-label", "Indicadores de imagens");
-    const dots = urls.map((_, i) => {
-      const dot = document.createElement("button");
-      dot.className = "gp-ig-dot";
-      dot.type = "button";
-      dot.setAttribute("aria-label", "Mostrar imagem " + (i + 1));
-      dot.addEventListener("click", () => show(i));
+    const count = document.createElement("span");
+    count.className = "gp-ig-count";
+    const status = document.createElement("span");
+    status.className = "visually-hidden";
+    status.setAttribute("role", "status");
+    const failed = new Set();
+    let current = -1;
+    let showing;
+    let pending;
+    let startX;
+
+    const dots = urls.map((_, index) => {
+      const dot = button("", "", "gp-ig-dot");
+      dot.addEventListener("click", () => show(index));
       nav.append(dot);
       return dot;
     });
-    const count = document.createElement("span");
-    count.className = "gp-ig-count";
-    let current = 0;
-    let loaded = false;
-    function show(i) {
-      current = (i + urls.length) % urls.length;
-      img.hidden = false;
-      error.hidden = true;
-      img.alt = "Imagem " + (current + 1) + " de " + urls.length + " da publicação do GPENSC";
-      const image = urls[current];
-      holder.style.setProperty("--gp-ig-current-image", "url(" + JSON.stringify(image) + ")");
-      img.src = image;
-      count.textContent = (current + 1) + "/" + urls.length;
-      back.disabled = current === 0;
-      next.disabled = current === urls.length - 1;
-      dots.forEach((dot, j) => {
-        dot.classList.toggle("is-active", j === current);
-        dot.setAttribute("aria-current", j === current ? "true" : "false");
+
+    function available() {
+      return urls.map((_, index) => index).filter(index => !failed.has(index));
+    }
+
+    function update() {
+      const slides = available();
+      const position = slides.indexOf(current);
+      const hasControls = position !== -1 && slides.length > 1;
+      holder.tabIndex = hasControls ? 0 : -1;
+      back.hidden = next.hidden = nav.hidden = count.hidden = !hasControls;
+      back.disabled = position <= 0;
+      next.disabled = position >= slides.length - 1;
+      if (position !== -1) count.textContent = (position + 1) + "/" + slides.length;
+      dots.forEach((dot, index) => {
+        dot.hidden = failed.has(index);
+        dot.classList.toggle("is-active", index === current);
+        dot.setAttribute("aria-current", String(index === current));
+        dot.setAttribute("aria-label", "Mostrar imagem " + (slides.indexOf(index) + 1));
       });
     }
-    img.addEventListener("load", () => {
-      loaded = true;
-      frame.classList.add("gp-ig-gallery-ready");
-      img.hidden = false;
-      error.hidden = true;
+
+    function step(delta) {
+      const slides = available();
+      const index = slides[slides.indexOf(current) + delta];
+      if (index !== undefined) show(index);
+    }
+
+    function show(index) {
+      if (index === current || failed.has(index)) return;
+      pending?.remove();
+      const img = document.createElement("img");
+      pending = img;
+      img.className = "gp-ig-photo gp-ig-loading";
+      img.alt = "";
+      img.loading = current === -1 ? "lazy" : "eager";
+      img.decoding = "async";
+      img.addEventListener("load", () => {
+        if (img !== pending) return;
+        pending = null;
+        showing?.remove();
+        showing = img;
+        current = index;
+        img.alt = "Foto da publicação do GPENSC";
+        img.classList.remove("gp-ig-loading");
+        holder.style.setProperty("--gp-ig-current-image", "url(" + JSON.stringify(urls[index]) + ")");
+        frame.classList.add("gp-ig-gallery-active", "gp-ig-gallery-ready");
+        update();
+      }, {once: true});
+      img.addEventListener("error", () => {
+        if (img !== pending) return;
+        pending = null;
+        img.remove();
+        failed.add(index);
+        if (showing) {
+          const hadFocus = holder.contains(document.activeElement);
+          update();
+          if (hadFocus && (document.activeElement.hidden || document.activeElement.disabled || nav.hidden)) {
+            holder.focus({preventScroll:true});
+          }
+          status.textContent = "A foto solicitada não está disponível.";
+        } else {
+          const first = available()[0];
+          if (first === undefined) holder.remove();
+          else show(first);
+        }
+      }, {once: true});
+      holder.prepend(img);
+      img.src = urls[index];
+    }
+
+    back.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+    holder.addEventListener("keydown", event => {
+      if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      step(event.key === "ArrowRight" ? 1 : -1);
     });
-    img.addEventListener("error", () => {
-      img.hidden = true;
-      error.hidden = false;
-      if (loaded) frame.classList.add("gp-ig-gallery-ready");
-    });
-    back.addEventListener("click", () => show(current - 1));
-    next.addEventListener("click", () => show(current + 1));
-    holder.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft" && current > 0) {e.preventDefault(); show(current - 1);}
-      if (e.key === "ArrowRight" && current < urls.length - 1) {e.preventDefault(); show(current + 1);}
-    });
-    let startX = null;
-    holder.addEventListener("touchstart", (e) => {
-      if (e.touches.length === 1) startX = e.touches[0].clientX;
+    holder.addEventListener("touchstart", event => {
+      startX = event.touches.length === 1 ? event.touches[0].clientX : undefined;
     }, {passive: true});
-    holder.addEventListener("touchend", (e) => {
-      if (startX === null || e.changedTouches.length !== 1) return;
-      const delta = e.changedTouches[0].clientX - startX;
-      startX = null;
-      if (Math.abs(delta) > 42) show(Math.max(0, Math.min(urls.length - 1, current + (delta < 0 ? 1 : -1))));
+    holder.addEventListener("touchend", event => {
+      if (startX === undefined || event.changedTouches.length !== 1) return;
+      const delta = event.changedTouches[0].clientX - startX;
+      startX = undefined;
+      if (Math.abs(delta) > 42) step(delta < 0 ? 1 : -1);
     }, {passive: true});
-    holder.append(img, error, back, next, nav, count);
+    holder.append(back, next, nav, count, status);
     frame.append(holder);
+    update();
     show(0);
-  };
+  }
+
   async function init() {
-    const frames = Array.from(document.querySelectorAll(".nt-img[data-gp-instagram-url]"));
+    const frames = document.querySelectorAll(".nt-img[data-gp-instagram-url]");
     if (!frames.length) return;
-    const byCode = new Map();
-    frames.forEach(frame => {
-      const code = getCode(frame.getAttribute("data-gp-instagram-url"));
-      if (!code) return;
-      if (!byCode.has(code)) byCode.set(code, []);
-      byCode.get(code).push(frame);
-    });
-    if (!byCode.size) return;
     const chunks = await Promise.all(files.map(file =>
-      fetch(file, {cache:"default"}).then(res => res.ok ? res.json() : {}).catch(() => ({}))
+      fetch(file).then(res => res.ok ? res.json() : {}).catch(() => ({}))
     ));
     const media = Object.assign({}, ...chunks);
-    byCode.forEach((framesForPost, code) => {
-      const images = (media[code] || []).filter(imageUrl);
-      if (images.length < 2) return;
-      framesForPost.forEach(frame => build(frame, images, frame.getAttribute("data-gp-instagram-url")));
+    frames.forEach(frame => {
+      const match = frame.dataset.gpInstagramUrl.match(/instagram\.com\/(?:p|reel|tv)\/([\w-]+)/i);
+      const images = match && media[match[1]];
+      if (Array.isArray(images) && images.length >= 2) build(frame, images);
     });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once:true});
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once: true});
   else init();
 })();

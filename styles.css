@@ -12456,7 +12456,7 @@ html body a.pq:is(:hover, :focus, :focus-visible) .pq-titulo::after {
   --gp-forest-deep: #173b22;
   --gp-leaf: #5f9a3e;
   --gp-orange: #d9731f;
-  --gp-orange-dark: #b9560f;
+  --gp-orange-dark: #a8490d;
   --gp-cream: #f3ecdd;
   --gp-mint: #eaf1e5;
   --gp-paper: #fbfaf7;
@@ -12836,11 +12836,11 @@ main.content li::marker { color:var(--gp-leaf); }
   transition:transform .18s ease,background .18s ease,box-shadow .18s ease !important;
 }
 .btn-secondary, a.btn-secondary, .btn-primary, a.btn-primary {
-  background:var(--gp-orange) !important; color:#fff !important;
+  background:var(--gp-orange-dark) !important; color:#fff !important;
   box-shadow:0 5px 13px rgba(217,115,31,.17);
 }
 .btn-secondary:hover, a.btn-secondary:hover, .btn-primary:hover, a.btn-primary:hover {
-  background:var(--gp-orange-dark) !important; color:#fff !important;
+  background:#85360b !important; color:#fff !important;
   transform:translateY(-1px); box-shadow:0 8px 18px rgba(185,86,15,.22);
 }
 .btn-orange, a.btn-orange { background:var(--gp-orange) !important; color:#fff !important; }
@@ -17374,11 +17374,20 @@ html body #quarto-content #title-block-header {height:auto!important;}
  html body #quarto-header #navbarCollapse .navbar-nav {display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:flex-end!important;align-items:center!important;flex:1 1 auto!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;gap:0!important;overflow:visible!important;}
  html body #quarto-header #navbarCollapse .navbar-nav>.nav-item {display:block!important;flex:0 0 auto!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;border:0!important;}
  html body #quarto-header #navbarCollapse .navbar-nav>.nav-item>.nav-link {display:block!important;width:auto!important;min-height:44px!important;padding:.7rem .6rem!important;line-height:1.4!important;text-align:left!important;font-size:.9rem!important;border:0!important;white-space:nowrap!important;}
+ html body #quarto-header #navbarCollapse .navbar-nav>.dropdown {position:relative!important;}
+ html body #quarto-header #navbarCollapse .navbar-nav>.dropdown>.dropdown-menu {
+   position:absolute!important;inset:100% 0 auto auto!important;
+   margin:.35rem 0 0!important;transform:none!important;
+   width:max-content!important;min-width:215px!important;max-width:min(300px,calc(100vw - 28px))!important;
+ }
+ html body #quarto-header #navbarCollapse .dropdown-item {white-space:normal!important;}
+
 }
 @media(max-width:1099px){
  html body #quarto-header {position:relative!important;top:auto!important;transform:none!important;}
  html body #quarto-header .navbar.navbar-expand-lg {min-height:64px!important;padding:6px 12px!important;}
  html body #quarto-header .navbar.navbar-expand-lg .navbar-container {display:grid!important;grid-template-columns:44px minmax(0,1fr) auto 40px!important;grid-template-rows:52px auto!important;width:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;gap:0 6px!important;}
+ html body #quarto-header .navbar.navbar-expand-lg .navbar-container:not(:has(#quarto-search)) {grid-template-columns:44px minmax(0,1fr) auto!important;}
  html body #quarto-header .navbar.navbar-expand-lg .navbar-toggler {display:flex!important;grid-column:1!important;grid-row:1!important;order:0!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0!important;padding:8px!important;}
  html body #quarto-header .navbar.navbar-expand-lg .navbar-brand-container {grid-column:2!important;grid-row:1!important;order:1!important;min-width:0!important;width:auto!important;max-width:100%!important;margin:0!important;padding:0!important;justify-content:flex-start!important;}
  html body #quarto-header .navbar.navbar-expand-lg .navbar-brand {gap:4px!important;min-width:0!important;margin:0!important;padding:0!important;}
@@ -20754,7 +20763,7 @@ html body #quarto-content .galeria--faixa .gp-galeria-indicadores {
     appearance: none;
     display: grid;
     place-items: center;
-    width: 19px;
+    width: 24px;
     height: 25px;
     padding: 0;
     margin: 0;
@@ -21008,6 +21017,7 @@ html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-detalhe {
 /* Home · composição responsiva final.
    Mobile: cartões horizontais largos; desktop: grade 2x2 com ícone ao lado do texto. */
 html body #quarto-content .pq-blocos:has(> a.gp-pesquisa-card) {
+  border-block: 0 !important;
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0,1fr)) !important;
   gap: 16px !important;
@@ -21607,7 +21617,7 @@ html body #quarto-content .cartoes > .nt > .nt-data {
   padding:13px 17px!important;
   border-top:1px solid #edf0ea!important;
   background:#f6f5f1!important;
-  color:#748076!important;
+  color:#526257!important;
   font-size:.78rem!important;
 }
 @media(max-width:700px){
@@ -21620,3 +21630,7 @@ html body #quarto-content .cartoes > .nt > .nt-data {
   }
   html body #quarto-content .cartoes > .nt > .nt-corpo{padding:15px 16px!important}
 }
+
+/* Só sobrepor a capa quando uma imagem do carrossel estiver pronta. */
+html body .nt .nt-img .gp-ig-gallery .gp-ig-loading {opacity:0!important}
+html body .nt .nt-img .gp-ig-gallery :is(button,.gp-ig-indicators,.gp-ig-count)[hidden] {display:none!important}

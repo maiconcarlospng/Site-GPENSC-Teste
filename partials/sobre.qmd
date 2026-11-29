@@ -274,7 +274,7 @@ div(
         }),
         div(
           class = "equipe-filtro-vazio",
-          id = "equipe-filtro-vazio",
+          id = "equipe-filtro-vazio", role = "status",
           style = "display: none;",
           "Nenhum integrante corresponde à busca ou à categoria selecionada."
         )

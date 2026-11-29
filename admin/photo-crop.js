@@ -27,6 +27,15 @@
     input.dispatchEvent(new CustomEvent('imagecropped', {bubbles: true}));
   }
 
+  function readPhoto(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
+
   async function edit(source, format) {
     if (document.querySelector('.photo-crop-dialog')) throw new Error('Já existe um recorte aberto.');
     const dialog = document.createElement('dialog');
@@ -105,7 +114,14 @@
       if (controller.signal.aborted) return closed;
       objectUrl = URL.createObjectURL(blob);
       image.src = objectUrl;
-      await image.decode();
+      try {
+        await image.decode();
+      } catch (error) {
+        // Algumas versões do WebKit recusam URLs de Blob em sessões restritas.
+        if (controller.signal.aborted) return closed;
+        image.src = await readPhoto(blob);
+        await image.decode();
+      }
       if (!dialog.open) return closed;
       paint();
       apply.disabled = false;
@@ -119,5 +135,5 @@
   document.addEventListener('change', event => {
     if (event.target.matches('input[type=file]')) originals.delete(event.target);
   }, true);
-  window.GPENSCPhotoCrop = {edit, files, replace};
+  window.GPENSCPhotoCrop = {edit, files, readPhoto, replace};
 })();
