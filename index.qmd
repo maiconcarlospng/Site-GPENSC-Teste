@@ -6,7 +6,7 @@ title-block-banner: false
 ---
 
 ```{=html}
-<!-- Home: identidade e fotografias, apresentação, pesquisas, extensão, árvore, notícias e agenda. -->
+<!-- Home: identidade e fotografias, apresentação, pesquisas, extensão, árvore e agenda. -->
 ```
 
 ```{r}
@@ -368,26 +368,6 @@ div(
     height = 270
   )
 )
-```
-
-
-
-```{r}
-noticias_recentes <- registros_reais(noticias, "titulo") |>
-  arrange(desc(data)) |>
-  head(3)
-
-# Não mostrar chamada vazia na home: a página Notícias continua acessível pelo menu.
-if (nrow(noticias_recentes) > 0) {
-  tagList(
-    h2(as.character(cfg$titulo_home_noticias)),
-    cartoes(noticias_recentes, cartao_noticia),
-    div(
-      class = "centro",
-      tags$a(class = "btn btn-secondary", href = "noticias.html", "Todas as notícias")
-    )
-  )
-}
 ```
 
 {{< include partials/comunicacao/link-acervo-instagram.qmd >}}

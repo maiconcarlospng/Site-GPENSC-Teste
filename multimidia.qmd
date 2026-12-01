@@ -18,8 +18,3 @@ title: "Multimídia"
 {{< include partials/comunicacao/videos.qmd >}}
 
 [Voltar à Divulgação científica](conteudos.qmd)
-
-```{r}
-source("R/helpers.R")
-noticias_da_area("Multimídia")
-```
