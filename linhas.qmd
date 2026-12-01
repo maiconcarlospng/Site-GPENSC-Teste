@@ -100,7 +100,9 @@ if (secao_ativa("mostrar_linhas")) {
   if (nrow(linhas_publicadas) > 0) {
     div(class="gp-listagem-tabela linhas-pesquisa-page",
       div(class="gp-tabela-introducao",
-        p("Consulte as linhas de pesquisa, os integrantes com atuação documentada em cada tema e os projetos e trabalhos vinculados.")
+        p("Consulte as linhas de pesquisa, os integrantes com atuação documentada em cada tema e os projetos e trabalhos vinculados."),
+        if (secao_ativa("mostrar_teses"))
+          p(tags$a("Consultar o acervo de teses e dissertações", href="teses.html"))
       ),
       div(class="gp-tabela-rolagem",role="region",tabindex="0",
         `aria-label`="Tabela de linhas de pesquisa, com rolagem horizontal em telas menores",
@@ -136,7 +138,6 @@ if (secao_ativa("mostrar_linhas")) {
           }))
         )
       ),
-      p(tags$a("Consultar o acervo de teses e dissertações", href="teses.html")),
       p(class="gp-tabela-nota","No celular, deslize a tabela lateralmente para visualizar todas as colunas.")
     )
   } else {
@@ -146,3 +147,4 @@ if (secao_ativa("mostrar_linhas")) {
   estado_vazio("Seção temporariamente indisponível","Esta seção está desativada nas configurações do site.")
 }
 ```
+

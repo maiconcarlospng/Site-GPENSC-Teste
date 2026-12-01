@@ -473,7 +473,21 @@ toggle.addEventListener('click',()=>{listOpen=!listOpen;filterDirectory()});
 rows.forEach((row,i)=>row.querySelector('button')?.addEventListener('click',()=>selectResult(i)));
 filterDirectory();
 map.addEventListener('keydown',e=>{if(e.target!==map)return;if(e.key==='+'||e.key==='=')zoom(.75);else if(e.key==='-')zoom(1.3);else if(e.key==='Home')fit();else return;e.preventDefault();});
-function sizeViewport(){const header=document.querySelector('#quarto-header,header.navbar,nav.navbar');const top=Math.max(0,root.getBoundingClientRect().top);root.style.setProperty('--gp49-measured-top',top+'px');}sizeViewport();window.addEventListener('resize',sizeViewport,{passive:true});window.addEventListener('resize',()=>{const center={x:camera.x+camera.w/2,y:camera.y+camera.h/2};const h=camera.w*map.clientHeight/Math.max(1,map.clientWidth);camera.x=center.x-camera.w/2;camera.y=center.y-h/2;camera.h=h;paint();},{passive:true});function focusTrunk(){
+function sizeViewport(){
+  const top=Math.max(0,root.getBoundingClientRect().top+window.scrollY);
+  root.style.setProperty('--gp49-measured-top',top+'px');
+}
+sizeViewport();
+window.addEventListener('resize',()=>{
+  const inOverview=!root.classList.contains('gp49-zoom-details');
+  sizeViewport();
+  if(inOverview){fit();return;}
+  const h=camera.w*map.clientHeight/Math.max(1,map.clientWidth);
+  camera.y+=(camera.h-h)/2;
+  camera.h=h;
+  paint();
+},{passive:true});
+function focusTrunk(){
  const aspect=map.clientWidth/Math.max(1,map.clientHeight);
  const w=map.clientWidth<768?Math.max(410,aspect*650):Math.max(620,aspect*500);
  const h=w/aspect;

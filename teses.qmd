@@ -4,6 +4,20 @@ lang: pt-BR
 ---
 
 ```{=html}
+<style>
+/* O DataTables mantém outro thead no corpo apenas para calcular a largura. */
+html body #quarto-content main.content .pagina-defesas .dataTables_scrollBody thead :is(th,td) {
+  height:0!important;
+  padding-block:0!important;
+  border-block:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  visibility:hidden;
+}
+html body #quarto-content main.content .pagina-defesas .dataTables_scrollHead table {
+  margin-bottom:0!important;
+}
+</style>
 <div class="gp-thesis-hero">
   <div class="gp-thesis-heading">
     <span class="gp-thesis-kicker">Produção acadêmica</span>
