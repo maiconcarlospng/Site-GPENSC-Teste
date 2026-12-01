@@ -53,7 +53,7 @@ website:
           - text: Materiais educativos
             href: biblioteca.qmd
           - text: Podcasts
-            href: multimidia.qmd#podcasts
+            href: multimidia.qmd
       - text: Notícias
         href: noticias.qmd
       - text: Agenda

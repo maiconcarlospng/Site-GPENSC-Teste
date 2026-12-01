@@ -9,7 +9,7 @@ title: "Divulgação científica"
 ```{=html}
 <nav class="gp-research-index" aria-label="Áreas de divulgação científica">
 <a href="biblioteca.html"><strong>Biblioteca</strong><span>Cartilhas, materiais educativos, livros, e-books e anuários</span></a>
-<a href="multimidia.html"><strong>Multimídia</strong><span>Podcasts, vídeos, entrevistas e episódios do GPENSC no Ar</span></a>
+<a href="multimidia.html"><strong>Podcasts</strong><span>Episódios do GPENSC no Ar e participações no UFOP Cast</span></a>
 <a href="ciencia-sociedade.html"><strong>Ciência para a sociedade</strong><span>Resultados científicos acessíveis e impacto social</span></a>
 </nav>
 ```
@@ -25,7 +25,6 @@ Acompanhe também as [notícias e novidades do GPENSC](noticias.qmd). A [Agenda]
     '#livros': 'biblioteca.html#livros',
     '#anuario': 'biblioteca.html#anuario',
     '#podcasts': 'multimidia.html#podcasts',
-    '#videos': 'multimidia.html#videos',
     '#resultados': 'ciencia-sociedade.html#resultados',
     '#impacto': 'ciencia-sociedade.html#impacto'
   };
