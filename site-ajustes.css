@@ -867,7 +867,7 @@ html body:has(#gp49) footer.footer:has(#gp-institutional-footer) {display:none!i
 
 /* Catálogo de teses: estilos isolados para não modificar outras tabelas DT. */
 html body:has(.gp-thesis-hero) {--gp-page-width:1280px}
-html body:has(.gp-thesis-hero) #title-block-header {display:none!important}
+html body:has(.gp-thesis-hero) #quarto-content main.content #title-block-header.quarto-title-block {display:none!important}
 html body #quarto-content main.content .gp-thesis-hero {
   display:flex;align-items:center;justify-content:space-between;gap:24px;position:relative;
   isolation:isolate;overflow:hidden;padding:clamp(24px,4vw,52px) clamp(20px,4vw,50px);
@@ -928,3 +928,4 @@ html body #quarto-content .pagina-defesas .dataTables_wrapper .dataTables_pagina
   html body #quarto-content .pagina-defesas .dataTables_filter input{width:100%!important;min-width:0!important;font-size:16px!important}
   html body #quarto-content .pagina-defesas .gp-thesis-filters select{font-size:16px!important}
 }
+
