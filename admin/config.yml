@@ -281,22 +281,6 @@ collections:
                 - { label: "Foco horizontal (%)", name: "foco_x", widget: "number", required: false, min: 0, max: 100 }
                 - { label: "Foco vertical (%)", name: "foco_y", widget: "number", required: false, min: 0, max: 100 }
                 - { label: "Ampliação (%)", name: "zoom", widget: "number", required: false, min: 100, max: 200 }
-        - label: "Vídeos publicados"
-          name: "videos"
-          file: "data/videos.yml"
-          fields:
-            - label: "Vídeos publicados"
-              name: "itens"
-              widget: "list"
-              collapsed: true
-              label_singular: "vídeo"
-              summary: "{{fields.titulo}}"
-              fields:
-                - { label: "Data", name: "data", widget: "datetime", type: "date", picker_utc: true, hint: "Escolha a data no calendário; o site mantém o formato AAAA-MM-DD.", required: false, pattern: ['^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$', 'Use o formato AAAA-MM-DD (ex.: 2026-10-23).'] }
-                - { label: "Título", name: "titulo", widget: "string" }
-                - { label: "Descrição", name: "descricao", widget: "text", required: false }
-                - { label: "Link", name: "url", widget: "string", pattern: ['^https?://[^\s]+$', 'Use uma URL completa iniciada por http:// ou https://.'] }
-                - { label: "Capa do vídeo", name: "imagem", widget: "image", required: false, hint: "Prefira guardar a imagem permanentemente na mídia do site; links do Instagram podem expirar." }
         - label: "Podcasts e episódios"
           name: "noar"
           file: "data/noar.yml"
@@ -467,7 +451,6 @@ collections:
             - { label: "Ativar conteúdo da página Contato", name: "mostrar_contato", widget: "boolean", default: true }
             - { label: "Ativar conteúdo da página Teses e dissertações", name: "mostrar_teses", widget: "boolean", default: true }
             - { label: "Ativar Livros e e-books na Biblioteca", name: "mostrar_livros", widget: "boolean", default: true }
-            - { label: "Ativar Vídeos na Multimídia", name: "mostrar_videos", widget: "boolean", default: true }
 
         - label: "11 · Rodapé"
           name: "cfg_rodape"

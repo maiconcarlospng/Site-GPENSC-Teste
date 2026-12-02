@@ -12,10 +12,8 @@ const collections = {
   eventos: 'eventos.yml',
   livros: 'livros.yml',
   defesas: 'defesas.yml',
-  disciplinas: 'disciplinas.yml',
   linha_tempo: 'linha_tempo.yml',
   galeria: 'galeria.yml',
-  videos: 'videos.yml',
   sites: 'sites.yml',
   apoio: 'apoio.yml',
   parcerias: 'parcerias.yml'
@@ -36,10 +34,8 @@ const labels = {
   livros: 'Livros',
   defesas: 'Defesas e bancas',
   equipe: 'Equipe e integrantes',
-  disciplinas: 'Disciplinas e ensino',
   linha_tempo: 'Linha do tempo',
   galeria: 'Galeria de fotos',
-  videos: 'Vídeos publicados',
   sites: 'Sites recomendados',
   apoio: 'Instituições parceiras',
   parcerias: 'Parcerias registradas no CNPq'
@@ -109,10 +105,8 @@ const collectionRoutes = {
   livros: { collection: 'pesquisa', file: 'livros', label: 'Livros' },
   defesas: { collection: 'pesquisa', file: 'defesas', label: 'Defesas e bancas' },
   equipe: { collection: 'ensino_equipe', file: 'equipe', label: 'Equipe e integrantes' },
-  disciplinas: { collection: 'ensino_equipe', file: 'disciplinas', label: 'Disciplinas e ensino' },
   linha_tempo: { collection: 'midia_parcerias', file: 'linha_tempo', label: 'Linha do tempo · Quem somos' },
   galeria: { collection: 'midia_parcerias', file: 'galeria', label: 'Galeria de fotos' },
-  videos: { collection: 'midia_parcerias', file: 'videos', label: 'Vídeos publicados' },
   sites: { collection: 'midia_parcerias', file: 'sites', label: 'Sites recomendados' },
   apoio: { collection: 'midia_parcerias', file: 'apoio', label: 'Instituições parceiras' },
   parcerias: { collection: 'midia_parcerias', file: 'parcerias', label: 'Parcerias registradas no CNPq' }
@@ -218,7 +212,6 @@ function activityList() {
     ['projetos','Projeto','inicio','titulo'],
     ['publicacoes','Publicação','ano','titulo'],
     ['defesas','Defesa/banca','data','titulo'],
-    ['videos','Vídeo','data','titulo'],
     ['linha_tempo','Linha do tempo','ano','titulo']
   ];
   const items = [];
@@ -253,8 +246,8 @@ function render() {
     {title:'VISÃO GERAL',items:[['Visão geral','overview',null]]},
     {title:'CONTEÚDO E COMUNICAÇÃO',items:[['Notícias','content','noticias'],['Agenda e eventos','calendar','eventos']]},
     {title:'PESQUISA E PRODUÇÃO',items:[['Linhas de pesquisa','research','linhas'],['Projetos','research','projetos'],['Publicações','book','publicacoes'],['Livros','book','livros'],['Defesas e bancas','calendar','defesas']]},
-    {title:'ENSINO E EQUIPE',items:[['Equipe e integrantes','team','equipe'],['Disciplinas e ensino','book','disciplinas']]},
-    {title:'MÍDIA E INSTITUIÇÕES',items:[['Linha do tempo','calendar','linha_tempo'],['Galeria de fotos','media','galeria'],['Vídeos publicados','media','videos'],['Sites recomendados','external','sites'],['Instituições parceiras','team','apoio'],['Parcerias registradas no CNPq','team','parcerias']]}
+    {title:'ENSINO E EQUIPE',items:[['Equipe e integrantes','team','equipe']]},
+    {title:'MÍDIA E INSTITUIÇÕES',items:[['Linha do tempo','calendar','linha_tempo'],['Galeria de fotos','media','galeria'],['Sites recomendados','external','sites'],['Instituições parceiras','team','apoio'],['Parcerias registradas no CNPq','team','parcerias']]}
   ];
   root.innerHTML = '<div class="gpd-layout">'+
     '<aside class="gpd-side">'+
@@ -281,7 +274,7 @@ function render() {
         '<section class="gpd-panels gpd-lower"><article class="gpd-panel"><div class="gpd-panel-head"><div><h3>Atividade recente</h3><p>Registros mais recentes entre as seções acompanhadas</p></div></div>'+
         (activity.length?'<div class="gpd-activity">'+activity.map(item=>'<div class="gpd-activity-row"><span class="gpd-activity-dot"></span><div><b>'+esc(item.title)+'</b><small>'+esc(item.type)+'</small></div><time>'+esc(formatDate(item.date))+'</time></div>').join('')+'</div>':'<div class="gpd-empty">As notícias, eventos, projetos e publicações cadastrados aparecerão aqui.</div>')+
         '</article><article class="gpd-panel"><div class="gpd-panel-head"><div><h3>Estrutura do grupo</h3><p>Distribuição dos registros institucionais</p></div></div>'+
-        '<div class="gpd-structure">'+[['Equipe',team.length,'equipe'],['Linhas de pesquisa',lines.length,'linhas'],['Disciplinas',total('disciplinas'),'disciplinas'],['Defesas e bancas',total('defesas'),'defesas'],['Livros',total('livros'),'livros'],['Galeria de fotos',total('galeria'),'galeria']].map(item=>'<button data-go="'+item[2]+'"><span>'+item[0]+'</span><b>'+item[1]+'</b></button>').join('')+'</div></article></section>'+
+        '<div class="gpd-structure">'+[['Equipe',team.length,'equipe'],['Linhas de pesquisa',lines.length,'linhas'],['Defesas e bancas',total('defesas'),'defesas'],['Livros',total('livros'),'livros'],['Galeria de fotos',total('galeria'),'galeria']].map(item=>'<button data-go="'+item[2]+'"><span>'+item[0]+'</span><b>'+item[1]+'</b></button>').join('')+'</div></article></section>'+
         '<section class="gpd-panel gpd-quick"><div class="gpd-panel-head"><div><h3>Acesso rápido</h3><p>Abra diretamente as áreas de atualização mais utilizadas.</p></div></div><div class="gpd-quick-grid">'+[['Notícias','noticias','Publicar comunicados e novidades'],['Agenda e eventos','eventos','Atualizar atividades e datas'],['Projetos','projetos','Gerenciar pesquisa e extensão'],['Equipe e integrantes','equipe','Atualizar perfis e vínculos'],['Galeria de fotos','galeria','Organizar imagens e legendas'],['Configurações avançadas','config','Editar textos e informações institucionais']].map(item=>'<button data-go="'+item[1]+'"><span>'+item[0]+'</span><small>'+item[2]+'</small>'+icon('arrow')+'</button>').join('')+'</div></section>'+
         '<footer><span>GPENSC · Grupo de Pesquisa e Ensino em Nutrição e Saúde Coletiva</span><span>Universidade Federal de Ouro Preto</span></footer>'+
       '</div></main></div>';

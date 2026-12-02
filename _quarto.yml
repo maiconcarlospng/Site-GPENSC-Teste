@@ -5,8 +5,29 @@
 project:
   type: website
   render:
-    - "*.qmd"
-    - "!partials/**"            # trechos incluídos nas páginas, nunca páginas independentes
+    # Rotas públicas, incluindo páginas fora do menu e o modelo de notícia.
+    - agenda.qmd
+    - arvore.qmd
+    - biblioteca.qmd
+    - ciencia-sociedade.qmd
+    - contato.qmd
+    - conteudos.qmd
+    - ensino.qmd
+    - extensao.qmd
+    - grupo.qmd
+    - historia.qmd
+    - index.qmd
+    - linhas.qmd
+    - metodos.qmd
+    - multimidia.qmd
+    - noticia.qmd
+    - noticias.qmd
+    - parcerias.qmd
+    - pesquisa.qmd
+    - projetos.qmd
+    - publicacoes.qmd
+    - resultados.qmd
+    - teses.qmd
   resources:
     - img/**                  # copia TODAS as imagens para o site
     - "js/**"

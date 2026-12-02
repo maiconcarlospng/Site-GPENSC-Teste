@@ -42,8 +42,7 @@ Na maior parte do tempo você só usa o **painel** e, de vez em quando, o `_vari
 | `styles.css` | Aparência de cartões, topo, linha do tempo etc. | Para mudar o visual |
 | `*.qmd` | Uma página cada (`index.qmd` = início) | Raramente |
 | `R/helpers.R` | Lê os `.yml` e define funções (`cartoes`, `tem`...) | Só para criar coisas novas |
-| `topo.html` | Faixa do topo com logo e nome do grupo (texto fixo) | Raramente |
-| `lupa.html` | Animações e lente da lupa (para dar a lente a outro bloco, acrescente a classe `lupa-area`) | Quase nunca |
+| `lupa.html` | Seleção de idioma e carregamento de scripts de galeria, notícias e carrosséis | Ao manter esses recursos |
 | `.github/workflows/publish.yml` | Receita que compila e publica o site sozinha | Quase nunca |
 
 Os arquivos de código têm **comentários explicando cada bloco**. Em R e YAML: `#`; em SCSS: `//`; em CSS: `/* */`; em `.qmd` e HTML: `<!-- -->`.
@@ -54,7 +53,7 @@ Os arquivos de código têm **comentários explicando cada bloco**. Em R e YAML:
 
 | Quero... | No painel, seção | Observações |
 |---|---|---|
-| Colocar **fotos do grupo no topo da home** | Galeria | Sem fotos, o topo mostra o bloco verde com a lupa |
+| Colocar **fotos do grupo no topo da home** | Galeria | O painel controla as imagens da faixa inicial |
 | Adicionar **notícia** | Notícias | `imagem` é opcional (sem ela usa a imagem padrão). `categoria` cria uma seção nova sozinha (ex.: Defesa, GPENSC no Ar). `link` é opcional ("Leia mais »") |
 | Adicionar **evento** na agenda | Eventos | `tipo` ex.: Aula aberta, Workshop, Curso |
 | Registrar **defesa ou qualificação** | Defesas | `nível`: Mestrado/Doutorado. `etapa`: Defesa/Qualificação. `link` (opcional) vira "Acessar" na página Teses e dissertações |
