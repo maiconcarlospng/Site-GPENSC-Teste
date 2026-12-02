@@ -42,7 +42,7 @@ O GPENSC usa Quarto e R para transformar arquivos YAML, páginas `.qmd` e compon
 
 ### Como o código cria uma página
 
-O Quarto combina `_quarto.yml`, as páginas da raiz e os componentes em `partials/`. O R lê os registros de `data/`. O HTML, as mídias, os estilos e o painel compilados vão para `_site/`. A etapa de finalização gera as páginas individuais de notícias e o sitemap. [Ver o fluxo de geração](docs/publicacao.md#como-o-código-cria-uma-página)
+O Quarto renderiza as páginas listadas em `_quarto.yml` e inclui os componentes em `partials/`. O [mapa do repositório](docs/estrutura.md) registra as rotas do menu, as páginas secundárias e os redirecionamentos. O R lê os registros de `data/`. O HTML, as mídias, os estilos e o painel compilados vão para `_site/`. A etapa de finalização gera as páginas individuais de notícias e o sitemap. [Ver o fluxo de geração](docs/publicacao.md#como-o-código-cria-uma-página)
 
 ### O que acontece ao clicar em Publicar no painel?
 

@@ -4,7 +4,7 @@
   const repo = "maiconcarlospng/Site-GPENSC-Teste";
   const allowedFiles = new Set([
     "noticias", "eventos", "linhas", "projetos", "publicacoes", "livros",
-    "teses", "equipe", "disciplinas", "videos", "sites", "apoio",
+    "teses", "equipe", "sites", "apoio",
     "parcerias", "linha_tempo"
   ]);
 

@@ -59,7 +59,7 @@ As páginas de projetos mantêm sua identidade própria; os destaques de Extens�
 | `_variables.yml` | Variáveis gerais legadas e compatibilidade. |
 | `styles.css` | Folha principal consolidada do site, carregada diretamente pelo Quarto. |
 | `custom.scss` | Paleta e tipografia do tema Quarto/Bootstrap. |
-| `topo.html`, `lupa.html` | Elementos auxiliares do site. |
+| `lupa.html` | Tradução PT/EN/ES e carregamento de scripts de galeria, notícias e carrosséis. |
 | `.github/workflows/publish.yml` | Validação, compilação e publicação. |
 | `README.md` | Documentação de arquitetura, operação e migração. |
 | `COMO-EDITAR.md` | Guia complementar de edição. |
@@ -223,7 +223,7 @@ O workflow monitora os caminhos indicados no próprio `on.push.paths`. **Alterar
 | Caminho | Responsabilidade |
 | --- | --- |
 | `R/helpers.R` | Funções e estruturas auxiliares usadas na geração de conteúdo |
-| `js/arvore.js` e `js/arvore-interativa.js` | Interação e apresentação da Árvore do Conhecimento |
+| `js/arvore.js` | Interação e apresentação da Árvore do Conhecimento |
 | `js/galeria-home.js` e `js/galeria-sobre.js` | Galerias independentes da home e da página institucional |
 | `admin/app.js` | Interface, leitura, edição e publicação pelo painel próprio |
 | `admin/config.yml` | Campos e coleções do editor Sveltia |
@@ -251,3 +251,16 @@ Para uma mudança estrutural, faça um commit isolado, confira as validações e
 ## Minissite Vi no Rótulo
 
 A página `vi-no-rotulo.qmd` atualmente redireciona para o projeto Vi no Rótulo na página de Extensão; o antigo CSS do minissite foi descontinuado. A área de publicações é editável no painel administrativo, em **Vi no Rótulo · Minissite**, salvando em `data/vi-no-rotulo.yml`. Os conteúdos não são importados automaticamente do Instagram: somente registros cadastrados e autorizados aparecem no site. O canal oficial permanece em https://www.instagram.com/vinorotulo/.
+
+## Recursos estáticos legados
+
+A Árvore carrega `js/arvore.js`. O script anterior `js/arvore-interativa.js` ainda é referenciado pelo workflow e pela auditoria estática.
+
+Estes candidatos a revisão permanecem nos caminhos atuais para preservar URLs e verificações do CI.
+
+- `topo.html`
+- `admin/painel-proprio.css` e `admin/painel-proprio.js`
+- `js/acervo-contexto.css`, `js/acervo-contexto.js` e `js/acervo-instagram.css`
+- `js/acessibilidade-gpensc.css` e `js/acessibilidade-gpensc.js`
+- `js/agenda-home.js`, `js/arvore-explorador.js` e `js/arvore-interativa.js`
+- `js/publicacoes-instagram.css` e `js/publicacoes-instagram.js`

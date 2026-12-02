@@ -84,10 +84,8 @@ O menu do painel próprio separa **CONTEÚDO DO SITE** de **CONFIGURAÇÕES**.
 | Livros | `data/livros.yml` | Livros, autores, editora, ano e endereço de acesso. |
 | Defesas e bancas | `data/defesas.yml` | Qualificações e defesas, nível, etapa, autor, título, data e orientador. |
 | Equipe e integrantes | `data/equipe.yml` | Nome, categoria, papel, formação, foto, Lattes e ORCID. |
-| Disciplinas e ensino | `data/disciplinas.yml` | Disciplinas, nível, código, docente, período e ementa. |
 | Linha do tempo · Quem somos | `data/linha_tempo.yml` | Ano, título, descrição e imagem dos acontecimentos. |
 | Galeria de fotos | `data/galeria.yml` | Arquivos de imagem, legendas e informações de recorte/foco. |
-| Vídeos publicados | `data/videos.yml` | Títulos, datas, descrições e links de vídeos. |
 | Sites recomendados | `data/sites.yml` | Nome, descrição e endereço de recursos externos. |
 | Instituições parceiras | `data/apoio.yml` | Instituições de apoio, logotipos e links. |
 | Parcerias registradas no CNPq | `data/parcerias.yml` | Instituições, siglas, UF, grupo de exibição, logos e sites. |
@@ -217,3 +215,7 @@ A Árvore do Conhecimento utiliza agora o explorador de ramificações em `js/ar
 ### Organização atual do menu
 
 O menu definido em `_quarto.yml` apresenta **O GPENSC**, **Pesquisa**, **Extensão**, **Ensino**, **Divulgação**, **Notícias**, **Agenda** e **Contato**. As páginas e coleções editáveis devem ser conferidas nessa configuração ao mudar a estrutura de navegação. A Árvore do Conhecimento possui navegação interativa própria.
+
+### Cadastros legados
+
+`data/disciplinas.yml` e `data/videos.yml` preservam os registros históricos. O painel edita as atividades de Ensino pelo cadastro de eventos e os episódios pelo cadastro de Podcasts. O processamento de capas ainda consulta o cadastro histórico de vídeos.

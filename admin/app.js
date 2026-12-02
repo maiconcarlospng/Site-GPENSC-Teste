@@ -204,7 +204,7 @@ const ADMIN_ART={
   equipe:'sobre',galeria:'sobre',galeria_home:'home-circuito',linha_tempo:'historia',
   parcerias:'parcerias',apoio:'parcerias',
   publicacoes:'publicacoes',defesas:'teses',metodos:'metodos',
-  materiais:'materiais',videos:'videos',livros:'livros',noar:'podcasts',
+  materiais:'materiais',livros:'livros',noar:'podcasts',
   impactos:'impacto',planejamento:'gestao'
 };
 const AREA_ART={
@@ -246,7 +246,7 @@ const EDITOR_ICON_BY_SECTION={
   equipe:'users',galeria:'image',galeria_home:'image',linha_tempo:'history',
   parcerias:'handshake',apoio:'handshake',
   publicacoes:'publication',defesas:'academic',metodos:'chart',
-  materiais:'folderOpen',videos:'media',livros:'book',noar:'mic',
+  materiais:'folderOpen',livros:'book',noar:'mic',
   impactos:'chart',home:'home',
   'Página inicial':'home','Quem somos':'users','Nossa história':'history',
   'Parcerias nacionais e internacionais':'handshake','Pesquisa':'network','Extensão':'extension',
@@ -265,7 +265,7 @@ const SITE_AREAS=[
   {title:'Pesquisa',names:['linhas','projetos','publicacoes','defesas','metodos']},
   {title:'Extensão',names:[],shortcut:{name:'projetos',scope:'extensao',label:'Projetos de extensão'}},
   {title:'Ensino',names:[],shortcut:{name:'eventos',scope:'ensino',label:'Workshops, palestras, cursos e simpósios'}},
-  {title:'Divulgação científica',names:['materiais','videos','livros','noar','impactos']},
+  {title:'Divulgação científica',names:['materiais','livros','noar','impactos']},
   {title:'Agenda',names:['eventos']},
   {title:'Notícias',names:['noticias']},
   {title:'Gestão editorial',names:['planejamento']}
@@ -280,7 +280,7 @@ const SITE_PAGES={
   linhas:'linhas.html',projetos:'projetos.html',publicacoes:'publicacoes.html',defesas:'teses.html',
   metodos:'metodos.html',
   impactos:'ciencia-sociedade.html#impacto',materiais:'biblioteca.html#materiais',
-  videos:'multimidia.html#videos',livros:'biblioteca.html#livros',
+  livros:'biblioteca.html#livros',
   noar:'multimidia.html#podcasts',noticias:'noticias.html',
   eventos:'agenda.html'
 };
