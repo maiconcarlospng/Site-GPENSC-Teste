@@ -7,8 +7,8 @@ on:
       post_limit:
         description: "Quantidade de publicações recentes a consultar (aumente para recuperar o atraso; pode consumir mais créditos)"
         required: true
-        default: 50
-        type: number
+        default: '50'
+        type: string
 permissions:
   contents: write
   actions: write
@@ -32,7 +32,7 @@ jobs:
       - name: Coletar publicações e links de mídia
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-          POST_LIMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.post_limit || 50 }}
+          POST_LIMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.post_limit || '50' }}
         run: |
           if [ -z "$APIFY_TOKEN" ]; then
             echo "::error::Cadastre APIFY_TOKEN nos secrets do repositório. Consulte o README."
