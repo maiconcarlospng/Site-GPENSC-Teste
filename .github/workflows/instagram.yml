@@ -38,7 +38,13 @@ jobs:
             echo "::error::Cadastre APIFY_TOKEN nos secrets do repositório. Consulte o README."
             exit 1
           fi
-          if ! [[ "$POST_LIMIT" =~ ^[0-9]+$ ]] || [ "$POST_LIMIT" -lt 1 ] || [ "$POST_LIMIT" -gt 1000 ]; then
+          # O disparo manual pode entregar inteiros serializados como 50.0.
+          if [[ "$POST_LIMIT" =~ ^([0-9]{1,4})(\.0+)?$ ]]; then
+            POST_LIMIT=$((10#${BASH_REMATCH[1]}))
+          else
+            POST_LIMIT=0
+          fi
+          if (( POST_LIMIT < 1 || POST_LIMIT > 1000 )); then
             echo "::error::Informe uma quantidade inteira entre 1 e 1000."
             exit 1
           fi
