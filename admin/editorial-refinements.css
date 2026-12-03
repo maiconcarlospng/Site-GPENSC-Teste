@@ -366,3 +366,22 @@ html[data-admin-theme="dark"] #app #collection-nav .menu-section:nth-of-type(n) 
     background:#1b2920!important;
   }
 }
+
+@media (max-width:700px) {
+  html[data-admin-theme="dark"] body.mobile-menu-open #app .sidebar.mobile-open {
+    color:#edf5ee!important;
+  }
+  html[data-admin-theme="dark"] body.mobile-menu-open #app .sidebar.mobile-open :is(
+    .mobile-nav-search label, .sidebar-bottom a, .sidebar-bottom button,
+    #collection-nav .summary-nav-item, #collection-nav .menu-section-items button
+  ) {
+    color:#edf5ee!important;
+  }
+  html[data-admin-theme="dark"] body.mobile-menu-open #app .sidebar.mobile-open #collection-nav button.active {
+    background:#345541!important;
+    color:#fff!important;
+  }
+  html[data-admin-theme="dark"] body.mobile-menu-open #app .sidebar.mobile-open #collection-nav .admin-nav-art {
+    color:#b8d5bf!important;
+  }
+}
