@@ -27,6 +27,7 @@ on:
       - "js/**"
       - "custom.scss"
       - "lupa.html"
+      - "analytics.html"
       - "topo.html"
       - "_quarto.yml"
       - "_variables.yml"
