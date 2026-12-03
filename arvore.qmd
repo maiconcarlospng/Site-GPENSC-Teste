@@ -637,6 +637,25 @@ g.gp49-selected[data-gp-fruit-owner] > circle {
   filter:none!important;
 }
 
+
+/* Mantém a busca dentro do cartão e o sombreado junto ao chão da Árvore. */
+html body:has(#gp49) #gp49.gp49-ready #gp49-directory .gp49-directory-heading :is(h2,label) {
+  width:1px!important;
+  height:1px!important;
+  min-width:0!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:-1px!important;
+  border:0!important;
+}
+html body:has(#gp49) #gp49.gp49-ready #gp49-directory {
+  overflow-x:hidden;
+}
+html body:has(#gp49) #quarto-content #gp49 #gp49-map::after {
+  height:auto!important;
+  border-radius:0!important;
+}
+
 </style>
 ```
 
