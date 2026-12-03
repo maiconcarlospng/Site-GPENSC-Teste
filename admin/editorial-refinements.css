@@ -347,3 +347,22 @@ html[data-admin-theme="dark"] #app #collection-nav .menu-section:nth-of-type(n) 
     display:none!important;
   }
 }
+
+@media (max-width:700px) {
+  body.mobile-menu-open #app .topbar {
+    position:fixed!important;
+    inset:var(--admin-visible-top,0px) 0 auto!important;
+    z-index:101!important;
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+  body.mobile-menu-open #app .main-area {padding-top:var(--panel-mobile-header)}
+  body.mobile-menu-open #app .sidebar.mobile-open {
+    top:calc(var(--admin-visible-top,0px) + var(--panel-mobile-header))!important;
+    max-height:min(70dvh,calc(var(--admin-visible-height,100dvh) - var(--panel-mobile-header)));
+    background:var(--app-card)!important;
+  }
+  html[data-admin-theme="dark"] body.mobile-menu-open #app .sidebar.mobile-open {
+    background:#1b2920!important;
+  }
+}
