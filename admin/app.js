@@ -329,23 +329,14 @@ function renderNav(){
   nav.querySelectorAll('button.active').forEach(button=>button.setAttribute('aria-current','page'));
   batch.updateUI();
 }
-function donutSegment(items){
-  const total=items.reduce((sum,item)=>sum+item.value,0);
-  const colors=['#315d40','#79a66a','#d08a42','#7795a8','#a88ab2','#b8a47a'];
-  const radius=35,circumference=2*Math.PI*radius;
-  let offset=0;
-  const segments=items.filter(item=>item.value>0).map((item,index)=>{
-    const length=total?circumference*item.value/total:0;
-    const circle='<circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="'+colors[index%colors.length]+'" stroke-width="13" stroke-dasharray="'+length+' '+(circumference-length)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 50 50)"/>';
-    offset+=length;
-    return circle;
-  }).join('');
-  const chart='<svg class="donut-chart" viewBox="0 0 100 100" role="img" aria-label="Gráfico de distribuição">'+
-    '<circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="#e8eee8" stroke-width="13"/>'+segments+
-    '<text x="50" y="47" text-anchor="middle" class="donut-total">'+total+'</text>'+
-    '<text x="50" y="59" text-anchor="middle" class="donut-caption">registros</text></svg>';
-  const legend=items.map((item,index)=>'<div class="chart-legend-item"><span class="chart-legend-dot" style="background:'+(item.value?colors[index%colors.length]:'#dfe6df')+'"></span><span class="chart-legend-label">'+esc(item.label)+'</span><strong>'+item.value+'</strong></div>').join('');
-  return '<div class="donut-layout">'+chart+'<div class="chart-legend">'+legend+'</div></div>';
+function contentAreaBars(items){
+  if(!items.length)return '<p class="content-area-empty">Nenhum conteúdo cadastrado.</p>';
+  const max=items[0].value;
+  const format=new Intl.NumberFormat('pt-BR');
+  return '<ul class="content-area-bars">'+items.map(({label,value})=>
+    '<li><div class="content-area-row"><span>'+esc(label)+'</span><strong>'+format.format(value)+'</strong></div>'+
+    '<div class="content-area-track" aria-hidden="true"><span style="width:'+(100*value/max).toFixed(2)+'%"></span></div></li>'
+  ).join('')+'</ul>';
 }
 function activityDate(value){
   const date=new Date(value);
@@ -425,22 +416,14 @@ async function loadRecentActivity(force=false){
   })();
   return state.activityPromise;
 }
-function dashboardCharts(){
+function contentCountsByArea(){
   const areas=new Map();
-  const types=[];
   state.collections.filter(item=>!isConfigCollection(item)).forEach(item=>{
-    const count=summaryRecords(item).length;
     const area=siteArea(item);
-    areas.set(area,(areas.get(area)||0)+count);
-    if(count)types.push({label:item.label,value:count});
+    const count=summaryRecords(item).length;
+    if(count)areas.set(area,(areas.get(area)||0)+count);
   });
-  const areaData=[...areas.entries()].map(([label,value])=>({label,value})).filter(item=>item.value>0);
-  const sortedTypes=types.sort((a,b)=>b.value-a.value);
-  const typeData=sortedTypes.slice(0,6);
-  if(sortedTypes.length>6){
-    typeData.push({label:'Outros conteúdos',value:sortedTypes.slice(6).reduce((sum,item)=>sum+item.value,0)});
-  }
-  return {areaData,typeData};
+  return [...areas].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value||a.label.localeCompare(b.label,'pt-BR'));
 }
 
 function renderEditorialReview(){
@@ -483,7 +466,6 @@ function renderHome(){
     ['Projetos',count(['projetos']),'Pesquisa e extensão'],
     ['Notícias e eventos',count(['noticias','eventos']),'Comunicação do grupo']
   ];
-  const charts=dashboardCharts();
   const firstName=String(state.user?.name||state.user?.login||'').trim().split(/\s+/)[0];
   const greeting=(state.authMode==='access-code'||!firstName)?'Bem-vindo ao painel':'Olá, '+firstName;
   const mobileIntroMarkup='<section class="mobile-app-intro" aria-label="Resumo do seu espaço de gestão">'+
@@ -495,10 +477,9 @@ function renderHome(){
     '<div class="page-heading dashboard-intro"><div><h1>Visão geral</h1><p>Gerencie conteúdos, acompanhe alterações e publique atualizações do GPENSC.</p></div><button class="secondary-button" id="refresh-button">Atualizar dados</button></div>'+
     '<div class="stats-grid">'+stats.map(item=>'<article class="stat-card"><span>'+esc(item[0])+'</span><strong>'+item[1]+'</strong><small>'+esc(item[2])+'</small></article>').join('')+'</div>'+batch.banner()+
     quickActionsMarkup()+renderEditorialReview()+'<section class="panel-card maintenance-home"><div><h2>Central de manutenção</h2><p>Revise pendências, consulte versões, acompanhe publicações e faça cópias dos dados.</p></div><button type="button" class="secondary-button" id="maintenance-open">Abrir central</button></section>'+
-    '<section class="dashboard-chart-grid" aria-label="Indicadores gráficos">'+
-      '<article class="dashboard-chart-card"><div class="dashboard-chart-heading"><div><h2>Conteúdos por área</h2></div></div>'+donutSegment(charts.areaData)+'</article>'+
-      '<article class="dashboard-chart-card"><div class="dashboard-chart-heading"><div><h2>Registros por tipo</h2></div></div>'+donutSegment(charts.typeData)+'</article>'+
-    '</section>'+
+    '<section class="dashboard-chart-card dashboard-content-summary" aria-labelledby="content-area-title">'+
+      '<div class="dashboard-chart-heading"><h2 id="content-area-title">Conteúdos por área</h2></div>'+
+      contentAreaBars(contentCountsByArea())+'</section>'+
     '<section class="dashboard-activity-card"><div class="dashboard-activity-heading"><div><span class="eyebrow">MOVIMENTAÇÕES RECENTES</span><h2>Histórico de adições</h2><p>Novos registros identificados nas alterações dos arquivos de conteúdo do repositório.</p></div><button type="button" class="secondary-button" id="refresh-activity">Atualizar histórico</button></div><div id="recent-activity" aria-live="polite"></div></section>';
   document.querySelectorAll('[data-editorial]').forEach(button=>button.onclick=()=>{const index=state.collections.findIndex(c=>c.name===button.dataset.editorial);if(index>=0)openCollection(index)});
    document.querySelectorAll('[data-quick]').forEach(button=>button.onclick=()=>{const index=state.collections.findIndex(c=>c.name===button.dataset.quick);if(index>=0)openCollection(index)});
