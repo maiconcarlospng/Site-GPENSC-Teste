@@ -26,7 +26,7 @@ O GitHub pode redirecionar URLs antigas de repositórios após renomeação ou t
 #### Checklist de referências antes de trocar o nome ou endereço
 
 1. Pesquisar no repositório por `maiconcarlospng`, `Site-GPENSC-Teste`, `github.io`, `workers.dev`, `site_url`, `display_url`, `base_url`, `ALLOWED_ORIGIN`, `REPO` e URLs absolutas. **Não substituir cegamente**: distinguir endereço público, identificador GitHub, nome de Worker, identificador de analytics e exemplo histórico.
-2. Revisar `_quarto.yml`, `_variables.yml`, páginas `.qmd`, scripts em `js/`, `admin/app.js`, `admin/config.yml`, `admin/cms.html`, os arquivos `wrangler.toml` e os Workers de autenticação, acesso e analytics.
+2. Revisar `_quarto.yml`, `_variables.yml`, páginas `.qmd`, scripts em `js/`, `admin/app.js`, `admin/config.yml`, `admin/cms.html`, os arquivos `wrangler.toml` e os Workers de autenticação e acesso.
 3. Revisar `.github/workflows/`, Secrets e permissões do repositório; conferir também os endereços em `README.md` e `COMO-EDITAR.md`.
 4. Configurar primeiro o novo endereço, autenticação e permissões; depois validar login GitHub, acesso por código, edição e publicação, galeria, árvore, navegação, imagens, idiomas, Instagram e métricas.
 5. Atualizar links públicos e comunicar a mudança **somente depois dos testes**. Manter cópia de segurança e plano de retorno durante a transição.
@@ -138,9 +138,8 @@ A recuperação deve ser considerada concluída apenas depois da comparação co
 ### 7. Migrar as métricas da Cloudflare e as mídias externas
 
 1. Conferir em qual conta está o site cadastrado no Cloudflare Web Analytics. Se for criada uma medição na conta institucional, cadastrar o hostname definitivo e atualizar o script em `analytics.html`. O histórico da medição anterior fica na conta de origem.
-2. Publicar `analytics-worker/worker.js` na Cloudflare institucional e ajustar `ALLOWED_ORIGIN` para a origem do painel.
-3. Configurar `CF_ACCOUNT_ID`, `CF_WEB_ANALYTICS_SITE_TAG` e o segredo `CF_ANALYTICS_API_TOKEN` com permissão de leitura de Analytics.
-4. Informar a nova URL em `apiUrl` de `data/analytics.json`. Confirmar a coleta na Cloudflare e testar os períodos de 7, 30 e 90 dias no painel. Ver [guia de métricas](../analytics-worker/README.md).
+2. Depois da publicação, abra o site e confirme a chegada de visitas em **Cloudflare → Web Analytics**.
+
 
 **Outras integrações e conteúdos:**
 
@@ -158,8 +157,7 @@ Após conhecer o destino definitivo, buscar no código por `maiconcarlospng`, `S
 | `admin/config.yml` | `backend.repo`, `backend.base_url`, `site_url`, `display_url` |
 | `admin/cms.html` | Preconnect e referência do editor ao Worker OAuth |
 | `admin-access-worker/worker.js` e `wrangler.toml` | `REPO`, `ALLOWED_ORIGIN` e Secrets na Cloudflare |
-| `analytics-worker/wrangler.toml` e configuração do Worker | Origem, API Cloudflare e Secrets |
-| `analytics.html` e `data/analytics.json` | Website ID, domínio e URL da API quando necessário |
+| `analytics.html` | Tag pública do Cloudflare Web Analytics |
 | `_quarto.yml`, arquivos `.qmd`, `js/` e estilos | Links absolutos e caminhos afetados pelo novo endereço |
 | `.github/workflows/publish.yml` | Permissões, publicação, `render-published` e GitHub Pages |
 | `.github/workflows/instagram.yml` e `scripts/instagram/importar-instagram.py` | Secret do Apify, rotina e destino de commits |
@@ -176,7 +174,7 @@ A migração estará concluída **apenas depois** de a equipe testar, usando sua
 - [ ] É possível criar, editar e excluir um registro de teste, enviar imagem e publicar a alteração.
 - [ ] O GitHub Actions confirma a atualização no endereço definitivo.
 - [ ] O Apify executa a coleta manual e automática com a conta institucional.
-- [ ] Cloudflare Web Analytics recebe visitas e o painel consulta métricas sem expor o token de API.
+- [ ] As visitas aparecem no Cloudflare Web Analytics da conta institucional.
 - [ ] As credenciais, recuperação, pagamentos e renovações estão sob responsabilidade institucional.
 - [ ] README e guias mostram endereços e responsáveis oficiais, não placeholders.
 - [ ] Foram revogados os tokens e códigos antigos, removidos acessos pessoais desnecessários e desligados workflows duplicados, **somente depois dos testes**.

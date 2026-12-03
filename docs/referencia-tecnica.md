@@ -18,7 +18,6 @@ O caminho da edição à publicação está no [fluxo de publicação](publicaca
 | **Cloudflare Worker de autenticação** | Intermedeia o OAuth do GitHub; não deve expor Client Secret. |
 | **Cloudflare Worker de acesso** | Valida o código de colaboradores e faz proxy restrito para a API do repositório, sem entregar o token GitHub ao navegador. |
 | **Cloudflare Web Analytics** | Recebe os eventos de navegação do site e fornece estatísticas de acesso. |
-| **Cloudflare Worker de analytics** | Proxy planejado para consultar a API GraphQL de métricas da Cloudflare sem expor a chave no navegador. |
 | **GitHub Actions** | Valida, compila e publica o site. |
 | **GitHub Pages** | Hospeda a versão estática publicada. |
 
@@ -43,12 +42,9 @@ As páginas de projetos mantêm sua identidade própria; os destaques de Extens�
 | `R/helpers.R` | Leitura dos dados YAML e funções R reutilizadas. |
 | `data/*.yml` | Registros e conteúdos públicos. |
 | `data/configuracoes/*.yml` | Textos e controles institucionais editáveis. |
-| `data/analytics.json` | Configuração pública do rastreador e URL do proxy; não guarda segredos. |
 | `analytics.html` | Script do Cloudflare Web Analytics incluído no cabeçalho do site. |
-| `analytics-worker/worker.js` | Worker de métricas agregadas para consultar a API GraphQL de métricas da Cloudflare. |
 | `admin-access-worker/worker.js` | Validação do código de acesso, sessão temporária e proxy GitHub restrito. |
 | `admin-access-worker/README.md` | Publicação do acesso por código e configuração segura dos Secrets. |
-| `analytics-worker/wrangler.toml` | Configuração de publicação do Worker de estatísticas. |
 | `admin/index.html` | Redireciona `/admin/` para o painel próprio. |
 | `admin/app.html`, `admin/app.js`, `admin/app.css` | Painel principal personalizado. |
 | `admin/cms.html` | Entrada alternativa do Sveltia CMS. |
@@ -78,7 +74,7 @@ A identidade visual do site está consolidada em `styles.css`. Não crie novos a
 | Estrutura da página inicial | `index.qmd`. |
 | Menu, recursos e rodapé | `_quarto.yml`. |
 | Estilos da home e agenda | `styles.css`, `home-refinamentos.css` e `js/agenda-mensal.css`. |
-| Rastreamento e relatórios de acesso | `analytics.html`, `data/analytics.json`, `analytics-worker/`. |
+| Rastreamento e relatórios de acesso | `analytics.html` e o painel Cloudflare Web Analytics. |
 | Compilação e publicação | `.github/workflows/publish.yml`. |
 
 ## Desenvolvimento local
@@ -233,7 +229,6 @@ O workflow monitora os caminhos indicados no próprio `on.push.paths`. **Alterar
 | `scripts/validacao/validar-acervo-instagram.py` | Verificação de integridade do acervo Instagram |
 | `scripts/instagram/arquivar-capas-instagram.py` | Preparação das capas das publicações importadas |
 | `admin-access-worker/worker.js` | Serviço Cloudflare para acesso por código e operações autorizadas |
-| `analytics-worker/worker.js` | Código do serviço de consulta de analytics, sujeito à configuração/deploy do Worker |
 
 Os Workers são serviços externos: publicar o Quarto no GitHub Pages **não configura automaticamente** os Secrets, rotas, permissões ou deploys do Cloudflare. O mesmo vale para a configuração do Cloudflare Web Analytics e para o OAuth do GitHub. Na transferência para o GPENSC, revise todas as URLs, contas, credenciais e variáveis de ambiente seguindo o guia de portabilidade.
 

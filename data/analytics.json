@@ -1,5 +1,0 @@
-{
-  "enabled": true,
-  "provider": "cloudflare",
-  "apiUrl": ""
-}

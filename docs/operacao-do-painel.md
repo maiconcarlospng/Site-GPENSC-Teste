@@ -164,9 +164,7 @@ Os gráficos excluem registros reconhecidos como exemplos/demonstrações. O his
 
 ## Estatísticas de acesso
 
-O site coleta visitas pelo Cloudflare Web Analytics. Na visão geral do painel, a seção **Estatísticas de acesso** mostra visitas, visualizações, evolução diária, páginas mais acessadas e origem dos acessos. Os recortes disponíveis são de 7, 30 e 90 dias.
-
-Para ativar a consulta, configure o Worker e informe a URL em `data/analytics.json`, conforme o [guia de métricas](../analytics-worker/README.md). Para conferir a coleta, consulte **Web Analytics** na conta Cloudflare.
+Consulte as visitas e páginas mais acessadas em **Cloudflare → Web Analytics**.
 
 ## Fluxo editorial do portfólio
 

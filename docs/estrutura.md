@@ -14,7 +14,7 @@
 | Mídias | [`img/`](../img/) | Imagens, materiais e outros arquivos públicos referenciados pelo site e pelo painel. |
 | Rotinas Python e Node | [`scripts/`](../scripts/) | Validação, processamento de saída e importação de mídia. |
 | Automação | [`.github/workflows/`](../.github/workflows/) | Workflows de publicação do Quarto e sincronização do Instagram. |
-| Serviços de acesso e métricas | [`admin-access-worker/`](../admin-access-worker/) e [`analytics-worker/`](../analytics-worker/) | Código e configuração de deploy dos Workers do Cloudflare. |
+| Serviço de acesso | [`admin-access-worker/`](../admin-access-worker/) | Código e configuração de deploy do Worker de acesso da Cloudflare. |
 | Documentação | [`docs/`](README.md) | Mapas, manuais, operação, publicação e transferência institucional. |
 
 ## Componentes das páginas

@@ -33,7 +33,7 @@ Um commit em `main` dispara a publicação quando altera caminhos monitorados. A
 
 Na compilação completa, `scripts/publicacao/finalizar-site.py` gera as páginas individuais e a paginação de notícias, preserva os links antigos por âncora e produz o sitemap. O GitHub Actions prepara o inventário de mídias depois dessa etapa.
 
-O workflow [Sincronizar Instagram](../.github/workflows/instagram.yml) é independente e tem agendamento próprio. A configuração definitiva do Apify e do Umami está prevista no [plano de portabilidade](portabilidade.md).
+O workflow [Sincronizar Instagram](../.github/workflows/instagram.yml) é independente e tem agendamento próprio. A configuração definitiva do Apify e do Cloudflare Web Analytics está prevista no [plano de portabilidade](portabilidade.md).
 
 ### Configuração necessária no GitHub
 
@@ -71,7 +71,6 @@ Um status verde de validação não significa, sozinho, que a publicação termi
 | Galeria não salva ou não exibe imagens | Caminhos dos arquivos, upload, campos de recorte e estrutura de `data/galeria.yml`. |
 | Importação de planilha falha | Cabeçalhos das colunas, campos obrigatórios, formatos e prévia de validação. |
 | Próximo evento não aparece | Data no formato `AAAA-MM-DD`, data futura e publicação concluída. |
-| Umami não mostra acessos | Rastreador publicado, Website ID, domínio da propriedade e visitas posteriores à instalação. |
-| Estatísticas não aparecem no painel | Worker de analytics publicado, `apiUrl`, Secrets, `ALLOWED_ORIGIN` e API do Umami. |
+| Cloudflare Web Analytics não mostra acessos | Conferir o hostname, a tag publicada e as visitas posteriores à instalação. |
 | Uma página não aparece no menu | Navegação em `_quarto.yml` e controles de visibilidade nas configurações. |
 | `git push` é rejeitado | Outra alteração pode ter sido gravada pelo painel; faça `git pull --rebase` e resolva conflitos. |
