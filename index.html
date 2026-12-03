@@ -296,315 +296,104 @@ body.page-index #quarto-content .galeria--faixa::before { content: none !importa
 }
 </style>
 <style>
-/* GPENSC · Pesquisas: cartões editoriais com fotografia e elementos gráficos.
-   Escopo exclusivo da home para não alterar outros links do site. */
-html body #quarto-content .pq-blocos:has(> .gp-pesquisa-card) {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: clamp(12px, 1.8vw, 22px) !important;
-  margin: 18px 0 30px !important;
-  padding: 0 !important;
+/* GPENSC · pesquisa na home: grade compacta, sem fotografias externas.
+   Classes exclusivas evitam conflito com os estilos antigos de .pq. */
+html body #quarto-content .gp-home-research-grid {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(10px,1.5vw,20px); margin:18px 0 30px; padding:0;
+  width:100%; min-width:0; box-sizing:border-box;
 }
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card {
-  --gp-card-accent: #276b37;
-  --gp-card-tint: #f1f5ea;
-  position: relative !important;
-  display: flex !important;
-  align-items: center !important;
-  isolation: isolate;
-  overflow: hidden !important;
-  min-height: 148px !important;
-  height: auto !important;
-  width: 100% !important;
-  padding: 22px 70px 22px 24px !important;
-  margin: 0 !important;
-  border: 1px solid color-mix(in srgb, var(--gp-card-accent) 38%, white) !important;
-  border-radius: 17px !important;
-  background: linear-gradient(100deg, var(--gp-card-tint) 0%, #fffdf8 74%) !important;
-  box-shadow: 0 4px 15px rgba(22,52,31,.055) !important;
-  text-decoration: none !important;
-  color: #183d27 !important;
-  transform: none;
-  transition: border-color .2s, box-shadow .2s, transform .2s !important;
+html body #quarto-content a.gp-home-research-card {
+  --research-accent:#276b37; --research-tint:#f4f8f1; --research-wave:#dcebd3;
+  position:relative; isolation:isolate; display:flex; flex-direction:column;
+  align-items:flex-start; justify-content:flex-start; gap:8px;
+  box-sizing:border-box; width:100%; min-width:0; min-height:146px;
+  padding:15px 14px 17px 16px; margin:0; overflow:hidden;
+  border:1px solid #dce5db; border-inline-start:4px solid var(--research-accent);
+  border-radius:14px; background:linear-gradient(125deg,#fff,var(--research-tint));
+  box-shadow:0 3px 12px rgba(31,77,43,.07);
+  color:#1f4d2b; text-decoration:none;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
 }
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card.cor-2 { --gp-card-accent:#b9560f; --gp-card-tint:#fff3e7; }
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card.cor-3 { --gp-card-accent:#b43b35; --gp-card-tint:#fff0ed; }
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card:nth-child(4) { --gp-card-accent:#246a70; --gp-card-tint:#ecf6f3; }
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card .pq-tinta { display:none !important; }
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-foto {
-  position:absolute; inset:0 0 0 auto; width:40%; z-index:-2; overflow:hidden;
-  clip-path: polygon(22% 0,100% 0,100% 100%,0 100%,13% 62%);
+html body #quarto-content .gp-home-research-card--projects {--research-accent:#b9560f;--research-tint:#fff7ef;--research-wave:#f5e2ce}
+html body #quarto-content .gp-home-research-card--theses {--research-accent:#b43b35;--research-tint:#fff5f3;--research-wave:#f5dedb}
+html body #quarto-content .gp-home-research-card--publications {--research-accent:#246a70;--research-tint:#f1f8f7;--research-wave:#d8eae7}
+html body #quarto-content a.gp-home-research-card::after {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  width:78%; height:55px; right:-12%; bottom:-29px;
+  background:var(--research-wave); border-radius:65% 0 0 0;
+  transform:rotate(-14deg);
 }
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-foto img {
-  width:100%; height:100%; display:block; object-fit:cover; filter:saturate(.72);
+html body #quarto-content .gp-home-research-card .gp-home-research-top {
+  display:flex; width:100%; align-items:center; justify-content:space-between;
+  gap:6px; min-width:0;
 }
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-detalhe {
-  position:absolute; inset:0; z-index:-1; pointer-events:none;
-  background:linear-gradient(90deg,var(--gp-card-tint) 0%,rgba(255,253,248,.96) 51%,rgba(255,253,248,.55) 74%,transparent 100%);
+html body #quarto-content .gp-home-research-card .gp-home-research-icon {
+  display:block; color:var(--research-accent); font-size:29px; line-height:1;
 }
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card .pq-conteudo {
-  display:flex !important; align-items:center !important; gap:18px !important;
-  position:relative; width:100% !important; height:auto !important;
-  min-height:0 !important; padding:0 !important; margin:0 !important;
-  background:none !important; border:0 !important; box-shadow:none !important;
+html body #quarto-content .gp-home-research-card .gp-home-research-arrow {
+  display:grid; place-items:center; flex:0 0 28px; width:28px; height:28px;
+  border-radius:50%; background:var(--research-accent); color:#fff;
+  font-size:15px; line-height:1;
 }
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card .pq-icone {
-  display:grid !important; place-items:center !important; flex:0 0 48px !important;
-  width:48px !important; height:48px !important; margin:0 !important;
-  font-size:29px !important; color:var(--gp-card-accent) !important;
-  background:rgba(255,255,255,.72) !important; border-radius:12px !important;
+html body #quarto-content .gp-home-research-card .gp-home-research-title {
+  display:block; color:#173c27; font-weight:750; font-size:clamp(.94rem,1.4vw,1.15rem);
+  line-height:1.24; margin:2px 0 0; overflow-wrap:normal; hyphens:auto;
 }
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-texto {
-  display:flex; flex-direction:column; gap:5px; min-width:0; border-left:2px solid var(--gp-card-accent); padding-left:14px;
+html body #quarto-content .gp-home-research-card .gp-home-research-summary {
+  display:block; color:#46544a; font-size:.83rem; line-height:1.4;
+  margin:0; overflow-wrap:break-word;
 }
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card .pq-titulo {
-  display:block !important; font-size:clamp(1.04rem,1.65vw,1.3rem) !important;
-  line-height:1.22 !important; font-weight:750 !important; color:#173c27 !important;
-  text-shadow:none !important; margin:0 !important;
+html body #quarto-content a.gp-home-research-card:focus-visible {
+  outline:3px solid var(--research-accent); outline-offset:3px;
 }
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-resumo {
-  display:block; color:#46544a; font-size:.86rem; line-height:1.4; max-width:35ch;
-}
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-seta {
-  display:grid; place-items:center; position:absolute; right:16px; top:50%; transform:translateY(-50%);
-  width:35px; height:35px; border-radius:50%; background:var(--gp-card-accent);
-  color:#fff; font-size:30px; line-height:1; font-family:Arial,sans-serif;
-}
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card:hover,
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card:focus-visible {
-  border-color:var(--gp-card-accent) !important; box-shadow:0 9px 22px rgba(22,52,31,.13) !important;
-  transform:translateY(-2px) !important;
-}
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card:focus-visible {outline:3px solid #b9560f !important;outline-offset:3px}
-@media(max-width:850px){
-  html body #quarto-content .pq-blocos:has(> .gp-pesquisa-card) {grid-template-columns:1fr !important;gap:12px !important}
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card {min-height:116px !important;padding:17px 52px 17px 14px !important;border-radius:14px !important}
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .pq-conteudo {gap:10px !important;min-height:0 !important}
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .pq-icone {flex-basis:39px !important;width:39px !important;height:39px !important;font-size:24px !important}
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-texto {padding-left:10px}
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-foto {width:42%}
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-seta {right:11px;width:30px;height:30px;font-size:26px}
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-resumo {font-size:.77rem}
-}
-@media(max-width:390px){
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-foto {width:37%}
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .pq-titulo {font-size:1rem !important}
-}
-@media(prefers-reduced-motion:reduce){
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card {transition:none !important}
-}
-
-/* Acabamento: eliminar setas herdadas e proteger a legibilidade no celular. */
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card::before,
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card::after,
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card .pq-conteudo::before,
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card .pq-conteudo::after {
-  content:none !important; display:none !important;
-}
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card {
-  border-radius:16px !important;
-}
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-foto {
-  border-radius:0 16px 16px 0;
-}
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-texto {
-  position:relative; z-index:2; max-width:min(100%, 33ch);
-}
-html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-detalhe {
-  background:linear-gradient(90deg,var(--gp-card-tint) 0%,rgba(255,253,248,.99) 55%,rgba(255,253,248,.88) 75%,rgba(255,253,248,.10) 100%);
-}
-@media(max-width:850px) {
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card {
-    min-height:126px !important; padding:16px 52px 16px 14px !important;
-    border-radius:14px !important;
-  }
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-foto {
-    width:39%; border-radius:0 14px 14px 0;
-  }
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-detalhe {
-    background:linear-gradient(90deg,var(--gp-card-tint) 0%,rgba(255,253,248,.99) 52%,rgba(255,253,248,.94) 77%,rgba(255,253,248,.26) 100%);
-  }
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-texto {
-    max-width:calc(100% - 4px); min-width:0;
-  }
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-resumo {
-    overflow-wrap:break-word; max-width:29ch;
+@media(hover:hover) {
+  html body #quarto-content a.gp-home-research-card:hover {
+    transform:translateY(-3px); border-color:var(--research-accent);
+    box-shadow:0 8px 20px rgba(31,77,43,.13); text-decoration:none;
   }
 }
-
-/* Ajuste específico para telas estreitas: sem corte de texto, ícones ou botões. */
-@media (max-width: 767.98px) {
-  html body #quarto-content .pq-blocos:has(> a.gp-pesquisa-card) {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    margin-inline: 0 !important;
-    padding-inline: 0 !important;
-    overflow: visible !important;
-  }
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    min-height: 120px !important;
-    padding: 15px 48px 15px 12px !important;
-    margin-inline: 0 !important;
-    box-sizing: border-box !important;
-  }
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card > .pq-conteudo {
-    min-width: 0 !important;
-    max-width: 100% !important;
-    gap: 9px !important;
-  }
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card > .pq-conteudo > .pq-icone {
-    flex: 0 0 30px !important;
-    width: 30px !important;
-    min-width: 30px !important;
-    font-size: 23px !important;
-  }
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-texto {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    overflow-wrap: anywhere !important;
-    padding-left: 10px !important;
-  }
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .pq-titulo {
-    font-size: clamp(.95rem,4.2vw,1.12rem) !important;
-    overflow-wrap: normal !important;
-  }
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-resumo {
-    font-size: .79rem !important;
-    line-height: 1.35 !important;
-  }
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-seta {
-    right: 9px !important;
-    width: 30px !important;
-    height: 30px !important;
-  }
-  /* Oculta o segundo símbolo de link que vinha das regras anteriores. */
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-foto::before,
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-foto::after,
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-detalhe::before,
-  html body #quarto-content .pq-blocos > a.gp-pesquisa-card .gp-pesquisa-detalhe::after {
-    content: none !important;
-    display: none !important;
-  }
+@media(min-width:1100px) {
+  html body #quarto-content .gp-home-research-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+  html body #quarto-content a.gp-home-research-card {min-height:164px;padding:20px 16px;gap:10px}
 }
-/* Acabamento dos quatro cartões: a antiga regra .pq:nth-child(n)
-   mantinha uma borda direita reta e sobrepunha o raio do cartão.
-   O recorte da foto e a seta agora terminam dentro do mesmo contorno. */
-html body #quarto-content .pq-blocos > a.pq.gp-pesquisa-card:nth-child(n) {
-  position: relative !important;
-  box-sizing: border-box !important;
-  border: 1px solid #dce5db !important;
-  border-right: 1px solid #dce5db !important;
-  border-radius: 16px !important;
-  overflow: hidden !important;
-  background-clip: padding-box !important;
-  isolation: isolate;
+@media(max-width:767.98px) {
+  html body #quarto-content .gp-home-research-grid {margin:12px 0 22px;gap:10px}
+  html body #quarto-content a.gp-home-research-card {min-height:140px;padding:12px 10px 14px 12px;gap:6px}
+  html body #quarto-content .gp-home-research-card .gp-home-research-title {font-size:clamp(.9rem,3.9vw,1.04rem)}
+  html body #quarto-content .gp-home-research-card .gp-home-research-summary {font-size:.76rem}
+  html body #quarto-content .gp-home-research-card .gp-home-research-icon {font-size:26px}
 }
-html body #quarto-content .pq-blocos > a.pq.gp-pesquisa-card:nth-child(n) .gp-pesquisa-foto {
-  position: absolute !important;
-  inset: 0 0 0 auto !important;
-  height: 100% !important;
-  max-width: 100% !important;
-  border-radius: 0 !important;
-  overflow: hidden !important;
+@media(max-width:300px) {
+  html body #quarto-content .gp-home-research-grid {grid-template-columns:minmax(0,1fr)}
 }
-html body #quarto-content .pq-blocos > a.pq.gp-pesquisa-card:nth-child(n) .gp-pesquisa-seta {
-  position: absolute !important;
-  right: 16px !important;
-  top: 50% !important;
-  z-index: 5 !important;
-  transform: translateY(-50%) !important;
-  width: 35px !important;
-  height: 35px !important;
-  min-width: 35px !important;
-  min-height: 35px !important;
-  flex: 0 0 35px !important;
-  margin: 0 !important;
-}
-html body #quarto-content .pq-blocos > a.pq.gp-pesquisa-card:nth-child(n):is(:hover,:focus-visible) {
-  border-color: var(--gp-card-accent) !important;
-}
-@media (max-width: 767.98px) {
-  html body #quarto-content .pq-blocos > a.pq.gp-pesquisa-card:nth-child(n) {
-    border-radius: 14px !important;
-  }
-  html body #quarto-content .pq-blocos > a.pq.gp-pesquisa-card:nth-child(n) .gp-pesquisa-seta {
-    right: 12px !important;
-    width: 30px !important;
-    height: 30px !important;
-    min-width: 30px !important;
-    min-height: 30px !important;
-    flex-basis: 30px !important;
-  }
+@media(prefers-reduced-motion:reduce) {
+  html body #quarto-content a.gp-home-research-card {transition:none;transform:none!important}
 }
 </style>
 <section id="b58fc729-690b-4000-b19f-365a4093b2ff7b7b3c2076617220746974756c6f5f686f6d655f706573717569736173203e7d7d" class="level2 secao">
 <h2 data-anchor-id="b58fc729-690b-4000-b19f-365a4093b2ff7b7b3c2076617220746974756c6f5f686f6d655f706573717569736173203e7d7d">Pesquisas</h2>
-<div class="cell">
-<div class="cell-output-display">
-<div class="pq-blocos reveal">
-<a class="pq gp-pesquisa-card cor-1" href="linhas.html" aria-label="Linhas de pesquisa">
-<div class="gp-pesquisa-foto" aria-hidden="true">
-<img src="https://images.unsplash.com/photo-1456324504439-367cee3b3c32?w=720&amp;q=78" alt="" loading="lazy" decoding="async">
-</div>
-<div class="gp-pesquisa-detalhe" aria-hidden="true"></div>
-<div class="pq-conteudo">
-<i class="bi bi-diagram-3 pq-icone" aria-hidden="true"></i>
-<div class="gp-pesquisa-texto">
-<span class="pq-titulo">Linhas de pesquisa</span>
-<span class="gp-pesquisa-resumo">Áreas temáticas que orientam nossas investigações.</span>
-</div>
-</div>
-<span class="gp-pesquisa-seta" aria-hidden="true">›</span>
-</a>
-<a class="pq gp-pesquisa-card cor-2" href="projetos.html" aria-label="Projetos">
-<div class="gp-pesquisa-foto" aria-hidden="true">
-<img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=720&amp;q=78" alt="" loading="lazy" decoding="async">
-</div>
-<div class="gp-pesquisa-detalhe" aria-hidden="true"></div>
-<div class="pq-conteudo">
-<i class="bi bi-folder2-open pq-icone" aria-hidden="true"></i>
-<div class="gp-pesquisa-texto">
-<span class="pq-titulo">Projetos</span>
-<span class="gp-pesquisa-resumo">Estudos e iniciativas desenvolvidos pelo grupo.</span>
-</div>
-</div>
-<span class="gp-pesquisa-seta" aria-hidden="true">›</span>
-</a>
-<a class="pq gp-pesquisa-card cor-3" href="teses.html" aria-label="Teses e dissertações">
-<div class="gp-pesquisa-foto" aria-hidden="true">
-<img src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=720&amp;q=78" alt="" loading="lazy" decoding="async">
-</div>
-<div class="gp-pesquisa-detalhe" aria-hidden="true"></div>
-<div class="pq-conteudo">
-<i class="bi bi-mortarboard pq-icone" aria-hidden="true"></i>
-<div class="gp-pesquisa-texto">
-<span class="pq-titulo">Teses e dissertações</span>
-<span class="gp-pesquisa-resumo">Produções acadêmicas vinculadas ao GPENSC.</span>
-</div>
-</div>
-<span class="gp-pesquisa-seta" aria-hidden="true">›</span>
-</a>
-<a class="pq gp-pesquisa-card cor-1" href="publicacoes.html" aria-label="Publicações">
-<div class="gp-pesquisa-foto" aria-hidden="true">
-<img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=720&amp;q=78" alt="" loading="lazy" decoding="async">
-</div>
-<div class="gp-pesquisa-detalhe" aria-hidden="true"></div>
-<div class="pq-conteudo">
-<i class="bi bi-journal-text pq-icone" aria-hidden="true"></i>
-<div class="gp-pesquisa-texto">
-<span class="pq-titulo">Publicações</span>
-<span class="gp-pesquisa-resumo">Artigos, livros e outros produtos científicos.</span>
-</div>
-</div>
-<span class="gp-pesquisa-seta" aria-hidden="true">›</span>
-</a>
-</div>
-</div>
+<div class="gp-home-research-grid reveal" aria-label="Pesquisas do GPENSC">
+  <a class="gp-home-research-card gp-home-research-card--lines" href="linhas.html">
+    <span class="gp-home-research-top" aria-hidden="true"><i class="bi bi-diagram-3 gp-home-research-icon"></i><span class="gp-home-research-arrow"><i class="bi bi-chevron-right"></i></span></span>
+    <span class="gp-home-research-title">Linhas de pesquisa</span>
+    <span class="gp-home-research-summary">Áreas temáticas do grupo</span>
+  </a>
+  <a class="gp-home-research-card gp-home-research-card--projects" href="projetos.html">
+    <span class="gp-home-research-top" aria-hidden="true"><i class="bi bi-folder2-open gp-home-research-icon"></i><span class="gp-home-research-arrow"><i class="bi bi-chevron-right"></i></span></span>
+    <span class="gp-home-research-title">Projetos</span>
+    <span class="gp-home-research-summary">Estudos e iniciativas</span>
+  </a>
+  <a class="gp-home-research-card gp-home-research-card--theses" href="teses.html">
+    <span class="gp-home-research-top" aria-hidden="true"><i class="bi bi-mortarboard gp-home-research-icon"></i><span class="gp-home-research-arrow"><i class="bi bi-chevron-right"></i></span></span>
+    <span class="gp-home-research-title">Teses e dissertações</span>
+    <span class="gp-home-research-summary">Produções acadêmicas</span>
+  </a>
+  <a class="gp-home-research-card gp-home-research-card--publications" href="publicacoes.html">
+    <span class="gp-home-research-top" aria-hidden="true"><i class="bi bi-journal-text gp-home-research-icon"></i><span class="gp-home-research-arrow"><i class="bi bi-chevron-right"></i></span></span>
+    <span class="gp-home-research-title">Publicações</span>
+    <span class="gp-home-research-summary">Artigos e materiais</span>
+  </a>
 </div>
 <div class="cell">
 <div class="cell-output-display">
