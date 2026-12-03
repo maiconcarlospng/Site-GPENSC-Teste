@@ -359,7 +359,7 @@ html[data-admin-theme="dark"] #app #collection-nav .menu-section:nth-of-type(n) 
   body.mobile-menu-open #app .main-area {padding-top:var(--panel-mobile-header)}
   body.mobile-menu-open #app .sidebar.mobile-open {
     top:calc(var(--admin-visible-top,0px) + var(--panel-mobile-header))!important;
-    max-height:min(70dvh,calc(var(--admin-visible-height,100dvh) - var(--panel-mobile-header)));
+    max-height:min(70dvh,calc(var(--admin-visible-height,100dvh) - var(--panel-mobile-header)))!important;
     background:var(--app-card)!important;
   }
   html[data-admin-theme="dark"] body.mobile-menu-open #app .sidebar.mobile-open {
