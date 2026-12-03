@@ -1040,7 +1040,9 @@ html body:has(#gp49) #gp49 .gp49-step-hint{
 #gp49 #gp49-map svg .gp49-fruit-label {
   display:none!important;
 }
-#gp49 #gp49-map svg .gp49-related > .gp49-project-label,
+/* Projetos permanecem como folhas na visão geral, inclusive quando destacados.
+   O rótulo só aparece no zoom quando cabe na folha; o cartão mantém o nome integral. */
+#gp49.gp49-zoom-details #gp49-map svg .gp49-project-readable:not(.gp49-muted) > .gp49-project-label,
 #gp49.gp49-zoom-details #gp49-map svg .gp49-fruit-label {
   display:inline!important;
 }
@@ -1163,7 +1165,7 @@ html body:has(#gp49) #quarto-content #gp49 #gp49-map::after {
 }
 
 </style>
-<script src="js/arvore.js?v=20261203-rotulos-curtos" defer></script>
+<script src="js/arvore.js?v=20261203-folhas-limpas" defer></script>
 
 
 
