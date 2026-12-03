@@ -181,23 +181,25 @@ function fruits(index,origin,angle,scale){
   g.style.cursor='pointer';
   el('circle',{cx:p.x,cy:p.y,r:radius,fill:'url(#'+tone+')',
     stroke:'#fffdf5','stroke-width':Math.max(1,radius*.16)},g);
-  // Rótulo completo revelado ao aproximar a árvore.
-  const font=Math.max(5,Math.min(13,scale*.28));
-  const side=Math.cos(a)>=0?1:-1;
-  const labelX=p.x+side*(radius+font*.45);
-  const label=el('text',{x:labelX,y:p.y,'text-anchor':side>0?'start':'end',
-    'dominant-baseline':'middle','font-size':font,'font-weight':'650',
-    'font-family':'system-ui,sans-serif',fill:'#214c31',stroke:'#fbfcf8',
-    'stroke-width':font*.23,'stroke-linejoin':'round','paint-order':'stroke',
-    'pointer-events':'none',class:'gp49-fruit-label'},g);
-  const labelLines=[''];
-  for(const word of item.nome.trim().split(/\s+/)){
-    const last=labelLines.length-1;
-    if(labelLines[last]&&labelLines[last].length+word.length+1>32)labelLines.push(word);
-    else labelLines[last]+=(labelLines[last]?' ':'')+word;
+  if(item.tipo!=='pessoa'){
+   // Rótulos de produções e defesas aparecem ao aproximar a árvore.
+   const font=Math.max(5,Math.min(13,scale*.28));
+   const side=Math.cos(a)>=0?1:-1;
+   const labelX=p.x+side*(radius+font*.45);
+   const label=el('text',{x:labelX,y:p.y,'text-anchor':side>0?'start':'end',
+     'dominant-baseline':'middle','font-size':font,'font-weight':'650',
+     'font-family':'system-ui,sans-serif',fill:'#214c31',stroke:'#fbfcf8',
+     'stroke-width':font*.23,'stroke-linejoin':'round','paint-order':'stroke',
+     'pointer-events':'none',class:'gp49-fruit-label'},g);
+   const labelLines=[''];
+   for(const word of item.nome.trim().split(/\s+/)){
+     const last=labelLines.length-1;
+     if(labelLines[last]&&labelLines[last].length+word.length+1>32)labelLines.push(word);
+     else labelLines[last]+=(labelLines[last]?' ':'')+word;
+   }
+   labelLines.forEach((line,i)=>el('tspan',{x:labelX,
+     y:p.y+(i-(labelLines.length-1)/2)*font*1.14},label).textContent=line);
   }
-  labelLines.forEach((line,i)=>el('tspan',{x:labelX,
-    y:p.y+(i-(labelLines.length-1)/2)*font*1.14},label).textContent=line);
   const select=()=>{setSelectedNode(g);show(index,{title:item.nome,kind:item.tipo==='pessoa'?'Integrante':item.tipo==='defesa'?'Tese, dissertação ou defesa':'Produção científica'});};
   g.addEventListener('click',select);
   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});
