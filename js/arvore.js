@@ -368,12 +368,11 @@ fitButton.addEventListener('click',resetTree);
 instruction.append(helpHeading,helpText,fitButton);
 map.parentElement.append(instruction);
 function updateProjectLabels(){
-  const pixelsPerUnit=map.clientWidth/camera.w;
+  // Só revelar texto que já cabe na folha e possui tamanho legível no zoom atual.
+  const pixelsPerUnit=Math.min(map.clientWidth/camera.w,map.clientHeight/camera.h);
   for(const {group,projectLabel,r,font} of leafLayout){
-    if(!projectLabel||!group.classList.contains('gp49-related'))continue;
-    const multiplier=Math.max(1,11/(r*font*pixelsPerUnit));
-    projectLabel.setAttribute('transform','scale('+multiplier+')');
-    projectLabel.style.strokeWidth=String(font*.28);
+    if(!projectLabel)continue;
+    group.classList.toggle('gp49-project-readable',r*font*pixelsPerUnit>=9);
   }
 }
 function highlightLine(index){
