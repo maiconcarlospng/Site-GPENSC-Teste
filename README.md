@@ -50,7 +50,7 @@ O painel confirma o envio ao GitHub. O commit em `main` inicia a validação e a
 
 ## Portabilidade futura para a conta do GPENSC
 
-O repositório ainda está na conta de desenvolvimento. O plano documenta os backups, a transferência do GitHub e a configuração institucional de OAuth, Pages, Render, Instagram e Umami. [Abrir o plano de portabilidade](docs/portabilidade.md)
+O repositório ainda está na conta de desenvolvimento. O plano documenta os backups, a transferência do GitHub e a configuração institucional de OAuth, Pages, Render, Instagram e Cloudflare Web Analytics. [Abrir o plano de portabilidade](docs/portabilidade.md)
 
 ## Licença e uso
 

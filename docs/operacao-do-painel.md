@@ -162,48 +162,11 @@ Os gráficos excluem registros reconhecidos como exemplos/demonstrações. O his
 
 **Limitação do histórico:** a quantidade de itens é estimada a partir dos trechos de diff fornecidos pelo GitHub. Alterações muito grandes, patches truncados ou reorganizações de listas podem fazer a contagem diferir do número exato de registros novos. Use o link do commit para conferir a alteração original.
 
-## Estatísticas de acesso com Umami
+## Estatísticas de acesso
 
-O site foi preparado para receber estatísticas de navegação com **Umami Cloud**. O código de rastreamento já está inserido em `analytics.html`, incluído no cabeçalho das páginas pelo `_quarto.yml`.
+O site coleta visitas pelo Cloudflare Web Analytics. Na visão geral do painel, a seção **Estatísticas de acesso** mostra visitas, visualizações, evolução diária, páginas mais acessadas e origem dos acessos. Os recortes disponíveis são de 7, 30 e 90 dias.
 
-O identificador público configurado é:
-
-`1591f591-4f93-4697-8457-60c32ded8eac`
-
-O trecho atualmente instalado é:
-
-```html
-<script defer src="https://cloud.umami.is/script.js" data-website-id="1591f591-4f93-4697-8457-60c32ded8eac"></script>
-```
-
-Esse identificador não é uma chave secreta. A coleta começa depois que a versão com o rastreador está publicada e recebe visitas; o Umami não recupera retroativamente acessos anteriores à instalação. A chegada dos eventos deve ser confirmada no painel da conta Umami.
-
-### Estado atual da integração
-
-| Parte | Estado |
-|---|---|
-| Script de rastreamento no site | Instalado e habilitado. |
-| Website ID público | Configurado em `analytics.html` e `data/analytics.json`. |
-| Cartão de estatísticas no painel próprio | Interface preparada. |
-| Worker proxy da API Umami | Código versionado em `analytics-worker/worker.js`, mas precisa ser publicado no Cloudflare. |
-| API URL no painel | Ainda vazia em `data/analytics.json`; por isso os números ainda não são carregados dentro do painel administrativo. |
-
-Quando a API estiver conectada, o resumo poderá exibir visualizações de páginas, visitantes únicos, sessões, duração média, evolução diária, páginas mais acessadas e referências/origens, com períodos de 7, 30 e 90 dias.
-
-### Ativar a integração da API no painel
-
-Siga o procedimento atualizado em [analytics-worker/README.md](../analytics-worker/README.md). Em resumo:
-
-1. Publique `analytics-worker/worker.js` como um Worker separado, preferencialmente na conta Cloudflare administrada pelo GPENSC quando a infraestrutura institucional estiver pronta.
-2. Cadastre no Cloudflare os segredos `UMAMI_API_KEY` e `UMAMI_WEBSITE_ID`.
-3. Defina a variável `ALLOWED_ORIGIN` para a origem pública do site, atualmente `https://maiconcarlospng.github.io`.
-4. Mantenha `UMAMI_API_BASE_URL` como `https://api.umami.is/v1`, salvo mudança documentada da API.
-5. Depois de publicar, copie a URL base do Worker e informe-a em `apiUrl` no arquivo `data/analytics.json`, sem acrescentar `/summary`.
-6. Preserve `enabled: true` e o Website ID já configurado.
-
-O painel consulta a rota `GET /summary?days=7|30|90`. **Nunca** coloque a API key em `analytics.html`, `data/analytics.json`, JavaScript do painel ou no README. Ela deve existir somente como Secret no Cloudflare.
-
-Para alterações de domínio ou portabilidade para o GPENSC, revise também o domínio cadastrado no Umami, o Website ID (se uma nova propriedade for criada) e a variável `ALLOWED_ORIGIN` do Worker.
+Para ativar a consulta, configure o Worker e informe a URL em `data/analytics.json`, conforme o [guia de métricas](../analytics-worker/README.md). Para conferir a coleta, consulte **Web Analytics** na conta Cloudflare.
 
 ## Fluxo editorial do portfólio
 

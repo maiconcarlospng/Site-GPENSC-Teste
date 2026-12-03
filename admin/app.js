@@ -449,18 +449,12 @@ async function loadAnalyticsConfig(){
     const response=await fetch(new URL('../data/analytics.json',location.href),{cache:'no-store'});
     if(!response.ok)throw new Error('Configuração indisponível');
     state.analyticsConfig=await response.json();
-  }catch(error){state.analyticsConfig={enabled:false,websiteId:'',apiUrl:''}}
+  }catch(error){state.analyticsConfig={enabled:false,apiUrl:''}}
 }
 function analyticsNumber(value){
   if(value&&typeof value==='object')value=value.value;
   const number=Number(value);
   return Number.isFinite(number)?new Intl.NumberFormat('pt-BR').format(number):'—';
-}
-function analyticsDuration(value){
-  const seconds=Number(value);
-  if(!Number.isFinite(seconds)||seconds<0)return '—';
-  const minutes=Math.floor(seconds/60),rest=Math.floor(seconds%60);
-  return minutes?minutes+' min '+String(rest).padStart(2,'0')+' s':rest+' s';
 }
 function analyticsTrendChart(series){
   const values=(Array.isArray(series)?series:[]).map(item=>({label:String(item.label||item.x||''),value:Number(item.value??item.y??0)})).filter(item=>Number.isFinite(item.value));
@@ -478,27 +472,25 @@ function analyticsList(items,empty){
 }
 function analyticsContentMarkup(){
   const config=state.analyticsConfig||{};
-  if(!config.enabled||!config.websiteId){
-    return '<div class="analytics-setup"><div class="analytics-setup-icon" aria-hidden="true">↗</div><div><strong>Rastreamento ainda não ativado</strong><p>Ative o rastreador do Umami para começar a contabilizar as visitas ao site.</p><a href="https://cloud.umami.is/" target="_blank" rel="noopener">Abrir Umami Cloud ↗</a></div></div>';
+  if(!config.enabled){
+    return '<div class="analytics-setup"><div class="analytics-setup-icon" aria-hidden="true">↗</div><div><strong>Rastreamento ainda não ativado</strong><p>As estatísticas da Cloudflare estão desativadas nesta configuração.</p><a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Abrir Cloudflare ↗</a></div></div>';
   }
   if(!config.apiUrl){
-    return '<div class="analytics-setup"><div class="analytics-setup-icon" aria-hidden="true">✓</div><div><strong>Rastreamento instalado; painel aguardando integração</strong><p>O rastreador do Umami já está instalado. Para exibir os indicadores aqui no painel, falta publicar o proxy protegido no Cloudflare e informar a URL dele em <code>data/analytics.json</code>. A chave da API deve ficar somente como Secret no Cloudflare.</p><a href="https://github.com/maiconcarlospng/Site-GPENSC-Teste/blob/main/analytics-worker/README.md" target="_blank" rel="noopener">Ver instruções da integração ↗</a></div></div>';
+    return '<div class="analytics-setup"><div class="analytics-setup-icon" aria-hidden="true">✓</div><div><strong>Rastreamento instalado; painel aguardando integração</strong><p>O Cloudflare Web Analytics já coleta as visitas do site. Para mostrar os números aqui, configure o Worker de estatísticas e informe a URL em <code>data/analytics.json</code>.</p><a href="https://github.com/maiconcarlospng/Site-GPENSC-Teste/blob/main/analytics-worker/README.md" target="_blank" rel="noopener">Ver instruções da integração ↗</a></div></div>';
   }
   if(state.analyticsLoading)return '<div class="analytics-loading"><span class="activity-loader"></span> Consultando os dados de acesso…</div>';
   if(state.analyticsError)return '<div class="analytics-error"><strong>Não foi possível consultar as estatísticas.</strong><span>'+esc(state.analyticsError)+'</span><button type="button" class="secondary-button" id="analytics-retry">Tentar novamente</button></div>';
   const data=state.analyticsData||{},stats=data.stats||{};
   return '<div class="analytics-metrics-grid">'+
     '<article class="analytics-metric"><span>Visualizações de páginas</span><strong>'+analyticsNumber(stats.pageviews)+'</strong><small>Total de páginas visualizadas</small></article>'+
-    '<article class="analytics-metric"><span>Visitantes únicos</span><strong>'+analyticsNumber(stats.visitors)+'</strong><small>Pessoas estimadas no período</small></article>'+
-    '<article class="analytics-metric"><span>Sessões</span><strong>'+analyticsNumber(stats.visits)+'</strong><small>Visitas iniciadas</small></article>'+
-    '<article class="analytics-metric"><span>Duração média</span><strong>'+analyticsDuration(stats.avgDurationSeconds)+'</strong><small>Tempo médio por sessão</small></article></div>'+
+    '<article class="analytics-metric"><span>Visitas</span><strong>'+analyticsNumber(stats.visits)+'</strong><small>Visitas registradas no período</small></article></div>'+
     '<div class="analytics-detail-grid"><article class="analytics-detail-card analytics-trend-card"><div class="analytics-detail-heading"><h3>Evolução das visualizações</h3><span>Por dia</span></div>'+analyticsTrendChart(data.series)+'</article>'+
     '<article class="analytics-detail-card"><div class="analytics-detail-heading"><h3>Páginas mais acessadas</h3><span>Top 5</span></div>'+analyticsList(data.topPages,'Nenhuma página registrada neste período.')+'</article>'+
     '<article class="analytics-detail-card"><div class="analytics-detail-heading"><h3>Origem dos acessos</h3><span>Referências</span></div>'+analyticsList(data.referrers,'Ainda não há referências identificadas.')+'</article></div>'+
-    '<p class="analytics-data-note">Dados fornecidos pelo Umami. Os números começam a ser coletados após a ativação do rastreador.</p>';
+    '<p class="analytics-data-note">Dados do Cloudflare Web Analytics, agrupados por dia em UTC.</p>';
 }
 function analyticsMarkup(){
-  const config=state.analyticsConfig||{},active=Boolean(config.enabled&&config.websiteId&&config.apiUrl);
+  const config=state.analyticsConfig||{},active=Boolean(config.enabled&&config.apiUrl);
   return '<section class="dashboard-analytics-card" aria-label="Estatísticas de acesso"><div class="dashboard-analytics-heading"><div><span class="eyebrow">ALCANCE E AUDIÊNCIA</span><h2>Estatísticas de acesso</h2><p>Acompanhe as visitas, os conteúdos mais consultados e a origem dos visitantes.</p></div>'+
     (active?'<div class="analytics-controls"><label for="analytics-period">Período</label><select id="analytics-period"><option value="7" '+(state.analyticsDays===7?'selected':'')+'>7 dias</option><option value="30" '+(state.analyticsDays===30?'selected':'')+'>30 dias</option><option value="90" '+(state.analyticsDays===90?'selected':'')+'>90 dias</option></select><button type="button" class="secondary-button" id="analytics-refresh">Atualizar</button></div>':'')+
     '</div><div id="analytics-content">'+analyticsContentMarkup()+'</div></section>';
@@ -514,15 +506,15 @@ function renderAnalytics(){
 }
 async function loadAnalytics(days=state.analyticsDays){
   const config=state.analyticsConfig||{};
-  if(!config.enabled||!config.websiteId||!config.apiUrl){renderAnalytics();return}
+  if(!config.enabled||!config.apiUrl){renderAnalytics();return}
   state.analyticsDays=[7,30,90].includes(Number(days))?Number(days):30;
   state.analyticsLoading=true;state.analyticsError='';renderAnalytics();
   try{
     const base=String(config.apiUrl).replace(/\/+$/,'');
-    const response=await fetch(base+'/summary?days='+state.analyticsDays,{headers:{'Accept':'application/json'},cache:'no-store'});
+    const response=await fetch(base+'/summary?days='+state.analyticsDays,{headers:{'Accept':'application/json'},cache:'default'});
     const data=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(data.error||'O serviço de estatísticas respondeu com erro ('+response.status+').');
-    if(data.ok===false)throw new Error(data.error||'O serviço de estatísticas não conseguiu consultar o Umami.');
+    if(data.ok===false)throw new Error(data.error||'O serviço de estatísticas não conseguiu consultar o Cloudflare Web Analytics.');
     state.analyticsData=data;
   }catch(error){state.analyticsError=error.message||'Falha na conexão com o serviço de estatísticas.'}
   finally{state.analyticsLoading=false;renderAnalytics()}

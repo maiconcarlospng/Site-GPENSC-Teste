@@ -212,7 +212,7 @@
 }
 
 
-/* Estatísticas de acesso integradas ao Umami. */
+/* Estatísticas de acesso do Cloudflare Web Analytics. */
 .dashboard-analytics-card{min-width:0;margin:0 0 16px;padding:20px;border:1px solid #e3e9e3;border-radius:12px;background:#fff;box-shadow:0 2px 10px #1b352007}
 .dashboard-analytics-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:17px}
 .dashboard-analytics-heading h2{margin:5px 0;color:#26372b;font-size:16px;letter-spacing:-.02em}
@@ -232,7 +232,7 @@
 .analytics-error{flex-wrap:wrap;color:#9a4d42}
 .analytics-error strong{width:100%;color:#8c4138}
 .analytics-error span{flex:1 1 220px}
-.analytics-metrics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.analytics-metrics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .analytics-metric{min-width:0;padding:14px;border:1px solid #e8ede8;border-radius:9px;background:#fbfcfb}
 .analytics-metric span{display:block;color:#77827a;font-size:10px}
 .analytics-metric strong{display:block;margin:9px 0 4px;color:#26372b;font-size:24px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}

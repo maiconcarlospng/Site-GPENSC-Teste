@@ -10,23 +10,32 @@ const json = (body, status, origin, extraHeaders = {}) => new Response(JSON.stri
     ...extraHeaders
   }
 });
-function number(value) {
-  if (value && typeof value === "object") value = value.value;
-  const result = Number(value);
-  return Number.isFinite(result) ? result : 0;
-}
-function rows(payload, key) {
-  if (Array.isArray(payload)) return payload;
-  if (payload && Array.isArray(payload[key])) return payload[key];
-  if (payload && Array.isArray(payload.data)) return payload.data;
-  return [];
-}
-function normalizeRows(payload, key) {
-  return rows(payload, key).map((item) => ({
-    label: String(item.x ?? item.label ?? item.name ?? "Não identificado"),
-    value: number(item.y ?? item.value ?? item.count)
-  }));
-}
+const query = `query Summary($account: String!, $site: String!, $start: Date!, $end: Date!) {
+  viewer {
+    accounts(filter: {accountTag: $account}) {
+      totals: rumPageloadEventsAdaptiveGroups(
+        filter: {siteTag: $site, date_geq: $start, date_leq: $end}, limit: 1
+      ) { count sum { visits } }
+      daily: rumPageloadEventsAdaptiveGroups(
+        filter: {siteTag: $site, date_geq: $start, date_leq: $end}, limit: 90, orderBy: [date_ASC]
+      ) { count dimensions { date } }
+      pages: rumPageloadEventsAdaptiveGroups(
+        filter: {siteTag: $site, date_geq: $start, date_leq: $end}, limit: 5, orderBy: [count_DESC]
+      ) { count dimensions { requestPath } }
+      sources: rumPageloadEventsAdaptiveGroups(
+        filter: {siteTag: $site, date_geq: $start, date_leq: $end}, limit: 5, orderBy: [count_DESC]
+      ) { count dimensions { refererHost } }
+    }
+  }
+}`;
+
+const dateKey = (date) => date.toISOString().slice(0, 10);
+const rowValue = (row) => Number(row?.count) || 0;
+const ranking = (rows, key, fallback) => rows.map((row) => ({
+  label: row.dimensions?.[key] || fallback,
+  value: rowValue(row)
+}));
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -43,44 +52,60 @@ export default {
     }
     const url = new URL(request.url);
     if (request.method !== "GET" || url.pathname !== "/summary") return json({ok:false,error:"Rota não encontrada."},404,allowedOrigin);
-    if (!env.UMAMI_API_KEY || !env.UMAMI_WEBSITE_ID) return json({ok:false,error:"O Umami ainda não foi configurado no serviço de estatísticas."},503,allowedOrigin);
-
-    const requestedDays=Number(url.searchParams.get("days")||30);
-    const days=[7,30,90].includes(requestedDays)?requestedDays:30;
-    const endAt=Date.now(),startAt=endAt-days*24*60*60*1000;
-    const apiBase=(env.UMAMI_API_BASE_URL||"https://api.umami.is/v1").replace(/\/+$/,"");
-    const websiteId=encodeURIComponent(env.UMAMI_WEBSITE_ID);
-    const common=new URLSearchParams({startAt:String(startAt),endAt:String(endAt)});
-    async function umami(path,extra={}) {
-      const params=new URLSearchParams(common);
-      for(const [key,value] of Object.entries(extra))params.set(key,String(value));
-      const response=await fetch(apiBase+"/websites/"+websiteId+"/"+path+"?"+params.toString(),{
-        headers:{"x-umami-api-key":env.UMAMI_API_KEY,"Accept":"application/json"}
-      });
-      const payload=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(String(payload.message||payload.error||("Erro "+response.status+" na API do Umami.")));
-      return payload;
+    if (!env.CF_ANALYTICS_API_TOKEN || !env.CF_ACCOUNT_ID || !env.CF_WEB_ANALYTICS_SITE_TAG) {
+      return json({ok:false,error:"Consulta ao Cloudflare Web Analytics ainda não configurada."},503,allowedOrigin);
     }
+
+    const requestedDays = Number(url.searchParams.get("days"));
+    const days = [7, 30, 90].includes(requestedDays) ? requestedDays : 30;
+    const end = new Date();
+    const start = new Date(end);
+    start.setUTCDate(start.getUTCDate() - days + 1);
+
     try {
-      const results=await Promise.all([
-        umami("stats"),
-        umami("pageviews",{unit:"day"}).catch(()=>null),
-        umami("metrics",{type:"path",limit:5}).catch(()=>null),
-        umami("metrics",{type:"referrer",limit:5}).catch(()=>null)
-      ]);
-      const rawStats=results[0]&&(results[0].data||results[0]);
-      const pageviews=number(rawStats.pageviews),visitors=number(rawStats.visitors);
-      const visits=number(rawStats.visits),bounces=number(rawStats.bounces);
-      const totalTime=number(rawStats.totaltime??rawStats.totalTime);
+      const response = await fetch("https://api.cloudflare.com/client/v4/graphql", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + env.CF_ANALYTICS_API_TOKEN,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          query,
+          variables: {
+            account: env.CF_ACCOUNT_ID,
+            site: env.CF_WEB_ANALYTICS_SITE_TAG,
+            start: dateKey(start),
+            end: dateKey(end)
+          }
+        }),
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const payload = await response.json();
+      const data = payload.data?.viewer?.accounts?.[0];
+      if (payload.errors?.length || !data ||
+          ![data.totals, data.daily, data.pages, data.sources].every(Array.isArray)) {
+        throw new Error("Resposta GraphQL sem as agregações esperadas.");
+      }
+      const totals = data.totals[0];
+      const byDate = new Map(data.daily.map((row) => [row.dimensions.date, rowValue(row)]));
+      const series = Array.from({length: days}, (_, offset) => {
+        const date = new Date(start);
+        date.setUTCDate(date.getUTCDate() + offset);
+        const label = dateKey(date);
+        return {label, value: byDate.get(label) ?? 0};
+      });
       return json({
-        ok:true,days,
-        stats:{pageviews,visitors,visits,bounceRate:visits?(bounces/visits)*100:0,avgDurationSeconds:visits?totalTime/visits/1000:0},
-        series:normalizeRows(results[1],"pageviews"),
-        topPages:normalizeRows(results[2],"metrics"),
-        referrers:normalizeRows(results[3],"metrics")
+        ok: true,
+        days,
+        stats: {pageviews: rowValue(totals), visits: Number(totals?.sum?.visits) || 0},
+        series,
+        topPages: ranking(data.pages, "requestPath", "/"),
+        referrers: ranking(data.sources, "refererHost", "Direto ou sem referência")
       },200,allowedOrigin,{"Cache-Control":"public, max-age=60"});
-    } catch(error) {
-      return json({ok:false,error:error.message||"Falha ao consultar a API do Umami."},502,allowedOrigin);
+    } catch (error) {
+      console.warn("Falha na consulta de métricas:", error.message);
+      return json({ok:false,error:"Falha ao consultar as métricas. Confira a configuração e as permissões do Worker."},502,allowedOrigin);
     }
   }
 };

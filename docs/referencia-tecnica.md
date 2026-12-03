@@ -17,8 +17,8 @@ O caminho da edição à publicação está no [fluxo de publicação](publicaca
 | **Sveltia CMS (`admin/cms.html`)** | Editor alternativo, mantido para acesso às funções do CMS. |
 | **Cloudflare Worker de autenticação** | Intermedeia o OAuth do GitHub; não deve expor Client Secret. |
 | **Cloudflare Worker de acesso** | Valida o código de colaboradores e faz proxy restrito para a API do repositório, sem entregar o token GitHub ao navegador. |
-| **Umami** | Recebe os eventos de navegação do site e fornece estatísticas de acesso. |
-| **Cloudflare Worker de analytics** | Proxy planejado para consultar a API do Umami sem expor a chave no navegador. |
+| **Cloudflare Web Analytics** | Recebe os eventos de navegação do site e fornece estatísticas de acesso. |
+| **Cloudflare Worker de analytics** | Proxy planejado para consultar a API GraphQL de métricas da Cloudflare sem expor a chave no navegador. |
 | **GitHub Actions** | Valida, compila e publica o site. |
 | **GitHub Pages** | Hospeda a versão estática publicada. |
 
@@ -44,8 +44,8 @@ As páginas de projetos mantêm sua identidade própria; os destaques de Extens�
 | `data/*.yml` | Registros e conteúdos públicos. |
 | `data/configuracoes/*.yml` | Textos e controles institucionais editáveis. |
 | `data/analytics.json` | Configuração pública do rastreador e URL do proxy; não guarda segredos. |
-| `analytics.html` | Script de rastreamento Umami incluído no cabeçalho do site. |
-| `analytics-worker/worker.js` | Proxy protegido para consultar a API do Umami. |
+| `analytics.html` | Script do Cloudflare Web Analytics incluído no cabeçalho do site. |
+| `analytics-worker/worker.js` | Worker de métricas agregadas para consultar a API GraphQL de métricas da Cloudflare. |
 | `admin-access-worker/worker.js` | Validação do código de acesso, sessão temporária e proxy GitHub restrito. |
 | `admin-access-worker/README.md` | Publicação do acesso por código e configuração segura dos Secrets. |
 | `analytics-worker/wrangler.toml` | Configuração de publicação do Worker de estatísticas. |
@@ -235,7 +235,7 @@ O workflow monitora os caminhos indicados no próprio `on.push.paths`. **Alterar
 | `admin-access-worker/worker.js` | Serviço Cloudflare para acesso por código e operações autorizadas |
 | `analytics-worker/worker.js` | Código do serviço de consulta de analytics, sujeito à configuração/deploy do Worker |
 
-Os Workers são serviços externos: publicar o Quarto no GitHub Pages **não configura automaticamente** os Secrets, rotas, permissões ou deploys do Cloudflare. O mesmo vale para a conta do Umami e para o OAuth do GitHub. Na transferência para o GPENSC, revise todas as URLs, contas, credenciais e variáveis de ambiente seguindo o guia de portabilidade.
+Os Workers são serviços externos: publicar o Quarto no GitHub Pages **não configura automaticamente** os Secrets, rotas, permissões ou deploys do Cloudflare. O mesmo vale para a configuração do Cloudflare Web Analytics e para o OAuth do GitHub. Na transferência para o GPENSC, revise todas as URLs, contas, credenciais e variáveis de ambiente seguindo o guia de portabilidade.
 
 ### Onde alterar cada coisa, sem quebrar o site?
 

@@ -16,7 +16,7 @@ O endereço atual é provisório. A coordenação poderá escolher **uma ou mais
 | --- | --- | --- |
 | **Renomear somente o repositório** | `maiconcarlospng/Site-GPENSC-Teste` passa a ter outro nome, mas continua na mesma conta | URL do Pages, caminhos com o nome antigo, `REPO` no painel e no Worker, `backend.repo` no Sveltia, links externos e Actions |
 | **Transferir para a conta/organização GPENSC** | Muda o proprietário GitHub; o repositório pode manter o nome ou ser renomeado depois | Permissões de colaboradores, Pages, Actions, tokens, OAuth, Workers, links, URLs e controle institucional dos serviços |
-| **Usar domínio próprio** | O público acessa um endereço institucional escolhido posteriormente | DNS, domínio personalizado no Pages, HTTPS, `CNAME` quando aplicável, URLs públicas, origens autorizadas, links absolutos, Umami e OAuth |
+| **Usar domínio próprio** | O público acessa um endereço institucional escolhido posteriormente | DNS, domínio personalizado no Pages, HTTPS, `CNAME` quando aplicável, URLs públicas, origens autorizadas, links absolutos, Web Analytics e OAuth |
 | **Usar Pages da conta GPENSC** | O site pode usar `CONTA.github.io/REPOSITORIO/` ou `CONTA.github.io`, conforme o tipo de repositório | Caminho-base, URLs internas, links da galeria, imagens, scripts, páginas de idiomas e painel |
 
 **Não confundir nome do repositório com domínio:** renomear o repositório não cria um domínio próprio. Um repositório comum no GitHub Pages normalmente usa `USUARIO.github.io/REPOSITORIO/`; o formato `USUARIO.github.io` é reservado ao repositório de site do usuário/organização com esse nome. Um domínio personalizado pode ser configurado separadamente.
@@ -41,7 +41,7 @@ Antes de mudar qualquer configuração:
 2. Definir um **e-mail de referência institucional**, acessível à coordenação, para convites, notificações, recuperação de conta e cobrança. Evitar depender de uma caixa pessoal.
 3. Criar ou identificar a **organização GitHub** do grupo; confirmar o nome disponível. Usar contas individuais para os responsáveis, com **pelo menos dois administradores** e autenticação em dois fatores.
 4. Definir se o endereço será um **GitHub Pages de projeto** (por exemplo, `ORGANIZACAO.github.io/NOME-DO-REPOSITORIO/`), um **site de organização** (que exige repositório específico para esse formato) ou um **domínio próprio**. Nenhum desses nomes de exemplo é um endereço já reservado.
-5. Registrar proprietários e responsáveis por GitHub, Cloudflare, OAuth, Apify, Umami, domínio e acervos de mídia. Documentar também onde ficam as credenciais, os meios de recuperação e os custos recorrentes, **fora do repositório público**.
+5. Registrar proprietários e responsáveis por GitHub, Cloudflare, OAuth, Apify, Web Analytics, domínio e acervos de mídia. Documentar também onde ficam as credenciais, os meios de recuperação e os custos recorrentes, **fora do repositório público**.
 
 **Critério de conclusão:** pelo menos duas pessoas designadas conseguem administrar o conjunto essencial de serviços e recuperar os acessos sem o desenvolvedor original.
 
@@ -49,7 +49,7 @@ Antes de mudar qualquer configuração:
 
 - Guardar um backup Git com todas as branches e tags relevantes, especialmente `main` (fontes, YAML e painel) e `render-published` (saída publicada e capas de publicações históricas). Conferir também as branches experimentais que a equipe deseja preservar.
 - Conferir `data/`, `img/`, `admin/`, `.github/workflows/`, `R/`, `js/`, os arquivos `.qmd` e os guias antes de migrar. Imagens externas vinculadas ao Instagram podem expirar; revisar o acervo publicado e as capas arquivadas.
-- Inventariar variáveis, segredos, URLs dos Workers, aplicativo OAuth, propriedade Umami e conta Apify **sem copiar valores de segredos para o Git**.
+- Inventariar variáveis, segredos, URLs dos Workers, aplicativo OAuth, site no Web Analytics e conta Apify **sem copiar valores de segredos para o Git**.
 - Anotar o estado inicial: último commit da `main`, última publicação bem-sucedida, URL pública, acesso ao painel, coleta do Instagram e disponibilidade das métricas.
 - Combinar um período de transição para evitar edições simultâneas no protótipo e no destino. Não excluir ou arquivar a origem antes dos testes.
 
@@ -135,14 +135,12 @@ Enquanto o Secret não estiver configurado, o workflow não coleta publicações
 A recuperação deve ser considerada concluída apenas depois da comparação com o perfil, não somente porque o workflow terminou com sucesso. As legendas são tratadas por regras editoriais; títulos sugeridos podem exigir revisão. As URLs de mídia externas podem expirar.
 
 
-### 7. Migrar Umami, Workers de métricas e mídias externas
+### 7. Migrar as métricas da Cloudflare e as mídias externas
 
-**Umami e estatísticas:**
-
-1. Definir com a coordenação se a propriedade Umami atual será administrada pelo grupo ou se será criada outra. **O histórico não é transferido automaticamente entre propriedades diferentes.**
-2. Conferir o domínio no Umami e atualizar o Website ID em `analytics.html` e `data/analytics.json` **somente se houver mudança de propriedade**.
-3. Publicar `analytics-worker/worker.js` na Cloudflare institucional, com `ALLOWED_ORIGIN` atualizado no `analytics-worker/wrangler.toml`.
-4. Cadastrar `UMAMI_API_KEY` e `UMAMI_WEBSITE_ID` como Secrets do Worker, ajustar a URL em `apiUrl` de `data/analytics.json` e testar as estatísticas públicas e os períodos de 7, 30 e 90 dias no painel. Ver [guia de analytics](../analytics-worker/README.md).
+1. Conferir em qual conta está o site cadastrado no Cloudflare Web Analytics. Se for criada uma medição na conta institucional, cadastrar o hostname definitivo e atualizar o script em `analytics.html`. O histórico da medição anterior fica na conta de origem.
+2. Publicar `analytics-worker/worker.js` na Cloudflare institucional e ajustar `ALLOWED_ORIGIN` para a origem do painel.
+3. Configurar `CF_ACCOUNT_ID`, `CF_WEB_ANALYTICS_SITE_TAG` e o segredo `CF_ANALYTICS_API_TOKEN` com permissão de leitura de Analytics.
+4. Informar a nova URL em `apiUrl` de `data/analytics.json`. Confirmar a coleta na Cloudflare e testar os períodos de 7, 30 e 90 dias no painel. Ver [guia de métricas](../analytics-worker/README.md).
 
 **Outras integrações e conteúdos:**
 
@@ -160,7 +158,7 @@ Após conhecer o destino definitivo, buscar no código por `maiconcarlospng`, `S
 | `admin/config.yml` | `backend.repo`, `backend.base_url`, `site_url`, `display_url` |
 | `admin/cms.html` | Preconnect e referência do editor ao Worker OAuth |
 | `admin-access-worker/worker.js` e `wrangler.toml` | `REPO`, `ALLOWED_ORIGIN` e Secrets na Cloudflare |
-| `analytics-worker/wrangler.toml` e configuração do Worker | Origem, API Umami e Secrets |
+| `analytics-worker/wrangler.toml` e configuração do Worker | Origem, API Cloudflare e Secrets |
 | `analytics.html` e `data/analytics.json` | Website ID, domínio e URL da API quando necessário |
 | `_quarto.yml`, arquivos `.qmd`, `js/` e estilos | Links absolutos e caminhos afetados pelo novo endereço |
 | `.github/workflows/publish.yml` | Permissões, publicação, `render-published` e GitHub Pages |
@@ -178,7 +176,7 @@ A migração estará concluída **apenas depois** de a equipe testar, usando sua
 - [ ] É possível criar, editar e excluir um registro de teste, enviar imagem e publicar a alteração.
 - [ ] O GitHub Actions confirma a atualização no endereço definitivo.
 - [ ] O Apify executa a coleta manual e automática com a conta institucional.
-- [ ] Umami recebe visitas e o painel consulta métricas sem expor a API key.
+- [ ] Cloudflare Web Analytics recebe visitas e o painel consulta métricas sem expor o token de API.
 - [ ] As credenciais, recuperação, pagamentos e renovações estão sob responsabilidade institucional.
 - [ ] README e guias mostram endereços e responsáveis oficiais, não placeholders.
 - [ ] Foram revogados os tokens e códigos antigos, removidos acessos pessoais desnecessários e desligados workflows duplicados, **somente depois dos testes**.
