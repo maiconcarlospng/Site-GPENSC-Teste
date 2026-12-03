@@ -52,6 +52,6 @@ Checklist editorial baseado nas sugestões do encontro de 19/10 e no estado do r
 - [ ] Verificar se links e traduções funcionam em todas as páginas.
 - [ ] Fazer testes de acessibilidade com teclado e leitores de tela.
 - [ ] Fazer auditoria de performance e consolidar folhas CSS antigas sem quebrar componentes.
-- [ ] Revisar GitHub Pages, autenticação Sveltia CMS, Cloudflare e Umami na futura migração para a conta institucional.
+- [ ] Revisar GitHub Pages, autenticação Sveltia CMS, Cloudflare Workers e Cloudflare Web Analytics na futura migração para a conta institucional.
 
 **Regra editorial:** o CMS prepara a publicação; não cria evidências. Nunca preencher uma lacuna com resultados, nomes ou vínculos presumidos.
