@@ -166,3 +166,74 @@ html body:has(.home-arvore-destaque) #quarto-content .faixa-agenda:has(.agenda-s
     justify-self:stretch!important;
   }
 }
+
+/* Notícias na home: grade equilibrada e lista de leitura rápida no celular. */
+html body #quarto-content .cartoes.gp-home-news:has(> .nt) {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+@media (min-width: 1160px) {
+  html body #quarto-content .cartoes.gp-home-news:has(> .nt) {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 767px) {
+  html body #quarto-content .cartoes.gp-home-news:has(> .nt) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  html body #quarto-content .gp-home-news > .nt:first-child .nt-resumo {
+    -webkit-line-clamp: 3 !important;
+    line-clamp: 3 !important;
+  }
+
+  html body #quarto-content .cartoes.gp-home-news > .nt:not(:first-child) {
+    display: grid !important;
+    grid-template-columns: clamp(78px, 25vw, 108px) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    min-height: 108px !important;
+  }
+
+  html body #quarto-content .cartoes.gp-home-news > .nt:not(:first-child) > .nt-img {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    height: auto !important;
+    min-height: 100% !important;
+    max-height: none !important;
+  }
+
+  html body #quarto-content .gp-home-news > .nt:not(:first-child) .nt-img > .nt-photo {
+    object-fit: cover !important;
+    visibility: visible !important;
+  }
+
+  html body #quarto-content .gp-home-news > .nt:not(:first-child) :is(
+    .gp-ig-gallery, .nt-cat, .nt-fallback-label, .nt-resumo, .nt-mais
+  ) {
+    display: none !important;
+  }
+
+  html body #quarto-content .cartoes.gp-home-news > .nt:not(:first-child) > .nt-corpo {
+    grid-column: 2;
+    padding: 12px 13px 4px !important;
+  }
+
+  html body #quarto-content .cartoes.gp-home-news > .nt:not(:first-child) > .nt-corpo h4 {
+    margin: 0 !important;
+    font-size: .96rem !important;
+  }
+
+  html body #quarto-content .gp-home-news > .nt:not(:first-child) .nt-titulo-link {
+    display: block !important;
+  }
+
+  html body #quarto-content .cartoes.gp-home-news > .nt:not(:first-child) > .nt-data {
+    grid-column: 2;
+    padding: 0 13px 12px !important;
+    border-top: 0 !important;
+    background: transparent !important;
+  }
+}

@@ -38,7 +38,7 @@ No Worker de autenticação, mantenha as variáveis de runtime e segredos exigid
 
 **Acesso individual pelo GitHub.** A coordenação concede a permissão no repositório que publica o site. A aba **Equipe** do painel serve para cadastrar os integrantes apresentados na página pública.
 
-1. No repositório atual, abra **Settings → Collaborators → Add people**. Informe o usuário GitHub ou o e-mail da pessoa e envie o convite.
+1. No repositório do GPENSC, abra **Settings** e acesse as configurações de colaboradores ou equipes. Selecione **Add people** para convidar uma pessoa. Informe o usuário GitHub ou o e-mail da pessoa e envie o convite.
 2. Quando o repositório estiver na organização do GPENSC, use **Settings → Collaborators and teams** no repositório institucional. Conceda **Write** à pessoa ou a uma equipe de editores. Se usar uma equipe, inclua a pessoa nela e confira se a equipe tem **Write** nesse repositório. A publicação direta depende também das regras da branch `main`.
 3. Peça à pessoa para aceitar o convite, abrir a rota `/admin/` do site e escolher **Entrar com GitHub**, usando a conta convidada. Para confirmar que ela pode publicar, use uma edição real aprovada pela coordenação e confira o commit. Abrir o painel ou preparar um rascunho local só confirma parte do fluxo.
 4. Para retirar o acesso individual, remova a pessoa em **Collaborators** ou da equipe que concede a permissão. Confira se outra equipe ou permissão direta ainda permite a escrita.
