@@ -106,6 +106,12 @@ function branch(start, first, second, end, scale) {
   // Uma única pincelada por ramo: sem uma segunda camada que pareça colada.
   return base;
 }
+function projectMapName(name) {
+  const acronym=name.match(/\(([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9-]{1,14})\)\s*$/)?.[1];
+  if(acronym&&/[A-Z]{2}/.test(acronym))return acronym;
+  const prefix=name.match(/^([A-ZÀ-Ÿ][A-ZÀ-Ÿ0-9-]{1,11})\s+[—–-]\s+/)?.[1];
+  return prefix||name;
+}
 function leaf(origin, angle, scale, index) {
   const p = point(origin, angle, scale*1.9), r = scale*1.28;
   tips[index] = p;
@@ -130,13 +136,21 @@ function leaf(origin, angle, scale, index) {
   const normalized=((angle+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
   const span=1.6/Math.sqrt(Math.cos(normalized)**2+(Math.sin(normalized)/.66)**2);
   const isProject=rows[index].dataset.branchType==='projeto';
-  const maxChars=isProject?24:Math.max(9,Math.min(23,Math.floor(span/.115)));
-  const words=names[index].trim().split(/\s+/);
+  const maxChars=isProject?16:Math.max(9,Math.min(23,Math.floor(span/.115)));
+  const displayName=isProject?projectMapName(names[index]):names[index];
+  const words=displayName.trim().split(/\s+/);
   const lines=[''];
   for(const word of words){
     const last=lines.length-1;
     if(lines[last] && lines[last].length+1+word.length>maxChars)lines.push(word);
     else lines[last]+=(lines[last]?' ':'')+word;
+  }
+  if(isProject){
+    const extraLines=lines.length>2;
+    lines.length=Math.min(lines.length,2);
+    lines.forEach((line,i)=>{
+      if(line.length>maxChars||(extraLines&&i===1))lines[i]=line.slice(0,maxChars-1).trimEnd()+'…';
+    });
   }
   const longest=Math.max(...lines.map(line=>line.length),1);
   const font=Math.min(.37,span/(longest*.54+1),.94/(lines.length*1.22));
@@ -359,7 +373,7 @@ function updateProjectLabels(){
     if(!projectLabel||!group.classList.contains('gp49-related'))continue;
     const multiplier=Math.max(1,11/(r*font*pixelsPerUnit));
     projectLabel.setAttribute('transform','scale('+multiplier+')');
-    projectLabel.style.strokeWidth=String(font*.54);
+    projectLabel.style.strokeWidth=String(font*.28);
   }
 }
 function highlightLine(index){
