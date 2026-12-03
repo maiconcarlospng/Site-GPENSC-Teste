@@ -237,3 +237,25 @@ html body #quarto-content .cartoes.gp-home-news:has(> .nt) {
     background: transparent !important;
   }
 }
+
+@media (min-width: 768px) {
+  html body #quarto-content .cartoes.gp-home-news > .nt > .nt-img {
+    flex-basis: 200px !important;
+    height: 200px !important;
+    min-height: 200px !important;
+    max-height: 200px !important;
+  }
+
+  html body #quarto-content .cartoes.gp-home-news > .nt .nt-resumo {
+    -webkit-line-clamp: 3 !important;
+    line-clamp: 3 !important;
+  }
+
+  html body #quarto-content .centro.gp-home-news-more {
+    margin-bottom: 10px !important;
+  }
+
+  html body #quarto-content .gp-ag-programa[data-agenda="inicio"]:not([hidden]) {
+    margin-top: 20px !important;
+  }
+}
