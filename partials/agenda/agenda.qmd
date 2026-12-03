@@ -101,7 +101,10 @@ if (secao_ativa("mostrar_agenda")) {
       tags$details(
         class = "eventos-anteriores",
         tags$summary("Consultar atividades anteriores"),
-        renderizar_eventos(eventos_passados)
+        renderizar_eventos(head(eventos_passados, 5)),
+        if (nrow(eventos_passados) > 5) {
+          p(tags$a("Consultar outros meses no calendário", href = "#agenda"))
+        }
       )
     }
   )

@@ -382,7 +382,7 @@ if (nrow(noticias_recentes) > 0) {
     h2(as.character(cfg$titulo_home_noticias)),
     htmltools::tagAppendAttributes(cartoes(noticias_recentes, cartao_noticia), class = "gp-home-news"),
     div(
-      class = "centro",
+      class = "centro gp-home-news-more",
       tags$a(class = "btn btn-secondary", href = "noticias.html", "Todas as notícias")
     )
   )
