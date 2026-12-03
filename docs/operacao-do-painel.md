@@ -72,6 +72,8 @@ O código é um segredo compartilhado, não uma identidade individual. Todos os 
 
 O menu do painel próprio separa **CONTEÚDO DO SITE** de **CONFIGURAÇÕES**.
 
+No computador, use a navegação lateral. No celular, toque em **Menu** no cabeçalho para abrir uma seção ou acessar a fila em **Revisar e publicar**. Em **Materiais do site**, expanda **Pastas** para escolher uma pasta ou **Filtros e ordenação** para restringir a lista e definir o destino de novos arquivos.
+
 ### Cadastros de conteúdo
 
 | Seção | Arquivo | Conteúdo |

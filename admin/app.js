@@ -304,7 +304,7 @@ function renderNav(){
     if(!matches.length&&!shortcut)return '';
     const shortcutButton=shortcut?'<button type="button" data-index="'+shortcut.i+'" data-scope="'+area.shortcut.scope+'" class="'+(state.active===shortcut.i&&collectionScope===area.shortcut.scope?'active':'')+'"><span class="admin-nav-label">'+adminArt(shortcut.c.name)+'<span>'+esc(area.shortcut.label)+'</span></span><span class="nav-count">'+summaryRecords(shortcut.c).filter(item=>inCollectionScope(item,area.shortcut.scope)).length+'</span></button>':'';
     return '<section class="menu-section menu-section-content" aria-label="'+esc(area.title)+'">'+
-      '<div class="menu-section-title">'+adminArt(area.title,'admin-area-art')+'<span>'+esc(area.title.toUpperCase())+'</span></div>'+
+      '<div class="menu-section-title">'+adminArt(area.title,'admin-area-art')+'<span>'+esc(area.title)+'</span></div>'+
       '<div class="menu-section-items">'+matches.map(button).join('')+shortcutButton+'</div></section>';
   }).join('');
   const settings=entries.filter(({c})=>isConfigCollection(c));
@@ -315,7 +315,7 @@ function renderNav(){
     '<button type="button" data-maintenance class="summary-nav-item '+(state.view==='maintenance'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Central de manutenção</span></span></button>'+
     content+
     '<section class="menu-section menu-section-settings" aria-label="Configurações">'+
-      '<div class="menu-section-title">'+adminArt('admin','admin-area-art')+'<span>CONFIGURAÇÕES DO SITE</span></div>'+
+      '<div class="menu-section-title">'+adminArt('admin','admin-area-art')+'<span>Configurações do site</span></div>'+
       '<div class="menu-section-items">'+settings.map(button).join('')+'</div></section>';
   nav.querySelector('[data-summary]').addEventListener('click',()=>{renderHome();closeMobileMenu()});
   nav.querySelector('[data-review]').addEventListener('click',()=>{openPendingReview();closeMobileMenu()});
@@ -971,7 +971,7 @@ function selectMediaFolder(folder){
 function openMediaLibrary(){
   if(!canLeaveCurrentEditor())return;
   state.view='media';state.active=null;updateMobileTabs();renderNav();
-  state.mediaFolder=state.mediaFolder||'img';
+  state.mediaFolder=state.mediaFolder||(matchMedia('(max-width:700px)').matches?MEDIA_ALL_FOLDERS:'img');
   state.mediaUploadFolder=state.mediaUploadFolder||MEDIA_DEFAULT_FOLDER;
   state.mediaPage=state.mediaPage||1;
   state.mediaView=state.mediaView||'grid';
@@ -979,20 +979,20 @@ function openMediaLibrary(){
   state.mediaSelection=state.mediaSelection||new Set();
   $('#page-crumb').textContent='Materiais do site';
   $('#page-content').innerHTML=[
-    '<div class="page-heading media-page-heading"><div><span class="eyebrow">BIBLIOTECA DE ARQUIVOS</span><h1>Materiais do site</h1><p>Explore as pastas do site, visualize arquivos e prepare alterações com segurança. Nenhum arquivo é movido ou publicado até a revisão da fila.</p></div>',
+    '<div class="page-heading media-page-heading"><div><h1>Materiais do site</h1></div>',
     '<div class="media-page-actions"><input id="media-upload-new" type="file" multiple accept="'+MEDIA_ACCEPT+'" hidden><button type="button" class="secondary-button" id="media-refresh">Atualizar</button><button type="button" class="primary-button" id="media-add">Adicionar arquivos</button></div></div>',
     '<div class="media-library-shell">',
-    '<aside class="media-folder-panel" aria-label="Pastas do site"><div class="media-folder-panel-head"><span class="eyebrow">ORGANIZAÇÃO</span><strong>Pastas</strong></div><nav id="media-folder-nav" class="media-folder-nav" aria-label="Navegar por pastas"></nav><p class="media-folder-note">As pastas são as mesmas do repositório. Organizar a visualização não altera os endereços das imagens.</p></aside>',
+    '<aside class="media-folder-panel" aria-label="Pastas do site"><details class="media-folder-details"'+(matchMedia('(min-width:701px)').matches?' open':'')+'><summary>Pastas</summary><nav id="media-folder-nav" class="media-folder-nav" aria-label="Navegar por pastas"></nav><p class="media-folder-note">As pastas são as mesmas do repositório. Organizar a visualização não altera os endereços das imagens.</p></details></aside>',
     '<section class="media-browser" aria-label="Arquivos da pasta">',
     '<div class="media-browser-top"><nav id="media-breadcrumb" class="media-breadcrumb" aria-label="Caminho da pasta"></nav><div class="media-view-switch" role="group" aria-label="Exibição de arquivos"><button type="button" data-media-view="grid" aria-label="Exibir em grade">Grade</button><button type="button" data-media-view="list" aria-label="Exibir em lista">Lista</button></div></div>',
     '<div class="media-toolbar">',
     '<div class="media-filter media-filter-search"><label for="media-search">Buscar</label><input id="media-search" type="search" placeholder="Buscar arquivos em todas as pastas" autocomplete="off"></div>',
+    '<details class="media-filter-options"><summary>Filtros e ordenação</summary><div class="media-filter-fields">',
     '<div class="media-filter"><label for="media-type">Tipo</label><select id="media-type"><option value="all">Todos</option><option value="image">Imagens</option><option value="document">Documentos</option><option value="audiovisual">Áudio e vídeo</option></select></div>',
     '<div class="media-filter"><label for="media-usage">Vínculo</label><select id="media-usage"><option value="all">Todos</option><option value="linked">Em uso</option><option value="draft">Em rascunho</option><option value="unlinked">Sem vínculo detectado</option></select></div>',
     '<div class="media-filter"><label for="media-sort">Ordenar</label><select id="media-sort"><option value="name">Nome (A–Z)</option><option value="name-desc">Nome (Z–A)</option><option value="size">Tamanho (maior primeiro)</option><option value="size-asc">Tamanho (menor primeiro)</option><option value="type">Tipo / extensão</option><option value="folder">Pasta (A–Z)</option><option value="folder-desc">Pasta (Z–A)</option><option value="usage">Arquivos em uso primeiro</option></select></div>',
     '<div class="media-filter media-filter-destination"><label for="media-upload-folder">Pasta para novos uploads</label><select id="media-upload-folder"></select></div>',
-    '</div>',
-    '<p class="media-usage-note">Os vínculos são verificados nos cadastros, inclusive Notícias/Instagram, e nas referências do site. Somente arquivos sem uso confirmado podem entrar na fila de exclusão.</p>',
+    '</div><p class="media-usage-note">Somente arquivos sem uso confirmado podem entrar na fila de exclusão.</p></details></div>',
     '<div class="media-browser-heading"><div><h2 id="media-folder-title">Arquivos</h2><p id="media-status" role="status" aria-live="polite"></p></div><span class="media-browser-path" id="media-current-path"></span></div>',
     '<div id="media-subfolders" class="media-folder-tiles"></div>',
     '<div class="media-bulk-bar"><label class="media-select-page" for="media-select-page"><input type="checkbox" id="media-select-page"><span>Selecionar esta página</span></label><span id="media-select-status" role="status">Nenhum material selecionado</span><button type="button" class="media-clear-selection" id="media-clear-selection" disabled>Limpar seleção</button><button type="button" class="secondary-button media-danger-action" id="media-delete-selected" disabled>Remover selecionados</button></div>',
@@ -1112,7 +1112,7 @@ function mediaReferences(contents){
 function renderMediaFiles(){
   const grid=$('#media-grid');if(!grid)return;
   state.mediaSelection=state.mediaSelection||new Set();
-  state.mediaFolder=state.mediaFolder||'img';
+  state.mediaFolder=state.mediaFolder||(matchMedia('(max-width:700px)').matches?MEDIA_ALL_FOLDERS:'img');
   const allFolders=mediaFolderPaths();
   if(state.mediaFolder!==MEDIA_ALL_FOLDERS&&!allFolders.includes(state.mediaFolder))state.mediaFolder='img';
   if(!allFolders.includes(state.mediaUploadFolder))state.mediaUploadFolder=MEDIA_DEFAULT_FOLDER;
@@ -1127,7 +1127,10 @@ function renderMediaFiles(){
         return '<button type="button" class="media-folder-nav-item media-folder-nav-child'+(state.mediaFolder===path?' is-active':'')+'" style="--media-depth:'+depth+'" data-media-folder="'+esc(path)+'" aria-current="'+(state.mediaFolder===path?'page':'false')+'" title="'+esc(path)+'"><span class="media-folder-nav-glyph">'+mediaFolderIcon()+'</span><span>'+esc(mediaFolderLabel(path))+'</span><small>'+mediaFolderCount(path)+'</small></button>';
       }).join('')
     ].join('');
-    folderNav.querySelectorAll('[data-media-folder]').forEach(button=>button.onclick=()=>selectMediaFolder(button.dataset.mediaFolder));
+    folderNav.querySelectorAll('[data-media-folder]').forEach(button=>button.onclick=()=>{
+      selectMediaFolder(button.dataset.mediaFolder);
+      if(matchMedia('(max-width:700px)').matches)folderNav.closest('details').open=false;
+    });
   }
   const uploadSelect=$('#media-upload-folder');
   if(uploadSelect){
@@ -1743,21 +1746,18 @@ $('#retry-loading')?.addEventListener('click',()=>initialize());
 $('#access-code').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();loginWithCode()}});
 function updateMobileTabs(){
   const menuOpen=$('.sidebar').classList.contains('mobile-open');
-  $('#mobile-home').classList.toggle('active',state.view==='summary'&&!menuOpen);
-  $('#mobile-sections').classList.toggle('active',(!['summary','review','media'].includes(state.view))||menuOpen);
-  $('#mobile-media')?.classList.toggle('active',state.view==='media'&&!menuOpen);
-  $('#mobile-review').classList.toggle('active',state.view==='review'&&!menuOpen);
+  $('#mobile-sections').setAttribute('aria-expanded',String(menuOpen));
 }
 function closeMobileMenu(){
   const side=$('.sidebar');
   if(!side.classList.contains('mobile-open'))return;
-  const restoreFocus=side.contains(document.activeElement);
+  const restoreFocus=side.contains(document.activeElement)||document.activeElement===document.body;
   side.classList.remove('mobile-open');
   document.body.classList.remove('mobile-menu-open');
-  $('#mobile-sections').setAttribute('aria-expanded','false');
+  $('#page-content').inert=false;
   const filter=$('#mobile-collection-search');if(filter){filter.value='';filter.dispatchEvent(new Event('input'))}
   updateMobileTabs();
-  if(restoreFocus)$('#mobile-sections').focus();
+  if(restoreFocus)$('#mobile-sections').focus({preventScroll:true});
 }
 $('.brand').addEventListener('click',event=>{event.preventDefault();renderHome();closeMobileMenu()});
 $('#mobile-menu-close').addEventListener('click',closeMobileMenu);
@@ -1772,21 +1772,17 @@ $('#mobile-collection-search').addEventListener('input',event=>{
     section.hidden=!!term&&!buttons.some(button=>!button.hidden);
   });
 });
-$('#mobile-home').addEventListener('click',()=>{
-  closeMobileMenu();renderHome();window.scrollTo({top:0,behavior:'smooth'});
-});
 $('#mobile-sections').addEventListener('click',()=>{
   const side=$('.sidebar');
   const open=!side.classList.contains('mobile-open');
-  side.classList.toggle('mobile-open',open);
-  document.body.classList.toggle('mobile-menu-open',open);
-  $('#mobile-sections').setAttribute('aria-expanded',String(open));
-  if(open)$('#mobile-menu-close').focus();
+  if(!open){closeMobileMenu();return}
+  side.classList.add('mobile-open');
+  document.body.classList.add('mobile-menu-open');
+  $('#page-content').inert=true;
+  $('#mobile-menu-close').focus({preventScroll:true});
   updateMobileTabs();
 });
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('.photo-crop-dialog[open]'))closeMobileMenu()});
-$('#mobile-media')?.addEventListener('click',()=>{closeMobileMenu();openMediaLibrary();window.scrollTo({top:0,behavior:'smooth'})});
-$('#mobile-review').addEventListener('click',()=>{closeMobileMenu();openPendingReview();window.scrollTo({top:0,behavior:'smooth'})});
 $('#logout-button').addEventListener('click',async()=>{
   if(!canLeaveCurrentEditor())return;
   if(state.authMode==='access-code'&&batch.count()){

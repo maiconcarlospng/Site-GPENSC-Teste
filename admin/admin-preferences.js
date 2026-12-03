@@ -78,6 +78,6 @@
   /* Reuses the already-established mobile Home navigation, including
      its unsaved-changes guard; no duplicate editor logic. */
   document.getElementById('mobile-app-back')?.addEventListener('click', () => {
-    document.getElementById('mobile-home')?.click();
+    document.querySelector('#collection-nav [data-summary]')?.click();
   });
 })();
