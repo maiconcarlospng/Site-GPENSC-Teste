@@ -49,7 +49,7 @@ function setSelectedNode(node){
    selectedNode.setAttribute('aria-pressed','true');
  }
 }
-function clearSelectedNode(){setSelectedNode(null);}
+function clearSelectedNode(){setSelectedNode(null);highlightLine(null);}
 // Metadados visuais: permitem evitar colisões sem mudar o desenho de growTree.
 const leafLayout=[];
 const openedLines=new Set(),openedFruits=new Set();
@@ -87,6 +87,7 @@ function show(i, options={}){
  panel.replaceChildren(header,content);
  panel.hidden=false;
  panel.scrollTop=0;
+ highlightLine(i);
  const guideText=root.querySelector('.gp49-step-hint .gp49-step-text');
  if(guideText)guideText.textContent='Selecionado: '+(options.title||names[i])+'. Consulte os vínculos no cartão.';
  rows.forEach((r,j)=>r.querySelector('button')?.setAttribute('aria-pressed',String(i===j)));
@@ -153,6 +154,7 @@ function leaf(origin, angle, scale, index) {
 // A geometria espiral, os controles e a apresentação das folhas são preservados.
 const lines=rows.map((r,i)=>({r,i})).filter(o=>o.r.dataset.branchType==='linha');
 const projects=rows.map((r,i)=>({r,i})).filter(o=>o.r.dataset.branchType==='projeto');
+const branchOwners=new WeakMap();
 const linked=new Set();
 const forest=lines.map(o=>{
  const id=o.r.dataset.lineId||o.r.dataset.branchId;
@@ -233,10 +235,12 @@ function growTree(items,origin,angle,scale){
   const nextScale=scale*ratio;
   const base=point(point(origin,angle,1.3*scale),angle+Math.PI/2,(main?1:-1)*.275*(scale-nextScale));
   const start=point(base,angle,-.3*scale);
-  branch(start,main?start:point(base,angle,.1*scale),
+  const group=main?items.slice(0,larger):items.slice(larger);
+  const path=branch(start,main?start:point(base,angle,.1*scale),
     main?point(base,angle,.15*scale):point(base,nextAngle,.9*nextScale),
     point(base,nextAngle,nextScale),nextScale);
-  growTree(main?items.slice(0,larger):items.slice(larger),base,nextAngle,nextScale);
+  branchOwners.set(path,group.map(item=>item.index));
+  growTree(group,base,nextAngle,nextScale);
  }
 }
 const origin={x:0,y:0},heading=-Math.PI*.38,scale=230;
@@ -312,6 +316,7 @@ function separateLeafArtwork(){
      'stroke-width':Math.max(1.7,Math.min(7,leaf.r*.10)),
      'stroke-linecap':'round','pointer-events':'none'
    },limbs);
+   branchOwners.set(connector,[leaf.index]);
    const parent=projectParent.get(leaf.index);
    if(parent!==undefined)connector.dataset.gpProjectParent=String(parent);
  }
@@ -335,15 +340,35 @@ fitButton.type='button';
 fitButton.className='gp49-help-button';
 fitButton.textContent='Ver árvore inteira';
 fitButton.setAttribute('aria-label','Reenquadrar a árvore inteira');
-fitButton.addEventListener('click',()=>{
+function resetTree(){
+ clearSelectedNode();
  const panel=root.querySelector('#gp49-detail');
  if(panel)panel.hidden=true;
  rows.forEach(r=>r.querySelector('button')?.setAttribute('aria-pressed','false'));
  helpText.textContent=defaultHelp;
  fit();
-});
+}
+fitButton.addEventListener('click',resetTree);
 instruction.append(helpHeading,helpText,fitButton);
 map.parentElement.append(instruction);
+function highlightLine(index){
+  const selectedLine=index===null?null:(projectParent.get(index)??index);
+  const belongs=owner=>owner!==undefined&&
+    (Number(owner)===selectedLine||projectParent.get(Number(owner))===selectedLine);
+  for(const node of nodes.children){
+    const owner=node.dataset.gpNodeIndex??node.dataset.gpFruitOwner;
+    const related=selectedLine!==null&&belongs(owner);
+    node.classList.toggle('gp49-related',related);
+    node.classList.toggle('gp49-muted',selectedLine!==null&&owner!==undefined&&!related);
+  }
+  for(const path of limbs.children){
+    const direct=path.dataset.gpFruitOwner??path.dataset.gpProjectParent;
+    const owners=branchOwners.get(path);
+    const related=direct!==undefined?belongs(direct):owners?.some(belongs);
+    path.classList.toggle('gp49-muted',selectedLine!==null&&
+      (direct!==undefined||owners!==undefined)&&!related);
+  }
+}
 function branchVisible(index){
   return trunkOpen&&(!projectParent.has(index)||openedLines.has(projectParent.get(index)));
 }
@@ -380,7 +405,7 @@ function refreshVisibility(){
 }
 function openTrunk(){
   // O tronco reenquadra a visualização sem esconder partes da árvore.
-  fit();
+  resetTree();
   refreshVisibility();
 }
 function revealBranch(index){
@@ -394,7 +419,8 @@ function openNode(index,moveCamera=false){
   revealBranch(index);
   setSelectedNode(leafVisuals.get(index));
   show(index);
-  if(moveCamera&&tips[index])focus(tips[index],270);
+  if(moveCamera&&rows[index].dataset.branchType==='linha')fit();
+  else if(moveCamera&&tips[index])focus(tips[index],270);
 }
 for(const target of [trunkPath,trunkLabel]){
   target.addEventListener('click',openTrunk);
@@ -403,7 +429,7 @@ for(const target of [trunkPath,trunkLabel]){
   });
 }
 function fit(){
- clearSelectedNode();
+ zoomAnimation++;
  root.classList.remove('gp49-zoom-details');
  const boxes=[limbs,nodes].map(layer=>layer.getBBox());
  const minX=Math.min(...boxes.map(b=>b.x)),minY=Math.min(...boxes.map(b=>b.y));
@@ -424,7 +450,7 @@ const pointers=new Map();let gesture=null;
 svg.addEventListener('pointerdown',e=>{if(e.target.closest('[role=button]'))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});svg.setPointerCapture(e.pointerId);gesture={camera:{...camera},points:[...pointers.values()]};});
 svg.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const ps=[...pointers.values()];if(ps.length===1&&gesture){zoomAnimation++;const s=camera.w/map.clientWidth;camera.x=gesture.camera.x-(ps[0].x-gesture.points[0].x)*s;camera.y=gesture.camera.y-(ps[0].y-gesture.points[0].y)*s;paint();}else if(ps.length===2){const d=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y),old=gesture.points.length===2?Math.hypot(gesture.points[0].x-gesture.points[1].x,gesture.points[0].y-gesture.points[1].y):d;zoomAnimation++;const w=clamp(gesture.camera.w*old/d,90,3500),h=w*map.clientHeight/Math.max(1,map.clientWidth);camera.w=w;camera.h=h;camera.x=gesture.camera.x+(gesture.camera.w-w)/2;camera.y=gesture.camera.y+(gesture.camera.h-h)/2;paint();}});
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(ev,e=>{pointers.delete(e.pointerId);gesture=null;});
-root.querySelector('#gp49-home')?.addEventListener('click',fit);
+root.querySelector('#gp49-home')?.addEventListener('click',resetTree);
 root.querySelector('#gp49-in')?.addEventListener('click',()=>zoom(.72));
 root.querySelector('#gp49-out')?.addEventListener('click',()=>zoom(1.38));
 const directory=root.querySelector('#gp49-directory');
@@ -474,7 +500,7 @@ directory.addEventListener('keydown',event=>{
 toggle.addEventListener('click',()=>{listOpen=!listOpen;filterDirectory()});
 rows.forEach((row,i)=>row.querySelector('button')?.addEventListener('click',()=>selectResult(i)));
 filterDirectory();
-map.addEventListener('keydown',e=>{if(e.target!==map)return;if(e.key==='+'||e.key==='=')zoom(.75);else if(e.key==='-')zoom(1.3);else if(e.key==='Home')fit();else return;e.preventDefault();});
+map.addEventListener('keydown',e=>{if(e.target!==map)return;if(e.key==='+'||e.key==='=')zoom(.75);else if(e.key==='-')zoom(1.3);else if(e.key==='Home')resetTree();else return;e.preventDefault();});
 function sizeViewport(){
   const top=Math.max(0,root.getBoundingClientRect().top+window.scrollY);
   root.style.setProperty('--gp49-measured-top',top+'px');
