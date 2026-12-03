@@ -9,7 +9,7 @@ Documento operacional elaborado a partir das sugestões recebidas na reunião de
 - **Extensão:** manter a página de cada iniciativa (Vi no Rótulo; Capacitação em Epidemiologia e Análise de Dados). Usar **somente logotipos e materiais oficiais** quando aprovados pelos responsáveis. Ilustrações editoriais não substituem marcas oficiais.
 - **Ensino:** anunciar apenas workshops, cursos, simpósios, palestras e aulas abertas com programação confirmada.
 - **Nossa história:** revisar datas, descrições, créditos e autorização de uso das fotografias antes de publicar; entradas provisórias não devem aparecer como fatos.
-- **Divulgação científica:** podcasts, cartilhas, vídeos, livros e e-books; anuário previsto a partir de 2027, se efetivamente produzido.
+- **Divulgação científica:** podcasts, cartilhas, livros e e-books; anuário previsto a partir de 2027, se efetivamente produzido.
 - **Impacto social:** transformar resultados documentados em materiais acessíveis e sínteses para gestores, sem atribuir impactos causais sem evidências.
 - **Parcerias:** conferir instituições, grupos, endereços e marcadores do mapa antes de divulgar como colaboração oficial.
 - **Idiomas:** tradução integral em inglês e espanhol depende de revisão humana da terminologia científica e publicação das versões; botões isolados não significam tradução completa.

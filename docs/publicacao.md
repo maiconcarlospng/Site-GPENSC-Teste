@@ -33,7 +33,7 @@ Um commit em `main` dispara a publicação quando altera caminhos monitorados. A
 
 Na compilação completa, `scripts/publicacao/finalizar-site.py` gera as páginas individuais e a paginação de notícias, preserva os links antigos por âncora e produz o sitemap. O GitHub Actions prepara o inventário de mídias depois dessa etapa.
 
-O workflow [Sincronizar Instagram](../.github/workflows/instagram.yml) é independente e tem agendamento próprio. A configuração definitiva do Apify e do Cloudflare Web Analytics está prevista no [plano de portabilidade](portabilidade.md).
+O workflow [Sincronizar Instagram](../.github/workflows/instagram.yml) é independente e tem agendamento próprio. O [guia de portabilidade](portabilidade.md) explica como migrar a conta Apify, configurar o token de coleta e manter a medição no Cloudflare Web Analytics sob controle institucional.
 
 ### Configuração necessária no GitHub
 

@@ -28,7 +28,7 @@ O caminho da edição à publicação está no [fluxo de publicação](publicaca
 
 A navegação principal é dividida entre **O GPENSC**, **Pesquisa**, **Extensão**, **Ensino**, **Divulgação científica**, **Notícias**, **Agenda** e **Contato**. Quem somos, história e parcerias estão em O GPENSC. Linhas de pesquisa e Árvore do Conhecimento estão em Pesquisa.
 
-A página inicial apresenta o grupo, oferece acesso direto às três frentes, destaca a árvore do conhecimento, pesquisas, iniciativas de extensão e a próxima atividade. As notícias só são exibidas na home quando houver registros reais. O índice completo de pesquisas aparece em `pesquisa.qmd` e os formatos de divulgação em `biblioteca.qmd` e `multimidia.qmd`, evitando replicar o mesmo conjunto de atalhos.
+A página inicial apresenta o grupo, a galeria institucional, atalhos de pesquisa e a Árvore do Conhecimento. O bloco de notícias mostra até quatro registros reais, com cartões em desktop e uma notícia em destaque seguida de lista compacta no celular. A home também mostra as atividades do mês. Na Agenda, o calendário permite navegar por mês, e a lista expansível de atividades anteriores mostra até cinco eventos recentes. O índice de pesquisa está em `pesquisa.qmd`. Materiais e podcasts são publicados em `biblioteca.qmd` e `multimidia.qmd`.
 
 As páginas de projetos mantêm sua identidade própria; os destaques de Extensão não devem ser repetidos na tabela de outros projetos. Se não houver projetos adicionais ou coordenadas de parcerias, essas seções não exibem um segundo aviso vazio. O conteúdo segue editável pelos dados YAML e pelo painel administrativo.
 
@@ -55,7 +55,7 @@ As páginas de projetos mantêm sua identidade própria; os destaques de Extens�
 | `_variables.yml` | Variáveis gerais legadas e compatibilidade. |
 | `styles.css` | Folha principal consolidada do site, carregada diretamente pelo Quarto. |
 | `custom.scss` | Paleta e tipografia do tema Quarto/Bootstrap. |
-| `topo.html`, `lupa.html` | Elementos auxiliares do site. |
+| `lupa.html` | Seletor PT/EN/ES e carregamento de scripts de galeria, notícias e carrosséis. |
 | `.github/workflows/publish.yml` | Validação, compilação e publicação. |
 | `README.md` | Documentação de arquitetura, operação e migração. |
 | `COMO-EDITAR.md` | Guia complementar de edição. |
@@ -219,7 +219,7 @@ O workflow monitora os caminhos indicados no próprio `on.push.paths`. **Alterar
 | Caminho | Responsabilidade |
 | --- | --- |
 | `R/helpers.R` | Funções e estruturas auxiliares usadas na geração de conteúdo |
-| `js/arvore.js` e `js/arvore-interativa.js` | Interação e apresentação da Árvore do Conhecimento |
+| `js/arvore.js` | Interação e apresentação da Árvore do Conhecimento |
 | `js/galeria-home.js` e `js/galeria-sobre.js` | Galerias independentes da home e da página institucional |
 | `admin/app.js` | Interface, leitura, edição e publicação pelo painel próprio |
 | `admin/config.yml` | Campos e coleções do editor Sveltia |

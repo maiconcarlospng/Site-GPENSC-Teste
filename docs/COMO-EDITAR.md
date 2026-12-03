@@ -10,14 +10,13 @@ Na maior parte do tempo você só usa o **painel** e, de vez em quando, o `_vari
 
 ## 1. Editar pelo painel (o jeito do dia a dia)
 
-1. Abra: **https://maiconcarlospng.github.io/Site-GPENSC-Teste/admin/**
-2. **Estado do protótipo:** o login OAuth individual ainda não está configurado nem testado. Se o site for aprovado para uso, siga o passo a passo “Login com GitHub” no README para configurar autenticação, permissões e testes antes de liberar o painel. Se o painel pedir token, não compartilhe tokens nem os coloque em arquivos ou mensagens.
-3. O painel está apontado para o repositório do protótipo e para a branch `main`; salvar pode gravar diretamente nessa branch.
-4. Só faça alterações se tiver autorização do responsável pelo repositório. O fluxo de aprovação editorial ainda não está implementado.
-5. Após uma edição autorizada, espere de **2 a 5 minutos**. O site é recompilado automaticamente quando a publicação é acionada.
-5. Para conferir: no GitHub, aba **Actions**. Círculo amarelo = compilando; ✅ verde = no ar. Abra o site em **janela anônima** para não ver a versão guardada no navegador.
+1. Abra o site do GPENSC e escolha **Admin** no rodapé.
+2. Entre com sua conta GitHub autorizada ou com o código de acesso fornecido pela coordenação.
+3. Abra a seção que deseja editar. As alterações no painel principal entram em uma fila de revisão.
+4. Em **Revisar e publicar**, confira os rascunhos e publique o lote aprovado. O painel grava o lote na branch configurada para o site.
+5. Em **Actions → Publicar site Quarto**, acompanhe a execução até o deploy. Depois, abra a página pública e confira o resultado.
 
-> O site só muda depois do ✅ verde. Se aparecer ❌, veja a seção 8.
+O [guia de operação](operacao-do-painel.md) reúne os procedimentos de acesso, revisão e manutenção.
 
 ### Regras ao preencher
 
@@ -42,8 +41,7 @@ Na maior parte do tempo você só usa o **painel** e, de vez em quando, o `_vari
 | `styles.css` | Aparência de cartões, topo, linha do tempo etc. | Para mudar o visual |
 | `*.qmd` | Uma página cada (`index.qmd` = início) | Raramente |
 | `R/helpers.R` | Lê os `.yml` e define funções (`cartoes`, `tem`...) | Só para criar coisas novas |
-| `topo.html` | Faixa do topo com logo e nome do grupo (texto fixo) | Raramente |
-| `lupa.html` | Animações e lente da lupa (para dar a lente a outro bloco, acrescente a classe `lupa-area`) | Quase nunca |
+| `lupa.html` | Seletor PT/EN/ES e carregamento de scripts de galeria, notícias e carrosséis | Quase nunca |
 | `.github/workflows/publish.yml` | Receita que compila e publica o site sozinha | Quase nunca |
 
 Os arquivos de código têm **comentários explicando cada bloco**. Em R e YAML: `#`; em SCSS: `//`; em CSS: `/* */`; em `.qmd` e HTML: `<!-- -->`.
@@ -54,22 +52,25 @@ Os arquivos de código têm **comentários explicando cada bloco**. Em R e YAML:
 
 | Quero... | No painel, seção | Observações |
 |---|---|---|
-| Colocar **fotos do grupo no topo da home** | Galeria | Sem fotos, o topo mostra o bloco verde com a lupa |
-| Adicionar **notícia** | Notícias | `imagem` é opcional (sem ela usa a imagem padrão). `categoria` cria uma seção nova sozinha (ex.: Defesa, GPENSC no Ar). `link` é opcional ("Leia mais »") |
+| Colocar **fotos do grupo no topo da home** | Galeria · Página inicial | O painel controla as fotos da faixa inicial |
+| Adicionar **notícia** | Notícias | Escolha uma categoria e informe título, data e resumo. A capa tem uma alternativa visual quando a imagem está ausente. O link de origem é opcional. |
 | Adicionar **evento** na agenda | Eventos | `tipo` ex.: Aula aberta, Workshop, Curso |
 | Registrar **defesa ou qualificação** | Defesas | `nível`: Mestrado/Doutorado. `etapa`: Defesa/Qualificação. `link` (opcional) vira "Acessar" na página Teses e dissertações |
-| Adicionar **episódio do GPENSC no Ar** | NOAR (episódios) | `link` opcional. A `observação` é só sua e **não** aparece no site |
+| Adicionar **episódio do GPENSC no Ar** | Podcasts e episódios | Informe o título e o link do episódio quando disponível. |
 | Adicionar **linha de pesquisa** | Linhas de pesquisa | O `ID` (L1, L2...) é usado em projetos e publicações |
 | Adicionar **integrante** | Equipe | `papel` = Coordenação (cartão grande, com mini-bio em `formação`) ou Docente, Doutorando(a), Mestrando(a), Graduando(a), Egresso(a). Sem foto, aparecem as iniciais |
-| Adicionar **disciplina** | Disciplinas | `nível` cria a seção (Graduação, Pós-graduação) |
 | Adicionar **livro** | Livros | |
-| Adicionar **vídeo** | Vídeos | Cole o link no campo `Link` |
 | Adicionar **site recomendado** | Sites úteis | |
-| Adicionar **projeto** | Projetos | `tipo` = Pesquisa ou Extensão (os de Extensão aparecem em "Ensino e extensão") |
+| Adicionar **projeto** | Projetos | `tipo` = Pesquisa ou Extensão (os de Extensão aparecem em **Extensão**) |
 | Adicionar **publicação** | Publicações | A referência é montada sozinha. O `DOI` vira link |
 | Adicionar **logo de apoio** (UFOP, CNPq, FAPEMIG...) | Apoio e parceiros | Use PNG com fundo transparente |
 
-### O que NÃO é editado pelo painel
+### Como os cadastros aparecem na home e na Agenda
+
+- **Últimas notícias** exibe até quatro registros reais, em ordem decrescente de data. No computador, os cartões são distribuídos em quatro colunas nas telas largas e em duas nas intermediárias. No celular, a primeira notícia tem destaque e as demais aparecem com miniatura, título e data.
+- **Consultar atividades anteriores** exibe até cinco eventos recentes. Para as demais datas, navegue pelos meses no calendário da Agenda.
+
+### Ajustes feitos diretamente no código
 
 | Quero... | Edite | Observações |
 |---|---|---|

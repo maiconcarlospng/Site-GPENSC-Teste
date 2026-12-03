@@ -24,9 +24,13 @@
 | [`partials/institucional/`](../partials/institucional/) | Quem somos, história, contato e parcerias |
 | [`partials/academico/`](../partials/academico/) | Ensino, extensão e projetos |
 | [`partials/agenda/`](../partials/agenda/) | Calendário, dados de eventos e listagens da agenda |
-| [`partials/comunicacao/`](../partials/comunicacao/) | Notícias, divulgação, podcasts, vídeos e atalho do Instagram |
+| [`partials/comunicacao/`](../partials/comunicacao/) | Notícias, podcasts, episódios e componentes de comunicação |
 | [`partials/acervo/`](../partials/acervo/) | Materiais educativos e livros |
 | [`partials/impacto/`](../partials/impacto/) | Resultados e impacto social |
+
+## Navegação e compatibilidade
+
+A navegação ativa está em [`_quarto.yml`](../_quarto.yml). Há também páginas acessadas pelo rodapé, por links internos e pelo painel. Consulte [`scripts/publicacao/redirecionamentos.json`](../scripts/publicacao/redirecionamentos.json) para os endereços mantidos por compatibilidade.
 
 ## Rotinas de manutenção
 
