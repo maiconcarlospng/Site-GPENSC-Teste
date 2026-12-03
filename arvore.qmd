@@ -657,12 +657,13 @@ html body:has(#gp49) #quarto-content #gp49 #gp49-map::after {
 }
 
 
-#gp49 #gp49-map svg .gp49-muted {opacity:.32}
-#gp49 #gp49-map svg .gp49-muted:is(:hover,:focus-visible) {opacity:.8}
+#gp49 #gp49-map svg g.gp49-muted {opacity:.55}
+#gp49 #gp49-map svg g.gp49-muted:is(:hover,:focus-visible) {opacity:.85}
+#gp49 #gp49-map svg path.gp49-muted {stroke:#b7b09e}
 #gp49 #gp49-map svg .gp49-related > .gp49-project-label {
   stroke:#244b31;
-  stroke-opacity:.9;
-  stroke-width:.024;
+  stroke-opacity:1;
+  stroke-linejoin:round;
 }
 #gp49 #gp49-detail .gp49-detail-content .gp49-related-links {
   display:grid;
@@ -695,5 +696,5 @@ html body:has(#gp49) #quarto-content #gp49 #gp49-map::after {
 </style>
 ```
 
-<script src="js/arvore.js?v=20261203-linha-destacada" defer></script>
+<script src="js/arvore.js?v=20261203-rotulos-legiveis" defer></script>
 

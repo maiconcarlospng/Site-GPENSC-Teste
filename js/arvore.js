@@ -64,6 +64,7 @@ function refreshLabelVisibility(){
 function paint(){
  svg.setAttribute('viewBox',[camera.x,camera.y,camera.w,camera.h].join(' '));
  refreshLabelVisibility();
+ updateProjectLabels();
 }
 function animate(to){const animation=++zoomAnimation;const start={...camera},t0=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:420;function frame(now){if(animation!==zoomAnimation)return;const t=duration?clamp((now-t0)/duration,0,1):1,k=t*t*(3-2*t);for(const key of ['x','y','w','h'])camera[key]=start[key]+(to[key]-start[key])*k;paint();if(t<1)requestAnimationFrame(frame);}requestAnimationFrame(frame);}
 function focus(p,w=350){const h=w*map.clientHeight/Math.max(1,map.clientWidth);const panel=root.querySelector('#gp49-detail');const mobile=map.clientWidth<768;const obscured=panel&&!panel.hidden?Math.min(panel.offsetHeight/map.clientHeight,.65):0;const visibleCenterY=mobile?(1-obscured)*.5:.5;const visibleCenterX=mobile?.5:panel&&!panel.hidden?.37:.5;animate({x:p.x-w*visibleCenterX,y:p.y-h*visibleCenterY,w,h});}
@@ -128,7 +129,8 @@ function leaf(origin, angle, scale, index) {
   // Texto sempre horizontal, calculado conforme a inclinação e a área da folha.
   const normalized=((angle+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
   const span=1.6/Math.sqrt(Math.cos(normalized)**2+(Math.sin(normalized)/.66)**2);
-  const maxChars=Math.max(9,Math.min(23,Math.floor(span/.115)));
+  const isProject=rows[index].dataset.branchType==='projeto';
+  const maxChars=isProject?24:Math.max(9,Math.min(23,Math.floor(span/.115)));
   const words=names[index].trim().split(/\s+/);
   const lines=[''];
   for(const word of words){
@@ -145,7 +147,7 @@ function leaf(origin, angle, scale, index) {
     'stroke-width':'.013',class:'gp49-leaf-text '+(rows[index].dataset.branchType==='linha'?'gp49-line-label':'gp49-project-label')},g);
   lines.forEach((line,i)=>el('tspan',{x:0,
     y:(i-(lines.length-1)/2)*font*1.18,'dominant-baseline':'middle'},title).textContent=line);
-  leafLayout.push({index,anchor:p,center:{...p},angle,r,group:g,font});
+  leafLayout.push({index,anchor:p,center:{...p},angle,r,group:g,font,projectLabel:isProject?title:null});
   const select=()=>openNode(index);
   g.addEventListener('click',select);
   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});
@@ -351,6 +353,15 @@ function resetTree(){
 fitButton.addEventListener('click',resetTree);
 instruction.append(helpHeading,helpText,fitButton);
 map.parentElement.append(instruction);
+function updateProjectLabels(){
+  const pixelsPerUnit=map.clientWidth/camera.w;
+  for(const {group,projectLabel,r,font} of leafLayout){
+    if(!projectLabel||!group.classList.contains('gp49-related'))continue;
+    const multiplier=Math.max(1,11/(r*font*pixelsPerUnit));
+    projectLabel.setAttribute('transform','scale('+multiplier+')');
+    projectLabel.style.strokeWidth=String(font*.54);
+  }
+}
 function highlightLine(index){
   const selectedLine=index===null?null:(projectParent.get(index)??index);
   const belongs=owner=>owner!==undefined&&
@@ -368,6 +379,7 @@ function highlightLine(index){
     path.classList.toggle('gp49-muted',selectedLine!==null&&
       (direct!==undefined||owners!==undefined)&&!related);
   }
+  updateProjectLabels();
 }
 function branchVisible(index){
   return trunkOpen&&(!projectParent.has(index)||openedLines.has(projectParent.get(index)));
