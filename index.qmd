@@ -89,79 +89,64 @@ body.page-index #quarto-content .galeria--faixa::before { content: none !importa
 
 ```{=html}
 <style>
-/* GPENSC · pesquisa na home: grade compacta, sem fotografias externas.
-   Classes exclusivas evitam conflito com os estilos antigos de .pq. */
+/* Acessos à pesquisa na página inicial. */
 html body #quarto-content .gp-home-research-grid {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:clamp(10px,1.5vw,20px); margin:18px 0 30px; padding:0;
-  width:100%; min-width:0; box-sizing:border-box;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+  margin: 16px 0 26px;
 }
 html body #quarto-content a.gp-home-research-card {
-  --research-accent:#276b37; --research-tint:#f4f8f1; --research-wave:#dcebd3;
-  position:relative; isolation:isolate; display:flex; flex-direction:column;
-  align-items:flex-start; justify-content:flex-start; gap:8px;
-  box-sizing:border-box; width:100%; min-width:0; min-height:146px;
-  padding:15px 14px 17px 16px; margin:0; overflow:hidden;
-  border:1px solid #dce5db; border-inline-start:4px solid var(--research-accent);
-  border-radius:14px; background:linear-gradient(125deg,#fff,var(--research-tint));
-  box-shadow:0 3px 12px rgba(31,77,43,.07);
-  color:#1f4d2b; text-decoration:none;
-  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 66px;
+  padding: 10px 12px;
+  border: 1px solid #cbdacd;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f4d2b;
+  font-size: .9375rem;
+  font-weight: 650;
+  line-height: 1.3;
+  text-decoration: none;
+  overflow-wrap: anywhere;
 }
-html body #quarto-content .gp-home-research-card--projects {--research-accent:#b9560f;--research-tint:#fff7ef;--research-wave:#f5e2ce}
-html body #quarto-content .gp-home-research-card--theses {--research-accent:#b43b35;--research-tint:#fff5f3;--research-wave:#f5dedb}
-html body #quarto-content .gp-home-research-card--publications {--research-accent:#246a70;--research-tint:#f1f8f7;--research-wave:#d8eae7}
-html body #quarto-content a.gp-home-research-card::after {
-  content:""; position:absolute; z-index:-1; pointer-events:none;
-  width:78%; height:55px; right:-12%; bottom:-29px;
-  background:var(--research-wave); border-radius:65% 0 0 0;
-  transform:rotate(-14deg);
+html body #quarto-content .gp-home-research-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: #fff1e3;
+  color: #b9560f;
+  font-size: 18px;
 }
-html body #quarto-content .gp-home-research-card .gp-home-research-top {
-  display:flex; width:100%; align-items:center; justify-content:space-between;
-  gap:6px; min-width:0;
-}
-html body #quarto-content .gp-home-research-card .gp-home-research-icon {
-  display:block; color:var(--research-accent); font-size:29px; line-height:1;
-}
-html body #quarto-content .gp-home-research-card .gp-home-research-arrow {
-  display:grid; place-items:center; flex:0 0 28px; width:28px; height:28px;
-  border-radius:50%; background:var(--research-accent); color:#fff;
-  font-size:15px; line-height:1;
-}
-html body #quarto-content .gp-home-research-card .gp-home-research-title {
-  display:block; color:#173c27; font-weight:750; font-size:clamp(.94rem,1.4vw,1.15rem);
-  line-height:1.24; margin:2px 0 0; overflow-wrap:normal; hyphens:auto;
-}
-html body #quarto-content .gp-home-research-card .gp-home-research-summary {
-  display:block; color:#46544a; font-size:.83rem; line-height:1.4;
-  margin:0; overflow-wrap:break-word;
+html body #quarto-content a.gp-home-research-card:hover {
+  border-color: #769980;
+  background: #f3f8f1;
 }
 html body #quarto-content a.gp-home-research-card:focus-visible {
-  outline:3px solid var(--research-accent); outline-offset:3px;
+  outline: 3px solid #1f4d2b;
+  outline-offset: 3px;
 }
-@media(hover:hover) {
-  html body #quarto-content a.gp-home-research-card:hover {
-    transform:translateY(-3px); border-color:var(--research-accent);
-    box-shadow:0 8px 20px rgba(31,77,43,.13); text-decoration:none;
+@media (min-width: 1100px) {
+  html body #quarto-content .gp-home-research-grid {
+    grid-template-columns: repeat(4,minmax(0,1fr));
   }
 }
-@media(min-width:1100px) {
-  html body #quarto-content .gp-home-research-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
-  html body #quarto-content a.gp-home-research-card {min-height:164px;padding:20px 16px;gap:10px}
-}
-@media(max-width:767.98px) {
-  html body #quarto-content .gp-home-research-grid {margin:12px 0 22px;gap:10px}
-  html body #quarto-content a.gp-home-research-card {min-height:140px;padding:12px 10px 14px 12px;gap:6px}
-  html body #quarto-content .gp-home-research-card .gp-home-research-title {font-size:clamp(.9rem,3.9vw,1.04rem)}
-  html body #quarto-content .gp-home-research-card .gp-home-research-summary {font-size:.76rem}
-  html body #quarto-content .gp-home-research-card .gp-home-research-icon {font-size:26px}
-}
-@media(max-width:300px) {
-  html body #quarto-content .gp-home-research-grid {grid-template-columns:minmax(0,1fr)}
-}
-@media(prefers-reduced-motion:reduce) {
-  html body #quarto-content a.gp-home-research-card {transition:none;transform:none!important}
+@media (max-width: 359px) {
+  html body #quarto-content a.gp-home-research-card {
+    gap: 6px;
+    padding: 8px;
+  }
+  html body #quarto-content .gp-home-research-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 15px;
+  }
 }
 </style>
 ```
@@ -170,28 +155,24 @@ html body #quarto-content a.gp-home-research-card:focus-visible {
 ## {{< var titulo_home_pesquisas >}}
 
 ```{=html}
-<div class="gp-home-research-grid reveal" aria-label="Pesquisas do GPENSC">
-  <a class="gp-home-research-card gp-home-research-card--lines" href="linhas.html">
-    <span class="gp-home-research-top" aria-hidden="true"><i class="bi bi-diagram-3 gp-home-research-icon"></i><span class="gp-home-research-arrow"><i class="bi bi-chevron-right"></i></span></span>
-    <span class="gp-home-research-title">Linhas de pesquisa</span>
-    <span class="gp-home-research-summary">Áreas temáticas do grupo</span>
+<nav class="gp-home-research-grid reveal" aria-label="Pesquisas do GPENSC">
+  <a class="gp-home-research-card" href="linhas.html">
+    <i class="bi bi-diagram-3 gp-home-research-icon" aria-hidden="true"></i>
+    <span>Linhas de pesquisa</span>
   </a>
-  <a class="gp-home-research-card gp-home-research-card--projects" href="projetos.html">
-    <span class="gp-home-research-top" aria-hidden="true"><i class="bi bi-folder2-open gp-home-research-icon"></i><span class="gp-home-research-arrow"><i class="bi bi-chevron-right"></i></span></span>
-    <span class="gp-home-research-title">Projetos</span>
-    <span class="gp-home-research-summary">Estudos e iniciativas</span>
+  <a class="gp-home-research-card" href="projetos.html">
+    <i class="bi bi-folder2-open gp-home-research-icon" aria-hidden="true"></i>
+    <span>Projetos</span>
   </a>
-  <a class="gp-home-research-card gp-home-research-card--theses" href="teses.html">
-    <span class="gp-home-research-top" aria-hidden="true"><i class="bi bi-mortarboard gp-home-research-icon"></i><span class="gp-home-research-arrow"><i class="bi bi-chevron-right"></i></span></span>
-    <span class="gp-home-research-title">Teses e dissertações</span>
-    <span class="gp-home-research-summary">Produções acadêmicas</span>
+  <a class="gp-home-research-card" href="teses.html">
+    <i class="bi bi-mortarboard gp-home-research-icon" aria-hidden="true"></i>
+    <span>Teses e dissertações</span>
   </a>
-  <a class="gp-home-research-card gp-home-research-card--publications" href="publicacoes.html">
-    <span class="gp-home-research-top" aria-hidden="true"><i class="bi bi-journal-text gp-home-research-icon"></i><span class="gp-home-research-arrow"><i class="bi bi-chevron-right"></i></span></span>
-    <span class="gp-home-research-title">Publicações</span>
-    <span class="gp-home-research-summary">Artigos e materiais</span>
+  <a class="gp-home-research-card" href="publicacoes.html">
+    <i class="bi bi-journal-text gp-home-research-icon" aria-hidden="true"></i>
+    <span>Publicações</span>
   </a>
-</div>
+</nav>
 ```
 
 ```{r}
