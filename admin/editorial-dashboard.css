@@ -203,3 +203,100 @@ html[data-admin-contrast="high"] #app .workspace {
 #app #pending-trigger:not(.has-pending) .batch-counter {
   display: none !important;
 }
+
+#app .work-heading-actions,
+#app .work-card-heading,
+#app .work-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#app .work-heading-actions {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+#app .work-overview {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+#app .work-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--directory-line);
+  border-radius: 12px;
+  background: var(--directory-surface);
+  color: var(--directory-ink);
+}
+#app .work-card-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#app :is(.work-card-title,.work-totals) h2 {
+  margin: 0;
+  color: var(--directory-ink);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+#app .work-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 8px;
+  background: var(--directory-soft);
+  color: var(--directory-accent);
+}
+#app .work-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#app .work-list li {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  border-top: 1px solid var(--directory-line);
+}
+#app .work-list li:last-child { padding-bottom: 0; }
+#app .work-list strong {
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+#app .work-list :is(time,.event-location) {
+  display: block;
+  color: var(--directory-muted);
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+#app .work-list strong span,
+#app .work-empty {
+  color: var(--directory-muted);
+  font-weight: 500;
+}
+#app .work-empty { margin: 12px 0 0; }
+#app .work-totals { margin-top: 18px; }
+#app .work-totals h2 { margin-bottom: 10px; }
+#app .news-category {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0,325px);
+  gap: 6px;
+}
+#app .news-category label {
+  color: var(--directory-ink);
+  font-size: .8125rem;
+  font-weight: 700;
+}
+#app .news-category select { min-height: 44px; }
+@media (max-width: 700px) {
+  #app .work-overview { grid-template-columns: minmax(0,1fr); }
+  #app .work-heading-actions { margin-inline-start: 0; }
+  #app .work-heading-actions :is(button,#refresh-button),
+  #app .work-card button { min-height: 44px; }
+  #app .news-category select { font-size: 16px; }
+}

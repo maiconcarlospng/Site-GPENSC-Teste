@@ -414,7 +414,34 @@ function renderEditorialReview(){
   const pending=people.filter(person=>{const date=new Date(String(person.revisado_em||'')+'T12:00:00');return Number.isNaN(date.getTime())||date<threshold});
   const plans=state.collections.find(c=>c.name==='planejamento');
   const actions=plans?summaryRecords(plans).filter(p=>p.situacao!=='Publicado'):[];
-  return '<section class="editorial-review"><div><span class="eyebrow">CUIDADO COM O CONTEÚDO</span><h2>Revisão e planejamento</h2><p><strong>'+pending.length+'</strong> perfis sem revisão registrada nos últimos 12 meses. <strong>'+actions.length+'</strong> '+(actions.length===1?'ação editorial':'ações editoriais')+' no planejamento com status diferente de Publicado.</p></div><div class="editorial-links"><button class="secondary-button" data-editorial="equipe">Revisar equipe</button><button class="secondary-button" data-editorial="planejamento">Planejar semestre</button><button class="secondary-button" data-editorial="materiais">Materiais educativos</button></div></section>';
+  const format=new Intl.NumberFormat('pt-BR');
+  const reviews=[
+    {name:'equipe',action:'Revisar equipe',detail:pending.length===1?'perfil sem revisão nos últimos 12 meses':'perfis sem revisão nos últimos 12 meses',count:pending.length},
+    {name:'planejamento',action:'Abrir planejamento',detail:actions.length===1?'ação em planejamento':'ações em planejamento',count:actions.length}
+  ];
+  return '<section class="work-card" aria-labelledby="work-review-title"><div class="work-card-title">'+
+    adminArt('planejamento','work-icon')+'<h2 id="work-review-title">Revisão editorial</h2></div><ul class="work-list">'+
+    reviews.map(({name,action,detail,count})=>'<li><div><strong>'+esc(format.format(count))+' <span>'+esc(detail)+'</span></strong></div>'+
+      '<button type="button" class="small-button" data-editorial="'+name+'">'+action+'</button></li>').join('')+'</ul></section>';
+}
+function renderUpcomingEvents(){
+  const collection=state.collections.find(c=>c.name==='eventos');
+  if(!collection)return '';
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const dateLabel=new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',day:'numeric',month:'short'});
+  const events=entryList(collection).flatMap((item,index)=>{
+    if(!item||isExampleRecord(item))return [];
+    const date=item.data instanceof Date&&!Number.isNaN(item.data.getTime())?item.data.toISOString().slice(0,10):String(item.data||'').trim().slice(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<today)return [];
+    const parsed=new Date(date+'T00:00:00Z');
+    return Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date?[]:[{item,index,date,parsed}];
+  }).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+  return '<section class="work-card" aria-labelledby="work-agenda-title"><div class="work-card-heading"><div class="work-card-title">'+
+    adminArt('eventos','work-icon')+'<h2 id="work-agenda-title">Próximos eventos</h2></div><button type="button" class="small-button" data-editorial="eventos">Abrir agenda</button></div>'+
+    (events.length?'<ul class="work-list">'+events.map(({item,index,date,parsed})=>'<li><div><strong>'+esc(titleOf(item))+'</strong>'+
+      '<time datetime="'+date+'">'+esc(dateLabel.format(parsed))+'</time>'+(item.local?'<span class="event-location">'+esc(item.local)+'</span>':'')+'</div>'+
+      '<button type="button" class="small-button" data-edit-event="'+index+'" aria-label="Editar '+esc(titleOf(item))+'">Editar</button></li>').join('')+'</ul>':
+      '<p class="work-empty">Nenhum evento futuro cadastrado.</p>')+'</section>';
 }
 function quickActionsMarkup(){
   const actions=[
@@ -431,7 +458,7 @@ function quickActionsMarkup(){
       '<button type="button" class="admin-shortcut" data-quick="'+esc(name)+'">'+adminArt(name,'admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>'+esc(title)+'</strong></span></button>').join('')+
     '<button type="button" class="admin-tool-shortcut" id="admin-settings-open">'+adminArt('admin','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Configurações do site</strong></span></button>'+
     '<button type="button" class="admin-tool-shortcut" id="admin-media-open">'+adminArt('materiais','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Materiais do site</strong></span></button>'+
-    '<button type="button" class="admin-tool-shortcut" id="admin-review-open">'+adminArt('planejamento','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Revisar e publicar</strong></span></button></div></section>';
+    '</div></section>';
 }
 function renderHome(){
   if(!canLeaveCurrentEditor())return;
@@ -451,13 +478,22 @@ function renderHome(){
   const format=new Intl.NumberFormat('pt-BR');
   const icons=['noticias','equipe','projetos','eventos'];
   $('#page-content').innerHTML=
-    '<div class="page-heading dashboard-intro"><div><h1>Visão geral</h1><p>Conteúdos e publicações do GPENSC</p></div><button class="secondary-button" id="refresh-button">Atualizar dados</button></div>'+
-    '<div class="stats-grid">'+stats.map(([title,value,detail],i)=>'<article class="stat-card"><span>'+adminArt(icons[i],'stat-icon')+esc(title)+'</span><strong>'+format.format(value)+'</strong>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</article>').join('')+'</div>'+(hasDrafts?batch.banner():'')+
+    '<div class="page-heading dashboard-intro"><div><h1>Visão geral</h1><p>Acompanhe a agenda e as publicações do GPENSC.</p></div>'+
+    '<div class="work-heading-actions"><button type="button" class="primary-button" id="admin-review-open">Revisar e publicar</button><button type="button" class="secondary-button" id="refresh-button">Atualizar dados</button></div></div>'+
+    (hasDrafts?batch.banner():'')+
+    '<div class="work-overview">'+renderEditorialReview()+renderUpcomingEvents()+'</div>'+
     quickActionsMarkup()+
-    renderEditorialReview()+'<section class="panel-card maintenance-home"><div><h2>Central de manutenção</h2><p>Revise pendências, consulte versões, acompanhe publicações e faça cópias dos dados.</p></div><button type="button" class="secondary-button" id="maintenance-open">Abrir central</button></section>'+
-    '<section class="dashboard-activity-card"><div class="dashboard-activity-heading"><div><h2>Histórico de adições</h2><p>Novos registros identificados no repositório.</p></div><button type="button" class="secondary-button" id="refresh-activity">Atualizar histórico</button></div><div id="recent-activity" aria-live="polite"></div></section>';
-  document.querySelectorAll('[data-editorial]').forEach(button=>button.onclick=()=>{const index=state.collections.findIndex(c=>c.name===button.dataset.editorial);if(index>=0)openCollection(index)});
-   document.querySelectorAll('[data-quick]').forEach(button=>button.onclick=()=>{const index=state.collections.findIndex(c=>c.name===button.dataset.quick);if(index>=0)openCollection(index)});
+    '<section class="dashboard-activity-card"><div class="dashboard-activity-heading"><div><h2>Adições recentes</h2><p>Novos registros identificados no repositório.</p></div><button type="button" class="secondary-button" id="refresh-activity">Atualizar histórico</button></div><div id="recent-activity" aria-live="polite"></div></section>'+
+    '<section class="work-totals" aria-labelledby="work-totals-title"><h2 id="work-totals-title">Acervo do site</h2><div class="stats-grid">'+stats.map(([title,value,detail],i)=>'<article class="stat-card"><span>'+adminArt(icons[i],'stat-icon')+esc(title)+'</span><strong>'+format.format(value)+'</strong>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</article>').join('')+'</div></section>'+
+    '<section class="panel-card maintenance-home"><div><h2>Central de manutenção</h2><p>Revise pendências, consulte versões, acompanhe publicações e faça cópias dos dados.</p></div><button type="button" class="secondary-button" id="maintenance-open">Abrir central</button></section>';
+  document.querySelectorAll('[data-editorial],[data-quick]').forEach(button=>button.onclick=()=>{
+    const index=state.collections.findIndex(c=>c.name===(button.dataset.editorial||button.dataset.quick));
+    if(index>=0)openCollection(index);
+  });
+  document.querySelectorAll('[data-edit-event]').forEach(button=>button.onclick=()=>{
+    openCollection(state.collections.findIndex(c=>c.name==='eventos'));
+    editItem(Number(button.dataset.editEvent));
+  });
   $('#maintenance-open')?.addEventListener('click',()=>openMaintenance());
   $('#admin-settings-open')?.addEventListener('click',openSettingsHub);
   $('#admin-media-open')?.addEventListener('click',()=>openMediaLibrary());
@@ -609,6 +645,11 @@ function openCollection(index,scope){
   const fields=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];
   const columns=fields.filter(f=>!['object','list'].includes(f.widget)).slice(0,3);
   const team=c.name==='equipe'&&items.length>0;
+  const news=c.name==='noticias';
+  const categoryOf=item=>String(item.categoria??'').trim();
+  const categories=news?[...new Set(items.map(categoryOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')):[];
+  const categoryFilter=categories.length?'<div class="news-category"><label for="record-category">Categoria</label><select id="record-category"><option value="">Todas as categorias</option>'+
+    categories.map(category=>'<option value="'+esc(category)+'">'+esc(category)+'</option>').join('')+'</select></div>':'';
   const table=items.length?'<div class="table-wrap"><table class="data-table"><thead><tr>'+columns.map(f=>'<th>'+esc(f.label||f.name)+'</th>').join('')+'<th></th></tr></thead><tbody>'+
     items.map((item,i)=>'<tr>'+columns.map(f=>'<td>'+esc(String(item[f.name]??'—').slice(0,120))+'</td>').join('')+
     '<td><div class="row-actions"><button class="small-button" data-edit="'+i+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'">Excluir</button></div></td></tr>').join('')+'</tbody></table></div>':
@@ -627,13 +668,13 @@ function openCollection(index,scope){
     '<h1>'+esc(title)+'</h1><p>'+real+' registros de conteúdo'+(examples?' · '+examples+' exemplos para revisão':'')+'.</p>'+notes+
     '</div><div class="collection-tools">'+(canBatch?'<button class="secondary-button" id="export-xlsx">Exportar Excel</button><button class="secondary-button" id="import-xlsx">Importar planilha</button>':'')+
     (c.name==='planejamento'?'':'<a class="secondary-button collection-site-link" href="'+esc(sitePage(c))+'" target="_blank" rel="noopener noreferrer">Ver página no site</a>')+
-    '<button class="primary-button" id="new-item">'+(team?'Adicionar integrante':'Adicionar registro')+'</button></div></div>'+
-    '<div class="collection-search"><label for="record-search">'+(team?'Buscar na equipe':'Buscar nesta seção')+'</label><input id="record-search" type="search" placeholder="'+(team?'Nome, categoria ou vínculo…':'Título, nome ou conteúdo…')+'">'+
-    '<p id="search-count" role="status"></p><div class="collection-sort-control"><label for="record-sort">Ordenar registros</label><select id="record-sort" aria-label="Ordenar registros desta seção"></select></div></div>'+
+    '<button class="primary-button" id="new-item">'+(team?'Adicionar integrante':news?'Adicionar notícia':'Adicionar registro')+'</button></div></div>'+
+    '<div class="collection-search"><label for="record-search">'+(team?'Buscar na equipe':news?'Buscar notícias':'Buscar nesta seção')+'</label><input id="record-search" type="search" placeholder="'+(team?'Nome, categoria ou vínculo…':news?'Título ou conteúdo…':'Título, nome ou conteúdo…')+'">'+
+    '<p id="search-count" role="status"></p><div class="collection-sort-control"><label for="record-sort">Ordenar registros</label><select id="record-sort" aria-label="Ordenar registros desta seção"></select></div>'+categoryFilter+'</div>'+
     (team?'<section class="team-directory">'+teamCards(items)+'<div class="team-list" hidden>'+table+mobile+'</div><p class="panel-card team-empty" hidden>Nenhum integrante corresponde à busca e ao filtro.</p></section>':table+mobile);
   initializeCollectionSorting(c,items,fields);
 
-  const normalize=value=>value.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const searchable=items.map(item=>normalize(JSON.stringify(item)));
   const entries=Array.from({length:items.length},()=>[]);
   page.querySelectorAll('[data-edit]').forEach(button=>{
@@ -641,11 +682,13 @@ function openCollection(index,scope){
     button.onclick=()=>editItem(Number(button.dataset.edit));
   });
   let group='';
+  const categorySelect=$('#record-category');
   function filterRecords(){
     const term=normalize($('#record-search').value.trim());
+    const category=categorySelect?.value;
     let count=0;
     items.forEach((item,i)=>{
-      const match=inCollectionScope(item,collectionScope)&&(!group||teamGroup(item)===group)&&searchable[i].includes(term);
+      const match=inCollectionScope(item,collectionScope)&&(!group||teamGroup(item)===group)&&(!category||categoryOf(item)===category)&&searchable[i].includes(term);
       if(match)count++;
       entries[i].forEach(row=>{row.hidden=!match});
     });
@@ -653,6 +696,7 @@ function openCollection(index,scope){
     if(team)$('.team-empty').hidden=count!==0;
   }
   $('#record-search').addEventListener('input',filterRecords);
+  categorySelect?.addEventListener('change',filterRecords);
   if(team){
     const directory=$('.team-directory');
     const filters=[...directory.querySelectorAll('[data-team-group]')];
