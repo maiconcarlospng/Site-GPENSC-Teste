@@ -115,7 +115,10 @@
       if(button){button.classList.toggle('has-pending',count>0);button.setAttribute('aria-label',count+' seções ou arquivos pendentes. Revisar antes de publicar.')}
       const mobile=document.getElementById('mobile-review');
       if(mobile){mobile.querySelector('span').textContent=count?'Revisar ('+count+')':'Revisar';mobile.classList.toggle('has-pending',count>0)}
-      document.querySelectorAll('[data-batch-count]').forEach(el=>el.textContent=count);
+      document.querySelectorAll('[data-batch-count]').forEach(el=>{
+        el.textContent=count;
+        if(el.classList.contains('nav-count'))el.hidden=count===0;
+      });
       document.querySelectorAll('[data-batch-review]').forEach(el=>el.classList.toggle('has-pending',count>0));
     }
     function afterLoad(){
@@ -449,7 +452,7 @@
     }
     function banner(){
       const count=total();
-      return '<section class="batch-dashboard-notice" aria-label="Edições em preparação"><div><span class="eyebrow">FLUXO DE PUBLICAÇÃO</span><strong>'+(count?count+' itens aguardando revisão':'Edite várias áreas antes de publicar')+'</strong><p>'+(count?'Você pode continuar editando sem afetar o site público.':'As mudanças são guardadas como rascunhos neste navegador até você confirmar o envio.')+'</p></div><button type="button" class="secondary-button" data-batch-review>Revisar e publicar <span data-batch-count>'+count+'</span></button></section>';
+      return '<section class="batch-dashboard-notice" aria-label="Edições em preparação"><div><strong>'+(count?count+' itens aguardando revisão':'Edite várias áreas antes de publicar')+'</strong><p>'+(count?'Você pode continuar editando sem afetar o site público.':'As mudanças são guardadas como rascunhos neste navegador até você confirmar o envio.')+'</p></div><button type="button" class="secondary-button" data-batch-review>Revisar e publicar <span data-batch-count>'+count+'</span></button></section>';
     }
     return {afterLoad,stage,stageMedia,stageDeletion,removeDraft,deleteAsset,clearAll,updateUI,renderReview,publish,items:()=>clone(pending),assets:()=>clone(assets),count:total,banner,isPublishing:()=>publishing};
   }

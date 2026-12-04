@@ -300,3 +300,95 @@ html[data-admin-contrast="high"] #app .workspace {
   #app .work-card button { min-height: 44px; }
   #app .news-category select { font-size: 16px; }
 }
+
+/* Menu em verde institucional nos dois modos de aparência. */
+html #app #admin-sidebar {
+  --nav-surface: #1f4d2b;
+  --nav-line: #52765b;
+  --nav-text: #f7fbf7;
+  --nav-muted: #d4e5d4;
+  --nav-hover: #305f3b;
+  --nav-active: #dcebd3;
+  background: var(--nav-surface) !important;
+  border-color: var(--nav-line) !important;
+  color: var(--nav-text) !important;
+}
+html[data-admin-theme="dark"] #app #admin-sidebar {
+  --nav-surface: #183d25;
+  --nav-hover: #2b5336;
+}
+#app #admin-sidebar :is(.brand,.brand strong,.mobile-nav-head strong,#mobile-menu-close) {
+  color: var(--nav-text) !important;
+}
+#app #admin-sidebar :is(.brand small,.mobile-nav-search label,.sidebar-bottom a,.sidebar-bottom button) {
+  color: var(--nav-muted) !important;
+}
+#app #admin-sidebar :is(.brand,.sidebar-bottom,#collection-nav .menu-section-title) {
+  border-color: var(--nav-line) !important;
+}
+#app #admin-sidebar .mobile-nav-search input {
+  background-color: #fff !important;
+  border-color: var(--nav-line) !important;
+  color: #20362a !important;
+}
+#app #admin-sidebar .mobile-nav-search input::placeholder {
+  color: #4e6658 !important;
+}
+#app #admin-sidebar #collection-nav .menu-section-title {
+  color: var(--nav-muted) !important;
+}
+#app #admin-sidebar #collection-nav button {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--nav-text) !important;
+  font-size: .875rem !important;
+}
+#app #admin-sidebar #collection-nav button .admin-nav-art {
+  color: var(--nav-muted) !important;
+}
+#app #admin-sidebar :is(#collection-nav button,.sidebar-bottom a,.sidebar-bottom button):hover {
+  background: var(--nav-hover) !important;
+  color: var(--nav-text) !important;
+}
+#app #admin-sidebar #collection-nav button[aria-current="page"] {
+  background: var(--nav-active) !important;
+  border-color: var(--nav-active) !important;
+  box-shadow: none !important;
+  color: #173921 !important;
+}
+#app #admin-sidebar #collection-nav button[aria-current="page"] .admin-nav-art {
+  color: #1f4d2b !important;
+}
+#app #admin-sidebar #collection-nav .nav-count[hidden] {
+  display: none !important;
+}
+#app #admin-sidebar :is(button,a,input):focus-visible {
+  outline: 2px solid #f1d69d !important;
+  outline-offset: -2px;
+}
+@media (max-width: 700px) {
+  #app #admin-sidebar #collection-nav button {
+    border-bottom-color: var(--nav-line) !important;
+  }
+  #app #admin-sidebar .mobile-nav-search input {
+    font-size: 16px !important;
+  }
+  #app .topbar #mobile-sections,
+  #app .work-heading-actions :is(#refresh-button,#admin-review-open),
+  #app .work-card button,
+  #app .admin-shortcuts .admin-shortcut-copy strong {
+    font-size: .875rem !important;
+  }
+}
+
+#app #admin-sidebar #mobile-menu-close {
+  width: 44px;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid var(--nav-line);
+  background: var(--nav-hover) !important;
+}
+@media (min-width: 1100px) {
+  /* O painel aplica zoom de 90% no computador. */
+  #app #admin-sidebar { height: calc(100svh / .9); }
+}

@@ -315,7 +315,7 @@ function renderNav(){
     '<button type="button" data-maintenance class="summary-nav-item '+(state.view==='maintenance'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Central de manutenção</span></span></button>'+
     content+
     '<section class="menu-section menu-section-settings" aria-label="Configurações">'+
-      '<div class="menu-section-title">'+adminArt('admin','admin-area-art')+'<span>Configurações do site</span></div>'+
+      '<div class="menu-section-title">'+adminArt('admin','admin-area-art')+'<span>Páginas e identidade visual</span></div>'+
       '<div class="menu-section-items">'+settings.map(button).join('')+'</div></section>';
   nav.querySelector('[data-summary]').addEventListener('click',()=>{renderHome();closeMobileMenu()});
   nav.querySelector('[data-review]').addEventListener('click',()=>{openPendingReview();closeMobileMenu()});
@@ -342,11 +342,11 @@ function renderRecentActivity(){
     return;
   }
   if(!state.activityLoaded){
-    host.innerHTML='<div class="activity-empty"><span class="activity-loader"></span> Consultando o histórico do repositório…</div>';
+    host.innerHTML='<div class="activity-empty"><span class="activity-loader"></span> Carregando histórico…</div>';
     return;
   }
   if(!state.activity.length){
-    host.innerHTML='<div class="activity-empty">Ainda não há adições recentes de registros no histórico do repositório.</div>';
+    host.innerHTML='<div class="activity-empty">Nenhuma adição recente encontrada.</div>';
     return;
   }
   host.innerHTML='<ol class="activity-list">'+state.activity.map(item=>
@@ -437,7 +437,7 @@ function renderUpcomingEvents(){
     return Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date?[]:[{item,index,date,parsed}];
   }).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
   return '<section class="work-card" aria-labelledby="work-agenda-title"><div class="work-card-heading"><div class="work-card-title">'+
-    adminArt('eventos','work-icon')+'<h2 id="work-agenda-title">Próximos eventos</h2></div><button type="button" class="small-button" data-editorial="eventos">Abrir agenda</button></div>'+
+    adminArt('eventos','work-icon')+'<h2 id="work-agenda-title">Próximos eventos</h2></div><button type="button" class="small-button" data-editorial="eventos">Ver agenda</button></div>'+
     (events.length?'<ul class="work-list">'+events.map(({item,index,date,parsed})=>'<li><div><strong>'+esc(titleOf(item))+'</strong>'+
       '<time datetime="'+date+'">'+esc(dateLabel.format(parsed))+'</time>'+(item.local?'<span class="event-location">'+esc(item.local)+'</span>':'')+'</div>'+
       '<button type="button" class="small-button" data-edit-event="'+index+'" aria-label="Editar '+esc(titleOf(item))+'">Editar</button></li>').join('')+'</ul>':
@@ -471,21 +471,21 @@ function renderHome(){
   const hasDrafts=batch.count()>0;
   const stats=[
     [hasDrafts?'Registros na prévia':'Registros cadastrados',state.collections.filter(c=>!isConfigCollection(c)).reduce((n,c)=>n+summaryRecords(c).length,0),hasDrafts?'Inclui rascunhos locais, ainda não publicados':''],
-    ['Integrantes',count(['equipe']),'Equipe e colaboradores'],
-    ['Projetos',count(['projetos']),'Pesquisa e extensão'],
-    ['Notícias e eventos',count(['noticias','eventos']),'Comunicação do grupo']
+    ['Integrantes',count(['equipe'])],
+    ['Projetos',count(['projetos'])],
+    ['Notícias e eventos',count(['noticias','eventos'])]
   ];
   const format=new Intl.NumberFormat('pt-BR');
   const icons=['noticias','equipe','projetos','eventos'];
   $('#page-content').innerHTML=
-    '<div class="page-heading dashboard-intro"><div><h1>Visão geral</h1><p>Acompanhe a agenda e as publicações do GPENSC.</p></div>'+
+    '<div class="page-heading dashboard-intro"><div><h1>Visão geral</h1></div>'+
     '<div class="work-heading-actions"><button type="button" class="primary-button" id="admin-review-open">Revisar e publicar</button><button type="button" class="secondary-button" id="refresh-button">Atualizar dados</button></div></div>'+
     (hasDrafts?batch.banner():'')+
     '<div class="work-overview">'+renderEditorialReview()+renderUpcomingEvents()+'</div>'+
     quickActionsMarkup()+
-    '<section class="dashboard-activity-card"><div class="dashboard-activity-heading"><div><h2>Adições recentes</h2><p>Novos registros identificados no repositório.</p></div><button type="button" class="secondary-button" id="refresh-activity">Atualizar histórico</button></div><div id="recent-activity" aria-live="polite"></div></section>'+
+    '<section class="dashboard-activity-card"><div class="dashboard-activity-heading"><div><h2>Adições recentes</h2></div><button type="button" class="secondary-button" id="refresh-activity">Atualizar histórico</button></div><div id="recent-activity" aria-live="polite"></div></section>'+
     '<section class="work-totals" aria-labelledby="work-totals-title"><h2 id="work-totals-title">Acervo do site</h2><div class="stats-grid">'+stats.map(([title,value,detail],i)=>'<article class="stat-card"><span>'+adminArt(icons[i],'stat-icon')+esc(title)+'</span><strong>'+format.format(value)+'</strong>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</article>').join('')+'</div></section>'+
-    '<section class="panel-card maintenance-home"><div><h2>Central de manutenção</h2><p>Revise pendências, consulte versões, acompanhe publicações e faça cópias dos dados.</p></div><button type="button" class="secondary-button" id="maintenance-open">Abrir central</button></section>';
+    '<section class="panel-card maintenance-home"><div><h2>Central de manutenção</h2><p>Revise pendências, consulte versões, acompanhe publicações e faça cópias dos dados.</p></div><button type="button" class="secondary-button" id="maintenance-open">Abrir manutenção</button></section>';
   document.querySelectorAll('[data-editorial],[data-quick]').forEach(button=>button.onclick=()=>{
     const index=state.collections.findIndex(c=>c.name===(button.dataset.editorial||button.dataset.quick));
     if(index>=0)openCollection(index);
@@ -655,8 +655,8 @@ function openCollection(index,scope){
     '<td><div class="row-actions"><button class="small-button" data-edit="'+i+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'">Excluir</button></div></td></tr>').join('')+'</tbody></table></div>':
     '<div class="panel-card empty-state">Nenhum registro cadastrado nesta seção. Você pode começar adicionando o primeiro.</div>';
   const mobile=items.length?'<div class="mobile-record-list">'+items.map((item,i)=>
-    '<article class="record-card"><div class="record-card-heading"><strong>'+esc(titleOf(item))+'</strong><span>'+
-    (team?esc(teamGroup(item)):isExampleRecord(item)?'Exemplo para revisão':'Registro '+(i+1))+'</span></div><div class="record-card-meta">'+
+    '<article class="record-card"><div class="record-card-heading"><strong>'+esc(titleOf(item))+'</strong>'+
+    (team?'<span>'+esc(teamGroup(item))+'</span>':isExampleRecord(item)?'<span>Exemplo para revisão</span>':'')+'</div><div class="record-card-meta">'+
     columns.filter(f=>f.name!=='titulo'&&f.name!=='nome').slice(0,2).map(f=>'<div><small>'+esc(f.label||f.name)+'</small><span>'+esc(String(item[f.name]??'—').slice(0,150))+'</span></div>').join('')+
     '</div><div class="record-card-actions"><button class="small-button" data-edit="'+i+'" aria-label="Editar '+esc(titleOf(item))+'">Editar</button>'+
     '<button class="small-button danger-button" data-delete="'+i+'" aria-label="Excluir '+esc(titleOf(item))+'">Excluir</button></div></article>').join('')+'</div>':'';
