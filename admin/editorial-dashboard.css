@@ -57,8 +57,9 @@ html[data-admin-contrast="high"] #app .workspace {
 #app .editorial-dashboard-grid .content-area-track > span {
   background: var(--directory-bar);
 }
+#app .editorial-dashboard-grid .dashboard-shortcut-heading::after,
 #app .editorial-dashboard-grid .admin-shortcuts .dashboard-shortcut-heading h2::before {
-  content: none;
+  display: none;
 }
 #app .editorial-dashboard-grid .admin-shortcuts .admin-shortcut-grid {
   display: grid !important;
@@ -79,9 +80,6 @@ html[data-admin-contrast="high"] #app .workspace {
   font-size: .875rem;
   line-height: 1.25;
   overflow-wrap: anywhere;
-}
-#app .editorial-dashboard-grid .admin-shortcut-copy small {
-  display: none;
 }
 #app .editorial-dashboard-grid svg.admin-shortcut-art {
   flex: none;
@@ -241,4 +239,8 @@ html[data-admin-contrast="high"] #app .workspace {
   #app .editorial-dashboard-grid > .admin-shortcuts {
     margin-bottom: 0 !important;
   }
+}
+
+#app #pending-trigger:not(.has-pending) .batch-counter {
+  display: none !important;
 }

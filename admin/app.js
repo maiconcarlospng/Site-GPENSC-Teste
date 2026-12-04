@@ -296,13 +296,13 @@ function renderNav(){
   const focused=document.activeElement;
   const key=nav.contains(focused)?[...focused.attributes].find(attribute=>attribute.name.startsWith('data-')):null;
   const button=({c,i})=>'<button type="button" data-index="'+i+'" class="'+(state.active===i&&!collectionScope?'active':'')+'">'+
-    '<span class="admin-nav-label">'+adminArt(c.name)+'<span>'+esc(c.label)+'</span></span>'+(isConfigCollection(c)?'':'<span class="nav-count">'+summaryRecords(c).length+'</span>')+'</button>';
+    '<span class="admin-nav-label">'+adminArt(c.name)+'<span>'+esc(c.label)+'</span></span>'+'</button>';
   const entries=state.collections.map((c,i)=>({c,i}));
   const content=SITE_AREAS.concat([{title:'Outros conteúdos',names:[]}]).map(area=>{
     const matches=entries.filter(({c})=>!isConfigCollection(c)&&siteArea(c)===area.title);
     const shortcut=area.shortcut&&entries.find(({c})=>c.name===area.shortcut.name);
     if(!matches.length&&!shortcut)return '';
-    const shortcutButton=shortcut?'<button type="button" data-index="'+shortcut.i+'" data-scope="'+area.shortcut.scope+'" class="'+(state.active===shortcut.i&&collectionScope===area.shortcut.scope?'active':'')+'"><span class="admin-nav-label">'+adminArt(shortcut.c.name)+'<span>'+esc(area.shortcut.label)+'</span></span><span class="nav-count">'+summaryRecords(shortcut.c).filter(item=>inCollectionScope(item,area.shortcut.scope)).length+'</span></button>':'';
+    const shortcutButton=shortcut?'<button type="button" data-index="'+shortcut.i+'" data-scope="'+area.shortcut.scope+'" class="'+(state.active===shortcut.i&&collectionScope===area.shortcut.scope?'active':'')+'"><span class="admin-nav-label">'+adminArt(shortcut.c.name)+'<span>'+esc(area.shortcut.label)+'</span></span></button>':'';
     return '<section class="menu-section menu-section-content" aria-label="'+esc(area.title)+'">'+
       '<div class="menu-section-title">'+adminArt(area.title,'admin-area-art')+'<span>'+esc(area.title)+'</span></div>'+
       '<div class="menu-section-items">'+matches.map(button).join('')+shortcutButton+'</div></section>';
@@ -311,7 +311,7 @@ function renderNav(){
   nav.innerHTML='<button type="button" data-summary class="summary-nav-item '+(state.view==='summary'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Visão geral</span></span></button>'+ 
     '<button type="button" data-review class="summary-nav-item batch-sidebar-link '+(state.view==='review'?'active':'')+'"><span class="admin-nav-label">'+adminArt('planejamento')+'<span>Revisar e publicar</span></span><span class="nav-count" data-batch-count>0</span></button>'+
     '<button type="button" data-settings-home class="summary-nav-item '+(state.view==='settings'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Configurações do site</span></span></button>'+
-    '<button type="button" data-media-home class="summary-nav-item '+(state.view==='media'?'active':'')+'"><span class="admin-nav-label">'+adminArt('materiais')+'<span>Materiais do site</span></span><span class="nav-count">'+(state.mediaLoading?'…':state.mediaError?'—':state.mediaFiles.length)+'</span></button>'+
+    '<button type="button" data-media-home class="summary-nav-item '+(state.view==='media'?'active':'')+'"><span class="admin-nav-label">'+adminArt('materiais')+'<span>Materiais do site</span></span></button>'+
     '<button type="button" data-maintenance class="summary-nav-item '+(state.view==='maintenance'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Central de manutenção</span></span></button>'+
     content+
     '<section class="menu-section menu-section-settings" aria-label="Configurações">'+
@@ -437,20 +437,20 @@ function renderEditorialReview(){
 }
 function quickActionsMarkup(){
   const actions=[
-    ['eventos','Agenda','Atualizar próximas atividades'],
-    ['noticias','Notícias','Preparar atualizações do grupo'],
-    ['projetos','Projetos','Pesquisa e extensão'],
-    ['defesas','Teses e dissertações','Trabalhos vinculados às linhas'],
-    ['parcerias','Parcerias nacionais e internacionais','Instituições e mapa'],
-    ['linhas','Linhas de pesquisa','Projetos e conhecimento'],
-    ['equipe','Equipe','Integrantes e pesquisadores']
+    ['eventos','Agenda'],
+    ['noticias','Notícias'],
+    ['projetos','Projetos'],
+    ['defesas','Teses e dissertações'],
+    ['parcerias','Parcerias'],
+    ['linhas','Linhas de pesquisa'],
+    ['equipe','Equipe']
   ];
   return '<section class="admin-shortcuts" aria-label="Acesso rápido"><div class="dashboard-shortcut-heading"><h2>Acesso rápido</h2></div>'+
-    '<div class="admin-shortcut-grid">'+actions.filter(([name])=>state.collections.some(c=>c.name===name)).map(([name,title,description])=>
-      '<button type="button" class="admin-shortcut" data-quick="'+esc(name)+'">'+adminArt(name,'admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>'+esc(title)+'</strong><small>'+esc(description)+'</small></span></button>').join('')+
-      '<button type="button" class="admin-tool-shortcut" id="admin-settings-open">'+adminArt('admin','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Configurações do site</strong><small>Identidade, páginas, contato e rodapé</small></span></button>'+
-      '<button type="button" class="admin-tool-shortcut" id="admin-media-open">'+adminArt('materiais','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Materiais do site</strong><small>Visualize e organize os arquivos publicados</small></span></button>'+
-      '<button type="button" class="admin-tool-shortcut" id="admin-review-open">'+adminArt('planejamento','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Revisar e publicar</strong><small>Confira alterações antes de enviar ao site</small></span></button></div></section>';
+    '<div class="admin-shortcut-grid">'+actions.filter(([name])=>state.collections.some(c=>c.name===name)).map(([name,title])=>
+      '<button type="button" class="admin-shortcut" data-quick="'+esc(name)+'">'+adminArt(name,'admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>'+esc(title)+'</strong></span></button>').join('')+
+    '<button type="button" class="admin-tool-shortcut" id="admin-settings-open">'+adminArt('admin','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Configurações do site</strong></span></button>'+
+    '<button type="button" class="admin-tool-shortcut" id="admin-media-open">'+adminArt('materiais','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Materiais do site</strong></span></button>'+
+    '<button type="button" class="admin-tool-shortcut" id="admin-review-open">'+adminArt('planejamento','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Revisar e publicar</strong></span></button></div></section>';
 }
 function renderHome(){
   if(!canLeaveCurrentEditor())return;
@@ -460,8 +460,9 @@ function renderHome(){
   $('#page-crumb').textContent='Visão geral';
   renderNav();
   const count=names=>state.collections.filter(c=>names.includes(c.name)).reduce((n,c)=>n+summaryRecords(c).length,0);
+  const hasDrafts=batch.count()>0;
   const stats=[
-    [batch.count()?'Registros na prévia':'Registros cadastrados',state.collections.filter(c=>!isConfigCollection(c)).reduce((n,c)=>n+summaryRecords(c).length,0),batch.count()?'Inclui rascunhos locais, ainda não publicados':''],
+    [hasDrafts?'Registros na prévia':'Registros cadastrados',state.collections.filter(c=>!isConfigCollection(c)).reduce((n,c)=>n+summaryRecords(c).length,0),hasDrafts?'Inclui rascunhos locais, ainda não publicados':''],
     ['Integrantes',count(['equipe']),'Equipe e colaboradores'],
     ['Projetos',count(['projetos']),'Pesquisa e extensão'],
     ['Notícias e eventos',count(['noticias','eventos']),'Comunicação do grupo']
@@ -470,7 +471,7 @@ function renderHome(){
   const icons=['noticias','equipe','projetos','eventos'];
   $('#page-content').innerHTML=
     '<div class="page-heading dashboard-intro"><div><h1>Visão geral</h1><p>Conteúdos e publicações do GPENSC</p></div><button class="secondary-button" id="refresh-button">Atualizar dados</button></div>'+
-    '<div class="stats-grid">'+stats.map(([title,value,detail],i)=>'<article class="stat-card"><span>'+adminArt(icons[i],'stat-icon')+esc(title)+'</span><strong>'+format.format(value)+'</strong>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</article>').join('')+'</div>'+batch.banner()+
+    '<div class="stats-grid">'+stats.map(([title,value,detail],i)=>'<article class="stat-card"><span>'+adminArt(icons[i],'stat-icon')+esc(title)+'</span><strong>'+format.format(value)+'</strong>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</article>').join('')+'</div>'+(hasDrafts?batch.banner():'')+
     '<div class="editorial-dashboard-grid"><section class="dashboard-chart-card dashboard-content-summary" aria-labelledby="content-area-title">'+
       '<div class="dashboard-chart-heading"><div><h2 id="content-area-title">Conteúdos por área</h2><p>Registros cadastrados por seção do site</p></div></div>'+
       contentAreaBars(contentCountsByArea())+'</section>'+quickActionsMarkup()+'</div>'+
