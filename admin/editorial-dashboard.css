@@ -6,7 +6,6 @@
   --directory-muted: #4e6658;
   --directory-accent: #246044;
   --directory-soft: #e8f1e7;
-  --directory-bar: #528367;
 }
 html[data-admin-theme="dark"] #app .workspace {
   --directory-surface: #202f25;
@@ -15,58 +14,29 @@ html[data-admin-theme="dark"] #app .workspace {
   --directory-muted: #c5d6c8;
   --directory-accent: #b6dfc1;
   --directory-soft: #304c3a;
-  --directory-bar: #8fbc9b;
 }
 html[data-admin-contrast="high"] #app .workspace {
   --directory-line: currentColor;
 }
 
-#app .editorial-dashboard-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 16px;
-  margin-bottom: 18px;
-}
-#app .editorial-dashboard-grid > :is(.dashboard-content-summary,.admin-shortcuts) {
-  min-width: 0;
-  margin: 0 !important;
-  padding: clamp(15px, 2vw, 22px) !important;
+#app .admin-shortcuts {
+  margin: 0 0 18px !important;
+  padding: clamp(15px, 2vw, 22px);
   border: 1px solid var(--directory-line);
   border-radius: 12px;
   background: var(--directory-surface);
   color: var(--directory-ink);
 }
-#app .editorial-dashboard-grid .dashboard-chart-heading p {
-  margin: 5px 0 0;
-  color: var(--directory-muted);
-}
-#app .editorial-dashboard-grid .content-area-bars {
-  gap: 13px;
-  margin-top: 18px;
-}
-#app .editorial-dashboard-grid .content-area-row {
-  color: var(--directory-ink);
-  font-size: .875rem;
-}
-#app .editorial-dashboard-grid .content-area-track {
-  height: 8px;
-  margin-top: 5px;
-  background: var(--directory-soft);
-}
-#app .editorial-dashboard-grid .content-area-track > span {
-  background: var(--directory-bar);
-}
-#app .editorial-dashboard-grid .dashboard-shortcut-heading::after,
-#app .editorial-dashboard-grid .admin-shortcuts .dashboard-shortcut-heading h2::before {
+#app .admin-shortcuts .dashboard-shortcut-heading::after,
+#app .admin-shortcuts .dashboard-shortcut-heading h2::before {
   display: none;
 }
-#app .editorial-dashboard-grid .admin-shortcuts .admin-shortcut-grid {
+#app .admin-shortcuts .admin-shortcut-grid {
   display: grid !important;
-  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  grid-template-columns: repeat(5,minmax(0,1fr)) !important;
   gap: 7px;
 }
-#app .editorial-dashboard-grid .admin-shortcuts :is(.admin-shortcut,.admin-tool-shortcut) {
+#app .admin-shortcuts :is(.admin-shortcut,.admin-tool-shortcut) {
   display: flex !important;
   flex-direction: row;
   gap: 9px;
@@ -76,12 +46,12 @@ html[data-admin-contrast="high"] #app .workspace {
   border-radius: 8px;
   min-width: 0;
 }
-#app .editorial-dashboard-grid .admin-shortcut-copy strong {
+#app .admin-shortcuts .admin-shortcut-copy strong {
   font-size: .875rem;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
-#app .editorial-dashboard-grid svg.admin-shortcut-art {
+#app .admin-shortcuts svg.admin-shortcut-art {
   flex: none;
   width: 30px !important;
   height: 30px !important;
@@ -209,20 +179,9 @@ html[data-admin-contrast="high"] #app .workspace {
 @media (min-width: 701px) {
   #app #collection-nav [hidden] { display: none !important; }
 }
-@media (max-width: 1100px) {
-  #app .editorial-dashboard-grid {
-    grid-template-columns: minmax(0,1fr) minmax(0,.85fr);
-  }
-  #app .editorial-dashboard-grid .admin-shortcuts .admin-shortcut-grid {
-    grid-template-columns: minmax(0,1fr) !important;
-  }
-}
-@media (max-width: 820px) {
-  #app .editorial-dashboard-grid {
-    grid-template-columns: minmax(0,1fr);
-  }
-  #app .editorial-dashboard-grid .admin-shortcuts .admin-shortcut-grid {
-    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+@media (max-width: 1200px) {
+  #app .admin-shortcuts .admin-shortcut-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr)) !important;
   }
 }
 @media (max-width: 700px) {
@@ -236,8 +195,8 @@ html[data-admin-contrast="high"] #app .workspace {
   #app #team-layout {
     min-height: 44px;
   }
-  #app .editorial-dashboard-grid > .admin-shortcuts {
-    margin-bottom: 0 !important;
+  #app .admin-shortcuts .admin-shortcut-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
   }
 }
 

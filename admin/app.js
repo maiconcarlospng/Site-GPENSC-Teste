@@ -329,15 +329,6 @@ function renderNav(){
   nav.querySelectorAll('button.active').forEach(button=>button.setAttribute('aria-current','page'));
   batch.updateUI();
 }
-function contentAreaBars(items){
-  if(!items.length)return '<p class="content-area-empty">Nenhum conteúdo cadastrado.</p>';
-  const max=items[0].value;
-  const format=new Intl.NumberFormat('pt-BR');
-  return '<ul class="content-area-bars">'+items.map(({label,value})=>
-    '<li><div class="content-area-row"><span>'+esc(label)+'</span><strong>'+format.format(value)+'</strong></div>'+
-    '<div class="content-area-track" aria-hidden="true"><span style="width:'+(100*value/max).toFixed(2)+'%"></span></div></li>'
-  ).join('')+'</ul>';
-}
 function activityDate(value){
   const date=new Date(value);
   if(Number.isNaN(date.getTime()))return 'Data não informada';
@@ -416,16 +407,6 @@ async function loadRecentActivity(force=false){
   })();
   return state.activityPromise;
 }
-function contentCountsByArea(){
-  const areas=new Map();
-  state.collections.filter(item=>!isConfigCollection(item)).forEach(item=>{
-    const area=siteArea(item);
-    const count=summaryRecords(item).length;
-    if(count)areas.set(area,(areas.get(area)||0)+count);
-  });
-  return [...areas].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value||a.label.localeCompare(b.label,'pt-BR'));
-}
-
 function renderEditorialReview(){
   const team=state.collections.find(c=>c.name==='equipe');
   const people=team?summaryRecords(team):[];
@@ -472,9 +453,7 @@ function renderHome(){
   $('#page-content').innerHTML=
     '<div class="page-heading dashboard-intro"><div><h1>Visão geral</h1><p>Conteúdos e publicações do GPENSC</p></div><button class="secondary-button" id="refresh-button">Atualizar dados</button></div>'+
     '<div class="stats-grid">'+stats.map(([title,value,detail],i)=>'<article class="stat-card"><span>'+adminArt(icons[i],'stat-icon')+esc(title)+'</span><strong>'+format.format(value)+'</strong>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</article>').join('')+'</div>'+(hasDrafts?batch.banner():'')+
-    '<div class="editorial-dashboard-grid"><section class="dashboard-chart-card dashboard-content-summary" aria-labelledby="content-area-title">'+
-      '<div class="dashboard-chart-heading"><div><h2 id="content-area-title">Conteúdos por área</h2><p>Registros cadastrados por seção do site</p></div></div>'+
-      contentAreaBars(contentCountsByArea())+'</section>'+quickActionsMarkup()+'</div>'+
+    quickActionsMarkup()+
     renderEditorialReview()+'<section class="panel-card maintenance-home"><div><h2>Central de manutenção</h2><p>Revise pendências, consulte versões, acompanhe publicações e faça cópias dos dados.</p></div><button type="button" class="secondary-button" id="maintenance-open">Abrir central</button></section>'+
     '<section class="dashboard-activity-card"><div class="dashboard-activity-heading"><div><h2>Histórico de adições</h2><p>Novos registros identificados no repositório.</p></div><button type="button" class="secondary-button" id="refresh-activity">Atualizar histórico</button></div><div id="recent-activity" aria-live="polite"></div></section>';
   document.querySelectorAll('[data-editorial]').forEach(button=>button.onclick=()=>{const index=state.collections.findIndex(c=>c.name===button.dataset.editorial);if(index>=0)openCollection(index)});
