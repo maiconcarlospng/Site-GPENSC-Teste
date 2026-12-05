@@ -168,13 +168,6 @@
   line-height:1.55;
 }
 .dashboard-content-summary{margin-bottom:16px}
-.content-area-bars{display:grid;gap:12px;margin:14px 0 0;padding:0;list-style:none}
-.content-area-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:12px;font-size:13px;line-height:1.4}
-.content-area-row span{overflow-wrap:anywhere}
-.content-area-row strong{color:inherit;font-variant-numeric:tabular-nums}
-.content-area-track{height:5px;margin-top:4px;overflow:hidden;border-radius:999px;background:rgba(107,145,110,.22)}
-.content-area-track span{display:block;height:100%;min-width:2px;border-radius:inherit;background:#54835f}
-.content-area-empty{margin:12px 0 0;font-size:13px}
 .dashboard-activity-card{margin-top:0}
 .dashboard-activity-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:8px}
 .dashboard-activity-heading .secondary-button{flex:0 0 auto}
