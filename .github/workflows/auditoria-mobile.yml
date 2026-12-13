@@ -1,10 +1,12 @@
 name: Auditoria mobile do site publicado
 
 on:
+  schedule:
+    - cron: '17 13 * * *'
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/workflows/auditoria-mobile.yml"]
+    paths: [".github/workflows/auditoria-mobile.yml", "scripts/monitoramento/**"]
   workflow_run:
     workflows: ["Publicar site Quarto"]
     types: [completed]
@@ -18,8 +20,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  autenticacao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/monitoramento/acesso.mjs
+
   mobile:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'schedule' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -55,6 +64,7 @@ jobs:
           const origin = 'http://127.0.0.1:8765';
           const widths = [320,375,390,430];
           const pages = fs.readdirSync('.').filter(x=>x.endsWith('.qmd')).sort().map(x=>x.replace(/\.qmd$/,'.html'));
+          pages.push('admin/index.html');
           const out = 'mobile-report';
           fs.mkdirSync(out,{recursive:true});
           const results = [];
@@ -82,6 +92,7 @@ jobs:
               try {
                 const response=await page.goto(origin+'/'+file,{waitUntil:'domcontentloaded',timeout:20000});
                 if (!response || !response.ok()) result.issues.push('HTTP '+(response?.status()??'sem resposta'));
+                if(file==='admin/index.html') await page.waitForURL('**/admin/app.html',{timeout:7000});
                 await page.waitForLoadState('load',{timeout:5000}).catch(()=>{});
                 await page.waitForTimeout(150);
                 const inspect=()=>page.evaluate(()=>{
@@ -105,20 +116,33 @@ jobs:
                 if(result.layout.widget)result.issues.push('Widget de acessibilidade reintroduzido');
                 if(!result.layout.viewport.includes('width=device-width'))result.issues.push('Viewport incorreta');
                 if(width===390||result.issues.length){
-                  const stem=file.replace(/\.html$/,'');
+                  const stem=file.replace('/','-').replace(/\.html$/,'');
                   await page.screenshot({path:path.join(out,engine+'-'+width+'-'+stem+'.png'),fullPage:false,timeout:8000}).catch(e=>errors.push('captura: '+e.message));
+                }
+                if(file==='admin/index.html'){
+                  for(const selector of ['#login-button','#access-code','#token-login-button']){
+                    const control=page.locator(selector);
+                    await control.waitFor({state:'visible',timeout:5000});
+                    const box=await control.boundingBox();
+                    if(!box || box.x < -1 || box.x+box.width>width+1 || !await control.isEnabled())
+                      result.issues.push('Controle inacessível: '+selector);
+                  }
+                  await page.locator('#token-login-button').click({timeout:5000});
+                  await page.locator('#login-status').filter({hasText:'Informe o código de acesso.'}).waitFor({state:'visible',timeout:3000});
+                  if(!await page.locator('#access-code').evaluate(el=>el===document.activeElement))
+                    result.issues.push('Campo de código sem foco');
                 }
                 const toggler=page.locator('#quarto-header .navbar-toggler').first();
                 if(await toggler.isVisible()){
-                  await toggler.click({timeout:2000});
-                  await page.waitForTimeout(400);
+                  await toggler.click({timeout:7000});
+                  await page.locator('#navbarCollapse.show').waitFor({state:'visible',timeout:5000});
                   if(await page.locator('#navbarCollapse').count()){
                     result.menu=await inspect();
                     if(result.menu.pageWidth>result.menu.vw+3||result.menu.overflow.length)result.issues.push('Menu aberto excede a viewport');
                     const dropdown=page.locator('#navbarCollapse.show .dropdown-toggle').first();
                     if(await dropdown.isVisible()){
-                      await dropdown.click({timeout:2000});
-                      await page.waitForTimeout(150);
+                      await dropdown.click({timeout:7000});
+                      await page.locator('#navbarCollapse .dropdown-menu.show').first().waitFor({state:'visible',timeout:5000});
                       const opened=await inspect();
                       if(opened.pageWidth>opened.vw+3||opened.overflow.length)result.issues.push('Submenu aberto excede a viewport');
                     }
@@ -126,7 +150,7 @@ jobs:
                 }
               } catch(e){result.issues.push('Falha de teste: '+e.message);}
               results.push(result);
-              console.log(width,file,result.issues.length?result.issues.join('; '):'layout OK');
+              console.log(width,file,[...result.issues,...errors,...missing].join('; ')||'OK');
               await page.close();
             }
             await ctx.close();
@@ -136,6 +160,10 @@ jobs:
           fs.writeFileSync(path.join(out,'report-'+engine+'.json'),JSON.stringify({engine,widths,results},null,2));
           const summary=['## Auditoria mobile — '+engine,'','- Testes de layout: '+results.length,'- Registros com ocorrências: '+problems.length,'- Recursos de terceiros bloqueados neste teste local.','','| Largura | Página | Ocorrências |','|---|---|---|',...problems.map(x=>'| '+x.width+' | '+x.page+' | '+[...x.issues,...x.errors,...x.missing].join('; ').replace(/\|/g,'/').replace(/\n/g,' ').slice(0,500)+' |')];
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary.join('\n')+'\n');
+          if(problems.length || results.length!==pages.length*widths.length){
+            console.error('Auditoria com ocorrências:',problems.map(x=>[x.width,x.page,x.issues,x.errors,x.missing]));
+            process.exitCode=1;
+          }
           JS
       - name: Guardar capturas e relatório
         if: always()

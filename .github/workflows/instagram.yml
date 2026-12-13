@@ -63,6 +63,16 @@ jobs:
           # Retoma também uma publicação interrompida depois de um push anterior.
           if [ "$(git log -1 --format=%s)" = 'Integra novas publicações do GPENSC' ]; then
             sha=$(git rev-parse HEAD)
-            runs=$(gh run list --workflow publish.yml --commit "$sha" --json status,conclusion --jq '[.[] | select(.status != "completed" or .conclusion == "success")] | length')
-            if [ "$runs" = 0 ]; then gh workflow run publish.yml --ref main; fi
+            for delay in 10 30 60 0; do
+              if runs=$(gh run list --workflow publish.yml --commit "$sha" --json status,conclusion --jq '[.[] | select(.status != "completed" or .conclusion == "success")] | length'); then
+                if [ "$runs" != 0 ]; then break; fi
+                if gh workflow run publish.yml --ref main; then break; fi
+              fi
+              if [ "$delay" = 0 ]; then
+                echo "::error::Não foi possível confirmar ou iniciar a publicação."
+                exit 1
+              fi
+              echo "::warning::Nova consulta da publicação em $delay segundos."
+              sleep "$delay"
+            done
           fi
