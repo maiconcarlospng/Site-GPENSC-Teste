@@ -1,7 +1,9 @@
 /* GPENSC — revisão de densidade, atalhos e contraste (desktop).
    Camada final carregada após o tema e sem alterações funcionais. */
 @media screen and (min-width:1100px){
-  html{zoom:.9}
+  #app #workspace{grid-template-columns:clamp(225px,18vw,268px) minmax(0,1fr)!important}
+  #app #workspace .page-content{padding:clamp(18px,2vw,32px)}
+  #app #workspace .topbar{min-height:58px}
 }
 @media screen and (min-width:701px){
   /* Grupos do menu: hierarquia visual por faixas institucionais. */
@@ -11,7 +13,7 @@
     padding:8px 10px!important;
     background:#eef4eb!important;border-top:0!important;border-left:3px solid #5f9a3e!important;
     border-radius:6px!important;color:#245037!important;
-    font-size:11px!important;font-weight:810!important;letter-spacing:.035em!important;
+    font-size:12px!important;font-weight:810!important;letter-spacing:.035em!important;
   }
   #app #collection-nav .menu-section:nth-of-type(3n+2) .menu-section-title{
     background:#fff4e8!important;border-left-color:#d9731f!important;color:#82430e!important;
@@ -65,7 +67,7 @@
     color:#24392b!important;line-height:1.3!important;margin:0!important;
   }
   #app :is(.admin-shortcut,.admin-tool-shortcut) .admin-shortcut-copy small{
-    display:block;font-size:11px!important;color:#5c6c60!important;
+    display:block;font-size:12px!important;color:#5c6c60!important;
     line-height:1.35!important;margin:0!important;
   }
   #app .admin-shortcuts .dashboard-shortcut-heading{
@@ -573,4 +575,24 @@ html[data-admin-theme="dark"] #app #admin-sidebar {
     align-items: center;
     border-radius: 7px;
   }
+}
+
+/* Regras compartilhadas pelo editor, inclusive em tema escuro. */
+#app :is(.field,.stat-card,.panel-card,.brand,.data-table) small,
+#app #workspace .data-table th{font-size:.8125rem!important;line-height:1.45!important}
+#app :is(.modal,.page-content) :is(.primary-button,.secondary-button,.small-button,.danger-button){
+  border-radius:7px!important;min-height:36px;padding-inline:14px;font-size:.875rem;
+}
+#app .field :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){
+  border-radius:7px;min-height:40px;font-size:.9375rem;line-height:1.45;
+}
+#app .modal :is(.modal-head,.modal-foot){gap:12px;flex-wrap:wrap}
+#app .data-table :is(td,th){vertical-align:middle;padding-block:11px}
+#app :is(button,a,input,select,textarea):focus-visible{outline:3px solid #de802b!important;outline-offset:3px}
+#app #pending-trigger.has-pending, #app #mobile-review.has-pending{box-shadow:inset 0 -3px #e48a23!important}
+#app #pending-trigger.has-pending #pending-count{background:#ffdf9e!important;color:#522e02!important}
+@media(max-width:700px){
+  #app .field :is(input,select,textarea){font-size:16px!important}
+  #app :is(.modal-foot button,.mobile-menu-trigger,.row-actions button,.primary-button,.secondary-button){min-height:44px!important}
+  #app .modal-foot{padding-bottom:max(14px,env(safe-area-inset-bottom))}
 }

@@ -132,13 +132,14 @@ function open(ctx){
     const status=root.querySelector('#maint-deploy-status'),detail=root.querySelector('#maint-deploy-detail');
     if(!status||!detail||!active())return;
     const value=row?.conclusion||row?.status||'';
+    status.setAttribute("data-status",value);
     status.textContent=deployLabels[value]||value||'Sem execução';
     status.dataset.status=value;
     detail.textContent=row?.created_at?isoDate(row.created_at):'GitHub Actions';
   }
   async function refreshDeployMetric(){
     try{const data=await get('/actions/workflows/publish.yml/runs?per_page=1&branch='+encodeURIComponent(branch));updateDeployMetric(data.workflow_runs?.[0])}
-    catch{const status=root.querySelector('#maint-deploy-status'),detail=root.querySelector('#maint-deploy-detail');if(active()&&status&&detail){status.textContent='Indisponível';detail.textContent='Consulte Publicações'}}
+    catch{const status=root.querySelector('#maint-deploy-status'),detail=root.querySelector('#maint-deploy-detail');if(active()&&status&&detail){status.removeAttribute('data-status');status.textContent='Indisponível';detail.textContent='Consulte Publicações'}}
   }
   function qualityPage(){
     const issues=quality(state.collections,state.contents);

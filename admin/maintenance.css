@@ -192,3 +192,7 @@ html[data-admin-motion=reduce] .maintenance-loading span{animation:none}
   .maintenance-shell .maintenance-list article>.maintenance-actions>button{flex:1 1 120px;width:auto}
   .maintenance-shell .maintenance-list article>.maintenance-toolbar-button{max-width:100%}
 }
+
+.maintenance-shell #maint-deploy-status[data-status="success"]{color:var(--m-green)}
+.maintenance-shell #maint-deploy-status:is([data-status="in_progress"],[data-status="queued"],[data-status="waiting"]){color:var(--m-warn)}
+.maintenance-shell #maint-deploy-status:is([data-status="failure"],[data-status="timed_out"]){color:var(--m-error)}
