@@ -655,3 +655,34 @@ html[data-admin-theme="dark"] #app #page-content{--summary-line:#42584a;--summar
   #app #page-content .admin-shortcut-grid .admin-shortcut-copy small{display:none!important}
   #app #page-content .admin-shortcut-grid .admin-shortcut-copy strong{font-size:14px!important}
 }
+
+/* Reservar espaço para datas e códigos sem separar dígitos e letras. */
+#app #page-content .data-table{table-layout:auto}
+#app #page-content .data-table :is(th,td){
+  word-break:normal!important;overflow-wrap:normal!important;hyphens:none;
+}
+#app #page-content .data-table .record-compact{
+  white-space:nowrap!important;font-variant-numeric:tabular-nums;
+}
+#app #page-content .data-table .record-long{overflow-wrap:anywhere!important}
+#app #page-content .data-table .row-actions button{white-space:nowrap}
+#app #page-content .record-card :is(strong,.record-card-meta span){
+  white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important;
+  line-height:1.45!important;max-height:none!important;-webkit-line-clamp:unset!important;
+}
+@media(min-width:701px) and (max-width:960px){
+  #app #page-content .table-wrap:has(.data-table){display:none!important}
+  #app #page-content .mobile-record-list{display:grid!important;gap:12px;min-width:0}
+  #app #page-content .record-card{padding:16px;border:1px solid var(--summary-line);border-radius:8px}
+  #app #page-content .record-card-heading{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  #app #page-content .record-card-heading>span{font-size:13px}
+  #app #page-content .record-card-meta{display:grid;gap:8px;margin:12px 0}
+  #app #page-content .record-card-meta>div{display:grid;gap:3px;min-width:0}
+  #app #page-content .record-card-actions{display:flex;gap:10px;flex-wrap:wrap}
+  #app #page-content .record-card-actions button{min-height:44px}
+}
+@media(min-width:961px) and (max-width:1199px){
+  #app #page-content .data-table :is(th,td){padding-inline:9px!important}
+  #app #page-content .data-table .row-actions{flex-direction:column}
+}
+#app #page-content .record-card .record-compact{white-space:nowrap!important}
