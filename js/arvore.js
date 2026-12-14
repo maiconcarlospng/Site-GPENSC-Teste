@@ -187,13 +187,9 @@ function fruits(index,origin,angle,scale){
  // Pequenos frutos clicáveis, distribuídos ao redor da extremidade do ramo.
  const unique=[...new Map(items.filter(x=>x&&x.nome).map(x=>[(x.tipo||'')+'|'+x.nome,x])).values()];
  const n=unique.length,radius=Math.max(2.6,scale*.25);
- const hasProject=forest.some(line=>line.index===index&&line.children.length);
- const step=Math.min(.46,3.25/Math.max(n,1));
  unique.forEach((item,j)=>{
-  // Reserva um intervalo na direção do ramo de projetos.
-  const offset=(j-(n-1)/2)*step;
-  const a=angle+offset+(hasProject?(offset<.8?-.65:.72):0);
-  const d=scale*(2.48+.13*Math.cos(2*(a-angle))+.12*(j%2));
+  const a=angle+(j-(n-1)/2)*Math.min(.48,2.7/Math.max(n,1));
+  const d=scale*(1.8+.24*(j%3));
   const p=point(origin,a,d),tone=item.tipo==='pessoa'?'gp49-fruit-person':
     item.tipo==='defesa'?'gp49-fruit-defense':'gp49-fruit-work';
   const fruitStem=branch(point(origin,angle,scale*.25),point(origin,angle,scale*.52),point(origin,a,d*.78),p,Math.max(1,scale*.115));
@@ -280,6 +276,8 @@ trunkPath.setAttribute('aria-label','GPENSC: reenquadrar a árvore inteira');
 trunkPath.setAttribute('aria-expanded','false');
 trunkPath.style.cursor='pointer';
 growTree(forest,origin,heading,scale);
+// Mantém os frutos clicáveis mesmo quando a borda de uma folha passa sobre eles.
+for(const fruit of nodes.querySelectorAll('g[data-gp-fruit-owner]'))nodes.appendChild(fruit);
 // Linhas, projetos e frutos começam abertos: nada é revelado por etapas.
 for(const {i} of lines)openedLines.add(i);
 for(let i=0;i<rows.length;i++)openedFruits.add(i);
