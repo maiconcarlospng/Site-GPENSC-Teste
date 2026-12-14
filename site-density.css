@@ -462,3 +462,56 @@ html body #quarto-content .hero a:focus-visible,html body #gp-institutional-foot
   html body #gp-institutional-footer .gp-footer-links a{display:flex;align-items:center;min-height:44px}
   #quarto-content .contato-card a{overflow-wrap:anywhere}
 }
+
+/* Navegação alinhada à marca, mantendo espaço para os idiomas. */
+@media(min-width:1200px){
+  html body #quarto-header .navbar.navbar-expand-lg #navbarCollapse ul.navbar-nav.navbar-nav-scroll.ms-auto{
+    justify-content:center!important;gap:clamp(3px,.5vw,10px)!important;
+  }
+}
+/* Controles da galeria. A navegação por pontos continua no celular. */
+@media(min-width:768px){
+  html body #quarto-content .galeria--faixa .gp-galeria-navegacao{
+    top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;
+  }
+  html body #quarto-content .galeria--faixa .gp-galeria-navegacao > button.galeria-controle{
+    display:flex!important;justify-content:center!important;align-items:center!important;line-height:0!important;gap:0!important;width:46px!important;height:46px!important;
+    padding:0!important;border-radius:50%!important;font-size:0!important;
+    background:#fff!important;color:#17452b!important;border:1px solid #ffffffad!important;
+    box-shadow:0 2px 8px #10251938!important;
+  }
+  #quarto-content .gp-galeria-navegacao button.galeria-controle::before{
+    content:"";display:block;width:12px;height:12px;border:solid currentColor;border-width:2.5px 2.5px 0 0;
+    transform:translateX(-2px) rotate(45deg);
+  }
+  #quarto-content .gp-galeria-navegacao button.galeria-controle--anterior::before{
+    transform:translateX(2px) rotate(-135deg);
+  }
+  html body #quarto-content .galeria--faixa .gp-galeria-navegacao > button.galeria-controle:is(:hover,:focus-visible){
+    background:#18482b!important;color:#fff!important;transform:none!important;
+  }
+}
+@media(max-width:767.98px){
+  #quarto-content .galeria--faixa .gp-galeria-indicadores button.gp-galeria-indicador{height:34px}
+  #quarto-content .galeria--faixa .gp-galeria-indicadores button.gp-galeria-indicador::after{background:#788b7c}
+  #quarto-content .galeria--faixa .gp-galeria-indicadores button.gp-galeria-indicador.ativo::after{
+    width:18px;height:7px;border-radius:5px;background:#205430;transform:none;
+  }
+}
+/* Escala dos títulos e dos textos introdutórios nas páginas internas */
+html body #quarto-content main.content:not(:has(#gp49)) #title-block-header .quarto-title h1.title{
+  font-size:clamp(1.75rem,2.55vw,2.5rem)!important;line-height:1.16!important;
+  font-weight:750!important;letter-spacing:-.025em!important;text-wrap:balance;
+}
+html body #quarto-content :is(.secao,.gp-ensino-secao,.sobre-card,.home-arvore-texto,.gp-ag-head-text)>h2{
+  font-size:clamp(1.35rem,1.75vw,1.75rem)!important;line-height:1.24!important;font-weight:700!important;
+  letter-spacing:-.018em!important;text-wrap:pretty;
+}
+html body #quarto-content :is(.gp-tabela-introducao,.contato-intro,.sobre-card p,.gp-research-index a span,.ensino-evento p){
+  font-size:1rem!important;line-height:1.55!important;font-weight:400!important;
+}
+html body #quarto-content :is(.gp-tabela-dados,.contato-card,.gp-research-index,.sobre-card) :is(p,li){text-wrap:pretty}
+@media(max-width:767.98px){
+  html body #quarto-content :is(.gp-ensino-secao,.home-arvore-texto,.sobre-card)>h2{margin-bottom:10px!important}
+  html body #quarto-content .home-arvore-texto .btn{min-height:44px;display:inline-flex;align-items:center}
+}
