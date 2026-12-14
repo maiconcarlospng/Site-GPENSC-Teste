@@ -21,14 +21,15 @@
     const term = normal(search?.value), category = normal(filter?.value);
     let total = 0;
     for (const group of groups) {
-      // Search always includes every matching active profile, not just the current batch.
-      // Alumni remain a separate historical section, outside the active-team filters.
-      const matches = group.items.filter(item => group.alumni || ((!category || category === group.category) && (!term || normal(item.dataset.busca || item.textContent).includes(term))));
-      const limit = !observer || !group.sentinel || (!group.alumni && (term || category)) ? Infinity : (limits.get(group) ?? batch(group));
+      const matches = group.items.filter(item =>
+        (!category || category === group.category) &&
+        (!term || normal(item.dataset.busca || item.textContent).includes(term)));
+      const limit = !observer || !group.sentinel || term || category ? Infinity : (limits.get(group) ?? batch(group));
       const visible = new Set(matches.slice(0, limit));
       for (const item of group.items) item.hidden = !visible.has(item);
       group.el.hidden = matches.length === 0;
-      if (!group.alumni) total += matches.length;
+      total += matches.length;
+      if (group.alumni) group.el.querySelector('summary').textContent = 'Egressos (' + matches.length + ')';
       if (group.sentinel) {
         const more = matches.length > limit;
         group.sentinel.hidden = !more;
@@ -53,13 +54,21 @@
     }, {rootMargin: '0px 0px 160px 0px'});
   }
   const reset = () => { for (const group of groups) if (!group.alumni) limits.delete(group); render(); };
-  search?.addEventListener('input', reset);
+  let wasOpen = false, searching = false;
+  search?.addEventListener('input', () => {
+    const active = Boolean(normal(search.value));
+    if (alumni && active && !searching) wasOpen = alumni.open;
+    reset();
+    if (alumni) alumni.open = active ? !alumni.hidden : wasOpen;
+    searching = active;
+  });
   filter?.addEventListener('change', reset);
   const resize = () => render(); // Never hide previously revealed profiles on rotation.
   if (mobile.addEventListener) mobile.addEventListener('change', resize);
   else mobile.addListener(resize);
   // Print the complete directory, without progressive hiding.
-  window.addEventListener('beforeprint', () => { for (const group of groups) for (const item of group.items) item.hidden = false; });
-  window.addEventListener('afterprint', render);
+  let printOpen;
+  window.addEventListener('beforeprint', () => { if(alumni){printOpen=alumni.open;alumni.open=true;} for (const group of groups) for (const item of group.items) item.hidden = false; });
+  window.addEventListener('afterprint', () => {if(alumni) alumni.open=printOpen;render();});
   render();
 })();

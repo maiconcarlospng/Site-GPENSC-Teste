@@ -42,7 +42,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-df26c58aed02dcdd5c0ba44189723f76.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-a0553aa4c99fb9d39e550b19c082de55.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "Nenhum resultado",
@@ -1042,7 +1042,7 @@ html body:has(#gp49) #gp49 .gp49-step-hint{
 }
 /* Projetos permanecem como folhas na visão geral, inclusive quando destacados.
    O rótulo só aparece no zoom quando cabe na folha; o cartão mantém o nome integral. */
-#gp49.gp49-zoom-details #gp49-map svg .gp49-project-readable:not(.gp49-muted) > .gp49-project-label,
+#gp49.gp49-zoom-details #gp49-map svg .gp49-project-readable > .gp49-project-label,
 #gp49.gp49-zoom-details #gp49-map svg .gp49-fruit-label {
   display:inline!important;
 }
@@ -1084,7 +1084,7 @@ html body:has(#gp49) #gp49 #gp49-map svg
   filter:none!important;
 }
 
-/* Estado selecionado: cor localizada, sem círculo gigante nem outline do grupo SVG.
+/* Estado selecionado: apenas o contorno, sem círculo gigante nem outline do grupo SVG.
    vector-effect mantém o contorno com ~3px na tela em qualquer nível de zoom. */
 html body:has(#gp49) #gp49 #gp49-map svg
 g.gp49-selected[data-gp-node-index] > path:first-of-type {
@@ -1094,11 +1094,6 @@ g.gp49-selected[data-gp-node-index] > path:first-of-type {
   vector-effect:non-scaling-stroke!important;
   stroke-linejoin:round!important;
   filter:none!important;
-}
-html body:has(#gp49) #gp49 #gp49-map svg
-g.gp49-selected[data-gp-node-index] .gp49-interaction-dot {
-  fill:#ffe09a!important;
-  stroke:#fff8e8!important;
 }
 html body:has(#gp49) #gp49 #gp49-map svg
 g.gp49-selected[data-gp-fruit-owner] > circle {
@@ -1128,14 +1123,7 @@ html body:has(#gp49) #quarto-content #gp49 #gp49-map::after {
 }
 
 
-#gp49 #gp49-map svg g.gp49-muted {opacity:.55}
-#gp49 #gp49-map svg g.gp49-muted:is(:hover,:focus-visible) {opacity:.85}
-#gp49 #gp49-map svg path.gp49-muted {stroke:#b7b09e}
-#gp49 #gp49-map svg .gp49-related > .gp49-project-label {
-  stroke:#244b31;
-  stroke-opacity:1;
-  stroke-linejoin:round;
-}
+
 #gp49 #gp49-detail .gp49-detail-content .gp49-related-links {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -1165,7 +1153,7 @@ html body:has(#gp49) #quarto-content #gp49 #gp49-map::after {
 }
 
 </style>
-<script src="js/arvore.js?v=20261203-folhas-limpas" defer></script>
+<script src="js/arvore.js?v=20261214-contorno" defer></script>
 
 
 
