@@ -229,13 +229,6 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <!-- Ajustes de densidade da página inicial em telas pequenas. -->
 <style>
-/* Ícones de Pesquisa: seletor real dos links, sem depender da classe page-index
-   (não garantida pelo Quarto). Aplicável de modo idêntico no PC e no celular.
-   Mantém o comportamento de hover/foco e não altera os títulos dos cartões. */
-html body #quarto-content .pq-blocos > a.pq:nth-child(1):not(:hover):not(:focus-visible) .pq-icone { color: #357a45 !important; }
-html body #quarto-content .pq-blocos > a.pq:nth-child(2):not(:hover):not(:focus-visible) .pq-icone { color: #b9560f !important; }
-html body #quarto-content .pq-blocos > a.pq:nth-child(3):not(:hover):not(:focus-visible) .pq-icone { color: #ba3c35 !important; }
-html body #quarto-content .pq-blocos > a.pq:nth-child(4):not(:hover):not(:focus-visible) .pq-icone { color: #285f6d !important; }
 /* Remove o filete decorativo acima das fotos da home, inclusive em caches antigos. */
 body.page-index #quarto-content .galeria--faixa::before { content: none !important; display: none !important; }
 @media (max-width: 767.98px) {
@@ -248,27 +241,6 @@ body.page-index #quarto-content .galeria--faixa::before { content: none !importa
     margin: 12px 0 8px !important;
     padding: 0 0 9px !important;
     line-height: 1.3 !important;
-  }
-  body.page-index #quarto-content .pq-blocos {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 0 !important;
-    margin: 0 0 18px !important;
-    padding: 0 !important;
-  }
-  body.page-index #quarto-content .pq-blocos .pq {
-    min-height: 54px !important;
-    height: auto !important;
-    margin: 0 !important;
-    padding: 0 12px !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-  }
-  body.page-index #quarto-content .pq-blocos .pq-conteudo {
-    min-height: 54px !important;
-    height: auto !important;
-    padding: 9px 0 !important;
-    gap: 10px !important;
   }
   body.page-index #quarto-content .home-arvore-destaque {
     min-height: 0 !important;
@@ -295,83 +267,23 @@ body.page-index #quarto-content .galeria--faixa::before { content: none !importa
   }
 }
 </style>
-<style>
-/* Acessos à pesquisa na página inicial. */
-html body #quarto-content .gp-home-research-grid {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 10px;
-  margin: 16px 0 26px;
-}
-html body #quarto-content a.gp-home-research-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  min-height: 66px;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 6px;
-  background: #f3f6f1;
-  color: #1f4d2b;
-  font-size: .9375rem;
-  font-weight: 650;
-  line-height: 1.3;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-html body #quarto-content .gp-home-research-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  color: #d34e0b;
-  font-size: 22px;
-}
-html body #quarto-content a.gp-home-research-card:hover {
-  background: #e9f1e8;
-  text-decoration: underline;
-  text-underline-offset: .18em;
-}
-html body #quarto-content a.gp-home-research-card:focus-visible {
-  outline: 3px solid #1f4d2b;
-  outline-offset: 3px;
-}
-@media (min-width: 1100px) {
-  html body #quarto-content .gp-home-research-grid {
-    grid-template-columns: repeat(4,minmax(0,1fr));
-  }
-}
-@media (max-width: 359px) {
-  html body #quarto-content a.gp-home-research-card {
-    gap: 6px;
-    padding: 8px;
-  }
-  html body #quarto-content .gp-home-research-icon {
-    width: 24px;
-    height: 24px;
-    font-size: 18px;
-  }
-}
-</style>
 <section id="b58fc729-690b-4000-b19f-365a4093b2ff7b7b3c2076617220746974756c6f5f686f6d655f706573717569736173203e7d7d" class="level2 secao">
 <h2 data-anchor-id="b58fc729-690b-4000-b19f-365a4093b2ff7b7b3c2076617220746974756c6f5f686f6d655f706573717569736173203e7d7d">Pesquisas</h2>
 <nav class="gp-home-research-grid reveal" aria-label="Pesquisas do GPENSC">
   <a class="gp-home-research-card" href="linhas.html">
-    <i class="bi bi-diagram-3 gp-home-research-icon" aria-hidden="true"></i>
+    <svg class="gp-home-research-icon" viewbox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="5" rx="1"></rect><path d="M12 7v5M4 16v-4h16v4M12 12v4"></path><rect x="1.5" y="16" width="5" height="5" rx="1"></rect><rect x="9.5" y="16" width="5" height="5" rx="1"></rect><rect x="17.5" y="16" width="5" height="5" rx="1"></rect></svg>
     <span>Linhas de pesquisa</span>
   </a>
   <a class="gp-home-research-card" href="projetos.html">
-    <i class="bi bi-folder2-open gp-home-research-icon" aria-hidden="true"></i>
+    <svg class="gp-home-research-icon" viewbox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18V5a1.5 1.5 0 0 1 1.5-1.5H9l2.5 3H20a1.5 1.5 0 0 1 1.5 1.5v2M2 10h20l-1.7 9a1.5 1.5 0 0 1-1.5 1.3H4A2 2 0 0 1 2 18Z"></path></svg>
     <span>Projetos</span>
   </a>
   <a class="gp-home-research-card" href="teses.html">
-    <i class="bi bi-mortarboard gp-home-research-icon" aria-hidden="true"></i>
+    <svg class="gp-home-research-icon" viewbox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1.5 8 10.5-5 10.5 5L12 13 1.5 8ZM5 10v6q7 5.5 14 0v-6M22.5 8v10"></path></svg>
     <span>Teses e dissertações</span>
   </a>
   <a class="gp-home-research-card" href="publicacoes.html">
-    <i class="bi bi-journal-text gp-home-research-icon" aria-hidden="true"></i>
+    <svg class="gp-home-research-icon" viewbox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="17" height="19" rx="2"></rect><path d="M2 7h4m-4 5h4m-4 5h4M10 7h7m-7 4h7m-7 4h4"></path></svg>
     <span>Publicações</span>
   </a>
 </nav>

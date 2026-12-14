@@ -51,7 +51,7 @@
     width:40px!important;height:40px!important;min-width:40px!important;
     min-height:40px!important;max-width:40px!important;
     flex:0 0 40px!important;padding:9px!important;
-    border:1px solid #dce9d9!important;border-radius:9px!important;
+    border:0!important;border-radius:7px!important;
     color:#286343!important;background:#ecf5eb!important;
     align-self:center!important;justify-self:center!important;
   }
@@ -67,7 +67,7 @@
     color:#24392b!important;line-height:1.3!important;margin:0!important;
   }
   #app :is(.admin-shortcut,.admin-tool-shortcut) .admin-shortcut-copy small{
-    display:block;font-size:12px!important;color:#5c6c60!important;
+    display:block;font-size:13px!important;color:#506155!important;
     line-height:1.35!important;margin:0!important;
   }
   #app .admin-shortcuts .dashboard-shortcut-heading{
@@ -595,4 +595,13 @@ html[data-admin-theme="dark"] #app #admin-sidebar {
   #app .field :is(input,select,textarea){font-size:16px!important}
   #app :is(.modal-foot button,.mobile-menu-trigger,.row-actions button,.primary-button,.secondary-button){min-height:44px!important}
   #app .modal-foot{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+}
+
+#app #workspace .admin-shortcut-copy :is(strong,small){text-align:left;text-wrap:pretty;overflow-wrap:anywhere}
+#app #workspace .admin-shortcut-copy small{line-height:1.45!important}
+#app #workspace .data-table tbody tr:focus-within{outline:2px solid #cf7428;outline-offset:-2px}
+@media(hover:hover){
+  html:not([data-admin-theme="dark"]) #app #workspace :is(.admin-shortcut,.admin-tool-shortcut):hover{
+    background:#eef6ed!important;border-color:#aac7aa!important;box-shadow:none!important;transform:none!important;
+  }
 }
