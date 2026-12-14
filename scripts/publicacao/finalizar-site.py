@@ -1,5 +1,6 @@
 """Finalize the published Quarto HTML, article routes and search metadata."""
 import argparse
+import hashlib
 import json
 from copy import deepcopy
 from pathlib import Path
@@ -263,6 +264,31 @@ def build(directory, site_url, site_description):
     print(f"Publicação finalizada: {len(article_pages)} notícias individuais, {len(locations)} URLs no sitemap.")
 
 
+def bundle_panel(directory):
+    """Mantém a ordem do CSS local e o caminho relativo de fontes e imagens."""
+    panel = directory / "admin" / "app.html"
+    if not panel.exists():
+        return
+    page = panel.read_text(encoding="utf-8")
+    links = list(re.finditer(r'<link rel="stylesheet" href="([\w-]+\.css)(?:\?[^"]*)?">', page))
+    if len(links) < 2:
+        return
+    blocks = []
+    for link in links:
+        name = link[1]
+        css = (panel.parent / name).read_text(encoding="utf-8")
+        if blocks and re.search(r"@import\s", css):
+            return  # CSS com importação precisa manter sua folha própria.
+        blocks.append(f"/* {name} */\n{css}\n")
+    data = "\n".join(blocks).encode("utf-8")
+    version = hashlib.sha256(data).hexdigest()[:16]
+    (panel.parent / "painel.css").write_bytes(data)
+    for i, link in reversed(list(enumerate(links))):
+        tag = '' if i else f'<link rel="stylesheet" href="painel.css?v={version}">'
+        page = page[:link.start()] + tag + page[link.end():]
+    panel.write_text(page, encoding="utf-8")
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("directory", nargs="?", type=Path, default=Path("_site"))
@@ -270,3 +296,4 @@ if __name__ == "__main__":
     project = Path(__file__).resolve().parents[2]
     website = yaml.safe_load((project / "_quarto.yml").read_text(encoding="utf-8"))["website"]
     build(args.directory, website["site-url"], website["description"])
+    bundle_panel(args.directory)

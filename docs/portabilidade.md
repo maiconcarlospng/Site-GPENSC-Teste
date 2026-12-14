@@ -2,6 +2,8 @@
 
 [Voltar ao índice da documentação](README.md)
 
+[Inventário, cópia de segurança, retorno e termo de entrega](#entrega-operacional)
+
 ## Portabilidade futura para a conta do GPENSC
 
 > **Plano para executar depois — não iniciado.** Nenhum repositório, domínio, token ou serviço foi transferido por esta documentação. Até a migração ser aprovada e testada, os links e a configuração de produção continuam apontando para a infraestrutura de desenvolvimento.
@@ -153,7 +155,7 @@ Após conhecer o destino definitivo, buscar no código por `maiconcarlospng`, `S
 
 | Local | Revisar na migração |
 | --- | --- |
-| `admin/app.js` | `REPO`, `WORKER` e `ACCESS_WORKER` |
+| `admin/app.js` | `REPO`, `WORKER` e `ACCESS_WORKER`. Testar `mediaFileUrl()` ao copiar, abrir e recortar uma imagem. A raiz pública é calculada um nível acima de `admin/app.html`. |
 | `admin/config.yml` | `backend.repo`, `backend.base_url`, `site_url`, `display_url` |
 | `admin/cms.html` | Preconnect e referência do editor ao Worker OAuth |
 | `admin-access-worker/worker.js` e `wrangler.toml` | `REPO`, `ALLOWED_ORIGIN` e Secrets na Cloudflare |
@@ -193,3 +195,77 @@ A migração estará concluída **apenas depois** de a equipe testar, usando sua
 - [ ] Definir responsáveis por conteúdo, infraestrutura e recuperação de acesso.
 - [ ] Definir domínio público definitivo.
 - [ ] Concluir a portabilidade descrita acima antes de declarar a versão como institucional.
+
+## Entrega operacional
+
+### Registro privado de serviços
+
+Copiar a tabela para o espaço restrito da coordenação. Preencher o nome do titular e do substituto, identificador da conta, contato de recuperação, última validação, custo efetivo, pagador e próxima renovação. Usar “sem cobrança” apenas após conferir o plano. Guardar senhas, códigos e tokens em cofre institucional, fora da planilha.
+
+| Serviço | Responsável proposto | O que conferir | Custo e renovação |
+|---|---|---|---|
+| Caixa institucional | Coordenação e suplente | Acesso delegado, recuperação e recebimento de alertas | Política da UFOP |
+| Organização GitHub, Actions e Pages | Dois proprietários com contas individuais | Permissões, branches, ambientes, cotas, avisos de falha e faturamento | Conferir plano e cotas |
+| OAuth e Workers | Administração técnica e suplente | Aplicativo, callback, origens, variáveis, validade e rotação das chaves | Conferir plano Cloudflare |
+| Domínio, DNS e HTTPS | Coordenação e TI | Titular, registros anteriores, TTL e certificado | Registrar vencimento se aplicável |
+| Instagram e Apify | Comunicação e suplente | Recuperação, limite de consumo, token e coleta agendada | Conferir créditos e ciclo |
+| Web Analytics | Administração técnica | Identificador do site, relatórios e autorização da equipe | Conferir plano |
+| Acervo e cópias | Custódia indicada pela coordenação | Local, permissões e data de restauração testada | Conferir armazenamento |
+| Publicação adicional | Administração técnica | A etapa com nome Render atualiza a branch `render-published`. Confirmar separadamente se existe serviço Render conectado e atualizar a integração, se houver. | Verificar painel e cobrança |
+
+### Cópia verificável e ensaio de recuperação
+
+Pausar edições, salvar rascunhos pendentes e aguardar a publicação atual. Registrar em ambiente privado o último commit aprovado, origem DNS, configurações de Pages, OAuth, Workers e nomes dos Secrets. O Git não preserva essas configurações externas, permissões, issues nem anexos externos. Se houver Git LFS, preservar também os objetos LFS. Executar em diretório privado novo com Bash e Git.
+
+```bash
+set -eu
+origem=https://github.com/maiconcarlospng/Site-GPENSC-Teste.git
+git clone --mirror "$origem" origem.git
+git -C origem.git rev-parse refs/heads/main refs/heads/render-published > versoes.txt
+git -C origem.git bundle create ../gpensc.bundle --all
+git -C origem.git bundle verify ../gpensc.bundle
+git clone --mirror gpensc.bundle ensaio.git
+git -C ensaio.git fsck --full
+git -C ensaio.git rev-parse refs/heads/main refs/heads/render-published | diff - versoes.txt
+git -C ensaio.git show main:admin/app.html > /dev/null
+git -C ensaio.git show render-published:index.html > /dev/null
+```
+
+Guardar o pacote e o registro de versões em dois locais controlados. Para recuperar em repositório de contingência **vazio**, definir a variável DESTINO com a URL aprovada, manter Actions suspensas durante a restauração e executar no mesmo diretório.
+
+```bash
+git -C ensaio.git push "${DESTINO:?Informe a URL do repositório vazio}" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
+git ls-remote "$DESTINO" refs/heads/main refs/heads/render-published
+```
+
+Comparar as duas versões, configurar a branch padrão, regras, permissões, Secrets e Pages. Reativar apenas uma rotina de coleta. Nunca sobrescrever o repositório ativo com o espelho.
+
+### Conferência de endereços
+
+Na raiz de uma cópia de trabalho com Python 3 e PyYAML, executar:
+
+```bash
+python scripts/validacao/verificar-portabilidade.py
+python scripts/validacao/verificar-portabilidade.py --estrito
+```
+
+A validação do painel executa o primeiro comando automaticamente e bloqueia divergências de repositório, URL pública, origem e Worker OAuth. O segundo é para o destino final. Ele também falha quando encontra referências antigas fora dos manuais, inclusive registros históricos que exigem classificação. Durante o desenvolvimento esse resultado é esperado. Conferir separadamente o Worker de código, callback, serviços externos e documentação. Não substituir créditos históricos indiscriminadamente.
+
+Testar site na raiz e em subdiretório. Copiar um endereço de mídia com espaços e acentos, abrir em janela privada, recortar uma cópia e confirmar a prévia. O painel deve ficar em `admin/` sob a mesma raiz do site. No build completo, `scripts/publicacao/finalizar-site.py` reúne as folhas locais do painel em `admin/painel.css` com versão pelo conteúdo. Editar as fontes listadas em `admin/app.html`, nunca o CSS gerado.
+
+### Retorno em caso de falha
+
+1. Se falharem login, publicação, carregamento das páginas ou integridade dos dados, interromper a troca. A coordenação decide o retorno e registra horário e falha. Pausar novas edições e coletas duplicadas. Preservar as alterações posteriores ao backup em cópia separada.
+2. Se o erro estiver em uma alteração isolada, criar uma branch a partir da main atual, executar `git revert SHA_DA_ALTERACAO` com o identificador confirmado, revisar e integrar a correção. Evitar reescrever a branch compartilhada.
+3. Se a origem ainda funcionar, restaurar as configurações anteriores de domínio, DNS, Pages, callback e origens permitidas conforme o inventário. Se a transferência já retirou a origem do ar, recuperar em destino aprovado pelo procedimento acima e configurar os serviços para esse endereço. A transferência do GitHub não garante a existência de duas cópias.
+4. Revalidar HTTPS, início, notícia, galeria, painel, publicação e acesso às mídias em janela privada. Conciliar edições posteriores e reativar a coleta uma única vez. Se apenas as métricas falharem, corrigir a integração sem interromper o site.
+5. Registrar evidências e comunicar o endereço válido. Manter a infraestrutura anterior disponível até o aceite, salvo credencial comprometida, que deve ser revogada imediatamente.
+
+### Troca de administradores e termo de entrega
+
+- [ ] Coordenação registrou data, endereço oficial, versão publicada, responsáveis titular e suplente e local do inventário privado.
+- [ ] Dois responsáveis confirmaram acesso individual com segundo fator e recuperação independente. O e-mail do grupo recebe os avisos.
+- [ ] Novo responsável aceitou os convites, verificou faturamento, publicou e reverteu uma edição de teste, acompanhou Actions e conferiu a coleta agendada e as métricas.
+- [ ] Equipe verificou a restauração do backup e revisou pendências antes de encerrar a transição.
+- [ ] Após o aceite, remover os acessos do responsável anterior, substituir chaves sob sua guarda, testar novamente e atualizar os meios de recuperação.
+- [ ] Coordenação e responsável técnico registraram aceite, data, exceções, prazo de solução e próxima revisão no espaço privado. Repetir a cada mudança de equipe.

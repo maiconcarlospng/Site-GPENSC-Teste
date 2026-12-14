@@ -909,7 +909,12 @@ function mediaSize(bytes){
   if(value<1024*1024)return (value/1024).toFixed(1)+' KB';
   return (value/(1024*1024)).toFixed(1)+' MB';
 }
-function mediaFileUrl(path){return 'https://maiconcarlospng.github.io/Site-GPENSC-Teste/'+String(path).split('/').map(encodeURIComponent).join('/')}
+// Resolve a raiz pública tanto em /admin/ como em /projeto/admin/.
+function mediaFileUrl(path){
+  const root=new URL('../',window.location.href);
+  const file=String(path).replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
+  return new URL(file,root).href;
+}
 
 const MEDIA_ALL_FOLDERS='__all__';
 const MEDIA_DEFAULT_FOLDER='img/materiais';

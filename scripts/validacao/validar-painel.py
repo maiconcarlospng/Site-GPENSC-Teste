@@ -444,3 +444,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+    subprocess.run([sys.executable, str(ROOT / "scripts/validacao/verificar-portabilidade.py")], check=True)

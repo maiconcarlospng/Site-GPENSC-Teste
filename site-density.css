@@ -357,3 +357,40 @@ html body:has(.hero) #quarto-content > .cell:has(> .cell-output-display > .hero)
     gap:8px!important;
   }
 }
+
+/* Identidade, pesquisa e notícias nas três versões da página inicial. */
+@media(min-width:1200px){
+  html body #quarto-header .navbar.navbar-expand-lg .navbar-container.container-fluid{
+    max-width:1440px!important;margin-inline:auto!important;
+  }
+  html body #quarto-content .hero.lupa-area .hero-texto .hero-titulo{
+    max-width:min(54vw,760px)!important;text-wrap:balance;
+    font-size:clamp(2.25rem,3.35vw,3.1rem)!important;
+  }
+}
+html body #quarto-content .hero.lupa-area .hero-texto .hero-inst{
+  color:#fff!important;opacity:1!important;font-weight:500!important;text-shadow:0 1px 3px #13321d;
+}
+html body #quarto-content #gp-home-galeria-faixa .galeria-item img{
+  object-fit:cover!important;object-position:center 40%;transition:transform .35s ease;
+}
+html body #quarto-content .gp-home-research-grid a.gp-home-research-card:focus-visible{
+  outline:3px solid #a9500f!important;outline-offset:4px;
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  html body #quarto-content .gp-home-research-grid a.gp-home-research-card:hover{
+    background:#f1f7ed!important;box-shadow:inset 0 -3px #d9731f!important;
+  }
+  #quarto-content #gp-home-galeria-faixa .galeria-item:hover img{transform:scale(1.025)}
+}
+html body #quarto-content .nt .nt-corpo h4 .nt-titulo-link{
+  font-size:clamp(1rem,1.16vw,1.17rem)!important;font-weight:700!important;line-height:1.32!important;text-wrap:pretty;
+}
+html body #quarto-content .nt .nt-corpo p.nt-resumo{font-size:.94rem!important;line-height:1.5!important;color:#445249!important}
+html body #quarto-content .nt .nt-data{font-size:.83rem!important;font-variant-numeric:tabular-nums}
+@media(max-width:700px){
+  html body #quarto-content :is(.hero-botoes a,.nt-mais,.gp-home-research-card){min-height:44px!important}
+  html body #quarto-content .nt .nt-corpo a.nt-mais{display:inline-flex;align-items:center}
+  html body #quarto-content .nt .nt-corpo h4{margin-block:0 6px!important}
+  html body #quarto-header .navbar .navbar-toggler{min-width:44px;min-height:44px}
+}
