@@ -32,6 +32,7 @@ async function loginWithCode(){
   $('#login-status').textContent='Validando o código de acesso…';
   try{
     const response=await fetch(ACCESS_WORKER+'/token/login',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({code})});
+    if(response.status===404||response.status>=500)throw new Error('A entrada por código está indisponível. Use o GitHub se tiver acesso ou avise a coordenação.');
     const data=await response.json().catch(()=>({}));
     if(!response.ok||!data.token)throw new Error(data.error||'Não foi possível validar o código.');
     state.token=data.token;state.authMode='access-code';
@@ -41,8 +42,9 @@ async function loginWithCode(){
     $('#access-code').value='';
     await initialize();
   }catch(error){
-    $('#login-status').textContent=error.message||'Falha ao validar o código.';
-    toast(error.message||'Falha ao validar o código.',true);
+    $('#login-status').textContent=error instanceof TypeError
+      ?'Não foi possível conectar ao serviço de acesso por código. Verifique a conexão ou entre com o GitHub se tiver acesso.'
+      :error.message||'Falha ao validar o código.';
   }finally{button.disabled=false;button.textContent='Entrar com código'}
 }
 function login(){
@@ -296,13 +298,13 @@ function renderNav(){
   const focused=document.activeElement;
   const key=nav.contains(focused)?[...focused.attributes].find(attribute=>attribute.name.startsWith('data-')):null;
   const button=({c,i})=>'<button type="button" data-index="'+i+'" class="'+(state.active===i&&!collectionScope?'active':'')+'">'+
-    '<span class="admin-nav-label">'+adminArt(c.name)+'<span>'+esc(c.label)+'</span></span>'+(isConfigCollection(c)?'':'<span class="nav-count">'+summaryRecords(c).length+'</span>')+'</button>';
+    '<span class="admin-nav-label">'+adminArt(c.name)+'<span>'+esc(c.label)+'</span></span></button>';
   const entries=state.collections.map((c,i)=>({c,i}));
   const content=SITE_AREAS.concat([{title:'Outros conteúdos',names:[]}]).map(area=>{
     const matches=entries.filter(({c})=>!isConfigCollection(c)&&siteArea(c)===area.title);
     const shortcut=area.shortcut&&entries.find(({c})=>c.name===area.shortcut.name);
     if(!matches.length&&!shortcut)return '';
-    const shortcutButton=shortcut?'<button type="button" data-index="'+shortcut.i+'" data-scope="'+area.shortcut.scope+'" class="'+(state.active===shortcut.i&&collectionScope===area.shortcut.scope?'active':'')+'"><span class="admin-nav-label">'+adminArt(shortcut.c.name)+'<span>'+esc(area.shortcut.label)+'</span></span><span class="nav-count">'+summaryRecords(shortcut.c).filter(item=>inCollectionScope(item,area.shortcut.scope)).length+'</span></button>':'';
+    const shortcutButton=shortcut?'<button type="button" data-index="'+shortcut.i+'" data-scope="'+area.shortcut.scope+'" class="'+(state.active===shortcut.i&&collectionScope===area.shortcut.scope?'active':'')+'"><span class="admin-nav-label">'+adminArt(shortcut.c.name)+'<span>'+esc(area.shortcut.label)+'</span></span></button>':'';
     return '<section class="menu-section menu-section-content" aria-label="'+esc(area.title)+'">'+
       '<div class="menu-section-title">'+adminArt(area.title,'admin-area-art')+'<span>'+esc(area.title)+'</span></div>'+
       '<div class="menu-section-items">'+matches.map(button).join('')+shortcutButton+'</div></section>';
@@ -311,7 +313,7 @@ function renderNav(){
   nav.innerHTML='<button type="button" data-summary class="summary-nav-item '+(state.view==='summary'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Visão geral</span></span></button>'+ 
     '<button type="button" data-review class="summary-nav-item batch-sidebar-link '+(state.view==='review'?'active':'')+'"><span class="admin-nav-label">'+adminArt('planejamento')+'<span>Revisar e publicar</span></span><span class="nav-count" data-batch-count>0</span></button>'+
     '<button type="button" data-settings-home class="summary-nav-item '+(state.view==='settings'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Configurações do site</span></span></button>'+
-    '<button type="button" data-media-home class="summary-nav-item '+(state.view==='media'?'active':'')+'"><span class="admin-nav-label">'+adminArt('materiais')+'<span>Materiais do site</span></span><span class="nav-count">'+(state.mediaLoading?'…':state.mediaError?'—':state.mediaFiles.length)+'</span></button>'+
+    '<button type="button" data-media-home class="summary-nav-item '+(state.view==='media'?'active':'')+'"><span class="admin-nav-label">'+adminArt('materiais')+'<span>Materiais do site</span></span></button>'+
     '<button type="button" data-maintenance class="summary-nav-item '+(state.view==='maintenance'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Central de manutenção</span></span></button>'+
     content+
     '<section class="menu-section menu-section-settings" aria-label="Configurações">'+
@@ -450,7 +452,7 @@ function quickActionsMarkup(){
       '<button type="button" class="admin-shortcut" data-quick="'+esc(name)+'">'+adminArt(name,'admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>'+esc(title)+'</strong><small>'+esc(description)+'</small></span></button>').join('')+
       '<button type="button" class="admin-tool-shortcut" id="admin-settings-open">'+adminArt('admin','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Configurações do site</strong><small>Identidade, páginas, contato e rodapé</small></span></button>'+
       '<button type="button" class="admin-tool-shortcut" id="admin-media-open">'+adminArt('materiais','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Materiais do site</strong><small>Visualize e organize os arquivos publicados</small></span></button>'+
-      '<button type="button" class="admin-tool-shortcut" id="admin-review-open">'+adminArt('planejamento','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Revisar e publicar</strong><small>Confira alterações antes de enviar ao site</small></span></button></div></section>';
+      '</div></section>';
 }
 function renderHome(){
   if(!canLeaveCurrentEditor())return;
@@ -468,26 +470,19 @@ function renderHome(){
   ];
   const firstName=String(state.user?.name||state.user?.login||'').trim().split(/\s+/)[0];
   const greeting=(state.authMode==='access-code'||!firstName)?'Bem-vindo ao painel':'Olá, '+firstName;
-  const mobileIntroMarkup='<section class="mobile-app-intro" aria-label="Resumo do seu espaço de gestão">'+
-    '<span class="mobile-app-eyebrow">GPENSC · UFOP</span><h2>'+esc(greeting)+'</h2>'+
-    '<p>Gerencie os conteúdos do grupo, acompanhe as atividades e revise as próximas publicações.</p>'+
-    '<div class="mobile-intro-foot"><span>Gestão editorial</span><button type="button" id="mobile-intro-review">Revisar alterações · '+batch.count()+'</button></div></section>';
   $('#page-content').innerHTML=
-    mobileIntroMarkup+
-    '<div class="page-heading dashboard-intro"><div><h1>Visão geral</h1><p>Gerencie conteúdos, acompanhe alterações e publique atualizações do GPENSC.</p></div><button class="secondary-button" id="refresh-button">Atualizar dados</button></div>'+
+    '<div class="page-heading dashboard-intro"><div><h1>'+esc(greeting)+'</h1><p>Escolha o que editar. Os rascunhos ficam neste navegador até a publicação.</p></div><button class="secondary-button" id="refresh-button">Atualizar dados</button></div>'+
     '<div class="stats-grid">'+stats.map(item=>'<article class="stat-card"><span>'+esc(item[0])+'</span><strong>'+item[1]+'</strong>'+(item[2]?'<small>'+esc(item[2])+'</small>':'')+'</article>').join('')+'</div>'+batch.banner()+
-    quickActionsMarkup()+renderEditorialReview()+'<section class="panel-card maintenance-home"><div><h2>Central de manutenção</h2><p>Revise pendências, consulte versões, acompanhe publicações e faça cópias dos dados.</p></div><button type="button" class="secondary-button" id="maintenance-open">Abrir central</button></section>'+
+    quickActionsMarkup()+renderEditorialReview()+'<section class="panel-card maintenance-home"><div><h2>Central de manutenção</h2><p>Confira publicações, versões e cópias de segurança.</p></div><button type="button" class="secondary-button" id="maintenance-open">Abrir central</button></section>'+
     '<section class="dashboard-chart-card dashboard-content-summary" aria-labelledby="content-area-title">'+
       '<div class="dashboard-chart-heading"><h2 id="content-area-title">Conteúdos por área</h2></div>'+
       contentAreaBars(contentCountsByArea())+'</section>'+
-    '<section class="dashboard-activity-card"><div class="dashboard-activity-heading"><div><span class="eyebrow">MOVIMENTAÇÕES RECENTES</span><h2>Histórico de adições</h2><p>Novos registros identificados nas alterações dos arquivos de conteúdo do repositório.</p></div><button type="button" class="secondary-button" id="refresh-activity">Atualizar histórico</button></div><div id="recent-activity" aria-live="polite"></div></section>';
+    '<section class="dashboard-activity-card"><div class="dashboard-activity-heading"><div><h2>Adições recentes</h2></div><button type="button" class="secondary-button" id="refresh-activity">Atualizar histórico</button></div><div id="recent-activity" aria-live="polite"></div></section>';
   document.querySelectorAll('[data-editorial]').forEach(button=>button.onclick=()=>{const index=state.collections.findIndex(c=>c.name===button.dataset.editorial);if(index>=0)openCollection(index)});
    document.querySelectorAll('[data-quick]').forEach(button=>button.onclick=()=>{const index=state.collections.findIndex(c=>c.name===button.dataset.quick);if(index>=0)openCollection(index)});
   $('#maintenance-open')?.addEventListener('click',()=>openMaintenance());
   $('#admin-settings-open')?.addEventListener('click',openSettingsHub);
   $('#admin-media-open')?.addEventListener('click',()=>openMediaLibrary());
-  $('#admin-review-open')?.addEventListener('click',openPendingReview);
-  $('#mobile-intro-review')?.addEventListener('click',openPendingReview);
   $('#page-content').querySelector('[data-batch-review]')?.addEventListener('click',openPendingReview);
   batch.updateUI();
   $('#refresh-button').onclick=async()=>{
