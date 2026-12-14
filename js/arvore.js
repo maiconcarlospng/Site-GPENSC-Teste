@@ -49,7 +49,7 @@ function setSelectedNode(node){
    selectedNode.setAttribute('aria-pressed','true');
  }
 }
-function clearSelectedNode(){setSelectedNode(null);highlightLine(null);}
+function clearSelectedNode(){setSelectedNode(null);updateProjectLabels();}
 // Metadados visuais: permitem evitar colisões sem mudar o desenho de growTree.
 const leafLayout=[];
 const openedLines=new Set(),openedFruits=new Set();
@@ -88,7 +88,7 @@ function show(i, options={}){
  panel.replaceChildren(header,content);
  panel.hidden=false;
  panel.scrollTop=0;
- highlightLine(i);
+ updateProjectLabels();
  const guideText=root.querySelector('.gp49-step-hint .gp49-step-text');
  if(guideText)guideText.textContent='Selecionado: '+(options.title||names[i])+'. Consulte os vínculos no cartão.';
  rows.forEach((r,j)=>r.querySelector('button')?.setAttribute('aria-pressed',String(i===j)));
@@ -374,25 +374,6 @@ function updateProjectLabels(){
     if(!projectLabel)continue;
     group.classList.toggle('gp49-project-readable',r*font*pixelsPerUnit>=9);
   }
-}
-function highlightLine(index){
-  const selectedLine=index===null?null:(projectParent.get(index)??index);
-  const belongs=owner=>owner!==undefined&&
-    (Number(owner)===selectedLine||projectParent.get(Number(owner))===selectedLine);
-  for(const node of nodes.children){
-    const owner=node.dataset.gpNodeIndex??node.dataset.gpFruitOwner;
-    const related=selectedLine!==null&&belongs(owner);
-    node.classList.toggle('gp49-related',related);
-    node.classList.toggle('gp49-muted',selectedLine!==null&&owner!==undefined&&!related);
-  }
-  for(const path of limbs.children){
-    const direct=path.dataset.gpFruitOwner??path.dataset.gpProjectParent;
-    const owners=branchOwners.get(path);
-    const related=direct!==undefined?belongs(direct):owners?.some(belongs);
-    path.classList.toggle('gp49-muted',selectedLine!==null&&
-      (direct!==undefined||owners!==undefined)&&!related);
-  }
-  updateProjectLabels();
 }
 function branchVisible(index){
   return trunkOpen&&(!projectParent.has(index)||openedLines.has(projectParent.get(index)));
