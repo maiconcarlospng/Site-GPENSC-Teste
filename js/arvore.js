@@ -19,7 +19,7 @@ linear('gp49-bark-tone',[['0%','#78624e'],['48%','#806b55'],['100%','#715e4a']],
 linear('gp49-leaf-tone',[['0%','#5a885b'],['53%','#467449'],['100%','#3d6743']]);
 linear('gp49-project-tone',[['0%','#829b68'],['53%','#708a55'],['100%','#597649']]);
 for(const [id,bright,dark] of [
- ['gp49-fruit-person','#efb46c','#bd641f'],
+ ['gp49-fruit-person','#ffb943','#cc5510'],
  ['gp49-fruit-defense','#ed8c77','#b93832'],
  ['gp49-fruit-work','#a6cb74','#4e803f']
 ]){
@@ -186,19 +186,32 @@ function fruits(index,origin,angle,scale){
  if(!Array.isArray(items)||!items.length)return;
  // Pequenos frutos clicáveis, distribuídos ao redor da extremidade do ramo.
  const unique=[...new Map(items.filter(x=>x&&x.nome).map(x=>[(x.tipo||'')+'|'+x.nome,x])).values()];
- const n=unique.length,radius=Math.max(2.5,scale*.22);
+ const n=unique.length,radius=Math.max(2.6,scale*.25);
+ const hasProject=forest.some(line=>line.index===index&&line.children.length);
+ const step=Math.min(.46,3.25/Math.max(n,1));
  unique.forEach((item,j)=>{
-  const a=angle+(j-(n-1)/2)*Math.min(.48,2.7/Math.max(n,1));
-  const d=scale*(1.8+.24*(j%3));
+  // Reserva um intervalo na direção do ramo de projetos.
+  const offset=(j-(n-1)/2)*step;
+  const a=angle+offset+(hasProject?(offset<.8?-.65:.72):0);
+  const d=scale*(2.48+.13*Math.cos(2*(a-angle))+.12*(j%2));
   const p=point(origin,a,d),tone=item.tipo==='pessoa'?'gp49-fruit-person':
     item.tipo==='defesa'?'gp49-fruit-defense':'gp49-fruit-work';
-  const fruitStem=branch(point(origin,angle,scale*.25),point(origin,angle,scale*.52),point(origin,a,d*.78),p,Math.max(1,scale*.065));
+  const fruitStem=branch(point(origin,angle,scale*.25),point(origin,angle,scale*.52),point(origin,a,d*.78),p,Math.max(1,scale*.115));
   fruitStem.dataset.gpFruitOwner=String(index);
   const g=el('g',{role:'button',tabindex:0,'aria-label':item.tipo+': '+item.nome},nodes);
   g.dataset.gpFruitOwner=String(index);
   g.style.cursor='pointer';
-  el('circle',{cx:p.x,cy:p.y,r:radius,fill:'url(#'+tone+')',
-    stroke:'#fffdf5','stroke-width':Math.max(1,radius*.16)},g);
+  // O círculo externo é o único alvo de seleção. Amplia o toque sem cobrir o desenho.
+  el('circle',{cx:p.x,cy:p.y,r:radius*1.24,fill:'transparent',stroke:'none'},g);
+  const art=el('g',{transform:'translate('+p.x+' '+p.y+') scale('+radius+') rotate('+(j%2?16:-14)+')',
+    'pointer-events':'none','aria-hidden':'true'},g);
+  el('path',{d:'M0 -.7 Q-.12 -1.18 .08 -1.52',fill:'none',stroke:'#62482d','stroke-width':.17,'stroke-linecap':'round'},art);
+  el('path',{d:'M0 -1.05 Q.22 -1.86 1.04 -1.54 Q.86 -.89 0 -1.05Z',
+    fill:'#548338',stroke:'#f8f8e6','stroke-width':.075},art);
+  el('path',{d:'M0 -.85 C.64 -1.12 1.12 -.49 .98 .2 C.86 .83 .4 1.05 0 1 C-.55 1.06 -1 .56 -1 -.05 C-1 -.65 -.57 -1.09 0 -.85Z',
+    fill:'url(#'+tone+')',stroke:'#fff7de','stroke-width':.115},art);
+  el('path',{d:'M-.63 -.18 Q-.58 -.49 -.3 -.55',fill:'none',stroke:'#fff2c9',
+    'stroke-width':.16,'stroke-linecap':'round',opacity:.85},art);
   if(item.tipo!=='pessoa'){
    // Rótulos de produções e defesas aparecem ao aproximar a árvore.
    const font=Math.max(5,Math.min(13,scale*.28));
