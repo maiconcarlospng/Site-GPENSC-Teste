@@ -205,9 +205,9 @@ div(
         if (!is.null(email) || !is.null(orcid_url)) div(
           class = "membro-links",
           if (!is.null(email)) tags$a(
-            class = "membro-link",
+            class = if (identical(categoria, "Líderes")) "email-lider" else "membro-link",
             href = paste0("mailto:", email),
-            "E-mail"
+            if (identical(categoria, "Líderes")) email else "E-mail"
           ),
           if (!is.null(orcid_url)) tags$a(
             class = "membro-link membro-link-secundario",
@@ -297,10 +297,10 @@ div(
   # Histórico fora dos três grupos de integrantes ativos.
   if (nrow(integrantes_egressos) > 0) {
     tagList(
-      tags$section(
+      tags$details(
         class = "equipe-arquivo-egressos",
         id = "egressos",
-        h3(paste0("Egressos (", nrow(integrantes_egressos), ")")),
+        tags$summary(paste0("Egressos (", nrow(integrantes_egressos), ")")),
         p("Antigos integrantes do GPENSC. Esta relação não integra a equipe atual."),
         tags$ul(class = "equipe-egressos-lista", lapply(seq_len(nrow(integrantes_egressos)), function(i) {
           pessoa <- integrantes_egressos[i, , drop = FALSE]
@@ -317,7 +317,7 @@ div(
 
 
 ```{=html}
-<link rel="stylesheet" href="js/equipe-progressiva.css?v=20261127-lattes">
+<link rel="stylesheet" href="js/equipe-progressiva.css?v=20261214-email">
 <script defer src="js/galeria-sobre.js"></script>
-<script defer src="js/equipe-progressiva.js?v=20261127"></script>
+<script defer src="js/equipe-progressiva.js?v=20261214-egressos"></script>
 ```
