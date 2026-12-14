@@ -107,7 +107,7 @@ body:has(#login-view:not([hidden])){
   display:flex!important;align-items:center;gap:12px;
   margin:23px 0 21px!important;
   color:#526257!important;
-  font-size:11px!important;
+  font-size:13px!important;
   font-weight:550!important;
   line-height:1.3!important;
   letter-spacing:0!important;
@@ -132,13 +132,13 @@ body:has(#login-view:not([hidden])){
   display:block!important;
   margin:0 0 8px!important;
   color:#324a39!important;
-  font-size:12px!important;
+  font-size:13px!important;
   font-weight:680!important;
   line-height:1.3!important;
 }
 #app #login-view .access-code-row{
   display:grid!important;
-  grid-template-columns:minmax(0,1fr) 138px!important;
+  grid-template-columns:minmax(0,1fr) 148px!important;
   align-items:stretch!important;
   gap:8px!important;
   min-width:0!important;
@@ -159,7 +159,7 @@ body:has(#login-view:not([hidden])){
 }
 #app #login-view #access-code::placeholder{
   color:#87978b!important;
-  font-size:12px!important;
+  font-size:13px!important;
   opacity:1;
 }
 #app #login-view #access-code:focus{
@@ -181,7 +181,7 @@ body:has(#login-view:not([hidden])){
   border-radius:7px!important;
   background:#f2f5f1!important;
   color:#234d33!important;
-  font-size:12px!important;
+  font-size:13px!important;
   font-weight:680!important;
   line-height:1.25!important;
   text-align:center!important;
@@ -199,7 +199,7 @@ body:has(#login-view:not([hidden])){
 #app #login-view .login-access-help{
   margin:9px 0 0!important;
   color:#526257!important;
-  font-size:11px!important;
+  font-size:13px!important;
   line-height:1.45!important;
 }
 #app #login-view #login-status{
@@ -207,7 +207,7 @@ body:has(#login-view:not([hidden])){
   margin:15px 0 0!important;
   padding:0!important;
   color:#69766c!important;
-  font-size:12px!important;
+  font-size:13px!important;
   line-height:1.5!important;
   overflow-wrap:anywhere;
 }
@@ -222,7 +222,7 @@ body:has(#login-view:not([hidden])){
   padding:17px 0 0!important;
   border-top:1px solid #e6ebe6!important;
   color:#526257!important;
-  font-size:11px!important;
+  font-size:13px!important;
   line-height:1.4!important;
 }
 #app #login-view .login-footer a{
@@ -244,7 +244,7 @@ body:has(#login-view:not([hidden])){
   #app #login-view .login-identity{margin-bottom:25px}
   #app #login-view .login-card h1{font-size:25px!important}
 }
-@media(max-width:380px){
+@media(max-width:450px){
   #app #login-view .access-code-row{
     grid-template-columns:minmax(0,1fr)!important;
   }
