@@ -128,10 +128,6 @@ function leaf(origin, angle, scale, index) {
   el('path',{d:'M -.62 0 Q 0 -.05 .72 0',transform:rotation,fill:'none',
     stroke:'#dce9d3','stroke-width':'.019','stroke-linecap':'round',
     opacity:'.14','pointer-events':'none','aria-hidden':'true'},g);
-  // Ponto integrado à extremidade da folha, não uma bolinha solta no mapa.
-  const marker=el('g',{transform:rotation,'pointer-events':'none','aria-hidden':'true'},g);
-  el('circle',{cx:'.74',cy:'-.17',r:'.065',fill:'#e5ab65',
-    stroke:'#e6f1dc','stroke-width':'.018',class:'gp49-interaction-dot'},marker);
   // Texto sempre horizontal, calculado conforme a inclinação e a área da folha.
   const normalized=((angle+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
   const span=1.6/Math.sqrt(Math.cos(normalized)**2+(Math.sin(normalized)/.66)**2);
