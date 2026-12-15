@@ -1,5 +1,8 @@
 # Manual de Administração do Site do GPENSC — UFOP
 
+> **Para professoras e colaboradores:** consulte primeiro o [guia prático de uso do painel](GUIA-DAS-PROFESSORAS.md). Os procedimentos de infraestrutura deste manual ficam a cargo dos responsáveis técnicos.
+
+
 > **Objetivo:** registrar a configuração atual do site de testes, o funcionamento do painel próprio, do Sveltia alternativo, dos dois modos de acesso, a gestão de usuários, a operação atual do painel e o plano para migrar o projeto para um GitHub institucional do GPENSC.
 >
 > **Segurança:** este documento não contém Client Secret, tokens ou senhas. Não coloque esses valores neste repositório.
