@@ -36,13 +36,30 @@
 #app .gp-team-actions label,#app .gp-team-person{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px}
 #app .gp-team-review input[type=checkbox]{width:19px;height:19px;flex:none;accent-color:#5f9a3e}
 #app .gp-team-list{max-height:60vh;overflow:auto;overscroll-behavior:contain}
-#app .gp-team-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid rgba(128,128,128,.25)}
-#app .gp-team-person{min-width:0;flex:1}
-#app .gp-team-person span{display:grid;gap:4px;overflow-wrap:anywhere}
-#app .gp-team-links{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:8px;min-width:0}
-#app .gp-team-links small{overflow-wrap:anywhere}
-#app .gp-team-links button{min-height:44px}
-@media(max-width:700px){#app .gp-team-row{align-items:stretch;flex-direction:column;gap:4px}#app .gp-team-links{justify-content:flex-start;padding-left:29px}#app .gp-team-actions{gap:8px}#app .gp-team-list{max-height:65vh}}
+/* A revisão deve responder à largura útil do cartão, não à viewport. */
+#app .gp-team-review{container-type:inline-size;container-name:gp-team;max-width:100%;box-sizing:border-box}
+#app .gp-team-list{max-width:100%;min-width:0;overflow-x:hidden}
+#app .gp-team-row{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:6px;padding:12px 2px;border-bottom:1px solid rgba(128,128,128,.25);min-width:0}
+#app .gp-team-person{min-width:0;width:100%;align-items:flex-start;box-sizing:border-box}
+#app .gp-team-person>input{margin-top:4px}
+#app .gp-team-person span{display:grid;gap:4px;min-width:0;flex:1}
+#app .gp-team-person :is(strong,small){word-break:normal!important;overflow-wrap:break-word!important;white-space:normal!important;hyphens:none!important}
+#app .gp-team-links{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:8px 12px;min-width:0;max-width:100%;box-sizing:border-box;padding-left:29px}
+#app .gp-team-links small{min-width:0;flex:1 1 180px;overflow-wrap:anywhere;word-break:normal}
+#app .gp-team-links a{flex:0 0 auto}
+#app .gp-team-links button{min-height:44px;flex:0 0 auto;max-width:100%;white-space:normal;word-break:normal;overflow-wrap:normal}
+#app .gp-team-actions label{min-width:0;word-break:normal;overflow-wrap:normal;white-space:normal}
+#app .gp-team-actions #team-review-count{flex:1 1 100%;line-height:1.45}
+@container gp-team (min-width:850px){
+  #app .gp-team-row{grid-template-columns:minmax(250px,1fr) minmax(0,1fr);align-items:center;gap:16px}
+  #app .gp-team-links{padding-left:0;justify-content:flex-end}
+}
+@container gp-team (max-width:480px){
+  #app .gp-team-filters{grid-template-columns:minmax(0,1fr)}
+  #app .gp-team-links small{flex-basis:100%}
+  #app .gp-team-links button{margin-top:2px}
+}
+@media(max-width:700px){#app .gp-team-actions{gap:8px}#app .gp-team-list{max-height:65vh}}
 #app .gp-editorial-choice{display:flex;align-items:center;gap:12px;min-width:0;min-height:44px;cursor:pointer;flex:1}
 #app .gp-editorial-choice input,#app #ed-all{accent-color:#5f9a3e;width:19px;height:19px;flex:none}
 #app .gp-editorial-choice span{min-width:0;overflow-wrap:anywhere;display:grid;gap:3px}
