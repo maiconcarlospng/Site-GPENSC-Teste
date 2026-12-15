@@ -77,7 +77,7 @@ collections:
               fields:
                 - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
                 - { label: "ID", name: "id", widget: "string", hint: "Código curto, usado em Projetos e Publicações. Não mude depois de criado." }
-                - { label: "Nome", name: "nome", widget: "string" }
+                - { label: "Nome completo *", name: "nome", widget: "string", required: true, hint: "Informe o nome completo como deve aparecer no site." }
                 - { label: "Descrição", name: "descricao", widget: "text", required: false }
                 - { label: "Palavras-chave", name: "palavras_chave", widget: "string", required: false }
         - label: "Projetos de pesquisa e extensão"
