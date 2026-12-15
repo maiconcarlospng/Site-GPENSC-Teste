@@ -86,9 +86,16 @@ if (secao_ativa("mostrar_agenda")) {
     if (nrow(eventos_futuros) > 0) {
       renderizar_eventos(eventos_futuros)
     } else if (nrow(defesas_futuras) == 0 && nrow(eventos_sem_data) == 0) {
-      estado_vazio(
-        "Nenhuma atividade programada",
-        "Novas reuniões, cursos e defesas serão exibidos aqui quando forem publicados."
+      div(
+        class = "agenda-sem-atividades",
+        div(class = "agenda-sem-atividades-icone", tags$img(src = "img/ilustracoes/agenda-home.svg", alt = "", `aria-hidden` = "true", loading = "lazy")),
+        div(
+          class = "agenda-sem-atividades-texto",
+          span(class = "agenda-sem-atividades-selo", "AGENDA ATUALIZADA"),
+          h3("Nenhuma atividade programada no momento"),
+          p("No momento, não há reuniões, cursos ou defesas com data confirmada. Quando uma nova atividade for publicada, ela aparecerá nesta página."),
+          if (nrow(eventos_passados) > 0) tags$a("Consultar atividades anteriores", href = "#atividades-anteriores", class = "agenda-sem-atividades-link")
+        )
       )
     },
     if (nrow(defesas_futuras) > 0) {
