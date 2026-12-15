@@ -23,18 +23,33 @@ async function api(path,options={}){
 }
 let batch;
 const CODE_DRAFT_SESSION='gpen_admin_code_draft_session';
+function setLoginStatus(message='',kind='info'){
+  const status=$('#login-status');status.textContent=message;status.dataset.kind=kind;
+}
+function showAccessCode(visible=false){
+  const input=$('#access-code'),toggle=$('#login-code-toggle');
+  input.type=visible?'text':'password';
+  if(toggle){toggle.textContent=visible?'Ocultar':'Mostrar';toggle.setAttribute('aria-label',visible?'Ocultar código':'Mostrar código')}
+}
+function setLoginLoading(loading){
+  const actions=$('#login-actions'),indicator=$('#login-loading');
+  $('#login-view .login-card').dataset.loading=String(loading);
+  if(actions)actions.hidden=loading;
+  if(indicator)indicator.hidden=!loading;
+  if(loading){showAccessCode(false);setLoginStatus()}
+}
 async function loginWithCode(){
   const code=$('#access-code').value.trim();
   const button=$('#token-login-button');
   if(button.disabled||loadingSession||$('#login-button').disabled)return;
-  if(!code){$('#login-status').textContent='Informe o código de acesso.';$('#access-code').focus();return}
+  if(!code){setLoginStatus('Informe o código de acesso.','error');$('#access-code').setAttribute('aria-invalid','true');$('#access-code').focus();return}
   button.disabled=true;button.textContent='Verificando…';
-  $('#login-status').textContent='Validando o código de acesso…';
+  $('#access-code').removeAttribute('aria-invalid');showAccessCode(false);setLoginStatus('Validando o código de acesso…');
   try{
     const response=await fetch(ACCESS_WORKER+'/token/login',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({code})});
     if(response.status===404||response.status>=500)throw new Error('A entrada por código está indisponível. Use o GitHub se tiver acesso ou avise a coordenação.');
     const data=await response.json().catch(()=>({}));
-    if(!response.ok||!data.token)throw new Error(data.error||'Não foi possível validar o código.');
+    if(!response.ok||!data.token){const error=new Error(data.error||'Não foi possível validar o código. Confira o código fornecido pela coordenação.');error.status=response.status;throw error}
     state.token=data.token;state.authMode='access-code';
     sessionStorage.setItem(CODE_DRAFT_SESSION,crypto.randomUUID());
     sessionStorage.setItem('gpen_admin_token',state.token);
@@ -42,9 +57,10 @@ async function loginWithCode(){
     $('#access-code').value='';
     await initialize();
   }catch(error){
-    $('#login-status').textContent=error instanceof TypeError
+    setLoginStatus(error instanceof TypeError
       ?'Não foi possível conectar ao serviço de acesso por código. Verifique a conexão ou entre com o GitHub se tiver acesso.'
-      :error.message||'Falha ao validar o código.';
+      :error.message||'Falha ao validar o código.','error');
+    if(error.status===401||error.status===403||error.status===400)$('#access-code').setAttribute('aria-invalid','true');
   }finally{button.disabled=false;button.textContent='Entrar com código'}
 }
 function login(){
@@ -52,16 +68,16 @@ function login(){
   const workerOrigin=new URL(WORKER).origin;
   const url=WORKER+'/auth?provider=github&site_id='+encodeURIComponent(location.hostname)+'&scope=repo';
   const popup=window.open(url,'gpen-github-auth','width=620,height=720,menubar=no,toolbar=no');
-  if(!popup){toast('Permita a abertura da janela de autenticação.',true);return}
-  $('#login-status').textContent='Aguardando autorização do GitHub…';
+  if(!popup){setLoginStatus('Permita a abertura da janela de autenticação no navegador e tente novamente.','error');return}
+  setLoginStatus('Aguardando autorização do GitHub…');
   const button=$('#login-button');
   button.disabled=true;
   let finished=false;
   const finish=()=>{if(finished)return;finished=true;button.disabled=false;clearTimeout(timeout);clearInterval(watch);window.removeEventListener('message',listener)};
-  const watch=setInterval(()=>{if(popup.closed){finish();$('#login-status').textContent='Janela de autenticação fechada. Tente novamente.'}},1000);
+  const watch=setInterval(()=>{if(popup.closed){finish();setLoginStatus('Janela de autenticação fechada. Tente novamente.','error')}},1000);
   const timeout=setTimeout(()=>{
     finish();
-    $('#login-status').textContent='A autenticação não foi concluída. Feche a janela de autorização e tente novamente.';
+    setLoginStatus('A autenticação não foi concluída. Feche a janela de autorização e tente novamente.','error');
   },180000);
   function listener(event){
     if(event.origin!==workerOrigin||event.source!==popup)return;
@@ -85,7 +101,7 @@ function login(){
       popup.close();
       initialize();
     }catch(e){
-      $('#login-status').textContent=e.message;
+      setLoginStatus(e.message,'error');
       toast(e.message,true);
     }
   }
@@ -97,7 +113,7 @@ async function initialize(){
   loadingSession=true;
   const retry=$('#retry-loading');
   if(retry)retry.hidden=true;
-  $('#login-status').textContent='Carregando o painel e os conteúdos…';
+  setLoginLoading(true);
   try{
     const user=state.authMode==='access-code'
       ?{name:'Acesso por código',login:'Colaborador'}
@@ -136,13 +152,13 @@ async function initialize(){
     }
     $('#workspace').hidden=true;
     $('#login-view').hidden=false;
-    $('#login-status').textContent=expired
+    setLoginStatus(expired
       ?'Sua sessão expirou. Entre novamente.'
-      :'Não foi possível carregar os dados: '+(error.message||'falha de conexão')+'.';
+      :'Não foi possível carregar os dados: '+(error.message||'falha de conexão')+'.','error');
     if(retry)retry.hidden=expired||error.accessDenied||!state.token;
     toast(error.accessDenied?error.message:expired?'Entre novamente para continuar.':'Falha no carregamento. Sua sessão foi preservada.',true);
   }finally{
-    loadingSession=false;
+    loadingSession=false;setLoginLoading(false);
   }
 }
 async function loadConfig(){const r=await api('/repos/'+REPO+'/contents/admin/config.yml?ref='+BRANCH);state.sha['admin/config.yml']=r.sha;const raw=decodeURIComponent(escape(atob(r.content.replace(/\n/g,''))));state.config=jsyaml.load(raw);for(const group of state.config.collections||[])for(const file of group.files||[])for(const f of file.fields||[])if(f.name==='itens'&&f.fields)f.fields=f.fields.filter(k=>!['atualizado_em','legenda_instagram','metodo_importacao'].includes(k.name));state.collections=(state.config.collections||[]).flatMap(group=>(group.files||[]).map(file=>({...file,groupName:group.label,group:group.name})))}
@@ -2029,6 +2045,8 @@ window.addEventListener('beforeunload',event=>{
 $('#login-button').addEventListener('click',login);
 $('#pending-trigger').addEventListener('click',openPendingReview);
 $('#token-login-button').addEventListener('click',loginWithCode);
+$('#login-code-toggle')?.addEventListener('click',()=>showAccessCode($('#access-code').type==='password'));
+$('#access-code').addEventListener('input',()=>{$('#access-code').removeAttribute('aria-invalid')});
 $('#retry-loading')?.addEventListener('click',()=>initialize());
 $('#access-code').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();loginWithCode()}});
 const mobileLayout=matchMedia('(max-width:900px), (hover:none) and (pointer:coarse) and (max-width:1100px)');
@@ -2105,7 +2123,7 @@ $('#logout-button').addEventListener('click',async()=>{
 });
 if(sessionStorage.getItem('gpen_admin_signed_out')){
   sessionStorage.removeItem('gpen_admin_signed_out');
-  $('#login-status').textContent='Sessão encerrada.';
+  setLoginStatus('Sessão encerrada.');
 }
 
 // Keep full-screen editors inside the visible area when the mobile keyboard opens.
