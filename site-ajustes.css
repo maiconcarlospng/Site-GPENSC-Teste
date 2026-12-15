@@ -1148,3 +1148,26 @@ html body #quarto-content main.content .membro-cargo {
     margin:4px auto 12px!important;
   }
 }
+
+
+/* Linha do tempo: somente setas, sem barra de progresso ou barras de rolagem. */
+html body #quarto-content main.content .historia-controles.historia-controles-setas {
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:12px!important;width:100%!important;max-width:none!important;
+  margin:4px 0 12px!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+}
+html body #quarto-content main.content .historia-controles-setas .historia-progresso {
+  display:none!important;
+}
+html body #quarto-content main.content .historia-linha-tempo {
+  scrollbar-width:none!important;-ms-overflow-style:none!important;
+}
+html body #quarto-content main.content .historia-linha-tempo::-webkit-scrollbar {
+  display:none!important;width:0!important;height:0!important;
+}
+@media(max-width:760px) {
+  html body #quarto-content main.content .historia-controles.historia-controles-setas {
+    display:flex!important;
+  }
+}
