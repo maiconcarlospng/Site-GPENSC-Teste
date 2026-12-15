@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="app-design.css?v=ilustracoes-svg-20261118">
   <link rel="stylesheet" href="media-library.css?v=pastas-ordenacao-20261118">
   <link rel="stylesheet" href="editorial-ui.css?v=20261129-auditoria">
-  <link rel="stylesheet" href="mobile-app.css?v=20261129-fechar-menu">
+  <link rel="stylesheet" href="mobile-app.css?v=20261214-mobile-final">
   <link rel="stylesheet" href="admin-preferences.css?v=20261119-revisao-final-v3">
   <link rel="stylesheet" href="editorial-refinements.css?v=tabelas-1412c">
   <link rel="stylesheet" href="login.css?v=20261129-auditoria">
@@ -182,6 +182,118 @@
     grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))!important
   }
 }
+
+/* Layout móvel final — mantém a navegação desktop intacta. */
+@media (max-width:900px), (hover:none) and (pointer:coarse) and (max-width:1100px){
+  html,body{width:100%;max-width:100%;overflow-x:clip}
+  #app{width:100%;max-width:100%;zoom:1!important}
+  #app #workspace:not([hidden]){display:block!important;width:100%!important;max-width:100%;min-width:0;grid-template-columns:none!important;overflow:visible!important}
+  #app #workspace[hidden]{display:none!important}
+  #app #workspace .main-area{width:100%;max-width:100%;min-width:0;padding:0!important;overflow:visible!important}
+  #app #admin-sidebar:not(.mobile-open){display:none!important}
+  #app #workspace .topbar{
+    position:sticky!important;top:0!important;inset-inline:0!important;z-index:40;
+    display:flex!important;align-items:center;justify-content:space-between;gap:8px;
+    height:auto!important;min-height:58px!important;max-width:100%;box-sizing:border-box;
+    padding:7px max(10px,env(safe-area-inset-right)) 7px max(10px,env(safe-area-inset-left))!important;
+    background:#1f4d2b!important;border:0!important;color:#fff!important;
+    box-shadow:none!important;backdrop-filter:none!important
+  }
+  #app #workspace .topbar #mobile-sections{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 44px;min-width:44px;width:44px;min-height:44px;padding:0!important;margin:0;background:transparent!important;color:#fff!important;border:0!important;border-radius:8px!important}
+  #app #workspace .topbar #mobile-sections .gp-menu-text{display:none}
+  #app #workspace .topbar .topbar-location{flex:1 1 0;min-width:0;display:grid!important;gap:2px!important}
+  #app #workspace .topbar .workspace-label{display:block!important;font-size:12px!important;font-weight:750;letter-spacing:.01em;color:#fff!important}
+  #app #workspace .topbar #page-crumb{display:block!important;color:#e1efdd!important;font-size:13px!important;font-weight:600;max-width:100%!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word!important;line-height:1.2}
+  #app #workspace .topbar .user-area{gap:2px!important;flex:0 0 auto;min-width:0}
+  #app #workspace .topbar :is(#top-global-search,#admin-settings-trigger){display:grid!important;place-items:center;flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;padding:0!important;border:0!important;border-radius:8px!important;color:#fff!important;background:transparent!important;box-shadow:none!important}
+  #app #workspace .topbar :is(#top-global-search,#admin-settings-trigger)>svg{width:21px;height:21px;color:inherit}
+  #app #workspace .topbar :is(#mobile-app-back,#pending-trigger,#user-name,.status-dot,.mobile-app-public,.crumb-separator){display:none!important}
+  #app #workspace #page-content{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:visible!important;padding:18px 14px calc(100px + env(safe-area-inset-bottom))!important}
+  #app #workspace #page-content :is(h1,h2,h3,label,button,.admin-shortcut-copy,.record-card-heading strong){word-break:normal!important;overflow-wrap:break-word!important;white-space:normal!important}
+  #app #workspace #page-content :is(p,label,.record-card-meta span,.maintenance-panel p){font-size:max(14px,.875rem)!important;line-height:1.5}
+  #app #workspace #page-content :is(.page-heading h1,.maintenance-hero h1){font-size:clamp(23px,5.5vw,28px)!important;line-height:1.25}
+  #app #workspace #page-content :is(.primary-button,.secondary-button,.small-button,.danger-button,.collection-site-link){min-height:44px!important;max-width:100%;font-size:.875rem!important}
+  #app #workspace #page-content :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea),
+  #modal-root .modal-body .field :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){box-sizing:border-box;min-width:0;max-width:100%;font-size:16px!important;min-height:44px}
+  #app #workspace #page-content :is(.gp-team-filters,.maintenance-filters,.maintenance-form-row,.collection-search,.settings-hub-grid){grid-template-columns:minmax(0,1fr)!important}
+  #app #workspace #page-content :is(.gp-team-list,.gp-issues){max-height:none!important;overflow:visible!important;overscroll-behavior:auto}
+  #app #workspace #page-content .gp-team-row{grid-template-columns:minmax(0,1fr)!important}
+  #app #workspace #page-content .gp-team-links{justify-content:flex-start;padding-left:29px}
+  #app #workspace #page-content .maintenance-workspace{grid-template-columns:minmax(0,1fr)!important}
+  #app #workspace #page-content .maintenance-shell:not(.gp-maint-help) .maintenance-tabs{display:flex!important;flex-direction:column;gap:0;padding:8px!important}
+  #app #workspace #page-content .maintenance-tab{min-height:48px!important;gap:12px;padding:11px 10px!important;width:100%;border-radius:7px;white-space:normal}
+  #app #workspace #page-content .maintenance-tab:not(:last-child):not(.is-active){border-bottom-color:var(--m-line)}
+  #app #workspace #page-content .maintenance-tab-copy strong{font-size:.9rem!important;line-height:1.35}
+  #app #workspace #page-content .maintenance-tab::after{content:"";width:7px;height:7px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin-left:auto;margin-right:4px;flex:none;opacity:.65}
+  #app #workspace #page-content .maintenance-overview{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #app #workspace #page-content .gp-maint-technical .maintenance-overview{grid-template-columns:1fr!important}
+  #app #workspace #page-content .maintenance-metric:last-child{grid-column:auto!important}
+  #app #workspace #page-content .maintenance-metric{min-width:0;padding:12px!important;grid-template-columns:minmax(0,1fr)!important}
+  #app #workspace #page-content .maintenance-metric-icon{display:none}
+  #app #workspace #page-content .maintenance-list article{flex-wrap:wrap;align-items:flex-start}
+  #app #workspace #page-content .maintenance-list article>:is(.gp-editorial-choice,div:first-child){flex:1 1 100%}
+  #app #workspace #page-content .maintenance-list article>.maintenance-actions{max-width:100%;flex-wrap:wrap}
+  #app #workspace #page-content .maintenance-list article:has(.gp-editorial-choice)>button{margin-left:29px;max-width:calc(100% - 29px)}
+  #app #workspace #page-content .record-card-actions{grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr))!important}
+  #app #workspace #page-content .admin-shortcut-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))!important}
+  #app #workspace #page-content :is(.admin-shortcut,.admin-tool-shortcut){min-height:112px!important}
+  #app #workspace #page-content .admin-shortcut-copy strong{font-size:.9rem!important}
+  #app #workspace #page-content .admin-shortcut-copy small{font-size:.8rem!important}
+  #app #workspace .mobile-dock{
+    display:grid!important;position:fixed!important;inset:auto 0 0!important;z-index:60;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px;
+    padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;
+    background:#fff!important;border-top:1px solid #d5e0d5!important;box-shadow:none!important
+  }
+  #app #workspace .mobile-dock>:is(button,a){
+    display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;
+    min-width:0;min-height:50px;padding:6px 2px!important;border:0!important;border-radius:7px;
+    background:transparent!important;color:#315b3a!important;text-decoration:none!important;font:inherit;font-size:11px!important;font-weight:650;
+    text-align:center;line-height:1.2;white-space:normal
+  }
+  #app #workspace .mobile-dock>:is(button,a)>svg{width:21px;height:21px;flex:none}
+  #app #workspace .mobile-dock button.active{background:#e0eed9!important;color:#1f4d2b!important}
+  #app #workspace .mobile-dock button.has-pending{color:#a8480e!important}
+  body.editor-open #app #workspace .mobile-dock,body.mobile-menu-open #app #workspace .mobile-dock{display:none!important}
+  body.mobile-menu-open #app #admin-sidebar.mobile-open{
+    position:fixed!important;inset:var(--admin-visible-top,0px) 0 auto!important;z-index:100;
+    display:flex!important;flex-direction:column;gap:6px;width:100%!important;
+    height:var(--admin-visible-height,100dvh)!important;max-height:none!important;box-sizing:border-box;
+    padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))!important;
+    background:#1f4d2b!important;color:#fff!important;border:0!important;border-radius:0!important;overflow:hidden;box-shadow:none!important
+  }
+  #app #admin-sidebar.mobile-open .brand{display:flex!important;flex:none;margin:0!important;padding:0 0 10px!important;border-bottom:1px solid #ffffff29!important;color:#fff!important}
+  #app #admin-sidebar.mobile-open .brand span{color:#fff!important}
+  #app #admin-sidebar.mobile-open .mobile-nav-head{display:flex!important;align-items:center;justify-content:space-between;flex:none;padding:0!important;margin:0!important;color:#fff!important}
+  #app #admin-sidebar.mobile-open .mobile-nav-head>div{display:block!important}
+  #app #admin-sidebar.mobile-open .mobile-nav-head strong{font-size:16px!important;color:#fff!important}
+  #app #admin-sidebar.mobile-open .mobile-nav-head #mobile-menu-close{color:#fff!important;background:#ffffff10!important;border:1px solid #ffffff30!important;min-width:44px;min-height:44px}
+  #app #admin-sidebar.mobile-open .mobile-nav-search{flex:none;display:grid!important;padding:4px 0 6px!important;margin:0!important}
+  #app #admin-sidebar.mobile-open #mobile-collection-search{font-size:16px!important;min-height:44px;background:#fff!important;color:#1f4d2b!important;padding:8px 10px!important}
+  #app #admin-sidebar.mobile-open #mobile-collection-search::placeholder{color:#687a6b!important}
+  #app #admin-sidebar.mobile-open #collection-nav{display:block!important;flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;padding:0 0 10px!important}
+  #app #admin-sidebar.mobile-open #collection-nav :is(.gp-nav-link,.gp-nav-toggle,.summary-nav-item){display:flex!important;flex-direction:row!important;align-items:center!important;min-height:44px!important;padding:8px 10px!important;font-size:15px!important;line-height:1.4;box-shadow:none!important;border:0!important;color:#fff!important;background:transparent!important}
+  #app #admin-sidebar.mobile-open #collection-nav .gp-nav-link .admin-nav-label,
+  #app #admin-sidebar.mobile-open #collection-nav .gp-nav-toggle .admin-nav-label,
+  #app #admin-sidebar.mobile-open #collection-nav .summary-nav-item .admin-nav-label{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;width:100%;white-space:normal;word-break:normal;overflow-wrap:break-word}
+  #app #admin-sidebar.mobile-open #collection-nav button[aria-current="page"]{background:#dcebd3!important;color:#1f4d2b!important}
+  #app #admin-sidebar.mobile-open #collection-nav button[aria-current="page"] .admin-nav-art{color:#1f4d2b!important}
+  #app #admin-sidebar.mobile-open #collection-nav .gp-nav-favorite{flex:0 0 44px!important;width:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;background:transparent!important}
+  #app #admin-sidebar.mobile-open #collection-nav .gp-nav-children{grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+  #app #admin-sidebar.mobile-open #collection-nav [hidden]{display:none!important}
+  #app #admin-sidebar.mobile-open .sidebar-bottom{flex:none;display:flex;flex-wrap:wrap;gap:6px;margin:0!important;border-top:1px solid #ffffff29!important}
+  #app #admin-sidebar.mobile-open .sidebar-bottom :is(a,button){color:#f0f6ee!important;min-height:44px}
+  html[data-admin-theme="dark"] #app #workspace .mobile-dock{background:#16231b!important;border-color:#4c6551!important}
+  html[data-admin-theme="dark"] #app #workspace .mobile-dock>:is(button,a):not(.active){color:#e2eee0!important}
+  #modal-root .modal-body .field{min-width:0}
+  #modal-root .modal-body .field label{font-size:.875rem!important}
+  #modal-root .modal-body .field small{font-size:.8125rem!important}
+}
+@media(max-width:360px){
+  #app #workspace #page-content .maintenance-overview{grid-template-columns:minmax(0,1fr)!important}
+  #app #workspace #page-content .admin-shortcut-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+
 </style>
 </head>
 <body>
@@ -232,7 +344,7 @@
       </aside>
       <section class="main-area">
         <header class="topbar">
-          <button type="button" id="mobile-sections" class="mobile-menu-trigger" aria-controls="admin-sidebar" aria-expanded="false"><span aria-hidden="true">☰</span> Menu</button>
+          <button type="button" id="mobile-sections" class="mobile-menu-trigger" aria-controls="admin-sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="gp-menu-text">Menu</span></button>
           <button type="button" id="mobile-app-back" class="mobile-app-back" aria-label="Voltar para o início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
           <div class="topbar-location"><span class="workspace-label">GPENSC</span><span class="crumb-separator" aria-hidden="true">/</span><strong id="page-crumb">Visão geral</strong></div>
           <div class="user-area"><button type="button" id="top-global-search" class="admin-settings-trigger" aria-label="Busca global" title="Busca global"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button type="button" id="admin-settings-trigger" class="admin-settings-trigger" aria-haspopup="dialog" aria-controls="admin-preferences-dialog" aria-label="Configurações de aparência" title="Configurações de aparência"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="11" cy="17" r="2" fill="currentColor" stroke="none"/></svg></button><button type="button" id="pending-trigger" class="batch-topbar" aria-label="Revisar alterações pendentes"><span class="batch-topbar-label">Revisar alterações</span><span class="batch-counter" id="pending-count">0</span></button><span id="user-name">Conectado</span><span class="status-dot"></span><a class="mobile-app-public" href="../" target="_blank" rel="noopener noreferrer" aria-label="Abrir site público" title="Abrir site público"><img src="../img/logo_gpensc.png" alt=""></a></div>
@@ -240,6 +352,12 @@
         <div class="page-content" id="page-content">
           <div class="loading-state">Carregando conteúdos do GPENSC…</div>
         </div>
+        <nav class="mobile-dock" aria-label="Atalhos do painel">
+          <button type="button" id="mobile-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg><span>Início</span></button>
+          <button type="button" id="mobile-dock-menu" aria-controls="admin-sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
+          <button type="button" id="mobile-review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 13l3 3 5-6"/></svg><span>Revisar</span></button>
+          <a href="../" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9M19 13v6H5V5h6"/></svg><span>Site</span></a>
+        </nav>
       </section>
     </section>
     <dialog id="admin-preferences-dialog" class="admin-preferences-dialog" aria-labelledby="admin-preferences-title">
@@ -262,7 +380,7 @@
   <script src="lote-edicoes.js?v=tabelas-1412c"></script>
   <script src="photo-crop.js?v=20261129-auditoria"></script>
   <script src="maintenance.js?v=legibilidade-20261214"></script>
-  <script src="app.js?v=nav-editorial-20261214b"></script>
+  <script src="app.js?v=20261214-mobile-final"></script>
   <script src="admin-preferences.js?v=20261203-painel-editorial"></script>
 </body>
 </html>
