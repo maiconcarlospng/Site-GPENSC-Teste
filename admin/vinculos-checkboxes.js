@@ -26,7 +26,9 @@
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const selected = useMemo(() => toArray(value), [value]);
-    const sourceFile = field && typeof field.get === 'function' ? field.get('source_file') : '';
+    const sourceFile = field && typeof field.get === 'function'
+      ? field.get('source_file')
+      : (field && typeof field === 'object' ? field.source_file : '');
 
     useEffect(() => {
       let active = true;
