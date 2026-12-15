@@ -1,6 +1,6 @@
 # Adequação ao documento de sugestões do GPENSC
 
-Checklist editorial baseado nas sugestões do encontro de 19/10 e no estado do repositório em 15/11/2026. **Implementado no código** não significa que a página já possua dados completos, nem que o GitHub Pages tenha concluído a publicação.
+Checklist editorial baseado nas sugestões do encontro de 19/10 e no estado do repositório revisado em 14/12/2026. **Implementado no código** não significa que a página já possua dados completos, nem que o GitHub Pages tenha concluído a publicação.
 
 ## Decisões contempladas pelo site
 
@@ -12,19 +12,19 @@ Checklist editorial baseado nas sugestões do encontro de 19/10 e no estado do r
 - [x] Projetos destacados Vi no Rótulo e Capacitação em Epidemiologia e Análise de Dados.
 - [x] Página de publicações com gráficos condicionais por ano e periódico.
 - [x] Agenda de atividades e defesas, com estados vazios reais.
-- [x] Diretório de integrantes, com categorias e campos de Lattes, ORCID, fotos e revisão anual.
+- [x] Diretório de integrantes, com categorias e campos de Lattes, ORCID, fotos e revisão periódica configurável.
 - [x] Parcerias com mapa condicionado a coordenadas cadastradas.
 - [x] Seções de divulgação, podcasts, materiais educativos, metodologias e impacto social.
 - [x] Área Ciência para a sociedade, ligada às publicações e ao painel, sem sínteses inventadas.
 - [x] Estrutura de tradução automática PT / EN / ES (tradução humana ainda depende de revisão).
-- [x] Sveltia CMS com coleções e planejamento editorial semestral.
+- [x] Painel próprio com esquema de coleções, editor Sveltia alternativo e planejamento editorial semestral.
 
 ## Pendências de conteúdo, a serem preenchidas com dados confirmados
 
-- [ ] **17 linhas de pesquisa:** escrever descrição e palavras-chave em `data/linhas.yml` via painel.
-- [ ] **Integrantes:** conferir autorização de divulgação, funções, fotos, contatos, Lattes e ORCID; preencher `linhas_ids` para representar a atuação em cada linha. O cadastro atual não traz os vínculos.
+- [ ] **10 linhas de pesquisa cadastradas:** escrever descrição e palavras-chave em `data/linhas.yml` via painel.
+- [ ] **Integrantes:** conferir autorização de divulgação, funções, fotos, contatos, Lattes e ORCID; preencher `linhas_ids` para representar a atuação em cada linha. Completar somente os vínculos ainda não confirmados.
 - [ ] **Egressos:** cadastrar a categoria correta e manter apenas nome e link Lattes na exibição pública.
-- [ ] **Projetos científicos:** trocar os itens de demonstração de `data/projetos.yml` por projetos verificados, com coordenação e linha associada.
+- [ ] **Projetos científicos:** conferir os projetos existentes, coordenação, linha e membros confirmados; não presumir participantes.
 - [ ] **Publicações:** registrar artigos, capítulos e trabalhos reais com autoria, periódico, ano, DOI/URL e linha de pesquisa; exemplos existentes não são publicados.
 - [ ] **Tradução dos resultados:** usar os novos campos `resumo_publico`, `aplicacao` e `fonte_divulgacao`, com revisão científica e fonte original, para alimentar `resultados.qmd`.
 - [ ] **Teses e dissertações:** adicionar trabalhos confirmados com `linha_id` e URL quando disponível.
@@ -40,7 +40,7 @@ Checklist editorial baseado nas sugestões do encontro de 19/10 e no estado do r
 
 - [ ] Designar a comissão responsável e aprovar a rotina de revisão semestral.
 - [ ] Definir responsáveis pelo recebimento e checagem dos materiais enviados pelos integrantes.
-- [ ] Revisar fichas de integrantes pelo menos a cada 12 meses.
+- [ ] Revisar fichas de integrantes no prazo configurado (12 meses por padrão).
 - [ ] Definir a política de consentimento de fotos, contato pessoal e resultados em divulgação.
 - [ ] Decidir se haverá chat/personagem do grupo (ideia sugerida, **não** decisão obrigatória).
 - [ ] Confirmar datas, fonte e escopo do anuário previsto a partir de 2027.
@@ -52,6 +52,8 @@ Checklist editorial baseado nas sugestões do encontro de 19/10 e no estado do r
 - [ ] Verificar se links e traduções funcionam em todas as páginas.
 - [ ] Fazer testes de acessibilidade com teclado e leitores de tela.
 - [ ] Fazer auditoria de performance e consolidar folhas CSS antigas sem quebrar componentes.
-- [ ] Revisar GitHub Pages, autenticação Sveltia CMS, Cloudflare Workers e Cloudflare Web Analytics na futura migração para a conta institucional.
+- [ ] Revisar GitHub Pages, dois modos de autenticação do painel, Sveltia alternativo, Cloudflare Workers e Cloudflare Web Analytics na futura migração para a conta institucional.
+
+- [ ] Confirmar deploy final, navegação autenticada, recuperação de backup, primeira auditoria de links e portabilidade das contas externas conforme [guia de portabilidade](portabilidade.md).
 
 **Regra editorial:** o CMS prepara a publicação; não cria evidências. Nunca preencher uma lacuna com resultados, nomes ou vínculos presumidos.
