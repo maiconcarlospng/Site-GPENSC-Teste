@@ -1,0 +1,70 @@
+name: Gerar manuais PDF
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/gerar-manuais.yml'
+      - 'scripts/documentacao/gerar-pdfs.cjs'
+permissions:
+  contents: read
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar gerador
+        run: |
+          npm install --no-save --no-package-lock markdown-it@14.1.0 playwright
+          npx playwright install chromium
+      - name: Gerar manuais
+        run: node scripts/documentacao/gerar-pdfs.cjs
+      - name: Verificar PDFs e renderizar amostras
+        run: |
+          mkdir -p pdf-preview
+          for f in docs/pdf/manual-*.pdf; do
+            pdfinfo "$f"
+            pdftotext "$f" /tmp/manual.txt
+            test -s /tmp/manual.txt
+            grep -qi GPENSC /tmp/manual.txt
+            pdftoppm -f 1 -l 2 -scale-to 1000 -png "$f" "pdf-preview/$(basename "$f" .pdf)"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manuais-pdf
+          path: docs/pdf/
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: previa-visual-pdf
+          path: pdf-preview/
+          retention-days: 14
+  registrar:
+    needs: gerar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Conferir revisão
+        run: test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+      - uses: actions/download-artifact@v4
+        with:
+          name: manuais-pdf
+          path: docs/pdf/
+      - name: Registrar PDFs no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/pdf/manual-portabilidade.pdf docs/pdf/manual-administracao.pdf docs/pdf/manual-edicao.pdf
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Atualiza manuais PDF a partir da documentação aprovada"
+          git push origin main
