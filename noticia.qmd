@@ -9,6 +9,18 @@ title-block-banner: false
 source("R/helpers.R")
 noticias_publicadas <- registros_reais(noticias, "titulo")
 
+# Identifica a fonte real cadastrada, sem presumir que toda notícia vem do Instagram.
+rotulo_fonte_noticia <- function(url) {
+  host <- tolower(sub("^https?://([^/?#]+).*$", "\\1", url, ignore.case = TRUE))
+  if (grepl("(^|\\.)instagram\\.com$", host)) return("Ver publicação no Instagram")
+  if (grepl("\\.pdf([?#].*)?$", url, ignore.case = TRUE)) return("Acessar documento (PDF)")
+  if (grepl("(^|\\.)doi\\.org$|(^|\\.)pubmed\\.ncbi\\.nlm\\.nih\\.gov$", host)) return("Consultar artigo científico")
+  if (grepl("(^|\\.)ufop\\.br$", host)) return("Acessar fonte na UFOP")
+  if (grepl("(^|\\.)youtube\\.com$|^youtu\\.be$", host)) return("Assistir ao vídeo")
+  if (grepl("^open\\.spotify\\.com$", host)) return("Ouvir no Spotify")
+  "Acessar a fonte original"
+}
+
 if (nrow(noticias_publicadas) == 0) {
   div(
     id = "noticia-detalhe-vazio",
@@ -54,12 +66,12 @@ if (nrow(noticias_publicadas) == 0) {
         tags$nav(
           class = "gp-noticia-acoes",
           `aria-label` = "Ações da notícia",
-          if (!is.null(fonte)) tags$a(
+          if (!is.null(fonte) && grepl("^https?://", fonte, ignore.case = TRUE)) tags$a(
             class = "gp-noticia-acao gp-noticia-fonte",
             href = fonte,
             target = "_blank",
             rel = "noopener noreferrer",
-            "Acessar a fonte original",
+            rotulo_fonte_noticia(fonte),
             tags$i(class = "bi bi-box-arrow-up-right", `aria-hidden` = "true")
           ),
           tags$a(

@@ -55,7 +55,7 @@ Ao fechar um formulário modificado, **Continuar editando** mantém a edição e
 
 ### Publicar uma notícia
 
-Abra Notícias → Adicionar registro. Preencha Data, Categoria, Título e Resumo; acrescente conteúdo completo, fonte original e imagem quando disponíveis. Descreva a imagem no texto alternativo. Use **Pré-visualizar notícia** para conferir o resultado aproximado. Adicione à fila e publique conforme o item 3. Para corrigir uma notícia, busque o título e escolha Editar em vez de criar uma duplicata.
+Abra Notícias → Adicionar registro. Preencha Data, Categoria, Título e Resumo; acrescente conteúdo completo, fonte original e imagem quando disponíveis. A notícia pode ser publicada diretamente no site, sem Instagram ou qualquer link externo. O campo opcional de fonte aceita endereço de site institucional, artigo/DOI, documento PDF, inscrição, vídeo, podcast ou rede social; o botão na notícia se adapta à fonte cadastrada. Descreva a imagem no texto alternativo. Use **Pré-visualizar notícia** para conferir o resultado aproximado. Adicione à fila e publique conforme o item 3. Para corrigir uma notícia, busque o título e escolha Editar em vez de criar uma duplicata.
 
 As novas postagens do Instagram podem ser importadas automaticamente. Abra a notícia importada, use **Comparar original e notícia** quando disponível, confira as informações e escolha **Confirmar revisão do texto**. A revisão também precisa passar pela fila. A automação não confirma a veracidade das informações nem substitui a revisão humana.
 
