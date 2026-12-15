@@ -292,43 +292,91 @@ function inCollectionScope(item,scope){
 }
 function scopeTitle(scope){return scope==='extensao'?'Projetos de extensão':scope==='ensino'?'Atividades de ensino':''}
 function sitePage(entry){return '../'+(collectionScope==='extensao'&&entry?.name==='projetos'?'extensao.html':collectionScope==='ensino'&&entry?.name==='eventos'?'ensino.html':SITE_PAGES[entry?.name]||'index.html')}
+
+const NAV_GROUPS=[
+ {id:'noticias',label:'Notícias',icon:'noticias',items:['noticias']},
+ {id:'equipe',label:'Equipe',icon:'equipe',items:['equipe','galeria']},
+ {id:'pesquisa',label:'Pesquisa',icon:'linhas',items:['linhas','projetos','publicacoes','defesas','metodos']},
+ {id:'extensao',label:'Extensão',icon:'projetos',items:[],shortcut:{name:'projetos',scope:'extensao',label:'Projetos de extensão'}},
+ {id:'ensino',label:'Ensino',icon:'eventos',items:[],shortcut:{name:'eventos',scope:'ensino',label:'Atividades de ensino'}},
+ {id:'divulgacao',label:'Divulgação científica',icon:'materiais',items:['materiais','livros','noar','videos','impactos']},
+ {id:'agenda',label:'Agenda',icon:'eventos',items:['eventos']},
+ {id:'institucional',label:'Institucional',icon:'parcerias',items:['galeria_home','linha_tempo','parcerias','apoio']}
+];
+const NAV_LABELS={equipe:'Integrantes e egressos',galeria:'Galeria do grupo',galeria_home:'Galeria da página inicial',projetos:'Projetos de pesquisa e extensão',defesas:'Teses e dissertações',materiais:'Materiais educativos e anuários',noar:'Podcasts',planejamento:'Planejamento semestral',parcerias:'Parcerias nacionais e internacionais'};
+const EDITORIAL_TABS=['editorial','quality','calendar','recordhistory','links','search'];
+const TECH_TABS=['deploy','history','backup','access'];
+function navigationKey(){return 'gpensc-nav-v1:'+REPO+':'+(state.authMode==='access-code'?'codigo':state.user?.id||state.user?.login||'local')}
+function navigationPrefs(){
+  if(!state.navPrefs){try{const p=JSON.parse(localStorage.getItem(navigationKey())||'{}');state.navPrefs={expanded:Array.isArray(p.expanded)?p.expanded.filter(x=>typeof x==='string'):[],favorites:Array.isArray(p.favorites)?p.favorites.filter(x=>typeof x==='string').slice(0,12):[],last:typeof p.last==='string'?p.last:''}}catch{state.navPrefs={expanded:[],favorites:[],last:''}}}
+  return state.navPrefs;
+}
+function persistNavigation(){try{localStorage.setItem(navigationKey(),JSON.stringify(navigationPrefs()))}catch{}}
+function rememberCollection(c,scope=''){if(!c)return;navigationPrefs().last=c.name+(scope?':'+scope:'');persistNavigation()}
+function openRemembered(key){const [name,scope]=String(key).split(':');const i=state.collections.findIndex(c=>c.name===name);if(i>=0)openCollection(i,scope||'')}
+function navFavoriteKey(c,scope=''){return c.name+(scope?':'+scope:'')}
+function favoriteControl(c,scope=''){
+  const key=navFavoriteKey(c,scope),on=navigationPrefs().favorites.includes(key);
+  return '<button type="button" class="gp-nav-favorite" data-favorite="'+esc(key)+'" aria-pressed="'+on+'" aria-label="'+(on?'Remover dos favoritos':'Adicionar aos favoritos')+'">'+(on?'★':'☆')+'</button>';
+}
 function renderNav(){
-  const nav=$('#collection-nav');
-  const scroll=nav.scrollTop;
-  const focused=document.activeElement;
-  const key=nav.contains(focused)?[...focused.attributes].find(attribute=>attribute.name.startsWith('data-')):null;
-  const button=({c,i})=>'<button type="button" data-index="'+i+'" class="'+(state.active===i&&!collectionScope?'active':'')+'">'+
-    '<span class="admin-nav-label">'+adminArt(c.name)+'<span>'+esc(c.label)+'</span></span></button>';
-  const entries=state.collections.map((c,i)=>({c,i}));
-  const content=SITE_AREAS.concat([{title:'Outros conteúdos',names:[]}]).map(area=>{
-    const matches=entries.filter(({c})=>!isConfigCollection(c)&&siteArea(c)===area.title);
-    const shortcut=area.shortcut&&entries.find(({c})=>c.name===area.shortcut.name);
-    if(!matches.length&&!shortcut)return '';
-    const shortcutButton=shortcut?'<button type="button" data-index="'+shortcut.i+'" data-scope="'+area.shortcut.scope+'" class="'+(state.active===shortcut.i&&collectionScope===area.shortcut.scope?'active':'')+'"><span class="admin-nav-label">'+adminArt(shortcut.c.name)+'<span>'+esc(area.shortcut.label)+'</span></span></button>':'';
-    return '<section class="menu-section menu-section-content" aria-label="'+esc(area.title)+'">'+
-      '<div class="menu-section-title">'+adminArt(area.title,'admin-area-art')+'<span>'+esc(area.title)+'</span></div>'+
-      '<div class="menu-section-items">'+matches.map(button).join('')+shortcutButton+'</div></section>';
+  const nav=$('#collection-nav'),scroll=nav.scrollTop,prefs=navigationPrefs();
+  const focused=document.activeElement,focusAttrs=nav.contains(focused)?[...focused.attributes].filter(a=>['data-index','data-scope','data-nav-group','data-favorite','data-nav-action','data-summary','data-review','data-settings-home','data-media-home','data-maintenance'].includes(a.name)).map(a=>[a.name,a.value]):[];
+  const entries=state.collections.map((c,i)=>({c,i})),find=name=>entries.find(x=>x.c.name===name);
+  const direct=({c,i},scope='',label='',favorite=true)=>{
+    const selected=state.active===i&&(collectionScope||'')===scope&&['collection','team-review','config'].includes(state.view);
+    const title=label||NAV_LABELS[c.name]||c.label;
+    return '<div class="gp-nav-row"><button type="button" data-index="'+i+'" data-scope="'+esc(scope)+'" class="gp-nav-link '+(selected?'active':'')+'"><span class="admin-nav-label">'+adminArt(c.name)+'<span>'+esc(title)+'</span></span></button>'+(favorite?favoriteControl(c,scope):'')+'</div>';
+  };
+  const group=(id,label,icon,inner,active)=>{
+    const open=active||prefs.expanded.includes(id);
+    return '<section class="menu-section menu-section-content gp-nav-group" data-nav-section="'+esc(id)+'"><button type="button" class="gp-nav-toggle" data-nav-group="'+esc(id)+'" aria-expanded="'+open+'" aria-controls="gp-nav-'+esc(id)+'"><span class="admin-nav-label">'+adminArt(icon)+'<span>'+esc(label)+'</span></span><svg class="gp-nav-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="gp-nav-'+esc(id)+'" class="menu-section-items gp-nav-children"'+(open?'':' hidden')+'>'+inner+'</div></section>';
+  };
+  const content=NAV_GROUPS.map(g=>{
+    const list=g.items.map(find).filter(Boolean),shortcut=g.shortcut&&find(g.shortcut.name);
+    if(!list.length&&!shortcut)return '';
+    if(list.length===1&&!shortcut)return direct(list[0],'',g.label);
+    if(!list.length&&shortcut)return direct(shortcut,g.shortcut.scope,g.label);
+    return group(g.id,g.label,g.icon,list.map(x=>direct(x)).join('')+(shortcut?direct(shortcut,g.shortcut.scope,g.shortcut.label):''),list.some(x=>x.i===state.active&&!collectionScope));
   }).join('');
-  const settings=entries.filter(({c})=>isConfigCollection(c));
-  nav.innerHTML='<button type="button" data-summary class="summary-nav-item '+(state.view==='summary'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Visão geral</span></span></button>'+ 
+  const assigned=new Set(NAV_GROUPS.flatMap(g=>g.items).concat('planejamento'));
+  const extra=entries.filter(x=>!isConfigCollection(x.c)&&!assigned.has(x.c.name));
+  const favoriteRows=prefs.favorites.map(key=>{const [name,scope]=key.split(':');const x=find(name);return x?direct(x,scope||'',scopeTitle(scope)||NAV_LABELS[name]||x.c.label):''}).join('');
+  const action=(id,label,icon,active=false)=>'<button type="button" data-nav-action="'+id+'" class="summary-nav-item '+(active?'active':'')+'"><span class="admin-nav-label">'+adminArt(icon)+'<span>'+esc(label)+'</span></span></button>';
+  const mode=state.maintenanceMode||'editorial';
+  nav.innerHTML='<button type="button" data-summary class="summary-nav-item '+(state.view==='summary'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Visão geral</span></span></button>'+
     '<button type="button" data-review class="summary-nav-item batch-sidebar-link '+(state.view==='review'?'active':'')+'"><span class="admin-nav-label">'+adminArt('planejamento')+'<span>Revisar e publicar</span></span><span class="nav-count" data-batch-count>0</span></button>'+
-    '<button type="button" data-settings-home class="summary-nav-item '+(state.view==='settings'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Configurações do site</span></span></button>'+
-    '<button type="button" data-media-home class="summary-nav-item '+(state.view==='media'?'active':'')+'"><span class="admin-nav-label">'+adminArt('materiais')+'<span>Materiais do site</span></span></button>'+
-    '<button type="button" data-maintenance class="summary-nav-item '+(state.view==='maintenance'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Central de manutenção</span></span></button>'+
-    content+
-    '<section class="menu-section menu-section-settings" aria-label="Configurações">'+
-      '<div class="menu-section-title">'+adminArt('admin','admin-area-art')+'<span>Configurações do site</span></div>'+
-      '<div class="menu-section-items">'+settings.map(button).join('')+'</div></section>';
-  nav.querySelector('[data-summary]').addEventListener('click',()=>{renderHome();closeMobileMenu()});
-  nav.querySelector('[data-review]').addEventListener('click',()=>{openPendingReview();closeMobileMenu()});
-  nav.querySelector('[data-settings-home]').addEventListener('click',()=>{openSettingsHub();closeMobileMenu()});
-  nav.querySelector('[data-maintenance]').addEventListener('click',()=>{openMaintenance();closeMobileMenu()});
-  nav.querySelector('[data-media-home]').addEventListener('click',()=>{openMediaLibrary();closeMobileMenu()});
-  nav.querySelectorAll('[data-index]').forEach(b=>b.addEventListener('click',()=>{openCollection(Number(b.dataset.index),b.dataset.scope||'');closeMobileMenu()}));
+    (favoriteRows?'<div class="gp-nav-caption">Favoritos</div><div class="gp-nav-favorites">'+favoriteRows+'</div>':'')+
+    '<div class="gp-nav-caption">Conteúdos</div>'+content+
+    (extra.length?group('outros','Outros conteúdos','materiais',extra.map(x=>direct(x)).join(''),extra.some(x=>x.i===state.active)):'')+
+    '<button type="button" data-media-home class="summary-nav-item '+(state.view==='media'?'active':'')+'"><span class="admin-nav-label">'+adminArt('galeria')+'<span>Biblioteca de mídia</span></span></button>'+
+    '<div class="gp-nav-caption">Gestão</div>'+
+    action('editorial','Gestão editorial','planejamento',state.view==='maintenance'&&mode==='editorial'||state.collections[state.active]?.name==='planejamento')+
+    '<button type="button" data-settings-home class="summary-nav-item '+(['settings','config'].includes(state.view)?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Configurações</span></span></button>'+
+    '<button type="button" data-maintenance class="summary-nav-item '+(state.view==='maintenance'&&mode==='technical'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Manutenção técnica</span></span></button>'+
+    action('help','Ajuda e manuais','admin',state.view==='maintenance'&&mode==='help');
+  nav.querySelector('[data-summary]').onclick=()=>{renderHome();closeMobileMenu()};
+  nav.querySelector('[data-review]').onclick=()=>{openPendingReview();closeMobileMenu()};
+  nav.querySelector('[data-settings-home]').onclick=()=>{openSettingsHub();closeMobileMenu()};
+  nav.querySelector('[data-maintenance]').onclick=()=>{openMaintenance('deploy');closeMobileMenu()};
+  nav.querySelector('[data-media-home]').onclick=()=>{openMediaLibrary();closeMobileMenu()};
+  nav.querySelectorAll('[data-nav-action]').forEach(b=>b.onclick=()=>{openMaintenance(b.dataset.navAction);closeMobileMenu()});
+  nav.querySelectorAll('[data-index]').forEach(b=>b.onclick=()=>{openCollection(Number(b.dataset.index),b.dataset.scope||'');closeMobileMenu()});
+  nav.querySelectorAll('[data-favorite]').forEach(b=>b.onclick=()=>{
+    const key=b.dataset.favorite;
+    if(prefs.favorites.includes(key))prefs.favorites=prefs.favorites.filter(x=>x!==key);
+    else if(prefs.favorites.length<12)prefs.favorites.push(key);else{toast('Limite de 12 favoritos.',true);return}
+    persistNavigation();renderNav();
+  });
+  nav.querySelectorAll('[data-nav-group]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.navGroup,child=document.getElementById('gp-nav-'+id),open=b.getAttribute('aria-expanded')!=='true';
+    b.setAttribute('aria-expanded',String(open));child.hidden=!open;
+    prefs.expanded=open?[...new Set([...prefs.expanded,id])]:prefs.expanded.filter(x=>x!==id);persistNavigation();
+  });
   $('#mobile-collection-search').dispatchEvent(new Event('input'));
-  if(key)[...nav.querySelectorAll('button')].find(button=>button.getAttribute(key.name)===key.value)?.focus({preventScroll:true});
+  if(focusAttrs.length)[...nav.querySelectorAll('button')].find(b=>focusAttrs.every(([k,v])=>b.getAttribute(k)===v))?.focus({preventScroll:true});
   nav.scrollTop=scroll;
-  nav.querySelectorAll('button.active').forEach(button=>button.setAttribute('aria-current','page'));
+  nav.querySelectorAll('button.active').forEach(b=>b.setAttribute('aria-current','page'));
   batch.updateUI();
 }
 function contentAreaBars(items){
@@ -631,23 +679,23 @@ function renderEditorialReview(){
   const pending=people.filter(profileReviewPending);
   const plans=state.collections.find(c=>c.name==='planejamento');
   const actions=plans?summaryRecords(plans).filter(p=>p.situacao!=='Publicado'):[];
-  return '<section class="editorial-review"><div><span class="eyebrow">CUIDADO COM O CONTEÚDO</span><h2>Revisão e planejamento</h2><p><strong>'+pending.length+'</strong> perfis sem revisão registrada nos últimos '+teamReviewMonths()+' meses'+(batch.count()?' (inclui rascunhos)':'')+'. <strong>'+actions.length+'</strong> '+(actions.length===1?'ação editorial':'ações editoriais')+' no planejamento com status diferente de Publicado.</p></div><div class="editorial-links"><button type="button" class="secondary-button" id="team-review-open">Revisar equipe</button><button type="button" class="secondary-button" id="editorial-review-open">Revisar conteúdos e prazos</button><button type="button" class="secondary-button" id="editorial-calendar-open">Calendário editorial</button><button class="secondary-button" data-editorial="materiais">Materiais educativos</button></div></section>';
+  return '<section class="editorial-review"><div><h2>Revisão de conteúdos</h2><p><strong>'+pending.length+'</strong> perfis sem revisão registrada nos últimos '+teamReviewMonths()+' meses'+(batch.count()?' (inclui rascunhos)':'')+'. <strong>'+actions.length+'</strong> '+(actions.length===1?'ação editorial':'ações editoriais')+' no planejamento com status diferente de Publicado.</p></div><div class="editorial-links"><button type="button" class="secondary-button" id="team-review-open">Revisar equipe</button><button type="button" class="secondary-button" id="editorial-review-open">Revisar conteúdos e prazos</button><button type="button" class="secondary-button" id="editorial-calendar-open">Calendário editorial</button><button class="secondary-button" data-editorial="materiais">Materiais educativos</button></div></section>';
 }
 function quickActionsMarkup(){
   const actions=[
-    ['eventos','Agenda','Atualizar próximas atividades'],
     ['noticias','Notícias','Preparar atualizações do grupo'],
+    ['equipe','Equipe','Integrantes e pesquisadores'],
+    ['eventos','Agenda','Atualizar próximas atividades'],
     ['projetos','Projetos','Pesquisa e extensão'],
     ['defesas','Teses e dissertações','Trabalhos vinculados às linhas'],
     ['parcerias','Parcerias nacionais e internacionais','Instituições e mapa'],
     ['linhas','Linhas de pesquisa','Projetos e conhecimento'],
-    ['equipe','Equipe','Integrantes e pesquisadores']
   ];
   return '<section class="admin-shortcuts" aria-label="Acesso rápido"><div class="dashboard-shortcut-heading"><h2>Acesso rápido</h2></div>'+
     '<div class="admin-shortcut-grid">'+actions.filter(([name])=>state.collections.some(c=>c.name===name)).map(([name,title,description])=>
       '<button type="button" class="admin-shortcut" data-quick="'+esc(name)+'">'+adminArt(name,'admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>'+esc(title)+'</strong><small>'+esc(description)+'</small></span></button>').join('')+
       '<button type="button" class="admin-tool-shortcut" id="admin-settings-open">'+adminArt('admin','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Configurações do site</strong><small>Identidade, páginas, contato e rodapé</small></span></button>'+
-      '<button type="button" class="admin-tool-shortcut" id="admin-media-open">'+adminArt('materiais','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Materiais do site</strong><small>Visualize e organize os arquivos publicados</small></span></button>'+
+      '<button type="button" class="admin-tool-shortcut" id="admin-media-open">'+adminArt('materiais','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Biblioteca de mídia</strong><small>Visualize e organize os arquivos publicados</small></span></button>'+
       '</div></section>';
 }
 function renderHome(){
@@ -664,12 +712,14 @@ function renderHome(){
     ['Projetos',count(['projetos']),'Pesquisa e extensão'],
     ['Notícias e eventos',count(['noticias','eventos']),'Comunicação do grupo']
   ];
+  const last=navigationPrefs().last;
+  const recent=state.collections.find(c=>c.name===last.split(':')[0]);
+  const resume=recent?'<button type="button" id="resume-section" class="secondary-button">Continuar: '+esc(scopeTitle(last.split(':')[1])||NAV_LABELS[recent.name]||recent.label)+'</button>':'';
   const firstName=String(state.user?.name||state.user?.login||'').trim().split(/\s+/)[0];
   const greeting=(state.authMode==='access-code'||!firstName)?'Bem-vindo ao painel':'Olá, '+firstName;
   $('#page-content').innerHTML=
-    '<div class="page-heading dashboard-intro"><div><h1>'+esc(greeting)+'</h1><p>Escolha o que editar. Os rascunhos ficam neste navegador até a publicação.</p></div><div class="collection-tools"><button type="button" class="secondary-button" id="global-search-open">Busca global</button><button class="secondary-button" id="refresh-button">Atualizar dados</button></div></div>'+
-    '<div class="stats-grid">'+stats.map(item=>'<article class="stat-card"><span>'+esc(item[0])+'</span><strong>'+item[1]+'</strong>'+(item[2]?'<small>'+esc(item[2])+'</small>':'')+'</article>').join('')+'</div>'+batch.banner()+
-    quickActionsMarkup()+renderEditorialReview()+'<section class="panel-card maintenance-home"><div><h2>Central de manutenção</h2><p>Confira publicações, versões e cópias de segurança.</p></div><button type="button" class="secondary-button" id="maintenance-open">Abrir central</button></section>'+
+    '<div class="page-heading dashboard-intro"><div><h1>'+esc(greeting)+'</h1><p>O que você deseja atualizar? Os rascunhos ficam neste navegador até a publicação.</p></div><div class="collection-tools"><button type="button" class="secondary-button" id="global-search-open">Busca global</button><button class="secondary-button" id="refresh-button">Atualizar dados</button></div></div>'+
+    batch.banner()+renderEditorialReview()+quickActionsMarkup()+'<details class="panel-card gp-summary-counts"><summary>Resumo dos registros</summary><div class="stats-grid">'+stats.map(item=>'<article class="stat-card"><span>'+esc(item[0])+'</span><strong>'+item[1]+'</strong>'+(item[2]?'<small>'+esc(item[2])+'</small>':'')+'</article>').join('')+'</div></details>'+ (resume?'<div class="gp-resume-section">'+resume+'</div>':'')+'<section class="panel-card maintenance-home"><div><h2>Manutenção técnica</h2><p>Confira publicações, versões e cópias de segurança.</p></div><button type="button" class="secondary-button" id="maintenance-open">Abrir central</button></section>'+
     '<section class="dashboard-activity-card"><div class="dashboard-activity-heading"><div><h2>Adições recentes</h2></div><button type="button" class="secondary-button" id="refresh-activity">Atualizar histórico</button></div><div id="recent-activity" aria-live="polite"></div></section>';
   editorialReport();
   $('#team-review-open')?.addEventListener('click',openTeamReview);
@@ -677,7 +727,8 @@ function renderHome(){
   $('#editorial-calendar-open')?.addEventListener('click',()=>openMaintenance('calendar'));
   document.querySelectorAll('[data-editorial]').forEach(button=>button.onclick=()=>{const index=state.collections.findIndex(c=>c.name===button.dataset.editorial);if(index>=0)openCollection(index)});
    document.querySelectorAll('[data-quick]').forEach(button=>button.onclick=()=>{const index=state.collections.findIndex(c=>c.name===button.dataset.quick);if(index>=0)openCollection(index)});
-  $('#maintenance-open')?.addEventListener('click',()=>openMaintenance());
+  $('#maintenance-open')?.addEventListener('click',()=>openMaintenance('deploy'));
+  $('#resume-section')?.addEventListener('click',()=>openRemembered(last));
   $('#global-search-open')?.addEventListener('click',()=>openMaintenance('search'));
   $('#admin-settings-open')?.addEventListener('click',openSettingsHub);
   $('#admin-media-open')?.addEventListener('click',()=>openMediaLibrary());
@@ -797,14 +848,14 @@ function recordCell(field,item){
   const style=compact?'record-compact':/\S{25}/.test(value)?'record-long':'record-text';
   return '<td class="'+style+'">'+recordText(value)+'</td>';
 }
-function openCollection(index,scope){if(!canLeaveCurrentEditor())return;collectionScope=scope??(state.active===index?collectionScope:'');state.view='collection';state.active=index;updateMobileTabs();const c=state.collections[index];if(isConfigCollection(c)){openConfigCollection(index);return}if(isGalleryCollection(c)){openGalleryCollection(index);return}renderNav();$('#page-crumb').textContent=scopeTitle(collectionScope)||c.label;const items=entryList(c);const visibleItems=items.filter(item=>inCollectionScope(item,collectionScope));const real=visibleItems.filter(item=>!isExampleRecord(item)).length;const examples=visibleItems.length-real;const fields=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const columns=fields.filter(f=>!['object','list'].includes(f.widget)).slice(0,3);const table=items.length?'<div class="table-wrap"><table class="data-table"><thead><tr>'+columns.map(f=>'<th>'+esc(f.label||f.name)+'</th>').join('')+'<th></th></tr></thead><tbody>'+items.map((item,i)=>'<tr>'+columns.map(f=>recordCell(f,item)).join('')+'<td><div class="row-actions"><button class="small-button" data-edit="'+i+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'">Excluir</button></div></td></tr>').join('')+'</tbody></table></div>':'<div class="panel-card empty-state">Nenhum registro cadastrado nesta seção. Você pode começar adicionando o primeiro.</div>';const mobile=items.length?'<div class="mobile-record-list">'+items.map((item,i)=>'<article class="record-card"><div class="record-card-heading"><strong>'+recordText(titleOf(item))+'</strong><span>'+(isExampleRecord(item)?'Exemplo para revisão':'Registro '+(i+1))+'</span></div><div class="record-card-meta">'+columns.filter(f=>f.name!=='titulo'&&f.name!=='nome').slice(0,2).map(f=>'<div><small>'+esc(f.label||f.name)+'</small><span>'+recordText(item[f.name]??'—')+'</span></div>').join('')+'</div><div class="record-card-actions"><button class="small-button" data-edit="'+i+'" aria-label="Editar '+esc(titleOf(item))+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'" aria-label="Excluir '+esc(titleOf(item))+'">Excluir</button></div></article>').join('')+'</div>':'';const canBatch=Array.isArray(fields)&&fields.length>0;$('#page-content').innerHTML='<div class="page-heading collection-heading"><div><span class="eyebrow">'+esc(collectionScope==='extensao'?'Extensão':collectionScope==='ensino'?'Ensino':siteArea(c))+'</span><h1>'+esc(scopeTitle(collectionScope)||c.label)+'</h1><p>'+real+' registros de conteúdo'+(examples?' · '+examples+' exemplos para revisão':'')+'.</p>'+(collectionScope?'<p>Esta lista usa o cadastro compartilhado. O Excel respeita a seção selecionada.</p>':c.name==='linhas'?'<p>Os vínculos são editados em Equipe, Projetos, Publicações e Teses. A Árvore do Conhecimento é atualizada a partir desses dados. <a href="../arvore.html" target="_blank" rel="noopener noreferrer">Ver árvore</a></p>':'')+'</div><div class="collection-tools">'+(canBatch?'<button class="secondary-button" id="export-xlsx">Exportar Excel</button><button class="secondary-button" id="import-xlsx">Importar planilha</button>':'')+(c.name==='planejamento'?'':'<a class="secondary-button collection-site-link" href="'+esc(sitePage(c))+'" target="_blank" rel="noopener noreferrer">Ver página no site</a>')+'<button class="primary-button" id="new-item">Adicionar registro</button></div></div>'+'<div class="collection-search"><label for="record-search">Buscar nesta seção</label><input id="record-search" type="search" placeholder="Título, nome ou conteúdo…"><p id="search-count" role="status"></p><div class="collection-sort-control"><label for="record-sort">Ordenar registros</label><select id="record-sort" aria-label="Ordenar registros desta seção"></select></div></div>'+table+mobile;if(c.name==='equipe'){const b=document.createElement('button');b.type='button';b.className='secondary-button';b.textContent='Revisar perfis em lote';b.onclick=openTeamReview;$('#page-content .collection-tools').prepend(b)}initializeCollectionSorting(c,items,fields);$('#record-search').oninput=event=>{const term=event.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let count=0;items.forEach((item,i)=>{const match=inCollectionScope(item,collectionScope)&&JSON.stringify(item).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(term);if(match)count++;$('#page-content').querySelectorAll('[data-edit="'+i+'"]').forEach(b=>{b.closest('tr,.record-card').hidden=!match})});$('#search-count').textContent=count+' registros encontrados'};if(collectionScope)$('#record-search').dispatchEvent(new Event('input'));$('#new-item').onclick=()=>editItem(null);if(canBatch){$('#export-xlsx').onclick=()=>exportExcel(c,fields);$('#import-xlsx').onclick=()=>openExcelImport(c,fields)}$('#page-content').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editItem(Number(b.dataset.edit)));$('#page-content').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteItem(Number(b.dataset.delete)))}
+function openCollection(index,scope){if(!canLeaveCurrentEditor())return;collectionScope=scope??(state.active===index?collectionScope:'');state.view='collection';state.active=index;updateMobileTabs();const c=state.collections[index];rememberCollection(c,collectionScope);if(isConfigCollection(c)){openConfigCollection(index);return}if(isGalleryCollection(c)){openGalleryCollection(index);return}renderNav();$('#page-crumb').textContent=scopeTitle(collectionScope)||c.label;const items=entryList(c);const visibleItems=items.filter(item=>inCollectionScope(item,collectionScope));const real=visibleItems.filter(item=>!isExampleRecord(item)).length;const examples=visibleItems.length-real;const fields=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const columns=fields.filter(f=>!['object','list'].includes(f.widget)).slice(0,3);const table=items.length?'<div class="table-wrap"><table class="data-table"><thead><tr>'+columns.map(f=>'<th>'+esc(f.label||f.name)+'</th>').join('')+'<th></th></tr></thead><tbody>'+items.map((item,i)=>'<tr>'+columns.map(f=>recordCell(f,item)).join('')+'<td><div class="row-actions"><button class="small-button" data-edit="'+i+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'">Excluir</button></div></td></tr>').join('')+'</tbody></table></div>':'<div class="panel-card empty-state">Nenhum registro cadastrado nesta seção. Você pode começar adicionando o primeiro.</div>';const mobile=items.length?'<div class="mobile-record-list">'+items.map((item,i)=>'<article class="record-card"><div class="record-card-heading"><strong>'+recordText(titleOf(item))+'</strong><span>'+(isExampleRecord(item)?'Exemplo para revisão':'Registro '+(i+1))+'</span></div><div class="record-card-meta">'+columns.filter(f=>f.name!=='titulo'&&f.name!=='nome').slice(0,2).map(f=>'<div><small>'+esc(f.label||f.name)+'</small><span>'+recordText(item[f.name]??'—')+'</span></div>').join('')+'</div><div class="record-card-actions"><button class="small-button" data-edit="'+i+'" aria-label="Editar '+esc(titleOf(item))+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'" aria-label="Excluir '+esc(titleOf(item))+'">Excluir</button></div></article>').join('')+'</div>':'';const canBatch=Array.isArray(fields)&&fields.length>0;$('#page-content').innerHTML='<div class="page-heading collection-heading"><div><span class="eyebrow">'+esc(collectionScope==='extensao'?'Extensão':collectionScope==='ensino'?'Ensino':siteArea(c))+'</span><h1>'+esc(scopeTitle(collectionScope)||c.label)+'</h1><p>'+real+' registros de conteúdo'+(examples?' · '+examples+' exemplos para revisão':'')+'.</p>'+(collectionScope?'<p>Esta lista usa o cadastro compartilhado. O Excel respeita a seção selecionada.</p>':c.name==='linhas'?'<p>Os vínculos são editados em Equipe, Projetos, Publicações e Teses. A Árvore do Conhecimento é atualizada a partir desses dados. <a href="../arvore.html" target="_blank" rel="noopener noreferrer">Ver árvore</a></p>':'')+'</div><div class="collection-tools">'+(canBatch?'<button class="secondary-button" id="export-xlsx">Exportar Excel</button><button class="secondary-button" id="import-xlsx">Importar planilha</button>':'')+(c.name==='planejamento'?'':'<a class="secondary-button collection-site-link" href="'+esc(sitePage(c))+'" target="_blank" rel="noopener noreferrer">Ver página no site</a>')+'<button class="primary-button" id="new-item">Adicionar registro</button></div></div>'+'<div class="collection-search"><label for="record-search">Buscar nesta seção</label><input id="record-search" type="search" placeholder="Título, nome ou conteúdo…"><p id="search-count" role="status"></p><div class="collection-sort-control"><label for="record-sort">Ordenar registros</label><select id="record-sort" aria-label="Ordenar registros desta seção"></select></div></div>'+table+mobile;if(c.name==='equipe'){const b=document.createElement('button');b.type='button';b.className='secondary-button';b.textContent='Revisar perfis em lote';b.onclick=openTeamReview;$('#page-content .collection-tools').prepend(b)}initializeCollectionSorting(c,items,fields);$('#record-search').oninput=event=>{const term=event.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let count=0;items.forEach((item,i)=>{const match=inCollectionScope(item,collectionScope)&&JSON.stringify(item).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(term);if(match)count++;$('#page-content').querySelectorAll('[data-edit="'+i+'"]').forEach(b=>{b.closest('tr,.record-card').hidden=!match})});$('#search-count').textContent=count+' registros encontrados'};if(collectionScope)$('#record-search').dispatchEvent(new Event('input'));$('#new-item').onclick=()=>editItem(null);if(canBatch){$('#export-xlsx').onclick=()=>exportExcel(c,fields);$('#import-xlsx').onclick=()=>openExcelImport(c,fields)}$('#page-content').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editItem(Number(b.dataset.edit)));$('#page-content').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteItem(Number(b.dataset.delete)))}
 
 
-function openMaintenance(tab='quality'){
+function openMaintenance(tab='editorial',query=''){
   if(!canLeaveCurrentEditor())return;
-  state.view='maintenance';state.active=null;collectionScope='';updateMobileTabs();renderNav();
-  $('#page-crumb').textContent='Central de manutenção';
-  window.GPENSCMaintenance.open({root:$('#page-content'),state,repo:REPO,branch:BRANCH,api,esc,toast,batch,entryList,summaryRecords,titleOf,openCollection,editItem,stage:saveCollection,review:openPendingReview,tab});
+  state.view='maintenance';state.active=null;collectionScope='';state.maintenanceMode=TECH_TABS.includes(tab)?'technical':tab==='help'?'help':'editorial';updateMobileTabs();renderNav();
+  $('#page-crumb').textContent=state.maintenanceMode==='technical'?'Manutenção técnica':state.maintenanceMode==='help'?'Ajuda e manuais':'Gestão editorial';
+  window.GPENSCMaintenance.open({root:$('#page-content'),state,repo:REPO,branch:BRANCH,api,esc,toast,batch,entryList,summaryRecords,titleOf,openCollection,editItem,stage:saveCollection,review:openPendingReview,tab,query,mode:state.maintenanceMode,onPlan:()=>openRemembered('planejamento')});
 }
 function openSettingsHub(){
   if(!canLeaveCurrentEditor())return;
@@ -1186,9 +1237,9 @@ function openMediaLibrary(){
   state.mediaView=state.mediaView||'grid';
   state.mediaSort=state.mediaSort||'name';
   state.mediaSelection=state.mediaSelection||new Set();
-  $('#page-crumb').textContent='Materiais do site';
+  $('#page-crumb').textContent='Biblioteca de mídia';
   $('#page-content').innerHTML=[
-    '<div class="page-heading media-page-heading"><div><h1>Materiais do site</h1></div>',
+    '<div class="page-heading media-page-heading"><div><h1>Biblioteca de mídia</h1></div>',
     '<div class="media-page-actions"><input id="media-upload-new" type="file" multiple accept="'+MEDIA_ACCEPT+'" hidden><button type="button" class="secondary-button" id="media-refresh">Atualizar</button><button type="button" class="primary-button" id="media-add">Adicionar arquivos</button></div></div>',
     '<div class="media-library-shell">',
     '<aside class="media-folder-panel" aria-label="Pastas do site"><details class="media-folder-details"'+(matchMedia('(min-width:701px)').matches?' open':'')+'><summary>Pastas</summary><nav id="media-folder-nav" class="media-folder-nav" aria-label="Navegar por pastas"></nav><p class="media-folder-note">As pastas são as mesmas do repositório. Organizar a visualização não altera os endereços das imagens.</p></details></aside>',
@@ -1985,15 +2036,21 @@ $('.brand').addEventListener('click',event=>{event.preventDefault();renderHome()
 $('#mobile-menu-close').addEventListener('click',closeMobileMenu);
 $('#mobile-collection-search').addEventListener('input',event=>{
   const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const term=normalize(event.target.value.trim());
-  $('#collection-nav').querySelectorAll('button').forEach(button=>{
-    button.hidden=!!term&&!normalize(button.textContent).includes(term);
+  const term=normalize(event.target.value.trim()),nav=$('#collection-nav');
+  nav.querySelectorAll('.gp-nav-row').forEach(row=>{const parent=row.closest('.gp-nav-group');const heading=parent?.querySelector('[data-nav-group]')?.textContent||'';row.hidden=!!term&&!normalize(row.querySelector('[data-index]')?.textContent+' '+heading).includes(term)});
+  nav.querySelectorAll('.gp-nav-group').forEach(section=>{
+    const b=section.querySelector('[data-nav-group]'),children=section.querySelector('.gp-nav-children');
+    section.hidden=!!term&&![...children.querySelectorAll('.gp-nav-row')].some(row=>!row.hidden);
+    const active=!!children.querySelector('.active'),open=!!term||active||navigationPrefs().expanded.includes(b.dataset.navGroup);
+    children.hidden=!open;b.setAttribute('aria-expanded',String(open));
   });
-  $('#collection-nav').querySelectorAll('.menu-section').forEach(section=>{
-    const buttons=[...section.querySelectorAll('button[data-index]')];
-    section.hidden=!!term&&!buttons.some(button=>!button.hidden);
-  });
+  nav.querySelectorAll('.summary-nav-item').forEach(b=>b.hidden=!!term&&!normalize(b.textContent).includes(term));
+  nav.querySelectorAll('.gp-nav-caption').forEach(el=>el.hidden=!!term);
 });
+function launchGlobalSearch(){const q=$('#mobile-collection-search').value.trim();openMaintenance('search',q);closeMobileMenu()}
+$('#mobile-collection-search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();launchGlobalSearch()}});
+$('#nav-global-search')?.addEventListener('click',launchGlobalSearch);
+$('#top-global-search')?.addEventListener('click',()=>openMaintenance('search'));
 $('#mobile-sections').addEventListener('click',()=>{
   const side=$('.sidebar');
   const open=!side.classList.contains('mobile-open');
