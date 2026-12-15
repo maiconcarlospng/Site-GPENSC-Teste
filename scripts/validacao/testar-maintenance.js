@@ -46,3 +46,33 @@ assert.deepEqual(changedFields({nome:'Maria',email:'a'},{nome:'Maria',email:'b'}
 assert.deepEqual(changedFields(undefined,{nome:'Maria'}),['nome']);
 assert.equal(calendarRows([{name:'planejamento',file:'data/planejamento.yml',label:'Planejamento'}],{'data/planejamento.yml':{itens:[{titulo:'Ação',data:'2026-12-15'}]}})[0].date,'2026-12-15');
 console.log('Revisão periódica, identificação de registros e calendário: verificações aprovadas.');
+
+// Testa o modelo da navegação com dados de exemplo, sem alterar os cadastros.
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const app=fs.readFileSync(path.join(__dirname,'../../admin/app.js'),'utf8');
+const html=fs.readFileSync(path.join(__dirname,'../../admin/app.html'),'utf8');
+const start=app.indexOf('const NAV_GROUPS='),end=app.indexOf('function contentAreaBars',start);
+assert.ok(start>=0&&end>start,'Modelo de navegação encontrado');
+const names=['noticias','equipe','galeria','linhas','projetos','publicacoes','defesas','metodos','materiais','livros','noar','videos','impactos','eventos','galeria_home','linha_tempo','parcerias','planejamento','cfg_identidade','outra_colecao'];
+const button={};
+const nav={scrollTop:0,contains:()=>false,querySelector:()=>button,querySelectorAll:()=>[],innerHTML:''};
+const stored=new Map();
+const state={view:'summary',active:null,user:{login:'teste'},collections:names.map(name=>({name,label:name})),authMode:'github'};
+const context={state,REPO:'teste/gpensc',collectionScope:'',document:{activeElement:null},localStorage:{getItem:k=>stored.get(k)||null,setItem:(k,v)=>stored.set(k,v)},$:q=>q==='#collection-nav'?nav:{dispatchEvent(){}},Event:class{},adminArt:()=>'',esc:s=>String(s),isConfigCollection:c=>c.name.startsWith('cfg_'),scopeTitle:s=>s||'',batch:{updateUI(){}},toast(){}};
+vm.createContext(context);
+vm.runInContext(app.slice(start,end),context);
+vm.runInContext('renderNav()',context);
+for(const name of names.filter(n=>!n.startsWith('cfg_')&&n!=='planejamento'))assert.ok(nav.innerHTML.includes('data-index="'+names.indexOf(name)+'"'),'Coleção acessível: '+name);
+for(const id of ['equipe','pesquisa','divulgacao','institucional'])assert.ok(nav.innerHTML.includes('data-nav-group="'+id+'"'));
+assert.ok(nav.innerHTML.includes('data-scope="extensao"'));
+assert.ok(nav.innerHTML.includes('data-scope="ensino"'));
+assert.ok(nav.innerHTML.includes('Gestão editorial')&&nav.innerHTML.includes('Manutenção técnica'));
+assert.ok(nav.innerHTML.includes('data-settings-home'));
+assert.ok(!nav.innerHTML.includes('data-index="'+names.indexOf('cfg_identidade')+'"'));
+vm.runInContext("navigationPrefs().favorites.push('noticias');rememberCollection(state.collections[0]);renderNav()",context);
+assert.ok(nav.innerHTML.includes('Favoritos'));
+assert.equal(vm.runInContext('navigationPrefs().last',context),'noticias');
+assert.ok(stored.size>0);
+for(const id of ['nav-global-search','top-global-search','mobile-collection-search'])assert.ok(html.includes('id="'+id+'"'));
+assert.ok(app.includes('contextualEditorHelp(c)+fields'));
+console.log('Navegação editorial: cobertura das coleções, grupos, favoritos e busca aprovados.');
