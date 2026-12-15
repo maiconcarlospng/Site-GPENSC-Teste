@@ -288,4 +288,8 @@ A navegação editorial, os menus expansíveis, os favoritos, a busca global e a
 
 ### Registro de situação pré-entrega
 
-Na última validação automatizada consultada (14/12/2026), o job de validação do painel e conteúdo passou. O build/publicação final, os testes autenticados, a primeira auditoria de links, os ensaios de recuperação e o aceite da coordenação devem ser conferidos novamente na versão efetivamente entregue. Não registre como executados testes que ainda não foram feitos. Os nomes e o endereço institucionais permanecem a definir; nenhum serviço foi transferido nesta revisão.
+Em 15/12/2026, a publicação das correções de links foi aprovada. O painel foi testado em sessão autenticada no computador e em Chromium com quatro larguras móveis e API simulada (72 verificações aprovadas). A primeira auditoria de links foi concluída: 860 URLs, 757 OK, 100 para conferir e três classificados como quebrados, posteriormente corrigidos. Os resultados, limitações e pendências estão em [HOMOLOGACAO.md](HOMOLOGACAO.md). A migração e os testes de aceite no destino ainda não foram executados. Os nomes e endereço institucionais permanecem a definir.
+
+### Documentação de entrega
+
+Os manuais PDF são gerados das fontes Markdown em `docs/pdf/`. Entregue-os juntamente com o repositório e o registro de homologação, sem incluir credenciais. O ensaio móvel em Chromium não substitui testes com iPhone/Safari e Android reais. O alerta de descarte protege alterações ainda não adicionadas à fila; os rascunhos locais não são automaticamente transferidos entre endereços ou navegadores.
