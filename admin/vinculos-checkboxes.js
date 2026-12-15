@@ -1,85 +1,106 @@
 (function () {
-  const html = window.html;
-  const { useState, useEffect } = CMS.React;
+  'use strict';
 
-  const normalizar = (value) => {
+  if (!window.CMS || !window.CMS.React) {
+    console.error('[GPENSC] Sveltia CMS/React não disponível para registrar vínculos.');
+    return;
+  }
+
+  const React = window.CMS.React;
+  const h = React.createElement;
+  const { useEffect, useMemo, useState } = React;
+
+  function toArray(value) {
     if (Array.isArray(value)) return value.map(String);
-    if (value && typeof value.toJS === "function") {
-      const v = value.toJS();
-      return Array.isArray(v) ? v.map(String) : [];
+    if (value && typeof value.toArray === 'function') return value.toArray().map(String);
+    if (value && typeof value.toJS === 'function') {
+      const plain = value.toJS();
+      return Array.isArray(plain) ? plain.map(String) : [];
     }
-    return value ? [String(value)] : [];
-  };
+    return value == null || value === '' ? [] : [String(value)];
+  }
 
-  const VinculosCheckboxes = ({ forID, value, onChange, field }) => {
-    const [opcoes, setOpcoes] = useState([]);
-    const [erro, setErro] = useState("");
-    const [carregando, setCarregando] = useState(true);
-    const selecionados = normalizar(value);
-    const arquivo = field && typeof field.get === "function" ? field.get("source_file") : "";
+  function VínculosCheckboxes(props) {
+    const { forID, value, onChange, field } = props;
+    const [options, setOptions] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const selected = useMemo(() => toArray(value), [value]);
+    const sourceFile = field && typeof field.get === 'function' ? field.get('source_file') : '';
 
     useEffect(() => {
-      let ativo = true;
-      const carregar = async () => {
+      let active = true;
+      async function load() {
+        setLoading(true);
+        setError('');
         try {
-          const url = new URL(arquivo, window.location.href);
-          const resposta = await fetch(url.toString(), { cache: "no-store" });
-          if (!resposta.ok) throw new Error("Não foi possível carregar as opções.");
-          const texto = await resposta.text();
-          const yaml = window.jsyaml || window.jsYaml || window.YAML;
-          if (!yaml || typeof yaml.load !== "function") throw new Error("O leitor de dados do painel não foi carregado.");
-          const dados = yaml.load(texto) || {};
-          const itens = Array.isArray(dados.itens) ? dados.itens : [];
-          const novos = itens.filter(item => item && item.id).map(item => ({
+          if (!sourceFile) throw new Error('Arquivo de opções não configurado.');
+          const base = new URL('../', window.location.href);
+          const url = new URL(sourceFile.replace(/^\.\.\//, ''), base);
+          const response = await fetch(url.href, { cache: 'no-store' });
+          if (!response.ok) throw new Error('Não foi possível carregar a lista (' + response.status + ').');
+          const text = await response.text();
+          const parser = window.jsyaml || window.jsYaml || window.YAML;
+          if (!parser || typeof parser.load !== 'function') throw new Error('Leitor YAML não disponível no painel.');
+          const data = parser.load(text) || {};
+          const items = Array.isArray(data.itens) ? data.itens : [];
+          const list = items.filter(item => item && item.id).map(item => ({
             value: String(item.id),
-            label: String(item.nome || item.titulo || item.id)
+            label: String(item.nome || item.titulo || item.id),
           }));
-          if (ativo) setOpcoes(novos);
-        } catch (e) {
-          if (ativo) setErro(e && e.message ? e.message : "Erro ao carregar opções.");
+          if (active) setOptions(list);
+        } catch (err) {
+          if (active) setError(err && err.message ? err.message : 'Erro ao carregar as opções.');
         } finally {
-          if (ativo) setCarregando(false);
+          if (active) setLoading(false);
         }
-      };
-      carregar();
-      return () => { ativo = false; };
-    }, [arquivo]);
+      }
+      load();
+      return () => { active = false; };
+    }, [sourceFile]);
 
-    const alternar = (id) => {
-      const novos = selecionados.includes(id)
-        ? selecionados.filter(item => item !== id)
-        : [...selecionados, id];
-      onChange(novos);
+    const labels = new Map(options.map(option => [option.value, option.label]));
+    const toggle = (id) => {
+      const next = selected.includes(id)
+        ? selected.filter(item => item !== id)
+        : [...selected, id];
+      onChange(next);
     };
 
-    const nomes = new Map(opcoes.map(item => [item.value, item.label]));
-    const desconhecidos = selecionados.filter(id => !nomes.has(id));
-    return html`
-      <div class="gpen-vinculos" id=${forID}>
-        <div class="gpen-vinculos__topo">
-          <strong>${selecionados.length} ${selecionados.length === 1 ? "selecionado" : "selecionados"}</strong>
-          ${selecionados.length > 0 && html`<button type="button" class="gpen-vinculos__limpar" onClick=${() => onChange([])}>Limpar seleção</button>`}
-        </div>
-        ${carregando && html`<p class="gpen-vinculos__estado">Carregando opções…</p>`}
-        ${erro && html`<p class="gpen-vinculos__erro" role="alert">${erro}</p>`}
-        ${!carregando && !erro && opcoes.length === 0 && html`<p class="gpen-vinculos__estado">Nenhuma opção cadastrada.</p>`}
-        <div class="gpen-vinculos__lista">
-          ${opcoes.map(item => html`
-            <label class="gpen-vinculos__opcao" key=${item.value}>
-              <input type="checkbox" checked=${selecionados.includes(item.value)} onChange=${() => alternar(item.value)} />
-              <span>${item.label}</span>
-            </label>
-          `)}
-          ${desconhecidos.map(id => html`
-            <label class="gpen-vinculos__opcao gpen-vinculos__antigo" key=${id}>
-              <input type="checkbox" checked onChange=${() => alternar(id)} />
-              <span>${id} — vínculo já cadastrado (opção não encontrada)</span>
-            </label>
-          `)}
-        </div>
-      </div>
-    `;
-  };
+    return h('section', { id: forID, className: 'gpen-vinculos', 'aria-label': 'Vínculos disponíveis' },
+      h('div', { className: 'gpen-vinculos__topo' },
+        h('strong', null, selected.length + (selected.length === 1 ? ' selecionado' : ' selecionados')),
+        selected.length > 0 ? h('button', {
+          type: 'button',
+          className: 'gpen-vinculos__limpar',
+          onClick: () => onChange([]),
+        }, 'Limpar seleção') : null
+      ),
+      loading ? h('p', { className: 'gpen-vinculos__estado' }, 'Carregando opções…') : null,
+      error ? h('p', { className: 'gpen-vinculos__erro', role: 'alert' }, error) : null,
+      !loading && !error && options.length === 0
+        ? h('p', { className: 'gpen-vinculos__estado' }, 'Nenhuma opção cadastrada.')
+        : null,
+      h('div', { className: 'gpen-vinculos__lista' },
+        options.map(option => h('label', { className: 'gpen-vinculos__opcao', key: option.value },
+          h('input', {
+            type: 'checkbox',
+            checked: selected.includes(option.value),
+            onChange: () => toggle(option.value),
+          }),
+          h('span', null, option.label)
+        )),
+        selected.filter(id => !labels.has(id)).map(id => h('label', {
+          className: 'gpen-vinculos__opcao gpen-vinculos__antigo',
+          key: 'legacy-' + id,
+        },
+          h('input', { type: 'checkbox', checked: true, onChange: () => toggle(id) }),
+          h('span', null, id + ' — vínculo já cadastrado (opção não encontrada)')
+        ))
+      )
+    );
+  }
 
-  CMS.registerFieldType("vinculos-checkboxes", VinculosCheckboxes);
+  window.CMS.registerFieldType('vinculos-checkboxes', VínculosCheckboxes);
+  console.info('[GPENSC] Campo de vínculos múltiplos registrado.');
 })();
