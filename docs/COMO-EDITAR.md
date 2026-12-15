@@ -357,3 +357,7 @@ Na **Central de manutenção**:
 - **Busca global**: busque conteúdo por texto, filtre por seção ou Arquivos e mídia. A pesquisa de arquivos usa os nomes/caminhos de `img/` e `docs/`, não o conteúdo interno de PDFs. A busca inclui o cadastro institucional e os rascunhos locais, enquanto o índice de arquivos é do repositório publicado.
 
 Todas as alterações de dados continuam passando pela fila **Revisar e publicar**. A auditoria de links não publica revisões nem modifica dados.
+
+## Notícias importadas do Instagram — revisão editorial
+
+A importação automática continua usando Apify e Python, sem um modelo generativo. O método extrai títulos completos ou usa uma identificação neutra com categoria e data quando não há título confiável. Prioriza trechos informativos no resumo, remove chamadas promocionais simples e preserva informações de inscrição, datas, nomes, números e links na medida em que constam da legenda. A legenda original é armazenada separadamente, sem alterações. As notícias novas são sinalizadas como **Pendente**; a edição não é uma validação científica automática. No painel, abra Notícias e use **Comparar original e notícia**, revise o texto, clique em **Confirmar revisão do texto** e adicione à fila para publicar. O status é editorial e não impede a publicação automática da notícia importada. Registros anteriores não são reescritos; não se presume que suas legendas antigas sejam idênticas ao original. Os testes do fluxo de publicação não consultam a API do Instagram nem alteram notícias existentes.
