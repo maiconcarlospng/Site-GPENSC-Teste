@@ -101,6 +101,14 @@
 #app .maintenance-shell .maintenance-tab{min-height:48px}
 }
 @media(prefers-reduced-motion:reduce){#app .gp-nav-chevron{transition:none}}
+
+#app #admin-sidebar #collection-nav button:not([aria-current="page"]) .admin-nav-art{color:#ffad56!important}
+#app .gp-form-help{grid-column:1/-1;padding:10px 12px;border-left:3px solid #5f9a3e;background:transparent}
+#app .gp-form-help summary{font-weight:650;cursor:pointer;min-height:36px;display:list-item}
+#app .gp-form-help p{font-size:.875rem;line-height:1.5;margin:8px 0}
+#app #admin-sidebar #collection-nav .gp-nav-row .gp-nav-favorite{border:0!important}
+#app #admin-sidebar #collection-nav .gp-nav-link .admin-nav-label{min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:700px){#app #admin-sidebar.mobile-open #collection-nav .gp-nav-row .gp-nav-favorite{padding:0!important}#app .gp-form-help summary{min-height:44px}}
 </style>
 </head>
 <body>
@@ -181,7 +189,7 @@
   <script src="lote-edicoes.js?v=tabelas-1412c"></script>
   <script src="photo-crop.js?v=20261129-auditoria"></script>
   <script src="maintenance.js?v=nav-editorial-20261214"></script>
-  <script src="app.js?v=nav-editorial-20261214"></script>
+  <script src="app.js?v=nav-editorial-20261214b"></script>
   <script src="admin-preferences.js?v=20261203-painel-editorial"></script>
 </body>
 </html>
