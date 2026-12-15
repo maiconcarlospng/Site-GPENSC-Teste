@@ -49,17 +49,17 @@ if (!tem(dgp_url) || grepl("\\[|ID-DO-GRUPO|SEU_ID_AQUI", dgp_url, ignore.case =
   dgp_url <- "https://dgp.cnpq.br"
 }
 
-# O mesmo padrão de currículo é utilizado em todas as categorias.
-nome_com_lattes <- function(nome, lattes) {
-  if (is.null(lattes) || !grepl("^https?://", lattes, ignore.case = TRUE)) return(nome)
+# Nome permanece como texto; o acesso ao Lattes fica em ação explícita no cartão.
+botao_lattes <- function(nome, lattes) {
+  if (is.null(lattes) || !grepl("^https?://", lattes, ignore.case = TRUE)) return(NULL)
   tags$a(
-    class = "gp-nome-lattes",
+    class = "membro-link membro-link-lattes",
     href = lattes, target = "_blank", rel = "noopener noreferrer",
     title = paste("Currículo Lattes de", nome),
-    `aria-label` = paste(nome, "— Currículo Lattes (nova aba)"),
-    nome,
-    tags$span(class = "gp-lattes-externo", `aria-hidden` = "true",
-      tags$i(class = "bi bi-box-arrow-up-right"))
+    `aria-label` = paste("Currículo Lattes de", nome, "(abre em nova aba)"),
+    tags$i(class = "bi bi-journal-text", `aria-hidden` = "true"),
+    "Currículo Lattes",
+    tags$i(class = "bi bi-box-arrow-up-right", `aria-hidden` = "true")
   )
 }
 
@@ -155,17 +155,8 @@ div(
     cartao_integrante <- function(e) {
       nome <- as.character(e$nome[1])
       categoria <- as.character(e$categoria_exibicao[1])
-      papel <- valor_publico(e$papel)
-      if (categoria == "Pesquisadores" && (is.null(papel) || !papel %in% c("Pesquisador", "Pesquisadora"))) {
-        papel <- NULL
-      }
-      # A categoria cadastrada no painel é a referência editorial.
-      # Um papel antigo (ex.: "Líder do grupo") não pode contradizer a
-      # reclassificação posterior da pessoa para pesquisador/colaborador.
-      if (!is.null(papel) && categoria != "Líderes" &&
-          grepl("l[ií]der|chefia|coordena[cç][aã]o|coordenador", papel, ignore.case = TRUE)) {
-        papel <- NULL
-      }
+      papel_personalizado <- valor_publico(e$papel_personalizado)
+      papel <- if (!is.null(papel_personalizado)) papel_personalizado else valor_publico(e$papel)
       formacao <- valor_publico(e$formacao)
       # O nível em curso permanece no cadastro, sem rotular o pesquisador no site.
       if (categoria == "Pesquisadores" && !is.null(formacao) &&
@@ -205,28 +196,26 @@ div(
           div(
             class = "membro-identidade-texto",
             if (!is.null(papel)) div(class = "membro-cargo", papel),
-            div(class = "membro-nome", nome_com_lattes(nome, lattes))
+            div(class = "membro-nome", nome)
           )
         ),
         if (!is.null(formacao)) p(class = "membro-bio", formacao),
-        if (!is.null(email) || !is.null(orcid_url)) div(
+        if (!is.null(email) || !is.null(lattes) || !is.null(orcid_url)) div(
           class = "membro-links",
-          if (!is.null(email)) tags$details(
-            class = "membro-email",
-            tags$summary(
-              class = "membro-link",
-              `aria-label` = paste("E-mail de", nome),
-              tags$i(class = "bi bi-envelope", `aria-hidden` = "true"),
-              "E-mail",
-              tags$i(class = "bi bi-chevron-down gp-email-seta", `aria-hidden` = "true")
-            ),
-            tags$a(class = "membro-email-endereco", href = paste0("mailto:", email), email)
+          if (!is.null(email)) tags$a(
+            class = "membro-link membro-link-email",
+            href = paste0("mailto:", email),
+            `aria-label` = paste("Enviar e-mail para", nome),
+            tags$i(class = "bi bi-envelope", `aria-hidden` = "true"),
+            "E-mail"
           ),
+          botao_lattes(nome, lattes),
           if (!is.null(orcid_url)) tags$a(
             class = "membro-link membro-link-secundario",
             href = orcid_url,
             target = "_blank",
             rel = "noopener noreferrer",
+            tags$i(class = "bi bi-fingerprint", `aria-hidden` = "true"),
             "ORCID"
           )
         )
@@ -236,7 +225,7 @@ div(
     tagList(
       div(
         class = "equipe-diretorio",
-        p(class = "gp-lattes-nota", "Clique no nome do integrante para acessar seu Currículo Lattes, quando disponível."),
+        p(class = "gp-lattes-nota", "Acesse o currículo e os contatos pelos botões de cada integrante, quando disponíveis."),
         div(
           class = "equipe-filtros",
           div(
