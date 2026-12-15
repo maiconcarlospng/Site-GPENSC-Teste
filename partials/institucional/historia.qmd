@@ -44,3 +44,6 @@ if (length(historia) > 0) {
   estado_vazio("Registros históricos em atualização", NULL)
 }
 ```
+
+
+<script defer src="js/historia-navegacao.js?v=20261215"></script>
