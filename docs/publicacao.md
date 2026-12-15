@@ -33,7 +33,7 @@ Um commit em `main` dispara a publicação quando altera caminhos monitorados. A
 
 Na compilação completa, `scripts/publicacao/finalizar-site.py` gera as páginas individuais e a paginação de notícias, preserva os links antigos por âncora e produz o sitemap. O GitHub Actions prepara o inventário de mídias depois dessa etapa.
 
-O workflow [Sincronizar Instagram](../.github/workflows/instagram.yml) é independente e tem agendamento próprio. O [guia de portabilidade](portabilidade.md) explica como migrar a conta Apify, configurar o token de coleta e manter a medição no Cloudflare Web Analytics sob controle institucional.
+O workflow [Auditoria periódica de links externos](../.github/workflows/auditar-links.yml) é independente, às segundas-feiras 09h25 UTC e sob demanda; grava o relatório em `editorial-auditoria`, não em `main`. A primeira execução precisa concluir para disponibilizar a consulta em Gestão editorial. O workflow [Sincronizar Instagram](../.github/workflows/instagram.yml) é independente e tem agendamento próprio. O [guia de portabilidade](portabilidade.md) explica como migrar a conta Apify, configurar o token de coleta e manter a medição no Cloudflare Web Analytics sob controle institucional.
 
 ### Configuração necessária no GitHub
 
@@ -46,7 +46,7 @@ No repositório atual, confirme:
 
 ### Sobre estilos e atualização
 
-O Quarto recompila as páginas em toda publicação, portanto novas alterações em CSS, configurações e dados não devem depender de HTML armazenado em cache. Os arquivos relevantes ainda precisam constar em `on.push.paths` no workflow para disparar uma execução automática. O navegador pode manter CSS/JS em cache; após a publicação, recarregue a página caso veja uma versão antiga.
+O workflow decide se uma atualização exclusivamente estática pode reutilizar HTML previamente publicado. Mudanças de conteúdo, páginas e configurações exigem compilação completa; a execução manual permite recompilar quando necessário. Confira o passo de identificação de publicação rápida e a conclusão do deploy. O HTML antigo não deve ser usado para ocultar falhas. Os arquivos relevantes ainda precisam constar em `on.push.paths` no workflow para disparar uma execução automática. O navegador pode manter CSS/JS em cache; após a publicação, recarregue a página caso veja uma versão antiga.
 
 ### Investigar uma falha
 
@@ -68,7 +68,7 @@ Um status verde de validação não significa, sozinho, que a publicação termi
 | Login do painel não conclui | OAuth App, callback do Worker, domínio permitido e segredos de produção no Cloudflare. No acesso por código, confira também `ACCESS_CODE`, `SESSION_SECRET`, `GITHUB_TOKEN` e a URL do Worker. |
 | Painel abre em branco | Console do navegador, carregamento de `app.js`/ `app.css`, cache e mensagens de rede. |
 | Não é possível salvar | Conta GitHub autenticada, permissão de escrita no repositório, branch e resposta da API. |
-| Galeria não salva ou não exibe imagens | Caminhos dos arquivos, upload, campos de recorte e estrutura de `data/galeria.yml`. |
+| Galeria não salva ou não exibe imagens | Caminhos dos arquivos, upload, campos de recorte e estrutura de `data/galeria.yml` ou `data/galeria_home.yml`, conforme a galeria. |
 | Importação de planilha falha | Cabeçalhos das colunas, campos obrigatórios, formatos e prévia de validação. |
 | Próximo evento não aparece | Data no formato `AAAA-MM-DD`, data futura e publicação concluída. |
 | Cloudflare Web Analytics não mostra acessos | Conferir o hostname, a tag publicada e as visitas posteriores à instalação. |
