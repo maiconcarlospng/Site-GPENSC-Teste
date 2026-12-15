@@ -63,6 +63,20 @@ botao_lattes <- function(nome, lattes) {
   )
 }
 
+# Link textual preservado no arquivo histórico de egressos.
+nome_com_lattes <- function(nome, lattes) {
+  if (is.null(lattes) || !grepl("^https?://", lattes, ignore.case = TRUE)) return(nome)
+  tags$a(
+    class = "gp-nome-lattes",
+    href = lattes, target = "_blank", rel = "noopener noreferrer",
+    title = paste("Currículo Lattes de", nome),
+    `aria-label` = paste(nome, "— Currículo Lattes (nova aba)"),
+    nome,
+    tags$span(class = "gp-lattes-externo", `aria-hidden` = "true",
+      tags$i(class = "bi bi-box-arrow-up-right"))
+  )
+}
+
 div(
   class = "pagina-institucional pagina-sobre",
   tags$nav(class = "gp-local-nav", `aria-label` = "Nesta página",
