@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="admin-preferences.css?v=20261119-revisao-final-v3">
   <link rel="stylesheet" href="editorial-refinements.css?v=tabelas-1412c">
   <link rel="stylesheet" href="login.css?v=20261129-auditoria">
-  <link rel="stylesheet" href="maintenance.css?v=20261214-institucional">
+  <link rel="stylesheet" href="maintenance.css?v=20261214-legibilidade">
 <style>
 #app .gp-report{margin:12px 0;padding:14px;overflow-wrap:anywhere}
 #app .gp-report summary{cursor:pointer;font-weight:700}
@@ -109,6 +109,62 @@
 #app #admin-sidebar #collection-nav .gp-nav-row .gp-nav-favorite{border:0!important}
 #app #admin-sidebar #collection-nav .gp-nav-link .admin-nav-label{min-width:0;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:700px){#app #admin-sidebar.mobile-open #collection-nav .gp-nav-row .gp-nav-favorite{padding:0!important}#app .gp-form-help summary{min-height:44px}}
+
+/* Legibilidade pela largura real do painel, inclusive zoom e tablet.
+   Quebras entre palavras; URLs e identificadores longos continuam flexíveis. */
+#app .maintenance-shell{container-type:inline-size;container-name:gp-maint}
+#app .maintenance-shell .maintenance-tab-copy :is(strong,small),
+#app .maintenance-shell .maintenance-tab,
+#app .maintenance-shell .maintenance-panel :is(h2,h3,label,button,.maintenance-toolbar-button,.maintenance-list strong,.gp-editorial-choice span),
+#app .maintenance-shell .maintenance-metric :is(strong,small,.maintenance-metric-label),
+#app #collection-nav .admin-nav-label,
+#app #page-content .admin-shortcut-copy :is(strong,small),
+#app #page-content .collection-heading h1{
+  word-break:normal!important;overflow-wrap:normal!important;white-space:normal!important;hyphens:none!important;
+}
+#app .maintenance-shell .maintenance-tab-copy{min-width:0;flex:1}
+#app .maintenance-shell .maintenance-tab-icon{flex:0 0 24px;width:24px}
+#app .maintenance-shell .maintenance-tab{box-sizing:border-box;min-width:0;gap:8px;padding:10px;min-height:46px}
+#app .maintenance-shell .maintenance-controls>label:has(>input[type="checkbox"]){
+  display:inline-flex;align-items:center;gap:9px;min-height:44px;flex:0 1 auto;
+}
+#app .maintenance-shell .maintenance-controls>label:has(>input[type="checkbox"]) input{
+  flex:none;width:19px;height:19px;min-width:19px;margin:0;
+}
+#app .maintenance-shell .maintenance-controls:has(#ed-all){display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#app .maintenance-shell #ed-count{flex:1 1 100%;font-size:.82rem;line-height:1.45}
+#app .maintenance-shell .maintenance-filters>label{min-width:0}
+#app .maintenance-shell .maintenance-filters :is(select,input){box-sizing:border-box;width:100%;min-width:0;max-width:100%}
+#app .maintenance-shell .maintenance-filters:has(#ed-section){
+  grid-template-columns:minmax(0,1fr) minmax(100px,140px);
+}
+#app .maintenance-shell .maintenance-filters:has(#ed-section) #ed-policy{grid-column:1/-1;justify-self:start}
+#app .maintenance-shell .maintenance-list article .gp-editorial-choice{flex:1 1 220px}
+#app .maintenance-shell .maintenance-list article:has(.gp-editorial-choice){flex-wrap:wrap}
+#app .maintenance-shell .maintenance-list article .gp-editorial-choice strong{overflow-wrap:break-word!important}
+@container gp-maint (max-width:900px){
+  #app .maintenance-shell .maintenance-workspace{grid-template-columns:minmax(0,1fr)!important}
+  #app .maintenance-shell:not(.gp-maint-help) .maintenance-tabs{
+    display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))!important;
+    gap:6px;padding:10px;
+  }
+  #app .maintenance-shell .maintenance-nav-label{grid-column:1/-1}
+  #app .maintenance-shell .maintenance-tab-copy small{display:none}
+}
+@container gp-maint (max-width:460px){
+  #app .maintenance-shell .maintenance-filters,
+  #app .maintenance-shell .maintenance-filters:has(#ed-section){grid-template-columns:minmax(0,1fr)!important}
+  #app .maintenance-shell .maintenance-filters:has(#ed-section) #ed-policy{width:100%;justify-self:stretch}
+  #app .maintenance-shell .maintenance-list article:has(.gp-editorial-choice){align-items:stretch;gap:8px}
+  #app .maintenance-shell .maintenance-list article:has(.gp-editorial-choice)>button{margin-left:29px;max-width:calc(100% - 29px);align-self:flex-start}
+  #app .maintenance-shell .maintenance-overview{grid-template-columns:minmax(0,1fr)!important}
+  #app .maintenance-shell .maintenance-metric:last-child{grid-column:auto}
+}
+@media(max-width:700px){
+  #app .maintenance-shell:not(.gp-maint-help) .maintenance-tabs{
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))!important
+  }
+}
 </style>
 </head>
 <body>
@@ -188,7 +244,7 @@
   <script src="static-media-references.js?v=20261119-auditoria"></script>
   <script src="lote-edicoes.js?v=tabelas-1412c"></script>
   <script src="photo-crop.js?v=20261129-auditoria"></script>
-  <script src="maintenance.js?v=nav-editorial-20261214"></script>
+  <script src="maintenance.js?v=legibilidade-20261214"></script>
   <script src="app.js?v=nav-editorial-20261214b"></script>
   <script src="admin-preferences.js?v=20261203-painel-editorial"></script>
 </body>
