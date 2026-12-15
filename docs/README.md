@@ -1,5 +1,8 @@
 # Documentação do GPENSC
 
+**Professoras e colaboradores: comecem pelo [guia prático de uso do painel](GUIA-DAS-PROFESSORAS.md) ou pelo [manual de edição em PDF](pdf/manual-edicao.pdf).** Não é necessário programar. Os manuais técnicos são destinados à equipe responsável pela infraestrutura.
+
+
 > Revisão documental de 15/12/2026. Endereços atuais referem-se ao ambiente de desenvolvimento; a migração institucional ainda deve ser executada e homologada.
 
 
