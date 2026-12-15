@@ -30,10 +30,11 @@ function mockFile(file,data){return {sha:'mock-'+file,encoding:'base64',content:
   const u=new URL(route.request().url()),p=u.pathname;
   if(u.hostname==='127.0.0.1')return route.continue();
   if(u.hostname==='cdn.jsdelivr.net'){
-   if(p.includes('js-yaml'))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(require.resolve('js-yaml/dist/js-yaml.min.js'),'utf8')});
+   if(p.includes('js-yaml'))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(require('path').join(require('path').dirname(require.resolve('js-yaml')),'dist/js-yaml.min.js'),'utf8')});
    if(p.includes('xlsx'))return route.fulfill({contentType:'text/javascript',body:'window.XLSX={}'});
   }
   if(u.hostname==='api.github.com'){
+   if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'GET,OPTIONS','access-control-allow-headers':'authorization,accept,x-github-api-version,content-type'}});
    if(route.request().method()!=='GET'){writes++;return route.abort()}
    const base='/repos/maiconcarlospng/Site-GPENSC-Teste';
    let body={};
@@ -45,7 +46,7 @@ function mockFile(file,data){return {sha:'mock-'+file,encoding:'base64',content:
    else if(p.includes('/git/trees/'))body={truncated:false,tree:['img/logo_gpensc.png','img/ufop-logo.jpg'].map(path=>({type:'blob',path,sha:'mock-'+path,size:3000}))};
    else if(p.includes('/commits'))body=[];
    else if(p.includes('/actions/runs'))body={workflow_runs:[]};
-   return route.fulfill({json:body});
+   return route.fulfill({json:body,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'authorization,accept,x-github-api-version,content-type'}});
   }
   return route.abort();
  });
