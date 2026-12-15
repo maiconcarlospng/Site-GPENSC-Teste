@@ -78,3 +78,5 @@ Um status verde de validação não significa, sozinho, que a publicação termi
 ## Teste móvel e evidências de aceite
 
 O workflow `auditar-mobile.yml` usa Chromium e emulação de toque com API simulada, sem credenciais ou escrita remota. O relatório `mobile-qa/report.json` e as capturas ficam no artefato da execução por 14 dias. Leia os resultados individuais, não apenas o estado do job. [HOMOLOGACAO.md](HOMOLOGACAO.md) registra resultados e limitações. O teste não substitui a verificação com dispositivos reais nem a confirmação do deploy da revisão mais recente.
+
+**Solução de problemas:** consulte o [guia de diagnóstico e recuperação do painel](DIAGNOSTICO-DO-PAINEL.md) para entrada por código, OAuth, permissões, falhas de carregamento, publicação e recuperação de rascunhos.
