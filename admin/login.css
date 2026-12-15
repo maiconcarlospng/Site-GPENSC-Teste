@@ -3,7 +3,7 @@
 html:has(#login-view:not([hidden])){zoom:1!important}
 html:has(#login-view:not([hidden])),
 body:has(#login-view:not([hidden])){
-  min-height:100%;margin:0;background:#f5f6f4!important;
+  min-height:100%;margin:0;background:#1f4d2b!important;
 }
 #app #login-view:not([hidden]){
   display:grid!important;
@@ -14,7 +14,7 @@ body:has(#login-view:not([hidden])){
   width:100%!important;
   margin:0!important;
   padding:28px 16px!important;
-  background:#f5f6f4!important;
+  background:#1f4d2b!important;
 }
 #app #login-view .login-card{
   display:block!important;
@@ -32,12 +32,12 @@ body:has(#login-view:not([hidden])){
   border:1px solid #dce3dc!important;
   border-radius:12px!important;
   background:#fff!important;
-  box-shadow:0 8px 28px rgba(29,53,35,.055)!important;
+  box-shadow:0 12px 40px rgba(10,36,17,.14)!important;
   color:#26372c!important;
 }
 #app #login-view .login-identity{
   display:flex;align-items:center;gap:11px;
-  min-width:0;margin:0 0 31px;
+  min-width:0;margin:0 0 25px;
 }
 #app #login-view .login-logo{
   display:block;flex:0 0 45px;
@@ -105,7 +105,7 @@ body:has(#login-view:not([hidden])){
 }
 #app #login-view .login-divider{
   display:flex!important;align-items:center;gap:12px;
-  margin:23px 0 21px!important;
+  margin:17px 0!important;
   color:#526257!important;
   font-size:13px!important;
   font-weight:550!important;
@@ -138,7 +138,7 @@ body:has(#login-view:not([hidden])){
 }
 #app #login-view .access-code-row{
   display:grid!important;
-  grid-template-columns:minmax(0,1fr) 148px!important;
+  grid-template-columns:minmax(0,1fr)!important;
   align-items:stretch!important;
   gap:8px!important;
   min-width:0!important;
@@ -293,3 +293,46 @@ html[data-admin-theme="dark"] #app #login-view .login-footer{
 html[data-admin-theme="dark"] #app #login-view .login-footer a{
   color:#c1e3c8!important;
 }
+
+/* Fundo institucional com manchas suaves, sem imagens ou filtros no formulário. */
+#app #login-view:not([hidden]){
+  background-color:#1f4d2b!important;
+  background-image:radial-gradient(ellipse at 12% 10%,#7ca45b 0%,transparent 52%),radial-gradient(ellipse at 94% 85%,#4e884b 0%,transparent 56%),linear-gradient(145deg,#315f37 0%,#1f4d2b 50%,#122e20 100%)!important;
+}
+html[data-admin-theme="dark"] #app #login-view:not([hidden]){
+  background-image:radial-gradient(ellipse at 12% 10%,#3d6340 0%,transparent 52%),radial-gradient(ellipse at 94% 85%,#31583b 0%,transparent 56%),linear-gradient(145deg,#27472f,#142e20 65%,#101e16)!important;
+}
+#app #login-view .login-method-help{margin:8px 0 0;color:#526257;font-size:.8125rem;line-height:1.45;text-align:center}
+#app #login-view .login-access-help{margin:0 0 9px!important}
+#app #login-view .login-code-field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;min-width:0}
+#app #login-view .login-code-field #access-code{height:auto!important;min-height:48px!important;border-radius:7px 0 0 7px!important}
+#app #login-view #login-code-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:76px;padding:8px 10px;margin:0;border:1px solid #ccd7ce;border-left:0;border-radius:0 7px 7px 0;background:#f3f6f1;color:#1f4d2b;font:inherit;font-size:.8125rem;font-weight:650;cursor:pointer}
+#app #login-view #login-code-toggle:focus-visible{outline:2px solid #b9560f;outline-offset:2px;z-index:1}
+#app #login-view #token-login-button{background:#1f4d2b!important;border-color:#1f4d2b!important;color:#fff!important;min-height:48px!important}
+#app #login-view #token-login-button:hover{background:#173b22!important;border-color:#173b22!important}
+#app #login-view #login-button{min-height:48px!important}
+#app #login-view #login-status:not(:empty){padding:10px 12px!important;background:#edf3e9;border-left:3px solid #5f9a3e;color:#284b32!important;border-radius:4px}
+#app #login-view #login-status[data-kind="error"]{background:#fff2ef;border-left-color:#b33a2c;color:#812c21!important}
+#app #login-view #access-code[aria-invalid="true"]{border:2px solid #b33a2c!important}
+#app #login-view .login-loading{display:flex;align-items:center;gap:13px;min-height:84px;padding:14px 0;color:#284b32}
+#app #login-view .login-loading h2{font-size:1.05rem;line-height:1.4;margin:0 0 5px}
+#app #login-view .login-loading p{font-size:.875rem;line-height:1.45;margin:0;color:#526257}
+#app #login-view .login-spinner{width:26px;height:26px;border-radius:50%;border:3px solid #dcebd3;border-top-color:#1f4d2b;flex:none;animation:gp-login-spin .9s linear infinite}
+@keyframes gp-login-spin{to{transform:rotate(360deg)}}
+#app #login-view .login-card[data-loading="true"] .login-header :is(h1,.login-description){display:none!important}
+#app #login-view [hidden]{display:none!important}
+#app #login-view .login-footer{justify-content:center;margin:22px 0 0!important;padding:12px 0 0!important}
+#app #login-view .login-footer a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:4px 8px}
+#app #login-view .login-card{overflow-wrap:break-word}
+#app #login-view .login-card :is(h1,h2,label,button){word-break:normal;overflow-wrap:normal;white-space:normal}
+@media(max-width:520px){
+ #app #login-view .login-card{padding:24px 20px 16px!important}
+ #app #login-view .login-description,#app #login-view .login-access-help{font-size:14px!important}
+ #app #login-view :is(#login-button,#token-login-button){font-size:14px!important}
+}
+@media(prefers-reduced-motion:reduce){#app #login-view .login-spinner{animation:none}}
+html[data-admin-theme="dark"] #app #login-view #login-code-toggle{background:#2b4434;border-color:#58715d;color:#edf6ee}
+html[data-admin-theme="dark"] #app #login-view #token-login-button{background:#38674a!important;border-color:#38674a!important}
+html[data-admin-theme="dark"] #app #login-view :is(.login-method-help,.login-loading,.login-loading p){color:#c8d9cb}
+html[data-admin-theme="dark"] #app #login-view #login-status:not(:empty){background:#263e2c;color:#e6f3e4!important}
+html[data-admin-theme="dark"] #app #login-view #login-status[data-kind="error"]{background:#492923;color:#ffe0d9!important}
