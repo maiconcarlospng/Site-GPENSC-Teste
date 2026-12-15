@@ -229,3 +229,5 @@ Identifique se a falha ocorre no painel próprio (`admin/app.html`, `admin/app.j
 ## 11. Homologação e estabilidade
 
 Consulte [HOMOLOGACAO.md](HOMOLOGACAO.md). O painel protege formulários não salvos com confirmação visível, limita o tempo de consultas de leitura e impede navegação durante a atualização dos cadastros. O workflow de auditoria móvel testa 320, 390, 430 e 980 px com API simulada; não precisa de credenciais. A auditoria periódica de links publica relatório na branch `editorial-auditoria`. A disponibilidade do relatório não comprova que todo link funciona em todos os navegadores. O código de acesso não tem a mesma rastreabilidade individual que o GitHub.
+
+**Solução de problemas:** consulte o [guia de diagnóstico e recuperação do painel](DIAGNOSTICO-DO-PAINEL.md) para entrada por código, OAuth, permissões, falhas de carregamento, publicação e recuperação de rascunhos.
