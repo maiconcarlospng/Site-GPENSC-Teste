@@ -4,7 +4,7 @@ Guia para quem está começando. A regra central:
 
 > **O conteúdo mora nos arquivos `.yml` da pasta `data/`, e você os edita pelo painel `/admin/`. O visual mora em `styles.css` e `custom.scss`. As páginas `.qmd` só juntam os dois.**
 
-Na maior parte do tempo você só usa o **painel** e, de vez em quando, o `_variables.yml`. Para a explicação técnica completa, veja o `README.md`.
+Para o trabalho cotidiano, use somente o **painel**. Os textos institucionais disponíveis em Configurações são gravados em `data/configuracoes/`; `_variables.yml` e o restante do código ficam a cargo do responsável técnico. Consulte o [README principal](../README.md) e o [guia de operação](operacao-do-painel.md).
 
 ---
 
@@ -14,7 +14,7 @@ Na maior parte do tempo você só usa o **painel** e, de vez em quando, o `_vari
 2. Entre com sua conta GitHub autorizada ou com o código de acesso fornecido pela coordenação.
 3. Abra a seção que deseja editar. As alterações no painel principal entram em uma fila de revisão.
 4. Em **Revisar e publicar**, confira os rascunhos e publique o lote aprovado. O painel grava o lote na branch configurada para o site.
-5. Em **Actions → Publicar site Quarto**, acompanhe a execução até o deploy. Depois, abra a página pública e confira o resultado.
+5. Em **Manutenção técnica → Publicações**, acompanhe a execução até o deploy. Depois, abra a página pública e confira o resultado.
 
 O [guia de operação](operacao-do-painel.md) reúne os procedimentos de acesso, revisão e manutenção.
 
@@ -52,18 +52,18 @@ Os arquivos de código têm **comentários explicando cada bloco**. Em R e YAML:
 
 | Quero... | No painel, seção | Observações |
 |---|---|---|
-| Colocar **fotos do grupo no topo da home** | Galeria · Página inicial | O painel controla as fotos da faixa inicial |
+| Colocar **fotos do grupo no topo da home** | Institucional → Galeria da página inicial | O painel controla as fotos da faixa inicial |
 | Adicionar **notícia** | Notícias | Escolha uma categoria e informe título, data e resumo. A capa tem uma alternativa visual quando a imagem está ausente. O link de origem é opcional. |
-| Adicionar **evento** na agenda | Eventos | `tipo` ex.: Aula aberta, Workshop, Curso |
-| Registrar **defesa ou qualificação** | Defesas | `nível`: Mestrado/Doutorado. `etapa`: Defesa/Qualificação. `link` (opcional) vira "Acessar" na página Teses e dissertações |
-| Adicionar **episódio do GPENSC no Ar** | Podcasts e episódios | Informe o título e o link do episódio quando disponível. |
-| Adicionar **linha de pesquisa** | Linhas de pesquisa | O `ID` (L1, L2...) é usado em projetos e publicações |
-| Adicionar **integrante** | Equipe | `papel` = Coordenação (cartão grande, com mini-bio em `formação`) ou Docente, Doutorando(a), Mestrando(a), Graduando(a), Egresso(a). Sem foto, aparecem as iniciais |
-| Adicionar **livro** | Livros | |
-| Adicionar **site recomendado** | Sites úteis | |
-| Adicionar **projeto** | Projetos | `tipo` = Pesquisa ou Extensão (os de Extensão aparecem em **Extensão**) |
-| Adicionar **publicação** | Publicações | A referência é montada sozinha. O `DOI` vira link |
-| Adicionar **logo de apoio** (UFOP, CNPq, FAPEMIG...) | Apoio e parceiros | Use PNG com fundo transparente |
+| Adicionar **evento** na agenda | Agenda | `tipo` ex.: Aula aberta, Workshop, Curso |
+| Registrar **defesa ou qualificação** | Pesquisa → Teses e dissertações | `nível`: Mestrado/Doutorado. `etapa`: Defesa/Qualificação. `link` (opcional) vira "Acessar" na página Teses e dissertações |
+| Adicionar **episódio do GPENSC no Ar** | Divulgação científica → Podcasts | Informe o título e o link do episódio quando disponível. |
+| Adicionar **linha de pesquisa** | Pesquisa → Linhas de pesquisa | O `ID` (L1, L2...) é usado em projetos e publicações |
+| Adicionar **integrante** | Equipe → Integrantes e egressos | Selecione Líderes, Pesquisadores ou Colaboradores; para antigos integrantes, registre a situação Egresso. O nome direciona ao Lattes quando cadastrado, o e-mail aparece ao abrir o botão e os egressos ficam recolhidos. Sem foto, aparecem as iniciais. |
+| Adicionar **livro** | Divulgação científica → Livros | |
+
+| Adicionar **projeto** | Pesquisa → Projetos ou Extensão | `tipo` = Pesquisa ou Extensão (os de Extensão aparecem em **Extensão**) |
+| Adicionar **publicação** | Pesquisa → Publicações | A referência é montada sozinha. O `DOI` vira link |
+| Adicionar **logo de apoio** (UFOP, CNPq, FAPEMIG...) | Institucional → Apoio e parceiros | Use PNG com fundo transparente |
 
 ### Como os cadastros aparecem na home e na Agenda
 
@@ -82,7 +82,7 @@ Os arquivos de código têm **comentários explicando cada bloco**. Em R e YAML:
 
 > **Atenção (atalhos):** nunca escreva as chaves duplas do atalho `var` dentro de comentário em `.qmd`. O Quarto executa mesmo assim e dá erro.
 
-> **Atenção:** em Projetos, a `situação` precisa ser exatamente `Em andamento` para o projeto entrar na contagem da página inicial. Em Publicações, o `tipo` precisa ser exatamente `Artigo` para contar como artigo.
+> **Atenção:** use as situações e os tipos definidos no formulário. A home não exibe contagens de linhas, projetos ou egressos; os cadastros continuam disponíveis nas páginas próprias.
 
 ---
 
@@ -290,7 +290,7 @@ Configuração feita uma vez só: em **Settings → Pages → Source**, a opçã
 | Sintoma | Causa provável | Solução |
 |---|---|---|
 | Editei no painel e o site **não mudou** | Compilação ainda em andamento, falhou, ou cache do navegador | Veja a aba **Actions** (✅?). Abra o site em janela anônima |
-| Workflow ❌ vermelho | Erro na compilação | Clique no run → passo **Renderizar o site** → leia as últimas linhas do erro |
+| Workflow ❌ vermelho | Erro na compilação | Clique no run → job **Compilar site (Quarto + R)** → leia as últimas linhas do erro |
 | `Não encontrei o arquivo: data/xxx.yml` | Falta o arquivo da tabela | Crie `data/xxx.yml` com `itens:` (seção 5) |
 | `A tabela 'xxx' não está na lista COLUNAS` | Tabela nova sem cadastro | Acrescente em `COLUNAS` no `R/helpers.R` |
 | `object 'xxx' not found` / `Can't subset columns` | Nome de campo diferente ou com erro de digitação | Confira os nomes em `COLUNAS` e em `admin/config.yml` |
@@ -308,7 +308,7 @@ Configuração feita uma vez só: em **Settings → Pages → Source**, a opçã
 ## 9. Antes de divulgar
 
 - [ ] Trocar todos os `[preencher]` e `[EXEMPLO]` por dados reais
-- [ ] Conferir e-mail, link do CNPq, Instagram e os links do PPGSN/Escola de Nutrição (alguns eram palpites)
+- [ ] Conferir e-mail, link do CNPq, Instagram e os links do PPGSN/Escola de Nutrição (não presumir dados ausentes)
 - [ ] Confirmar os títulos da série "GPENSC no Ar" (foram lidos de um print de baixa resolução)
 - [ ] Trocar as logos por versões em alta resolução
 - [ ] Ter autorização das pessoas para fotos, Lattes e e-mail
@@ -324,7 +324,7 @@ Configuração feita uma vez só: em **Settings → Pages → Source**, a opçã
 
 ## Configurações gerais, textos e seções
 
-No painel, abra **Configurações e textos do site** para editar os dados institucionais, missão, visão, objetivos, contatos, links, alguns títulos, textos introdutórios e rótulos de botões. Os valores iniciais foram mantidos iguais aos textos atuais para evitar mudanças visuais inesperadas.
+No painel, abra **Configurações** para editar os dados institucionais, missão, visão, objetivos, contatos, links, alguns títulos, textos introdutórios e rótulos de botões. Os valores iniciais foram mantidos iguais aos textos atuais para evitar mudanças visuais inesperadas.
 
 Os controles **Ativar conteúdo da página ...** permitem mostrar o conteúdo ou substituí-lo por um aviso de seção temporariamente indisponível. Eles não apagam registros e não removem automaticamente o item correspondente do menu. Para alterar o menu, é necessário editar `_quarto.yml`.
 
@@ -348,6 +348,8 @@ Na visão geral, clique em **Revisar equipe** (ou, na seção Equipe, em **Revis
 
 ## Central de gestão editorial
 
+Abra **Gestão editorial** no menu. Para publicação, recuperação e acessos, use **Manutenção técnica**.
+
 Em **Gestão editorial**:
 
 - **Revisão de conteúdos**: escolha Equipe, Projetos, Parcerias, Materiais educativos ou uma seção institucional. Filtre pendências, selecione os itens conferidos e registre a data. O prazo padrão é de 12 meses; informe um intervalo de 1 a 60 meses para a seção e salve na fila. A contagem da equipe também respeita o prazo escolhido. Nas seções institucionais, a revisão vale para o conjunto de informações da seção. A edição e a revisão são eventos distintos; não marque perfis ou registros sem conferência.
@@ -366,3 +368,7 @@ A importação automática continua usando Apify e Python, sem um modelo generat
 ## Organização da navegação
 
 Na visão geral, confira primeiro as revisões e pendências; o resumo dos registros pode ser expandido quando necessário. No menu, abra os grupos de conteúdo pela seta. Use a estrela para adicionar ou retirar favoritos. A busca no menu filtra as seções; pressione Enter ou use a lupa para pesquisar registros e arquivos. O botão Continuar abre a última seção visitada. Essas preferências são locais ao navegador. Em Gestão editorial estão revisões, pendências, calendário, planejamento, histórico por registro, links externos e busca; em Manutenção técnica estão publicações, versões, backup e acessos. A divisão é organizacional, não altera permissões. Ajuda e manuais reúne a documentação; os formulários têm orientações contextuais expansíveis. No celular, use Menu e feche-o para retornar à edição.
+
+### Galeria e contatos no site público
+
+Na página inicial, as setas, os indicadores e o botão de pausar/retomar ficam abaixo das fotos. O enquadramento é definido no cadastro da galeria. Os botões de e-mail dos integrantes revelam o endereço sem abrir imediatamente um aplicativo de mensagens. Os endereços continuam públicos no HTML: esse comportamento é visual, não uma proteção de privacidade.
