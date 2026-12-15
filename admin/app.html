@@ -43,6 +43,19 @@
 #app .gp-team-links small{overflow-wrap:anywhere}
 #app .gp-team-links button{min-height:44px}
 @media(max-width:700px){#app .gp-team-row{align-items:stretch;flex-direction:column;gap:4px}#app .gp-team-links{justify-content:flex-start;padding-left:29px}#app .gp-team-actions{gap:8px}#app .gp-team-list{max-height:65vh}}
+#app .gp-editorial-choice{display:flex;align-items:center;gap:12px;min-width:0;min-height:44px;cursor:pointer;flex:1}
+#app .gp-editorial-choice input,#app #ed-all{accent-color:#5f9a3e;width:19px;height:19px;flex:none}
+#app .gp-editorial-choice span{min-width:0;overflow-wrap:anywhere;display:grid;gap:3px}
+#app .gp-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:14px 0}
+#app .gp-calendar>strong{text-align:center;font-size:.8rem;padding:5px 0}
+#app .gp-calendar>button{min-width:0;min-height:60px;border:1px solid rgba(128,128,128,.35);border-radius:4px;background:transparent;color:inherit;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+#app .gp-calendar>button:not(:disabled){border-color:#5f9a3e;font-weight:700}
+#app .gp-calendar>button[aria-current=date]{outline:2px solid #d9731f;outline-offset:-2px}
+#app .gp-calendar>button:disabled{cursor:default;opacity:.65}
+#app .gp-calendar>button small{font-size:.7rem;overflow-wrap:anywhere}
+#app .maintenance-list article{min-width:0;overflow-wrap:anywhere}
+#app #rh-output details p{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){#app .gp-calendar{gap:2px}#app .gp-calendar>button{min-height:47px;padding:2px}#app .gp-calendar>button small{font-size:.63rem}#app .gp-editorial-choice{width:100%}}
 </style>
 </head>
 <body>
@@ -122,8 +135,8 @@
   <script src="static-media-references.js?v=20261119-auditoria"></script>
   <script src="lote-edicoes.js?v=tabelas-1412c"></script>
   <script src="photo-crop.js?v=20261129-auditoria"></script>
-  <script src="maintenance.js?v=20261214-institucional"></script>
-  <script src="app.js?v=team-review-20261214"></script>
+  <script src="maintenance.js?v=editorial-central-20261214"></script>
+  <script src="app.js?v=editorial-central-20261214"></script>
   <script src="admin-preferences.js?v=20261203-painel-editorial"></script>
 </body>
 </html>
