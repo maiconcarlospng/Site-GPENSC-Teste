@@ -24,3 +24,5 @@
 Para quem vai apenas atualizar o site, recomenda-se começar pelo manual de edição. Não é necessário utilizar comandos ou editar código. Os guias de administração e portabilidade são destinados às pessoas responsáveis pela infraestrutura.
 
 [Voltar ao repositório](../README.md)
+
+**Solução de problemas:** consulte o [guia de diagnóstico e recuperação do painel](DIAGNOSTICO-DO-PAINEL.md) para entrada por código, OAuth, permissões, falhas de carregamento, publicação e recuperação de rascunhos.
