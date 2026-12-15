@@ -145,7 +145,7 @@ async function initialize(){
     loadingSession=false;
   }
 }
-async function loadConfig(){const r=await api('/repos/'+REPO+'/contents/admin/config.yml?ref='+BRANCH);state.sha['admin/config.yml']=r.sha;const raw=decodeURIComponent(escape(atob(r.content.replace(/\n/g,''))));state.config=jsyaml.load(raw);for(const group of state.config.collections||[])for(const file of group.files||[])for(const f of file.fields||[])if(f.name==='itens'&&f.fields)f.fields=f.fields.filter(k=>k.name!=='atualizado_em');state.collections=(state.config.collections||[]).flatMap(group=>(group.files||[]).map(file=>({...file,groupName:group.label,group:group.name})))}
+async function loadConfig(){const r=await api('/repos/'+REPO+'/contents/admin/config.yml?ref='+BRANCH);state.sha['admin/config.yml']=r.sha;const raw=decodeURIComponent(escape(atob(r.content.replace(/\n/g,''))));state.config=jsyaml.load(raw);for(const group of state.config.collections||[])for(const file of group.files||[])for(const f of file.fields||[])if(f.name==='itens'&&f.fields)f.fields=f.fields.filter(k=>!['atualizado_em','legenda_instagram','metodo_importacao'].includes(k.name));state.collections=(state.config.collections||[]).flatMap(group=>(group.files||[]).map(file=>({...file,groupName:group.label,group:group.name})))}
 async function readFile(path){
   const r=await api('/repos/'+REPO+'/contents/'+path+'?ref='+BRANCH);
   let encoded=r.content;
@@ -436,6 +436,7 @@ function reviewIssues(c,x,seen,i){
  const issues=[], norm=v=>String(v??'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
  const fields=c.fields?.find(f=>f.widget==='list'&&f.fields)?.fields||[];
  for(const f of fields)if(f.required!==false&&!norm(x[f.name]))issues.push('Falta '+(f.label||f.name));
+ if(c.name==='noticias'&&x.revisao_importacao==='Pendente')issues.push('Revisar texto importado do Instagram');
  if(x.lattes&&!validLattes(x.lattes))issues.push('Confira o endereço Lattes');
  const doi=cleanDoi(x.doi);
  if(doi&&!/^10\.\d{4,9}\/\S+$/i.test(doi))issues.push('Confira o DOI');
@@ -500,6 +501,25 @@ function editorialTools(form,c){
  const action=(name,handler)=>{const b=document.createElement('button');b.type='button';b.className='secondary-button';b.textContent=name;b.onclick=handler;tools.append(b)};
  if(state.editing.original.atualizado_em){const date=document.createElement('small');date.textContent='Última edição registrada: '+new Date(state.editing.original.atualizado_em).toLocaleString('pt-BR');tools.append(date)}
  if(c.name==='noticias'){
+  const original=state.editing.original;
+  if(Object.hasOwn(original,'legenda_instagram')){
+   const details=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('p');
+   summary.textContent='Legenda original do Instagram';body.textContent=original.legenda_instagram||'Publicação sem legenda.';
+   body.style.whiteSpace='pre-wrap';details.append(summary,body);tools.append(details);
+   action('Comparar original e notícia',()=>{
+    preview.replaceChildren();
+    const heading=document.createElement('h3');heading.textContent='Conferência editorial';preview.append(heading);
+    const grid=document.createElement('div');grid.className='gp-instagram-compare';
+    for(const [label,content] of [['Legenda original',original.legenda_instagram||'Sem legenda.'],['Texto atual',[val('titulo'),val('resumo'),val('conteudo')].filter(Boolean).join('\n\n')]]){
+     const section=document.createElement('section'),h=document.createElement('h4'),p=document.createElement('p');h.textContent=label;p.textContent=content;section.append(h,p);grid.append(section)
+    }
+    preview.append(grid);preview.scrollIntoView({block:'nearest'})
+   });
+   action('Confirmar revisão do texto',()=>{
+    if(!confirm('Você conferiu título, resumo e conteúdo com a publicação original?'))return;
+    const el=field('revisao_importacao');if(!el)return;el.value='Revisado';el.dispatchEvent(new Event('change',{bubbles:true}));toast('Revisão marcada. Adicione à fila para salvar.')
+   });
+  }
   let objectUrl;
   action('Pré-visualizar notícia',()=>{
    if(objectUrl)URL.revokeObjectURL(objectUrl);
