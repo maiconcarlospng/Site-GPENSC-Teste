@@ -372,7 +372,10 @@ function resetTree(){
  fit();
 }
 fitButton.addEventListener('click',resetTree);
-instruction.append(helpHeading,helpText,fitButton);
+const key=document.createElement('details');
+key.className='gp-tree-key';
+key.innerHTML='<summary>Legenda</summary><div><span style="color:#34643b">⬤</span> Linha de pesquisa<br><span style="color:#82965a">⬤</span> Projeto (folha menor)<br><span style="color:#cc5510">●</span> Integrante · <span style="color:#b93832">●</span> Defesa · <span style="color:#4e803f">●</span> Produção</div>';
+instruction.append(helpHeading,helpText,key,fitButton);
 map.parentElement.append(instruction);
 function updateProjectLabels(){
   // Só revelar texto que já cabe na folha e possui tamanho legível no zoom atual.

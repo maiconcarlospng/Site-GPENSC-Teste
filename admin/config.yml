@@ -31,6 +31,7 @@ collections:
               hint: "Cadastre notícias reais, com título, data e resumo. Se não houver notícias, deixe a lista vazia."
               summary: "{{fields.titulo}} — {{fields.data}}"
               fields:
+                - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
                 - { label: "Data", name: "data", widget: "datetime", type: "date", picker_utc: true, hint: "Escolha a data no calendário; o site mantém o formato AAAA-MM-DD.", pattern: ['^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$', 'Use o formato AAAA-MM-DD (ex.: 2026-10-23).'] }
                 - { label: "Categoria", name: "categoria", widget: "string", required: false }
                 - { label: "Título", name: "titulo", widget: "string" }
@@ -38,6 +39,7 @@ collections:
                 - { label: "Conteúdo completo", name: "conteudo", widget: "text", required: false, hint: "Texto que aparece no detalhamento. Se ficar vazio, o site usa o resumo." }
                 - { label: "Link da fonte original", name: "url", widget: "string", required: false, pattern: ['^https?://[^\s]+$', 'Use uma URL completa iniciada por http:// ou https://.'] }
                 - { label: "Imagem", name: "imagem", widget: "image", required: false, hint: "A imagem de posts importados do Instagram pode expirar; envie a foto para a biblioteca de mídia para preservá-la." }
+                - { label: "Texto alternativo da imagem", name: "alt_imagem", widget: "string", required: false }
         - label: "Agenda e eventos"
           name: "eventos"
           file: "data/eventos.yml"
@@ -50,6 +52,7 @@ collections:
               hint: "Eventos alimentam a Agenda. Workshops, palestras, cursos, oficinas, seminários, simpósios e aulas abertas também aparecem em Ensino."
               summary: "{{fields.data}} - {{fields.titulo}}"
               fields:
+                - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
                 - { label: "Data", name: "data", widget: "datetime", type: "date", picker_utc: true, hint: "Escolha a data no calendário; o site mantém o formato AAAA-MM-DD.", pattern: ['^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$', 'Use o formato AAAA-MM-DD (ex.: 2026-10-23).'] }
                 - { label: "Tipo", name: "tipo", widget: "select", options: ["Palestra", "Curso", "Oficina", "Seminário", "Congresso", "Workshop", "Aula aberta", "Reunião", "Simpósio", "Defesa", "Outro"], required: false, hint: "Escolha uma categoria. Se não se aplicar, deixe sem seleção." }
                 - { label: "Título", name: "titulo", widget: "string" }
@@ -69,6 +72,7 @@ collections:
               label_singular: "linha de pesquisa"
               summary: "{{fields.nome}} — ID {{fields.id}}"
               fields:
+                - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
                 - { label: "ID", name: "id", widget: "string", hint: "Código curto, usado em Projetos e Publicações. Não mude depois de criado." }
                 - { label: "Nome", name: "nome", widget: "string" }
                 - { label: "Descrição", name: "descricao", widget: "text", required: false }
@@ -84,11 +88,13 @@ collections:
               label_singular: "projeto"
               summary: "{{fields.titulo}} — {{fields.situacao}}"
               fields:
+                - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
                 - { label: "ID do projeto", name: "id", widget: "string", hint: "Código único do projeto (ex.: PR01). Use este código para vincular integrantes e produções." }
                 - { label: "Título", name: "titulo", widget: "string" }
                 - { label: "Tipo", name: "tipo", widget: "select", options: ["Pesquisa", "Extensão"], hint: "Pesquisa: aparece nas linhas vinculadas; Extensão: aparece também na página Extensão. Use o vínculo de linha para integrar à árvore." }
                 - { label: "Situação", name: "situacao", widget: "select", options: ["Em andamento", "Em planejamento", "Concluído", "Suspenso", "Não informado"], required: false, hint: "Escolha apenas uma situação confirmada; use “Não informado” quando o estado atual não estiver confirmado." }
                 - { label: "Coordenador", name: "coordenador", widget: "string", required: false }
+                - { label: "Integrantes confirmados", name: "integrantes", widget: "text", required: false, hint: "Separe os nomes por ponto e vírgula. Pode deixar em branco ou acrescentar nomes depois." }
                 - { label: "Início", name: "inicio", widget: "string", required: false, hint: "Use o ano com quatro dígitos (ex.: 2026).", pattern: ['^[0-9]{4}$', 'Informe somente o ano com quatro dígitos.'] }
                 - { label: "Fim", name: "fim", widget: "string", required: false, hint: "Use o ano com quatro dígitos (ex.: 2026).", pattern: ['^[0-9]{4}$', 'Informe somente o ano com quatro dígitos.'] }
                 - label: "Linha de pesquisa associada"
@@ -117,12 +123,16 @@ collections:
               label_singular: "publicação"
               summary: "{{fields.titulo}} — {{fields.ano}}"
               fields:
+                - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
                 - { label: "Ano", name: "ano", widget: "string", hint: "Use o ano com quatro dígitos (ex.: 2026).", pattern: ['^[0-9]{4}$', 'Informe somente o ano com quatro dígitos.'] }
                 - { label: "Tipo", name: "tipo", widget: "select", options: ["Artigo", "Livro", "Capítulo de livro", "Resumo em evento", "Resumo expandido", "Trabalho completo em evento", "Dissertação/TCC", "Tese", "Outro"], hint: "Escolha a categoria da produção. “Artigo” mantém a contagem de artigos da página inicial." }
                 - { label: "Autores", name: "autores", widget: "string", required: false }
                 - { label: "Título", name: "titulo", widget: "string" }
                 - { label: "Veículo", name: "veiculo", widget: "string", required: false }
                 - { label: "DOI", name: "doi", widget: "string", required: false }
+                - { label: "Acesso aberto confirmado", name: "aberto", widget: "boolean", required: false, default: false }
+                - { label: "Referência ABNT revisada", name: "abnt", widget: "text", required: false }
+                - { label: "ORCID dos autores", name: "orcids", widget: "string", required: false, hint: "Separe os identificadores por ponto e vírgula." }
                 - { label: "Link", name: "url", widget: "string", required: false, pattern: ['^https?://[^\s]+$', 'Use uma URL completa iniciada por http:// ou https://.'] }
                 - { label: "Resultado explicado para o público geral", name: "resumo_publico", widget: "text", required: false, hint: "Explique em linguagem simples apenas resultados confirmados no artigo. Evite afirmar causalidade sem evidência." }
                 - { label: "Possíveis implicações para profissionais e gestores", name: "aplicacao", widget: "text", required: false, hint: "Informe aplicações ou recomendações apoiadas na publicação, com seus limites." }
@@ -160,6 +170,7 @@ collections:
               label_singular: "livro"
               summary: "{{fields.ano}} - {{fields.titulo}}"
               fields:
+                - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
                 - { label: "Ano", name: "ano", widget: "string", hint: "Use o ano com quatro dígitos (ex.: 2026).", pattern: ['^[0-9]{4}$', 'Informe somente o ano com quatro dígitos.'] }
                 - { label: "Título", name: "titulo", widget: "string" }
                 - { label: "Autores", name: "autores", widget: "string", required: false }
@@ -177,6 +188,7 @@ collections:
               label_singular: "defesa"
               summary: "{{fields.titulo}} — {{fields.autor}}"
               fields:
+                - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
                 - { label: "Data", name: "data", widget: "datetime", type: "date", picker_utc: true, hint: "Escolha a data no calendário; o site mantém o formato AAAA-MM-DD.", pattern: ['^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$', 'Use o formato AAAA-MM-DD (ex.: 2026-10-23).'] }
                 - { label: "Nível", name: "nivel", widget: "select", options: ["Mestrado", "Doutorado"], hint: "Selecione o nível acadêmico." }
                 - { label: "Etapa", name: "etapa", widget: "select", options: ["Qualificação", "Defesa"], hint: "Indique se o registro é de qualificação ou defesa final." }
@@ -201,6 +213,7 @@ collections:
               hint: "Cadastre integrantes reais e mantenha a categoria atualizada. Divulgue fotos e links apenas com autorização."
               summary: "{{fields.nome}} — {{fields.categoria}}"
               fields:
+                - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
                 - { label: "Nome", name: "nome", widget: "string" }
                 - { label: "Grupo na equipe ativa", name: "categoria", widget: "select", options: ["Líderes", "Pesquisadores", "Colaboradores"], required: false, hint: "Líderes: professoras da ENUT que lideram o grupo. Pesquisadores: todos os demais integrantes ativos da pesquisa, independentemente do nível de formação. Colaboradores: pessoas com vínculo colaborativo. Para antigos integrantes, selecione Egresso em Situação do vínculo e deixe o grupo sem seleção." }
                 - { label: "Situação do vínculo", name: "situacao_vinculo", widget: "select", options: ["Ativo", "Egresso"], required: false, default: "Ativo", hint: "Egressos são preservados no arquivo histórico, separado dos três grupos da equipe ativa." }
@@ -248,6 +261,7 @@ collections:
               hint: "Cadastre marcos e conquistas coletivas do GPENSC, não trajetórias individuais. Use ano de quatro dígitos; o site organiza cronologicamente. Há importação e exportação Excel/CSV."
               summary: "{{fields.ano}} — {{fields.titulo}}"
               fields:
+                - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
                 - { label: "Ano", name: "ano", widget: "string", hint: "Informe o ano com quatro dígitos (ex.: 2024)." }
                 - { label: "Título", name: "titulo", widget: "string" }
                 - { label: "Legenda", name: "descricao", widget: "text", required: false }
@@ -273,6 +287,7 @@ collections:
               summary: "{{fields.titulo}} {{fields.legenda}}"
               hint: "Galeria separada da página Quem somos. No futuro cada imagem pode virar card de evento com link, sem alterar o acervo institucional."
               fields:
+                - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
                 - { label: "Imagem", name: "arquivo", widget: "image" }
                 - { label: "Tipo", name: "tipo", widget: "select", options: ["foto", "evento"], required: false, default: "foto" }
                 - { label: "Título do evento", name: "titulo", widget: "string", required: false }
@@ -292,6 +307,7 @@ collections:
               label_singular: "vídeo"
               summary: "{{fields.titulo}}"
               fields:
+                - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
                 - { label: "Data", name: "data", widget: "datetime", type: "date", picker_utc: true, hint: "Escolha a data no calendário; o site mantém o formato AAAA-MM-DD.", required: false, pattern: ['^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$', 'Use o formato AAAA-MM-DD (ex.: 2026-10-23).'] }
                 - { label: "Título", name: "titulo", widget: "string" }
                 - { label: "Descrição", name: "descricao", widget: "text", required: false }
@@ -308,6 +324,7 @@ collections:
               label_singular: "episódio"
               summary: "{{fields.titulo}}"
               fields:
+                - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
                 - { label: "Número do episódio", name: "episodio", widget: "string", required: false }
                 - { label: "Programa", name: "programa", widget: "select", options: ["GPENSC no Ar", "UFOP Cast"], required: false, hint: "Use UFOP Cast para episódios da Rádio UFOP com participação confirmada do GPENSC." }
                 - { label: "Título", name: "titulo", widget: "string" }
@@ -328,6 +345,7 @@ collections:
               hint: "Cadastre em uma única lista as instituições parceiras do GPENSC. Inclua logo, site e localização para exibir no mapa, quando disponíveis."
               summary: "{{fields.sigla}} — {{fields.nome}}"
               fields:
+                - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
                 - { label: "Nome da instituição", name: "nome", widget: "string" }
                 - { label: "Sigla", name: "sigla", widget: "string" }
                 - { label: "UF", name: "uf", widget: "string", required: false, hint: "Estado ou província, quando aplicável." }
@@ -487,6 +505,7 @@ collections:
         label: Materiais educativos e anuários
         widget: list
         fields:
+        - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
         - &id001
           name: titulo
           label: Título
@@ -543,6 +562,7 @@ collections:
         label: Metodologias e portfólios
         widget: list
         fields:
+        - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
         - *id001
         - *id002
         - *id003
@@ -560,6 +580,7 @@ collections:
         label: Relatos de impacto social
         widget: list
         fields:
+        - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
         - *id001
         - *id002
         - *id003
@@ -580,6 +601,7 @@ collections:
         label: Planejamento semestral
         widget: list
         fields:
+        - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
         - name: titulo
           label: Ação ou pauta
           widget: string

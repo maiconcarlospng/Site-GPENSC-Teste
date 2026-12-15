@@ -139,9 +139,24 @@
         }
         atualizarIndicadores();
       };
+      let manual=false;
+      const pause=document.createElement('button');
+      pause.type='button';pause.className='gp-pause';
+      pause.setAttribute('aria-controls',faixa.id);
+      const syncPause=()=>{
+        pause.hidden=reduzir.matches||document.documentElement.classList.contains('gp-a11y-motion');
+        pause.textContent=manual?'▶ Retomar':'Ⅱ Pausar';
+        pause.setAttribute('aria-label',manual?'Retomar galeria':'Pausar galeria');
+      };
+      syncPause();
+      galeria.appendChild(pause);
+      reduzir.addEventListener?.('change',syncPause);
+      new MutationObserver(syncPause).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+      pause.onclick=()=>{manual=!manual;syncPause();iniciarAutomatico()};
       const podeAvancar = () => {
+        if(manual)return false;
         if (document.hidden || reduzir.matches || document.documentElement.classList.contains("gp-a11y-motion")) return false;
-        if (galeria.contains(document.activeElement)) return false;
+        if (document.activeElement!==pause && galeria.contains(document.activeElement)) return false;
         return true;
       };
       const iniciarAutomatico = () => {
