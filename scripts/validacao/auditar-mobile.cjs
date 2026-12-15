@@ -30,7 +30,7 @@ function mockFile(file,data){return {sha:'mock-'+file,encoding:'base64',content:
   const u=new URL(route.request().url()),p=u.pathname;
   if(u.hostname==='127.0.0.1')return route.continue();
   if(u.hostname==='cdn.jsdelivr.net'){
-   if(p.includes('js-yaml'))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(require('path').join(require('path').dirname(require.resolve('js-yaml')),'dist/js-yaml.min.js'),'utf8')});
+   if(p.includes('js-yaml'))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(root,'node_modules','js-yaml','dist','js-yaml.min.js'),'utf8')});
    if(p.includes('xlsx'))return route.fulfill({contentType:'text/javascript',body:'window.XLSX={}'});
   }
   if(u.hostname==='api.github.com'){
