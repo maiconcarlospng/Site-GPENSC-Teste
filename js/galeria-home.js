@@ -152,9 +152,9 @@
       };
       syncPause();
       navegacao.appendChild(pause);
-      reduzir.addEventListener?.('change',syncPause);
+      reduzir.addEventListener?.('change',()=>{syncPause();iniciarAutomatico()});
       new MutationObserver(syncPause).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
-      pause.onclick=()=>{manual=!manual;syncPause();iniciarAutomatico()};
+      pause.onclick=()=>{manual=!manual;limparTempo(retomada);syncPause();iniciarAutomatico()};
       const podeAvancar = () => {
         if(manual)return false;
         if (document.hidden || reduzir.matches || document.documentElement.classList.contains("gp-a11y-motion")) return false;
@@ -190,13 +190,18 @@
       galeria.addEventListener("focusin", parar);
       galeria.addEventListener("focusout", () => setTimeout(iniciarAutomatico, 50));
       faixa.addEventListener("pointerdown", pausarTemporariamente, { passive: true });
-      faixa.addEventListener("pointerup", () => {
-        // O trilho é focável para teclado, mas um clique de mouse não deve
-        // deixá-lo permanentemente como elemento ativo e travar o carrossel.
+      const terminarGesto = () => {
+        // No celular, o navegador pode cancelar o ponteiro ao iniciar o deslize.
+        // Retomar após o gesto, sem retirar o foco de quem navega por teclado.
         requestAnimationFrame(() => {
           if (document.activeElement === faixa) faixa.blur();
+          pausarTemporariamente();
         });
-      }, { passive: true });
+      };
+      faixa.addEventListener("pointerup", terminarGesto, { passive: true });
+      faixa.addEventListener("pointercancel", terminarGesto, { passive: true });
+      faixa.addEventListener("touchend", terminarGesto, { passive: true });
+      faixa.addEventListener("touchcancel", terminarGesto, { passive: true });
       faixa.addEventListener("keydown", event => {
         if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
           event.preventDefault();
@@ -234,7 +239,13 @@
         if (document.hidden) parar();
         else iniciarAutomatico();
       });
+      let larguraAnterior = faixa.clientWidth;
       window.addEventListener("resize", () => {
+        // A barra de endereço móvel muda a altura da viewport ao rolar.
+        // Não reiniciar o cronômetro quando a largura da galeria não mudou.
+        const largura = faixa.clientWidth;
+        if (largura === larguraAnterior) return;
+        larguraAnterior = largura;
         parar();
         ir(fotos[atual], false);
         iniciarAutomatico();
