@@ -18,15 +18,12 @@
     button.setAttribute('aria-label', label);
     button.textContent = glyph;
     button.addEventListener('click', () => {
-      const current = Math.max(0, items.findIndex(item =>
-        item.offsetLeft >= timeline.scrollLeft + timeline.clientWidth * .35
-      ));
-      const index = direction > 0
-        ? Math.min(items.length - 1, current < 0 ? 0 : current)
-        : Math.max(0, current - 1);
-      const target = direction > 0 && items[index] === items[current]
-        ? Math.min(items.length - 1, index + 1) : index;
-      items[target].scrollIntoView({behavior: reducedMotion.matches ? 'auto' : 'smooth', block:'nearest', inline:'start'});
+      const current = items.findIndex(item =>
+        item.offsetLeft + item.offsetWidth > timeline.scrollLeft + 24
+      );
+      const base = current < 0 ? items.length - 1 : current;
+      const target = Math.max(0, Math.min(items.length - 1, base + direction));
+      timeline.scrollTo({left: Math.max(0, items[target].offsetLeft), behavior: reducedMotion.matches ? 'auto' : 'smooth'});
     });
     return button;
   };
