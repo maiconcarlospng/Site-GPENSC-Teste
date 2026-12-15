@@ -48,6 +48,9 @@ O painel permite preparar várias alterações antes de publicar. Os rascunhos f
 
 ## O que é possível fazer pelo painel
 
+O login tem fundo verde em degradê, opção Mostrar/Ocultar código, mensagens de erro e carregamento separado. No celular, o cabeçalho apresenta a marca GPENSC e a barra inferior Início, Menu, Revisar e Site; a visão geral usa atalhos em lista. No editor, sair com alterações não salvas apresenta um aviso explícito antes do descarte. A atualização bloqueia edição concorrente e as consultas têm prazo de espera.
+
+
 | Área | Para que serve |
 | --- | --- |
 | Notícias | Editar título, resumo, texto e fotos; conferir notícias importadas do Instagram. |
@@ -71,6 +74,9 @@ Em **Equipe → Integrantes e egressos → Revisar perfis em lote**, é possíve
 A rotina de coleta do perfil público @gpenscufop consulta novas publicações diariamente por meio do Apify. Um script em Python adapta as legendas para o formato de notícia, sem utilizar um modelo de inteligência artificial generativa. As novas notícias podem ser publicadas automaticamente; a legenda original fica preservada e o painel sinaliza a necessidade de revisão editorial. É possível comparar o original com o texto adaptado, corrigir os dados e confirmar a revisão. Títulos e resumos já editados não são substituídos pela próxima coleta. A coleta depende da disponibilidade do serviço e dos créditos da conta Apify.
 
 ## Manuais e documentação
+
+Versões PDF para leitura e entrega: [Manual de edição](docs/pdf/manual-edicao.pdf) · [Manual de administração](docs/pdf/manual-administracao.pdf) · [Manual de portabilidade](docs/pdf/manual-portabilidade.pdf). Os arquivos Markdown são as fontes atualizáveis.
+
 
 | Se você quer | Abra |
 | --- | --- |
@@ -101,7 +107,7 @@ O repositório ainda está na conta de desenvolvimento. O [plano de portabilidad
 
 O [checklist de entrega](docs/portabilidade.md#checklist-antes-da-institucionalização) orienta a conferência antes de mudar o endereço ou desligar serviços da origem. O código do OAuth fica em um repositório separado, que também precisa ser inventariado e entregue. A migração deve ser realizada com responsáveis definidos pela coordenação, novos acessos institucionais, cópias de segurança e testes. Não é necessário manter uma assinatura do ChatGPT para operar o site. As contas externas, eventuais custos e credenciais devem ser conferidos separadamente; não se deve guardar senhas, códigos ou tokens no repositório público.
 
-**Situação da entrega:** a validação automatizada foi aprovada na última versão verificada; a implantação final, os testes autenticados dos dois modos de acesso, a recuperação de backup, a auditoria de links externos e a aceitação pela coordenação devem ser confirmados antes da troca de titularidade. Os guias não comprovam que serviços externos foram transferidos.
+**Situação da entrega (15/12/2026):** site publicado e painel desktop autenticado verificados; auditoria móvel com 72 verificações aprovadas em quatro larguras em Chromium com API simulada; primeira auditoria de links concluída e três endereços classificados como quebrados corrigidos. Consulte [evidências e pendências de homologação](docs/HOMOLOGACAO.md). A transferência institucional, o teste dos dois logins no destino, a recuperação controlada e o aceite da coordenação permanecem pendentes.
 
 ## Licença e uso
 
