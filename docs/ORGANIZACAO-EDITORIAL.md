@@ -4,7 +4,7 @@ Documento operacional elaborado a partir das sugestões recebidas na reunião de
 
 ## Prioridades de publicação
 
-- **Quem somos:** lideranças, pesquisadores e colaboradores ativos; incluir foto, e-mail institucional, Currículo Lattes e ORCID verificados. Egressos: nome e Lattes somente. Rever a cada 12 meses.
+- **Quem somos:** lideranças, pesquisadores e colaboradores ativos; incluir foto, e-mail institucional, Currículo Lattes e ORCID verificados. Egressos: nome e Lattes somente. Rever no prazo definido em Gestão editorial (12 meses por padrão). E-mail revela o endereço ao clicar; os endereços continuam públicos.
 - **Pesquisa:** linha vinculada a integrantes (preferencialmente com Lattes validado), projetos, teses e dissertações, publicações e métodos; nunca exibir contagens de registros de demonstração.
 - **Extensão:** manter a página de cada iniciativa (Vi no Rótulo; Capacitação em Epidemiologia e Análise de Dados). Usar **somente logotipos e materiais oficiais** quando aprovados pelos responsáveis. Ilustrações editoriais não substituem marcas oficiais.
 - **Ensino:** anunciar apenas workshops, cursos, simpósios, palestras e aulas abertas com programação confirmada.
@@ -21,7 +21,7 @@ Documento operacional elaborado a partir das sugestões recebidas na reunião de
 3. **Conferência:** checar autoria, Lattes, DOI, URLs, datas, consentimento e descrição acessível de imagens.
 4. **Cadastro pelo painel:** usar uma entrada por item, escolher a categoria e relacionar linhas de pesquisa e pessoas por IDs cadastrados.
 5. **Pré-visualização e aprovação:** revisar desktop/celular, contraste, ortografia, ausência de duplicações e links antes de publicar.
-6. **Manutenção:** revisar dados da equipe anualmente; conferir agenda e notícias periodicamente; auditar links, indicadores e conteúdos por semestre.
+6. **Manutenção:** registrar revisões conferidas no prazo configurado; conferir agenda e notícias periodicamente; conferir relatório semanal de links e revisar conteúdos conforme planejamento.
 
 ## Responsabilidades a definir
 
@@ -31,6 +31,6 @@ As atribuições sugeridas no documento são: coordenação editorial/comissão,
 
 - Confirmar logotipos e guias visuais oficiais das iniciativas de extensão.
 - Preencher Lattes, ORCID, e-mails institucionais, fotos e vínculos de integrantes com linhas de pesquisa.
-- Revisar e substituir entradas demonstrativas de projetos, publicações e defesas.
+- Conferir projetos, publicações e defesas existentes e completar somente dados confirmados.
 - Confirmar marcos da linha do tempo e creditar fotos.
 - Validar calendário de atividades, materiais educativos, impactos documentados e traduções completas.
