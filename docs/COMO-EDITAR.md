@@ -379,3 +379,9 @@ Na página inicial, as setas, os indicadores e o botão de pausar/retomar ficam 
 ### Entrada no painel
 
 O acesso individual utiliza uma conta GitHub autorizada; o código compartilhado é fornecido pela coordenação. O botão Mostrar/Ocultar altera apenas a visibilidade do código digitado. Durante a consulta dos cadastros, o painel apresenta um estado de carregamento separado. Em caso de erro, siga a mensagem e, quando disponível, use Tentar carregar novamente. O código não deve ser enviado por canais públicos.
+
+### Evitar perder alterações
+
+Ao tentar fechar um registro alterado, o editor exibe **Descartar alterações não salvas?**. Clique em **Continuar editando** para manter o formulário ou **Descartar alterações** para fechar sem gravar. Os rascunhos já na fila e o conteúdo publicado permanecem intactos. Para guardar a edição, use Adicionar à fila; depois abra Revisar e publicar para conferir antes de enviar. Aguarde a conclusão de Atualizar dados antes de abrir outro registro. Em caso de erro de rede, leia a mensagem e confira o estado da fila antes de tentar novamente.
+
+Na engrenagem do cabeçalho estão modo escuro, modo compacto, alto contraste, fonte maior e redução de animações. As preferências são locais ao navegador. Consulte [homologação](HOMOLOGACAO.md) para o estado das verificações.
