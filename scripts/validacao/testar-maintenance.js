@@ -153,3 +153,53 @@ assert.ok(app.includes('const result=publicData;')&&!app.includes('publicData.ca
  await assert.rejects(vm.runInContext("readJsonWithTimeout('mock',{},5)",timeoutContext),/tempo de espera/);
  console.log('Proteção de navegação, atualização atômica dos dados e timeout: testes aprovados.');
 })().catch(error=>{console.error(error);process.exitCode=1});
+
+// Publicação e recuperação: API e armazenamento isolados em memória.
+// Nenhum acesso à rede, nenhuma gravação nos cadastros reais.
+(async()=>{
+  const queueCode=fs.readFileSync(path.join(__dirname,'../../admin/lote-edicoes.js'),'utf8');
+  const file='data/teste-auditoria.yml',entry={file,label:'Coleção de teste'};
+  const original={itens:[{id:'T1',titulo:'Original'}]},edited={itens:[{id:'T1',titulo:'Revisado'}]};
+  function fixture(mode='github',conflict=false){
+    const store=new Map(),calls=[],win={};
+    const storage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)};
+    let head='head-1';
+    const state={authMode:mode,collections:[entry],contents:{[file]:original},sha:{[file]:'sha-old'}};
+    const api=async(p,opts={})=>{
+      const method=opts.method||'GET';calls.push({p,method,body:opts.body?JSON.parse(opts.body):null});
+      if(p.includes('/contents/')&&method==='GET')return {sha:conflict?'sha-conflict':'sha-old'};
+      if(p.includes('/contents/')&&method==='PUT')return {content:{sha:'sha-new'}};
+      if(p.endsWith('/git/ref/heads/main'))return {object:{sha:head}};
+      if(p.endsWith('/git/commits/head-1'))return {tree:{sha:'tree-old'}};
+      if(p.endsWith('/git/trees')&&method==='POST')return {sha:'tree-new',tree:[{path:file,type:'blob',sha:'sha-new'}]};
+      if(p.endsWith('/git/commits')&&method==='POST')return {sha:'head-2'};
+      if(p.endsWith('/git/refs/heads/main')&&method==='PATCH'){head='head-2';return {object:{sha:head}}}
+      throw Error('Requisição não prevista no teste: '+method+' '+p);
+    };
+    const context=vm.createContext({window:win,localStorage:storage,sessionStorage:storage,document:{getElementById:()=>null,querySelectorAll:()=>[]},jsyaml:{dump:JSON.stringify},btoa:v=>Buffer.from(v,'binary').toString('base64'),unescape,encodeURIComponent});
+    vm.runInContext(queueCode,context);
+    const create=()=>win.GPENSCBatchQueue.create({state,api,repo:'teste/isolado',branch:'main',scope:'teste',toast:()=>{}});
+    const queue=create();queue.afterLoad();
+    return {queue,create,state,calls};
+  }
+  const a=fixture();
+  a.queue.stage(entry,edited);assert.equal(a.queue.count(),1);
+  a.state.contents={[file]:original};const recovered=a.create();recovered.afterLoad();
+  assert.equal(recovered.count(),1);assert.equal(recovered.items()[file].content.itens[0].titulo,'Revisado');
+  // Uma restauração validada entra como rascunho, sem qualquer escrita remota.
+  assert.equal(validateVersion({fields:[{name:'itens',widget:'list',fields:[{name:'id'},{name:'titulo'}]}]},original),true);
+  a.queue.removeDraft(file);assert.equal(a.queue.count(),0);
+  assert.equal(a.state.contents[file].itens[0].titulo,'Original');assert.equal(a.calls.length,0);
+  a.queue.stage(entry,edited);
+  await a.queue.publish();
+  assert.equal(a.queue.count(),0);assert.equal(a.state.sha[file],'sha-new');
+  assert.equal(a.calls.filter(c=>c.method==='PATCH').length,1);
+  assert.equal(a.calls.find(c=>c.method==='PATCH').body.force,false);
+  const b=fixture('github',true);b.queue.stage(entry,edited);
+  await assert.rejects(b.queue.publish(),/Conflito/);
+  assert.equal(b.queue.count(),1);assert.equal(b.calls.filter(c=>c.method!=='GET').length,0);
+  const c=fixture('access-code');c.queue.stage(entry,edited);await c.queue.publish();
+  assert.equal(c.queue.count(),0);assert.equal(c.state.sha[file],'sha-new');
+  assert.equal(c.calls.filter(x=>x.method==='PUT').length,1);
+  console.log('Fila local, publicação GitHub e por código, bloqueio de conflitos e recuperação: testes isolados aprovados.');
+})().catch(error=>{console.error(error);process.exitCode=1});
