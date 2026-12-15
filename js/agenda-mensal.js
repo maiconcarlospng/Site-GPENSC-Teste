@@ -40,6 +40,12 @@
         make('p',mode === 'day'
           ? 'Escolha outro dia ou veja a programação do mês.'
           : 'Novas reuniões, defesas e eventos aparecem aqui quando forem publicados.'));
+      if(mode==='month' && root.dataset.agenda==='mes' && document.getElementById('atividades-anteriores')){
+        const link=make('a','Consultar atividades anteriores','gp-ag-history-link');
+        link.href='#atividades-anteriores';
+        link.addEventListener('click',()=>{document.getElementById('atividades-anteriores').open=true;});
+        state.append(link);
+      }
       list.append(state);
       return;
     }
@@ -88,7 +94,7 @@
     const activeDay = selected ? Number(selected.slice(8,10)) : null;
     const dateLabel = selected ? activeDay+' de '+label : label;
 
-    root.querySelector('.gp-ag-nav strong').textContent = label;
+    root.querySelector('.gp-ag-nav strong').textContent = label.charAt(0).toLocaleUpperCase('pt-BR') + label.slice(1);
     period.textContent = selected ? 'Atividades de '+dateLabel : 'Atividades de '+label;
     if (subtitle) subtitle.textContent = selected
       ? (selectedEvents.length ? 'Programação da data selecionada.' : 'Nenhuma atividade registrada nesta data.')

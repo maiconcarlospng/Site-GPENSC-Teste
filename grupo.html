@@ -215,7 +215,15 @@ ul.task-list li input[type="checkbox"] {
 <div class="cell">
 <div class="cell-output-display no-overflow-x">
 <div class="pagina-institucional pagina-sobre">
-<div class="sobre-abertura">
+<nav class="gp-local-nav" aria-label="Nesta página">
+<span>Nesta página:</span>
+<a href="#gp-sobre-intro">Sobre o grupo</a>
+<a href="#gp-sobre-objetivos">Objetivos</a>
+<a href="#gp-sobre-fotos">Galeria</a>
+<a href="#equipe">Equipe</a>
+<a href="#egressos">Egressos</a>
+</nav>
+<div class="sobre-abertura" id="gp-sobre-intro">
 <p>Fundado na Escola de Nutrição da UFOP, o GPENSC articula docentes, pesquisadores e estudantes na produção de conhecimento científico rigoroso e aplicado às demandas de saúde pública da comunidade.</p>
 </div>
 <div class="sobre-cards">
@@ -234,7 +242,7 @@ ul.task-list li input[type="checkbox"] {
 <p>Ser referência acadêmica e científica na investigação dos determinantes sociais da nutrição e no fortalecimento das políticas públicas de saúde.</p>
 </div>
 </div>
-<h2 class="anchored">O que fazemos</h2>
+<h2 id="gp-sobre-objetivos" class="anchored">O que fazemos</h2>
 <div class="objetivos-grid">
 <div class="objetivo-item">
 <span class="objetivo-numero">01</span>
@@ -1223,6 +1231,9 @@ Anelise Andrade de Souza
 
 <!-- Carrosséis originais de fotos do Instagram; somente URLs de imagens externas. -->
 <script defer src="js/carrosseis-instagram.js?v=20261129-capas"></script>
+
+<!-- Busca e filtros dos acervos públicos, sem dependência externa. -->
+<script defer src="js/acervos-publicos.js?v=20261215"></script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

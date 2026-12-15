@@ -1161,7 +1161,13 @@ html body:has(#gp49) #gp49 #gp49-map svg :is(path[role="button"],text[role="butt
 #gp49 .gp49-step-hint .gp49-help-button{min-height:44px}
 #gp49 #gp49-detail .gp49-close{min-height:44px!important}
 </style>
-<script src="js/arvore.js?v=20261215-auditoria" defer></script>
+<script src="js/arvore.js?v=20261215-orientacoes" defer></script>
+<style>
+#gp49 .gp49-step-hint:has(.gp49-help-body[hidden]){width:auto!important;padding:4px 7px!important;border-radius:8px!important;box-shadow:none!important}
+#gp49 .gp49-help-toggle{font:inherit;font-weight:700;color:#1f4d2b;border:0;background:transparent;padding:5px 8px;min-height:44px;text-align:left;cursor:pointer}
+#gp49 .gp49-help-body{display:flex;flex-direction:column;gap:7px}
+#gp49 .gp49-help-body[hidden]{display:none!important}
+</style>
 
 
 
@@ -1471,6 +1477,9 @@ html body:has(#gp49) #gp49 #gp49-map svg :is(path[role="button"],text[role="butt
 
 <!-- Carrosséis originais de fotos do Instagram; somente URLs de imagens externas. -->
 <script defer src="js/carrosseis-instagram.js?v=20261129-capas"></script>
+
+<!-- Busca e filtros dos acervos públicos, sem dependência externa. -->
+<script defer src="js/acervos-publicos.js?v=20261215"></script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

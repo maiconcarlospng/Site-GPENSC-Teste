@@ -37,7 +37,7 @@ collections:
                 - { label: "Título", name: "titulo", widget: "string" }
                 - { label: "Resumo", name: "resumo", widget: "text", hint: "Escreva uma síntese objetiva. Esse texto aparece nos cartões e ajuda na busca." }
                 - { label: "Conteúdo completo", name: "conteudo", widget: "text", required: false, hint: "Texto que aparece no detalhamento. Se ficar vazio, o site usa o resumo." }
-                - { label: "Link da fonte original", name: "url", widget: "string", required: false, pattern: ['^https?://[^\s]+$', 'Use uma URL completa iniciada por http:// ou https://.'] }
+                - { label: "Link da fonte original (opcional)", name: "url", widget: "string", required: false, hint: "Use Instagram, UFOP, artigo/DOI, PDF, inscrição, vídeo ou outra fonte. Deixe vazio para notícia própria publicada apenas no site.", pattern: ['^https?://[^\s]+$', 'Use uma URL completa iniciada por http:// ou https://.'] }
                 - { label: "Imagem", name: "imagem", widget: "image", required: false, hint: "A imagem de posts importados do Instagram pode expirar; envie a foto para a biblioteca de mídia para preservá-la." }
                 - { label: "Texto alternativo da imagem", name: "alt_imagem", widget: "string", required: false }
                 - { label: "Legenda original do Instagram", name: "legenda_instagram", widget: "hidden", required: false }

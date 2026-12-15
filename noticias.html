@@ -204,7 +204,11 @@ Comunicados e notícias publicadas pelo GPENSC.
 </div>
 <div class="cell">
 <div class="cell-output-display">
-<p class="gp-noticias-overview">662 notícias disponíveis em 7 categorias. Use os números abaixo de cada categoria para ver todas.</p>
+<div id="gp-acervo-noticias" class="gp-acervo-filtravel">
+<p class="gp-noticias-overview">662 notícias disponíveis. Consulte as categorias ou busque por tema e ano.</p>
+<div class="gp-acervo-controles" hidden="hidden"></div>
+<div class="gp-acervo-resultados" hidden="hidden"></div>
+<div class="gp-acervo-categorias">
 <h2 class="gp-noticias-categoria-titulo anchored" id="noticias-categoria-1">
 Divulgação científica
 <span class="gp-noticias-categoria-total">(51)</span>
@@ -1555,6 +1559,8 @@ Multimídia
 </div>
 <nav class="gp-noticias-paginacao" aria-label="Páginas de notícias"><div class="gp-noticias-paginacao-botoes"><a class="gp-noticias-pagina-btn is-current" href="noticias.html#noticias-categoria-5" aria-current="page">1</a><a class="gp-noticias-pagina-btn" href="noticias-categoria-5-pagina-2.html">2</a><span aria-hidden="true">…</span><a class="gp-noticias-pagina-btn" href="noticias-categoria-5-pagina-5.html">5</a><a class="gp-noticias-pagina-btn" href="noticias-categoria-5-pagina-2.html">Próxima ›</a></div><p class="gp-noticias-paginacao-status">Página 1 de 5</p></nav></div></div>
 </div>
+</div>
+</div>
 
 
 
@@ -1864,6 +1870,9 @@ Multimídia
 
 <!-- Carrosséis originais de fotos do Instagram; somente URLs de imagens externas. -->
 <script defer src="js/carrosseis-instagram.js?v=20261129-capas"></script>
+
+<!-- Busca e filtros dos acervos públicos, sem dependência externa. -->
+<script defer src="js/acervos-publicos.js?v=20261215"></script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
