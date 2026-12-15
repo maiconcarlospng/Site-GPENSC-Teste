@@ -1,0 +1,51 @@
+name: Exportar manuais institucionais em PDF
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/manuais-pdf.yml'
+      - 'scripts/publicacao/gerar-manuais-pdf.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: manuais-pdf
+  cancel-in-progress: false
+
+jobs:
+  exportar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preparar renderização
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core
+          python -m pip install 'markdown>=3.6,<4' 'weasyprint>=62,<69' 'pymupdf>=1.24,<2'
+      - name: Exportar e validar PDFs
+        run: python scripts/publicacao/gerar-manuais-pdf.py
+      - name: Disponibilizar prévias
+        uses: actions/upload-artifact@v4
+        with:
+          name: previa-manuais
+          path: |
+            docs/pdf/*.pdf
+            _pdf-previews/*.png
+          retention-days: 14
+      - name: Versionar somente os manuais
+        run: |
+          git add docs/pdf/manual-edicao.pdf docs/pdf/manual-administracao.pdf docs/pdf/manual-portabilidade.pdf
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Atualiza manuais PDF da documentação institucional"
+          git push origin HEAD:main
