@@ -264,3 +264,45 @@ body.gpen-cms-active:not(.gpen-login-active):not(.gpen-dashboard-editor-mode) .s
 #gpen-admin-site-link[hidden] {
   display: none !important;
 }
+
+
+/* Acesso rápido — cartões com fundo para destacar as ações do painel. */
+#gpen-dashboard .gpd-quick-grid button {
+  min-height:82px;
+  padding:14px 36px 13px 15px;
+  border:1px solid #dce8dd;
+  border-radius:9px;
+  background:linear-gradient(135deg,#f0f6ef 0%,#e8f0e8 100%);
+  box-shadow:0 2px 7px rgba(31,77,43,.045);
+}
+#gpen-dashboard .gpd-quick-grid button>span {
+  color:#244c32;
+  font-size:11px;
+  font-weight:800;
+}
+#gpen-dashboard .gpd-quick-grid button>small {
+  color:#68796c;
+  font-size:10px;
+}
+#gpen-dashboard .gpd-quick-grid button svg {
+  color:#356b49;
+}
+#gpen-dashboard .gpd-quick-grid button:hover {
+  transform:translateY(-2px);
+  border-color:#9db99f;
+  background:linear-gradient(135deg,#e6f0e5 0%,#dcebdc 100%);
+  box-shadow:0 6px 14px rgba(31,77,43,.10);
+}
+html[data-theme="dark"] #gpen-dashboard .gpd-quick-grid button,
+html[data-color-scheme="dark"] #gpen-dashboard .gpd-quick-grid button {
+  border-color:#405b47;
+  background:linear-gradient(135deg,#26382b 0%,#223127 100%);
+}
+html[data-theme="dark"] #gpen-dashboard .gpd-quick-grid button>span,
+html[data-color-scheme="dark"] #gpen-dashboard .gpd-quick-grid button>span {
+  color:#e0ece2;
+}
+html[data-theme="dark"] #gpen-dashboard .gpd-quick-grid button>small,
+html[data-color-scheme="dark"] #gpen-dashboard .gpd-quick-grid button>small {
+  color:#b0c0b3;
+}

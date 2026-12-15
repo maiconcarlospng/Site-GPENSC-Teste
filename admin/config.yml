@@ -107,9 +107,9 @@ collections:
                   widget: "relation"
                   collection: "pesquisa"
                   file: "linhas"
-                  value_field: "{{itens.*.id}}"
-                  display_fields: ["{{itens.*.nome}}"]
-                  search_fields: ["{{itens.*.nome}}", "{{itens.*.id}}"]
+                  value_field: "id"
+                  display_fields: ["nome"]
+                  search_fields: ["nome", "id"]
                   multiple: false
                   required: false
                   hint: "Escolha pelo nome da linha. O painel grava automaticamente o ID correspondente (L1, L2 etc.)."
@@ -159,8 +159,8 @@ collections:
                   collection: "pesquisa"
                   file: "projetos"
                   value_field: "{{itens.*.id}}"
-                  display_fields: ["{{itens.*.titulo}}"]
-                  search_fields: ["{{itens.*.titulo}}", "{{itens.*.id}}"]
+                  display_fields: ["titulo"]
+                  search_fields: ["titulo", "id"]
                   multiple: false
                   required: false
                   hint: "Vincule esta produção ao projeto correspondente. O produto aparecerá como fruto no ramo do projeto."
@@ -240,7 +240,7 @@ collections:
                   display_fields: ["{{itens.*.nome}}"]
                   search_fields: ["{{itens.*.nome}}", "{{itens.*.id}}"]
                   multiple: true
-                  dropdown_threshold: 20
+                  dropdown_threshold: 100
                   required: false
                   hint: "Selecione todas as linhas em que a pessoa atua. O nome aparecerá na página da linha, com link para o Lattes cadastrado, e nos ramos correspondentes da árvore."
                 - label: "Projetos vinculados"
@@ -252,7 +252,7 @@ collections:
                   display_fields: ["{{itens.*.titulo}}"]
                   search_fields: ["{{itens.*.titulo}}", "{{itens.*.id}}"]
                   multiple: true
-                  dropdown_threshold: 20
+                  dropdown_threshold: 100
                   required: false
                   hint: "Selecione os projetos em que a pessoa participa. Os vínculos aparecerão como frutos no ramo do projeto."
   - name: "midia_parcerias"
