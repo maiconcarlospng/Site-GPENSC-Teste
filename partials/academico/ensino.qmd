@@ -23,12 +23,18 @@ div(
     class = "gp-ensino-secao",
     h2(id = "gp-ensino-atividades", "Atividades formativas"),
     if (nrow(eventos_formativos) > 0) {
-      div(
+      div(class = "gp-acervo-filtravel", "data-gp-acervo" = "ensino", "data-gp-limite" = "12",
+        div(class = "gp-acervo-controles", hidden = "hidden"),
+        div(
         class = "ensino-eventos",
         lapply(seq_len(nrow(eventos_formativos)), function(i) {
           e <- eventos_formativos[i, , drop = FALSE]
           div(
             class = "ensino-evento",
+            "data-gp-filter-item" = "1",
+            "data-gp-categoria" = valor_publico(e$tipo),
+            "data-gp-ano" = if (!is.na(e$data[1])) format(e$data[1], "%Y") else "",
+            "data-gp-dia" = if (!is.na(e$data[1])) format(e$data[1], "%Y-%m-%d") else "",
             span(class = "ensino-evento-tipo", valor_publico(e$tipo)),
             h3(as.character(e$titulo[1])),
             if (!is.na(e$data[1])) p(format(e$data[1], "%d/%m/%Y")),
@@ -37,6 +43,8 @@ div(
                                    target = "_blank", rel = "noopener noreferrer")
           )
         })
+        ),
+        div(class = "gp-acervo-paginacao", hidden = "hidden")
       )
     } else {
       p(class = "gp-ensino-sem-registros", "Programação em atualização.")

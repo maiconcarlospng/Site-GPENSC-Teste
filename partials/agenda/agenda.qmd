@@ -99,7 +99,7 @@ if (secao_ativa("mostrar_agenda")) {
     },
     if (nrow(eventos_passados) > 0) {
       tags$details(
-        class = "eventos-anteriores",
+        class = "eventos-anteriores", id = "atividades-anteriores",
         tags$summary("Consultar atividades anteriores"),
         renderizar_eventos(head(eventos_passados, 5)),
         if (nrow(eventos_passados) > 5) {

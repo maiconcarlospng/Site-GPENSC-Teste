@@ -598,3 +598,28 @@ html body #quarto-content .galeria--faixa > .gp-galeria-navegacao .gp-galeria-in
  #quarto-content .gp-local-nav>a{padding:.5rem 0;min-height:44px;display:inline-flex;align-items:center}
  #quarto-content .gp-linhas-nav>a{width:auto;max-width:100%}
 }
+
+
+/* Acervos públicos: filtros nativos, navegação compacta e estado de busca. */
+#quarto-content .gp-acervo-filtravel [hidden]{display:none!important}
+#quarto-content .gp-acervo-controles{margin:.8rem 0 1.3rem;display:grid;grid-template-columns:minmax(180px,2fr) repeat(2,minmax(130px,1fr)) auto;gap:.7rem;align-items:end;padding:1rem 0;border-block:1px solid #dce5d9}
+#quarto-content .gp-acervo-controles label{display:flex;flex-direction:column;gap:.3rem;font-weight:650;font-size:.88rem;color:#254b32;min-width:0;margin:0}
+#quarto-content .gp-acervo-controles :is(input,select){width:100%;min-width:0;min-height:44px;border:1px solid #a6b8a8;border-radius:5px;background:#fff;color:#193c26;padding:.5rem .65rem;font-size:16px}
+#quarto-content .gp-acervo-controles button{min-height:44px;border:1px solid #a6b8a8;background:#fff;color:#1f4d2b;padding:.5rem .8rem;border-radius:5px;font-weight:650}
+#quarto-content .gp-acervo-controles button:hover{background:#eef5e9}
+#quarto-content .gp-acervo-controles .gp-acervo-status{grid-column:1/-1;margin:0;color:#455b4b;font-size:.88rem}
+#quarto-content .gp-acervo-filtravel .gp-acervo-paginacao{margin:1.25rem 0;text-align:center}
+#quarto-content .gp-acervo-filtravel .gp-acervo-paginacao button{min-height:44px;min-width:44px}
+#quarto-content .gp-acervo-filtravel .gp-acervo-vazio{padding:1rem 0;color:#455b4b}
+#quarto-content .gp-acervo-filtravel .gp-ensino-periodo{font-size:.8rem;font-weight:650;color:#435746;margin:.25rem 0}
+#quarto-content .eventos-anteriores>summary{color:#1f4d2b;text-decoration:underline;text-underline-offset:.2em;font-weight:700;padding:.65rem 0;min-height:44px;cursor:pointer}
+#quarto-content #atividades-anteriores{scroll-margin-top:7rem}
+#quarto-header .nav-link.gp-nav-atual{font-weight:700;text-decoration:underline;text-underline-offset:.35em;text-decoration-color:#b9560f;text-decoration-thickness:2px}
+@media(max-width:767px){
+ #quarto-content .gp-acervo-controles{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+ #quarto-content .gp-acervo-controles label:first-child{grid-column:1/-1}
+ #quarto-content .gp-acervo-controles button{justify-self:start}
+}
+@media(max-width:380px){
+ #quarto-content .gp-acervo-controles{grid-template-columns:minmax(0,1fr)}
+}
