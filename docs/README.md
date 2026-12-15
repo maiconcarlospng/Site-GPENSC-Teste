@@ -1,7 +1,11 @@
 # Documentação do GPENSC
 
-> Revisão documental de 14/12/2026. Endereços atuais referem-se ao ambiente de desenvolvimento; a migração institucional ainda deve ser executada e homologada.
+> Revisão documental de 15/12/2026. Endereços atuais referem-se ao ambiente de desenvolvimento; a migração institucional ainda deve ser executada e homologada.
 
+
+**PDFs de entrega:** [Edição](pdf/manual-edicao.pdf), [Administração](pdf/manual-administracao.pdf), [Portabilidade](pdf/manual-portabilidade.pdf).
+
+[Estado de homologação e resultados dos testes](HOMOLOGACAO.md).
 
 | Preciso de | Onde consultar |
 | --- | --- |
