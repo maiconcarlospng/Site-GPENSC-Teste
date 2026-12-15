@@ -27,3 +27,7 @@ Apenas se for necessário eliminar também a infraestrutura da importação, com
 - Não preencher automaticamente equipe, egressos, currículo Lattes, DOI ou coordenadores com informações incompletas das postagens.
 - URLs das fotos e vídeos hospedados no Instagram podem expirar; os arquivos de mídia **não foram baixados permanentemente**.
 - Um registro recuperado no conjunto tem autoria externa (@tvufop); confirmar o vínculo e a pertinência na revisão.
+
+## Importações novas e revisão
+
+O importador atual (`scripts/instagram/importar-instagram.py`) adapta legendas com regras Python, sem IA generativa. Registra a legenda original, método de importação e situação Pendente; o painel permite comparar e confirmar a revisão. As notícias antigas não são reescritas nas novas coletas. O status pendente não bloqueia publicação automática. Na transferência, preserve a branch de inventário, os JSON históricos, os YAML, a saída `render-published` e os datasets relevantes da conta Apify.
