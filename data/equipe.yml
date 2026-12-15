@@ -1,6 +1,6 @@
 itens:
   - nome: Ariene Silva do Carmo
-    categoria: Pesquisadoras
+    categoria: Líderes
     situacao_vinculo: Ativo
     papel: Líder do grupo
     formacao: ""
@@ -13,7 +13,7 @@ itens:
       - L11
     projetos_ids: []
   - nome: Raquel de Deus Mendonça
-    categoria: Pesquisadoras
+    categoria: Líderes
     situacao_vinculo: Ativo
     papel: Líder do grupo
     formacao: ""
@@ -29,7 +29,7 @@ itens:
       - L19
     projetos_ids: []
   - nome: Adriana Lúcia Meireles
-    categoria: Pesquisadoras
+    categoria: Líderes
     situacao_vinculo: Ativo
     papel: Pesquisadora
     formacao: ""
@@ -47,7 +47,7 @@ itens:
       - L11
     projetos_ids: []
   - nome: Camila Carvalho Menezes Salierno
-    categoria: Pesquisadoras
+    categoria: Líderes
     situacao_vinculo: Ativo
     papel: Pesquisadora
     formacao: ""
@@ -73,7 +73,7 @@ itens:
       - L11
     projetos_ids: []
   - nome: Júlia Cristina Cardoso Carraro
-    categoria: Pesquisadoras
+    categoria: Líderes
     situacao_vinculo: Ativo
     papel: Pesquisadora
     formacao: ""
