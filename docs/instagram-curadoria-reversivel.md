@@ -31,3 +31,5 @@ Apenas se for necessário eliminar também a infraestrutura da importação, com
 ## Importações novas e revisão
 
 O importador atual (`scripts/instagram/importar-instagram.py`) adapta legendas com regras Python, sem IA generativa. Registra a legenda original, método de importação e situação Pendente; o painel permite comparar e confirmar a revisão. As notícias antigas não são reescritas nas novas coletas. O status pendente não bloqueia publicação automática. Na transferência, preserve a branch de inventário, os JSON históricos, os YAML, a saída `render-published` e os datasets relevantes da conta Apify.
+
+**Conferência dos links (15/12/2026):** o relatório de auditoria externa permite localizar URLs quebradas e preservar a notícia ao substituir o endereço pela fonte correta. Duas notícias tiveram apenas seus links de conteúdo corrigidos, sem reescrever o acervo histórico. Consulte [HOMOLOGACAO.md](HOMOLOGACAO.md).
