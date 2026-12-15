@@ -8,6 +8,19 @@ const isHttp=v=>/^https?:\/\/[^\s]+$/i.test(clean(v));
 const isAlumni=x=>[x.categoria,x.situacao_vinculo,x.papel].some(v=>/egresso|ex-integrante/.test(norm(v)));
 const isoDate=v=>{const d=new Date(v);return Number.isNaN(d.getTime())?'Data não informada':d.toLocaleString('pt-BR')};
 const clone=x=>JSON.parse(JSON.stringify(x));
+function reviewMonths(c,data){const n=Number(data?.prazo_revisao_meses);return Number.isInteger(n)&&n>=1&&n<=60?n:12}
+function reviewDue(value,months,now=new Date()){
+  const v=clean(value).slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return true;
+  const d=new Date(v+'T00:00:00');if(Number.isNaN(d.getTime())||d>now)return true;
+  const y=d.getFullYear(),m=d.getMonth()+months,day=d.getDate();
+  const target=new Date(y,m,Math.min(day,new Date(y,m+1,0).getDate()));
+  return target<=now;
+}
+function localDay(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function reviewSections(collections){return collections.filter(c=>['equipe','projetos','parcerias','materiais'].includes(c.name)||c.name.startsWith('cfg_'))}
+function recordKey(x){if(!x)return '';if(clean(x.id))return 'id:'+norm(x.id);if(clean(x.sigla))return 'sigla:'+norm(x.sigla);return [norm(x.nome||x.titulo||x.autor||x.episodio||x.arquivo),clean(x.data||x.ano),norm(x.autores)].join('|')}
+function changedFields(a,b){return [...new Set([...Object.keys(a||{}),...Object.keys(b||{})])].filter(k=>JSON.stringify(a?.[k])!==JSON.stringify(b?.[k]))}
+function calendarRows(collections,contents){return collections.filter(c=>['eventos','planejamento'].includes(c.name)).flatMap(c=>(contents[c.file]?.itens||[]).map((x,index)=>({collection:c.name,index,title:x.titulo||'Sem título',date:clean(x.data).slice(0,10),status:x.situacao||x.tipo||'',owner:x.responsavel||'',label:c.label})))}
 function quality(collections,contents,now=new Date()){
   const out=[],threshold=new Date(now);threshold.setFullYear(now.getFullYear()-1);
   const byName=name=>collections.find(c=>c.name===name);
@@ -31,9 +44,9 @@ function quality(collections,contents,now=new Date()){
         if(!isAlumni(x)){
           if(isBlank(x.email))push(c,i,'E-mail',name+' · sem e-mail');
           if(isBlank(x.foto))push(c,i,'Foto',name+' · sem foto');
-          const d=new Date(clean(x.revisado_em)+'T12:00:00');
-          if(Number.isNaN(d.getTime())||d<threshold)push(c,i,'Revisão anual',name+' · revisão anual pendente');
+
         }
+        if(reviewDue(x.revisado_em,reviewMonths(c,contents[c.file]),now))push(c,i,'Revisão anual',name+' · revisão periódica pendente');
         if(isBlank(x.lattes))push(c,i,'Lattes',name+' · sem Lattes');
         else if(!isHttp(x.lattes))push(c,i,'Lattes',name+' · endereço de Lattes inválido','erro');
       }
@@ -60,7 +73,7 @@ function validateVersion(c,old){
   const schema=c.fields||[],allowed=new Set(schema.map(x=>x.name));
   if(Object.keys(old).some(k=>!allowed.has(k)))throw Error('A versão contém campos incompatíveis com a configuração atual.');
   const list=schema.find(x=>Array.isArray(x.fields)&&x.widget==='list');
-  if(list){const known=new Set(list.fields.map(x=>x.name));if(!Array.isArray(old[list.name])||old[list.name].some(x=>!x||typeof x!=='object'||Object.keys(x).some(k=>!known.has(k))))throw Error('A estrutura antiga é incompatível com o editor atual. Consulte o histórico no GitHub.')}
+  if(list){const known=new Set([...list.fields.map(x=>x.name),'atualizado_em','legenda_instagram','metodo_importacao']);if(!Array.isArray(old[list.name])||old[list.name].some(x=>!x||typeof x!=='object'||Object.keys(x).some(k=>!known.has(k))))throw Error('A estrutura antiga é incompatível com o editor atual. Consulte o histórico no GitHub.')}
   return true;
 }
 function githubLogin(value){const login=clean(value).replace(/^@/,'');return /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i.test(login)?login:''}
@@ -84,10 +97,10 @@ function authorMarkup(author,esc){
 }
 function open(ctx){
   const {root,state,repo,branch,api,esc,toast,batch,openCollection,editItem,stage,review}=ctx;
-  const tabs={quality:'Pendências',search:'Busca global',deploy:'Publicações',history:'Histórico e versões',backup:'Backup',access:'Acessos GitHub',help:'Ajuda'};
+  const tabs={quality:'Pendências',editorial:'Revisão de conteúdos',calendar:'Calendário editorial',links:'Links externos',recordhistory:'Histórico por registro',search:'Busca global',deploy:'Publicações',history:'Histórico e versões',backup:'Backup',access:'Acessos GitHub',help:'Ajuda'};
   const prefix='/repos/'+repo;
   const gh='https://github.com/'+repo;
-  const icons={
+  const icons={editorial:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 13l2 2 4-5"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',links:'<path d="M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2m3 5a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2"/>',recordhistory:'<path d="M3 12a9 9 0 1 1 3 7M3 4v8h8m1-5v6l4 2"/>',
     quality:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 13l2 2 4-5"/>',
     search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
     deploy:'<path d="M4 17a4 4 0 0 1 1-8 7 7 0 0 1 13-1 4.5 4.5 0 0 1 0 9M12 21V10m-4 4 4-4 4 4"/>',
@@ -98,7 +111,7 @@ function open(ctx){
     review:'<path d="M4 20h16M6 15l10-10 3 3L9 18H6z"/>'
   };
   const icon=name=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>';
-  const descriptions={quality:'Qualidade dos dados',search:'Localizar conteúdo',deploy:'Status do site',history:'Alterações e recuperação',backup:'Cópias de segurança',access:'Equipe autorizada',help:'Manual de utilização'};
+  const descriptions={editorial:'Conferência e prazos',calendar:'Agenda e planejamento',links:'Relatório periódico',recordhistory:'Campos alterados e autoria',quality:'Qualidade dos dados',search:'Localizar conteúdo',deploy:'Status do site',history:'Alterações e recuperação',backup:'Cópias de segurança',access:'Equipe autorizada',help:'Manual de utilização'};
   const issuesAtOpen=quality(state.collections,state.contents);
   const pending=issuesAtOpen.filter(x=>x.level!=='informativo').length;
   const errors=issuesAtOpen.filter(x=>x.level==='erro').length;
@@ -116,7 +129,7 @@ function open(ctx){
   const busy=()=>{panel.innerHTML='<div class="maintenance-loading" role="status"><span></span> Consultando dados…</div>'};
   const record=(name,index)=>{
     const i=state.collections.findIndex(c=>c.name===name);if(i<0)return;
-    openCollection(i,'');if(state.active===i&&state.view==='collection'&&Number.isInteger(index))editItem(index);
+    openCollection(i,'');if(state.active===i&&state.view==='collection'&&Number.isInteger(index)&&index>=0&&!['galeria','galeria_home'].includes(name))editItem(index);
   };
   const bindRecords=()=>panel.querySelectorAll('[data-maint-record]').forEach(b=>b.onclick=()=>record(b.dataset.maintRecord,Number(b.dataset.recordIndex)));
   async function get(path){
@@ -154,12 +167,56 @@ function open(ctx){
     };
     panel.querySelectorAll('select,input').forEach(el=>el.addEventListener(el.tagName==='INPUT'?'input':'change',()=>{limit=40;render()}));render();
   }
+
+  function editorialPage(){
+    const sections=reviewSections(state.collections), chosen=new Set();
+    panel.innerHTML='<h2>Revisão de conteúdos</h2><p>Registre a conferência humana, por item ou em lote. O prazo padrão é de 12 meses; a data não comprova automaticamente a exatidão do conteúdo. Todas as mudanças entram na fila.</p><div class="maintenance-controls maintenance-filters"><label>Seção<select id="ed-section">'+sections.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.label)+'</option>').join('')+'</select></label><label>Prazo (meses)<input type="number" id="ed-months" min="1" max="60" step="1"></label><button type="button" class="secondary-button" id="ed-policy">Salvar prazo na fila</button></div><div class="maintenance-controls maintenance-filters"><label>Buscar<input type="search" id="ed-query"></label><label>Situação<select id="ed-status"><option value="pending">Pendentes</option><option value="all">Todos</option><option value="done">Revisados</option></select></label></div><div class="maintenance-controls"><label><input type="checkbox" id="ed-all"> Selecionar resultados</label><button type="button" class="secondary-button" id="ed-clear">Limpar seleção</button><span id="ed-count" role="status"></span></div><div id="ed-list" class="maintenance-list"></div><div class="maintenance-controls"><button type="button" class="primary-button" id="ed-save">Registrar revisão</button><button type="button" class="secondary-button" id="ed-publish">Revisar e publicar</button></div>';
+    const el=k=>panel.querySelector('#ed-'+k), current=()=>sections.find(c=>c.name===el('section').value);
+    const data=()=>state.contents[current().file]||{};
+    const institutional=()=>current().name.startsWith('cfg_');
+    function rows(){return institutional()?[{index:-1,x:{nome:current().label,revisado_em:data().revisado_em}}]:(data().itens||[]).map((x,index)=>({index,x})).filter(r=>r.x&&(!ctx.summaryRecords||ctx.summaryRecords(current()).includes(r.x)))}
+    function filtered(){const status=el('status').value,q=norm(el('query').value);return rows().filter(r=>(!q||norm(JSON.stringify(r.x)).includes(q))&&(status==='all'||reviewDue(r.x.revisado_em,reviewMonths(current(),data()))===(status==='pending')))}
+    function update(){const a=filtered(),n=a.filter(r=>chosen.has(r.index)).length;el('all').checked=!!a.length&&n===a.length;el('all').indeterminate=n>0&&n<a.length;el('all').disabled=!a.length;el('count').textContent=chosen.size+' selecionados · '+a.length+' resultados'+(chosen.size>n?' · '+(chosen.size-n)+' fora do filtro':'');el('save').disabled=!chosen.size;el('save').textContent='Registrar revisão ('+chosen.size+')';el('list').querySelectorAll('[data-ed-check]').forEach(x=>x.checked=chosen.has(Number(x.dataset.edCheck)))}
+    function draw(){const a=filtered();el('list').innerHTML=a.map(({x,index})=>'<article><label class="gp-editorial-choice"><input type="checkbox" data-ed-check="'+index+'"><span><strong>'+esc(x.nome||x.titulo||x.sigla||'Registro '+(index+1))+'</strong><small>'+(reviewDue(x.revisado_em,reviewMonths(current(),data()))?'Pendente':'Revisado')+' · '+esc(x.revisado_em||'Sem data')+'</small></span></label><button type="button" class="small-button" data-ed-open="'+index+'">Conferir conteúdo</button></article>').join('')||'<p>Nenhum registro neste filtro.</p>';update()}
+    function reset(){chosen.clear();el('months').value=reviewMonths(current(),data());draw()}
+    el('section').onchange=()=>{if(chosen.size&&!confirm('Trocar de seção e limpar a seleção atual?')){el('section').value=previous;return}previous=el('section').value;reset()};let previous=el('section').value;
+    el('query').oninput=draw;el('status').onchange=draw;el('clear').onclick=()=>{chosen.clear();update()};
+    el('all').onchange=()=>{for(const r of filtered())if(el('all').checked)chosen.add(r.index);else chosen.delete(r.index);update()};
+    el('list').onchange=e=>{if(!e.target.matches('[data-ed-check]'))return;const i=Number(e.target.dataset.edCheck);if(e.target.checked)chosen.add(i);else chosen.delete(i);update()};
+    el('list').onclick=e=>{const b=e.target.closest('[data-ed-open]');if(!b)return;if(chosen.size&&!confirm('Abrir o conteúdo e descartar a seleção atual?'))return;record(current().name,Number(b.dataset.edOpen))};
+    el('policy').onclick=async()=>{const n=Number(el('months').value);if(!Number.isInteger(n)||n<1||n>60){toast('Informe de 1 a 60 meses.',true);return}const b=el('policy');b.disabled=true;try{await stage(current(),{...data(),prazo_revisao_meses:n});toast('Prazo preparado na fila.');draw()}catch(e){toast(e.message,true)}finally{b.disabled=false}};
+    el('save').onclick=async()=>{if(!chosen.size||!confirm('Confirma a conferência dos '+chosen.size+' registros selecionados?'))return;const c=current(),d=data(),date=localDay(),count=chosen.size;el('save').disabled=true;try{await stage(c,institutional()?{...d,revisado_em:date}:{...d,itens:d.itens.map((x,i)=>chosen.has(i)?{...x,revisado_em:date}:x)});chosen.clear();toast(count+' revisões na fila.');draw()}catch(e){toast(e.message,true);update()}};
+    el('publish').onclick=review;reset();
+  }
+  function calendarPage(){
+    const rows=calendarRows(state.collections,state.contents),today=new Date();let year=today.getFullYear(),month=today.getMonth();
+    panel.innerHTML='<h2>Calendário editorial</h2><p>Agenda institucional e ações do planejamento semestral, incluindo rascunhos. Selecione um registro para editar sua data ou situação.</p><div class="maintenance-controls"><button type="button" class="secondary-button" id="cal-prev">Mês anterior</button><strong id="cal-month" aria-live="polite"></strong><button type="button" class="secondary-button" id="cal-next">Próximo mês</button><button type="button" class="secondary-button" id="cal-today">Hoje</button><label>Tipo<select id="cal-type"><option value="">Todos</option><option value="eventos">Agenda</option><option value="planejamento">Planejamento</option></select></label></div><div id="cal-grid" class="gp-calendar"></div><h3>Registros do mês</h3><div id="cal-list" class="maintenance-list"></div><details><summary>Sem data definida</summary><div id="cal-undated" class="maintenance-list"></div></details>';
+    const el=k=>panel.querySelector('#cal-'+k);
+    const markup=r=>'<article><div><small>'+esc(r.date||'Sem data')+' · '+esc(r.label)+' · '+esc(r.status)+'</small><strong>'+esc(r.title)+'</strong>'+(r.owner?'<small>'+esc(r.owner)+'</small>':'')+'</div><button type="button" class="small-button" data-maint-record="'+esc(r.collection)+'" data-record-index="'+r.index+'">Abrir</button></article>';
+    function draw(){const prefix=year+'-'+String(month+1).padStart(2,'0'),type=el('type').value,a=rows.filter(r=>!type||r.collection===type),dated=a.filter(r=>r.date.startsWith(prefix+'-')).sort((x,y)=>x.date.localeCompare(y.date));el('month').textContent=new Date(year,month,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});const offset=new Date(year,month,1).getDay(),last=new Date(year,month+1,0).getDate();el('grid').innerHTML=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d=>'<strong>'+d+'</strong>').join('')+'<span></span>'.repeat(offset)+Array.from({length:last},(_,i)=>{const day=i+1,d=prefix+'-'+String(day).padStart(2,'0'),n=dated.filter(r=>r.date===d).length;return '<button type="button" data-cal-day="'+d+'"'+(n?'':' disabled')+(d===localDay()?' aria-current="date"':'')+'><span>'+day+'</span>'+(n?'<small>'+n+' item'+(n===1?'':'s')+'</small>':'')+'</button>'}).join('');el('list').innerHTML=dated.map(markup).join('')||'<p>Nenhum registro neste mês.</p>';el('undated').innerHTML=a.filter(r=>!/^\d{4}-\d{2}-\d{2}$/.test(r.date)).map(markup).join('')||'<p>Nenhum registro sem data.</p>';bindRecords();el('grid').querySelectorAll('[data-cal-day]').forEach(b=>b.onclick=()=>{el('list').innerHTML=dated.filter(r=>r.date===b.dataset.calDay).map(markup).join('');bindRecords()})}
+    function move(n){const d=new Date(year,month+n,1);year=d.getFullYear();month=d.getMonth();draw()}
+    el('prev').onclick=()=>move(-1);el('next').onclick=()=>move(1);el('today').onclick=()=>{year=today.getFullYear();month=today.getMonth();draw()};el('type').onchange=draw;draw();
+  }
+  async function linksPage(id){
+    busy();try{const raw=await get('/contents/relatorio-links.json?ref=editorial-auditoria');if(!active()||id!==epoch)return;const report=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(raw.content.replace(/\s/g,'')),c=>c.charCodeAt(0))));const rows=Array.isArray(report.links)?report.links:[];panel.innerHTML='<h2>Links externos</h2><p>Última verificação automática: '+esc(isoDate(report.checked_at))+'. 404/410 são possíveis links quebrados; bloqueios, limites e falhas de rede exigem conferência manual. A auditoria verifica dados publicados, não rascunhos.</p>'+actionBar('Atualizar relatório',gh+'/actions/workflows/auditar-links.yml','Executar auditoria no GitHub')+'<div class="maintenance-controls maintenance-filters"><label>Status<select id="link-status"><option value="issues">Pendências</option><option value="">Todos</option><option value="quebrado">Possível quebrado</option><option value="revisar">Conferir manualmente</option><option value="ok">Respondendo</option></select></label><label>Buscar<input type="search" id="link-query"></label></div><div id="link-list" class="maintenance-list"></div>';const draw=()=>{const status=panel.querySelector('#link-status').value,q=norm(panel.querySelector('#link-query').value);const matches=rows.filter(r=>(!status||status==='issues'&&r.status!=='ok'||r.status===status)&&(!q||norm(JSON.stringify(r)).includes(q)));panel.querySelector('#link-list').innerHTML='<p role="status">'+matches.length+' de '+rows.length+' URLs</p>'+matches.slice(0,250).map(r=>'<article><div><small>'+esc(r.status)+' · '+esc(r.code||r.detail||'')+'</small><strong>'+esc(r.url)+'</strong><small>'+esc((r.sources||[]).slice(0,6).join(' · '))+'</small></div>'+(/^https?:\/\//i.test(r.url)?link(r.url,'Conferir'):'')+'</article>').join('')+(matches.length>250?'<p>Refine a busca para ver os demais.</p>':'')};panel.querySelector('#maint-refresh').onclick=()=>linksPage(++epoch);panel.querySelector('#link-status').onchange=draw;panel.querySelector('#link-query').oninput=draw;draw()}catch(e){if(active()&&id===epoch)panel.innerHTML='<h2>Links externos</h2><p>O relatório ainda não está disponível. A primeira execução deve concluir antes da consulta.</p>'+actionLink(gh+'/actions/workflows/auditar-links.yml','Abrir auditoria no GitHub')+'<p>'+esc(e.message)+'</p>'}
+  }
+  function recordHistoryPage(){
+    const sections=state.collections.filter(c=>Array.isArray(state.contents[c.file]?.itens)||c.name.startsWith('cfg_'));
+    panel.innerHTML='<h2>Histórico por registro</h2><p>Compara as versões publicadas do arquivo no GitHub. Identificadores e nomes/títulos iguais permitem relacionar registros; renomeações sem ID podem aparecer como inclusão ou remoção. O código compartilhado não identifica a pessoa individualmente.</p><div class="maintenance-controls maintenance-filters"><label>Seção<select id="rh-section">'+sections.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.label)+'</option>').join('')+'</select></label><label>Buscar<input type="search" id="rh-query"></label><label>Registro<select id="rh-record"></select></label><button type="button" class="secondary-button" id="rh-run">Consultar histórico</button></div><div id="rh-output" class="maintenance-list" aria-live="polite"></div>';
+    const el=k=>panel.querySelector('#rh-'+k),current=()=>sections.find(c=>c.name===el('section').value);let candidates=[],request=0;
+    function populate(){request++;const c=current(),rows=state.remoteContents?.[c.file]?.itens||state.contents[c.file]?.itens;const q=norm(el('query').value);candidates=Array.isArray(rows)?rows.filter(x=>x&&norm(JSON.stringify(x)).includes(q)).slice(0,250):[{nome:c.label}];el('record').innerHTML=candidates.map((x,i)=>'<option value="'+i+'">'+esc(x.nome||x.titulo||x.sigla||x.arquivo||'Registro '+(i+1))+'</option>').join('');el('run').disabled=!candidates.length;el('output').innerHTML=''}
+    async function snapshot(c,ref){try{const r=await get('/contents/'+c.file+'?ref='+encodeURIComponent(ref));let content=r.content;if(!content&&r.sha){const b=await get('/git/blobs/'+r.sha);content=b.content}if(typeof content!=='string')throw Error('Versão indisponível');return window.jsyaml.load(new TextDecoder().decode(Uint8Array.from(atob(content.replace(/\s/g,'')),x=>x.charCodeAt(0))))||{}}catch(e){if(e.status===404||/not found/i.test(e.message))return {};throw e}}
+    el('section').onchange=()=>{el('query').value='';populate()};el('query').oninput=populate;
+    el('run').onclick=async()=>{const c=current(),candidate=candidates[Number(el('record').value)],id=++request,tabEpoch=epoch,out=el('output');if(!candidate)return;const key=recordKey(candidate),institutional=c.name.startsWith('cfg_');if(!institutional&&candidates.filter(x=>recordKey(x)===key).length>1){out.textContent='Identidade ambígua. Consulte o histórico completo do arquivo.';return}out.textContent='Consultando até 12 alterações publicadas…';const button=el('run');button.disabled=true;try{const commits=await get('/commits?path='+encodeURIComponent(c.file)+'&sha='+encodeURIComponent(branch)+'&per_page=13');const versions=await Promise.all(commits.map(x=>snapshot(c,x.sha)));if(!active()||epoch!==tabEpoch||request!==id)return;const pick=d=>{if(institutional)return d;const a=(d.itens||[]).filter(x=>recordKey(x)===key);if(a.length>1)throw Error('Há registros com identificação ambígua em uma versão histórica.');return a[0]};const entries=[];for(let i=0;i<versions.length-1;i++){const a=pick(versions[i+1]),b=pick(versions[i]),fields=changedFields(a,b);if(!fields.length)continue;const commit=commits[i];entries.push('<article><div><div class="gp-history-byline">'+authorMarkup(commitAuthor(commit),esc)+'<time>'+esc(isoDate(commit.commit?.author?.date))+'</time></div><strong>'+esc(!a?'Inclusão':!b?'Remoção':'Alteração')+'</strong><details><summary>'+esc(fields.join(', '))+'</summary>'+fields.map(k=>'<p><strong>'+esc(k)+'</strong><br>Antes: '+esc(JSON.stringify(a?.[k])??'—')+'<br>Depois: '+esc(JSON.stringify(b?.[k])??'—')+'</p>').join('')+'</details></div>'+link(gh+'/commit/'+commit.sha,'Ver commit')+'</article>')}out.innerHTML=entries.join('')||'<p>Nenhuma alteração identificada nas versões comparadas.</p>';out.insertAdjacentHTML('beforeend','<p>Limite: 12 comparações recentes; consulte o histórico integral para versões anteriores.</p>')}catch(e){if(active()&&epoch===tabEpoch&&request===id)out.textContent=e.message}finally{if(request===id)button.disabled=false}};
+    populate();
+  }
+
   function searchPage(){
-    panel.innerHTML='<h2>Busca global</h2><p>Localize nomes, títulos, identificadores e textos em todas as coleções de registros.</p><label class="maintenance-search">Buscar conteúdo<input type="search" id="maint-global" placeholder="Digite pelo menos 2 caracteres"></label><div id="maint-results" aria-live="polite"></div>';
-    const input=panel.querySelector('#maint-global');input.oninput=()=>{
-      const matches=norm(input.value).length>=2?searchRecords(state.collections,state.contents,input.value):[];
-      panel.querySelector('#maint-results').innerHTML='<p>'+matches.length+' resultado(s)'+(matches.length>100?' · exibindo os primeiros 100':'')+'</p><div class="maintenance-list">'+matches.slice(0,100).map(x=>'<article><div><small>'+esc(x.label)+'</small><strong>'+esc(x.title)+'</strong></div><button type="button" class="small-button" data-maint-record="'+esc(x.collection)+'" data-record-index="'+x.index+'">Abrir</button></article>').join('')+'</div>';bindRecords();
-    };input.focus();
+    panel.innerHTML='<h2>Busca global</h2><p>Pesquise integrantes, notícias, projetos, publicações, informações institucionais e nomes de arquivos do repositório.</p><div class="maintenance-controls maintenance-filters"><label>Buscar conteúdo<input type="search" id="maint-global" placeholder="Digite pelo menos 2 caracteres"></label><label>Seção<select id="maint-search-section"><option value="">Todas</option><option value="files">Arquivos e mídia</option>'+state.collections.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.label)+'</option>').join('')+'</select></label></div><div id="maint-results" aria-live="polite"></div>';
+    const input=panel.querySelector('#maint-global'),section=panel.querySelector('#maint-search-section'),out=panel.querySelector('#maint-results');let files=null,failed='',loading=false;
+    async function loadFiles(){if(files||loading)return;loading=true;try{const b=await get('/branches/'+encodeURIComponent(branch)),sha=b.commit?.commit?.tree?.sha;if(!sha)throw Error('Árvore indisponível');const tree=await get('/git/trees/'+sha+'?recursive=1');if(tree.truncated)throw Error('Lista de arquivos truncada');files=(tree.tree||[]).filter(x=>x.type==='blob'&&/^(img|docs)\//.test(x.path)).map(x=>x.path)}catch(e){failed=e.message}finally{loading=false;if(active()&&input.isConnected)draw()}}
+    function draw(){const q=norm(input.value),scope=section.value;if(q.length<2){out.textContent='Digite pelo menos 2 caracteres.';return}let matches=searchRecords(state.collections,state.contents,q);for(const c of state.collections){const d=state.contents[c.file];if(!Array.isArray(d?.itens)&&d&&norm(JSON.stringify(d)).includes(q))matches.push({collection:c.name,index:-1,title:c.label,label:'Informações institucionais'})}if(scope)matches=scope==='files'?[]:matches.filter(x=>x.collection===scope);const media=!scope||scope==='files'?(files||[]).filter(x=>norm(x).includes(q)):[];out.innerHTML='<p>'+matches.length+' registro(s) · '+media.length+' arquivo(s)'+((!scope||scope==='files')&&loading?' · buscando arquivos…':'')+'</p><div class="maintenance-list">'+matches.slice(0,100).map(x=>'<article><div><small>'+esc(x.label)+'</small><strong>'+esc(x.title)+'</strong></div><button type="button" class="small-button" data-maint-record="'+esc(x.collection)+'" data-record-index="'+x.index+'">Abrir</button></article>').join('')+media.slice(0,100).map(p=>'<article><div><small>Arquivo publicado</small><strong>'+esc(p)+'</strong></div>'+link(gh+'/blob/'+encodeURIComponent(branch)+'/'+p.split('/').map(encodeURIComponent).join('/'),'Ver arquivo')+'</article>').join('')+'</div>'+((matches.length>100||media.length>100)?'<p>Refine a busca para visualizar os demais resultados.</p>':'')+(failed&&(!scope||scope==='files')?'<p>Busca de arquivos indisponível: '+esc(failed)+'</p>':'');bindRecords();if((!scope||scope==='files')&&!files&&!failed&&!loading){loadFiles();draw()}}
+    input.oninput=draw;section.onchange=draw;input.focus();draw();
   }
   async function deployPage(id){
     busy();
@@ -352,9 +409,9 @@ function open(ctx){
     const id=++epoch;
     panel.dataset.tab=tab;
     root.querySelectorAll('[data-maint-tab]').forEach(b=>{const on=b.dataset.maintTab===tab;b.setAttribute('aria-pressed',String(on));b.classList.toggle('is-active',on)});
-    ({quality:qualityPage,search:searchPage,deploy:()=>deployPage(id),history:()=>historyPage(id),backup:backupPage,access:()=>accessPage(id),help:helpPage}[tab]||qualityPage)();
+    ({quality:qualityPage,editorial:editorialPage,calendar:calendarPage,links:()=>linksPage(id),recordhistory:recordHistoryPage,search:searchPage,deploy:()=>deployPage(id),history:()=>historyPage(id),backup:backupPage,access:()=>accessPage(id),help:helpPage}[tab]||qualityPage)();
   }
   root.querySelectorAll('[data-maint-tab]').forEach(b=>b.onclick=()=>select(b.dataset.maintTab));root.querySelectorAll('[data-maint-jump]').forEach(b=>b.onclick=()=>{const target=b.dataset.maintJump;if(target==='review')review();else select(target)});select(ctx.tab||'quality');if(ctx.tab!=='deploy')refreshDeployMetric();
 }
-window.GPENSCMaintenance={open,quality,searchRecords,validateVersion,githubLogin,canManageGitHub,commitAuthor,authorMarkup};
+window.GPENSCMaintenance={open,reviewMonths,reviewDue,recordKey,changedFields,calendarRows,quality,searchRecords,validateVersion,githubLogin,canManageGitHub,commitAuthor,authorMarkup};
 })();

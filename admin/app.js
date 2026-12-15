@@ -145,7 +145,7 @@ async function initialize(){
     loadingSession=false;
   }
 }
-async function loadConfig(){const r=await api('/repos/'+REPO+'/contents/admin/config.yml?ref='+BRANCH);state.sha['admin/config.yml']=r.sha;const raw=decodeURIComponent(escape(atob(r.content.replace(/\n/g,''))));state.config=jsyaml.load(raw);for(const group of state.config.collections||[])for(const file of group.files||[])for(const f of file.fields||[])if(f.name==='itens'&&f.fields)f.fields=f.fields.filter(k=>k.name!=='atualizado_em');state.collections=(state.config.collections||[]).flatMap(group=>(group.files||[]).map(file=>({...file,groupName:group.label,group:group.name})))}
+async function loadConfig(){const r=await api('/repos/'+REPO+'/contents/admin/config.yml?ref='+BRANCH);state.sha['admin/config.yml']=r.sha;const raw=decodeURIComponent(escape(atob(r.content.replace(/\n/g,''))));state.config=jsyaml.load(raw);for(const group of state.config.collections||[])for(const file of group.files||[])for(const f of file.fields||[])if(f.name==='itens'&&f.fields)f.fields=f.fields.filter(k=>!['atualizado_em','legenda_instagram','metodo_importacao'].includes(k.name));state.collections=(state.config.collections||[]).flatMap(group=>(group.files||[]).map(file=>({...file,groupName:group.label,group:group.name})))}
 async function readFile(path){
   const r=await api('/repos/'+REPO+'/contents/'+path+'?ref='+BRANCH);
   let encoded=r.content;
@@ -436,6 +436,7 @@ function reviewIssues(c,x,seen,i){
  const issues=[], norm=v=>String(v??'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
  const fields=c.fields?.find(f=>f.widget==='list'&&f.fields)?.fields||[];
  for(const f of fields)if(f.required!==false&&!norm(x[f.name]))issues.push('Falta '+(f.label||f.name));
+ if(c.name==='noticias'&&x.revisao_importacao==='Pendente')issues.push('Revisar texto importado do Instagram');
  if(x.lattes&&!validLattes(x.lattes))issues.push('Confira o endereço Lattes');
  const doi=cleanDoi(x.doi);
  if(doi&&!/^10\.\d{4,9}\/\S+$/i.test(doi))issues.push('Confira o DOI');
@@ -500,6 +501,25 @@ function editorialTools(form,c){
  const action=(name,handler)=>{const b=document.createElement('button');b.type='button';b.className='secondary-button';b.textContent=name;b.onclick=handler;tools.append(b)};
  if(state.editing.original.atualizado_em){const date=document.createElement('small');date.textContent='Última edição registrada: '+new Date(state.editing.original.atualizado_em).toLocaleString('pt-BR');tools.append(date)}
  if(c.name==='noticias'){
+  const original=state.editing.original;
+  if(Object.hasOwn(original,'legenda_instagram')){
+   const details=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('p');
+   summary.textContent='Legenda original do Instagram';body.textContent=original.legenda_instagram||'Publicação sem legenda.';
+   body.style.whiteSpace='pre-wrap';details.append(summary,body);tools.append(details);
+   action('Comparar original e notícia',()=>{
+    preview.replaceChildren();
+    const heading=document.createElement('h3');heading.textContent='Conferência editorial';preview.append(heading);
+    const grid=document.createElement('div');grid.className='gp-instagram-compare';
+    for(const [label,content] of [['Legenda original',original.legenda_instagram||'Sem legenda.'],['Texto atual',[val('titulo'),val('resumo'),val('conteudo')].filter(Boolean).join('\n\n')]]){
+     const section=document.createElement('section'),h=document.createElement('h4'),p=document.createElement('p');h.textContent=label;p.textContent=content;section.append(h,p);grid.append(section)
+    }
+    preview.append(grid);preview.scrollIntoView({block:'nearest'})
+   });
+   action('Confirmar revisão do texto',()=>{
+    if(!confirm('Você conferiu título, resumo e conteúdo com a publicação original?'))return;
+    const el=field('revisao_importacao');if(!el)return;el.value='Revisado';el.dispatchEvent(new Event('change',{bubbles:true}));toast('Revisão marcada. Adicione à fila para salvar.')
+   });
+  }
   let objectUrl;
   action('Pré-visualizar notícia',()=>{
    if(objectUrl)URL.revokeObjectURL(objectUrl);
@@ -552,12 +572,8 @@ function editorialTools(form,c){
  tools.append(status,preview);form.querySelector('.modal-body').append(tools);
  form.addEventListener('change',update);update()
 }
-function profileReviewPending(person){
-  const value=String(person.revisado_em||'').slice(0,10);
-  const today=new Date(),threshold=new Date(today.getFullYear()-1,today.getMonth(),today.getDate());
-  const date=new Date(value+'T00:00:00');
-  return !/^\d{4}-\d{2}-\d{2}$/.test(value)||Number.isNaN(date.getTime())||date<threshold||date>today;
-}
+function teamReviewMonths(){const c=state.collections.find(x=>x.name==='equipe');return window.GPENSCMaintenance.reviewMonths(c,state.contents[c?.file])}
+function profileReviewPending(person){return window.GPENSCMaintenance.reviewDue(person.revisado_em,teamReviewMonths())}
 function openTeamReview(){
   if(!canLeaveCurrentEditor())return;
   const index=state.collections.findIndex(c=>c.name==='equipe');
@@ -571,7 +587,7 @@ function openTeamReview(){
   $('#page-crumb').textContent='Revisão da equipe';
   const root=$('#page-content');
   root.innerHTML='<div class="page-heading collection-heading"><div><h1>Revisão da equipe</h1><p>Confira os dados dos perfis selecionados antes de registrar a revisão. Para ativos, confira foto, e-mail e Lattes; para egressos, confira o Lattes.</p></div><button type="button" class="secondary-button" id="team-review-back">Voltar à equipe</button></div>'+
-  '<section class="panel-card gp-team-review"><div class="gp-team-filters"><label>Buscar nome<input type="search" id="team-review-search" placeholder="Nome da pessoa"></label><label>Categoria<select id="team-review-category"><option value="">Todas</option>'+categories.map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>').join('')+'</select></label><label>Situação<select id="team-review-status"><option value="pending">Revisão pendente</option><option value="all">Todos os perfis</option><option value="reviewed">Revisados nos últimos 12 meses</option></select></label></div>'+
+  '<section class="panel-card gp-team-review"><div class="gp-team-filters"><label>Buscar nome<input type="search" id="team-review-search" placeholder="Nome da pessoa"></label><label>Categoria<select id="team-review-category"><option value="">Todas</option>'+categories.map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>').join('')+'</select></label><label>Situação<select id="team-review-status"><option value="pending">Revisão pendente</option><option value="all">Todos os perfis</option><option value="reviewed">Revisados dentro do prazo</option></select></label></div>'+
   '<div class="gp-team-actions"><label><input type="checkbox" id="team-review-all"> Selecionar todos os resultados</label><button type="button" class="secondary-button" id="team-review-clear">Limpar seleção</button><span id="team-review-count" role="status"></span></div>'+
   '<div id="team-review-list" class="gp-team-list"></div><div class="gp-team-actions"><button type="button" class="primary-button" id="team-review-save" disabled>Registrar revisão (0)</button><button type="button" class="secondary-button" id="team-review-publish">Revisar e publicar</button></div><p>O registro é uma declaração de conferência, não uma validação automática dos dados. A data só é publicada após confirmar a fila.</p></section>';
   const find=id=>root.querySelector('#team-review-'+id);
@@ -615,7 +631,7 @@ function renderEditorialReview(){
   const pending=people.filter(profileReviewPending);
   const plans=state.collections.find(c=>c.name==='planejamento');
   const actions=plans?summaryRecords(plans).filter(p=>p.situacao!=='Publicado'):[];
-  return '<section class="editorial-review"><div><span class="eyebrow">CUIDADO COM O CONTEÚDO</span><h2>Revisão e planejamento</h2><p><strong>'+pending.length+'</strong> perfis sem revisão registrada nos últimos 12 meses'+(batch.count()?' (inclui rascunhos)':'')+'. <strong>'+actions.length+'</strong> '+(actions.length===1?'ação editorial':'ações editoriais')+' no planejamento com status diferente de Publicado.</p></div><div class="editorial-links"><button type="button" class="secondary-button" id="team-review-open">Revisar equipe</button><button class="secondary-button" data-editorial="planejamento">Planejar semestre</button><button class="secondary-button" data-editorial="materiais">Materiais educativos</button></div></section>';
+  return '<section class="editorial-review"><div><span class="eyebrow">CUIDADO COM O CONTEÚDO</span><h2>Revisão e planejamento</h2><p><strong>'+pending.length+'</strong> perfis sem revisão registrada nos últimos '+teamReviewMonths()+' meses'+(batch.count()?' (inclui rascunhos)':'')+'. <strong>'+actions.length+'</strong> '+(actions.length===1?'ação editorial':'ações editoriais')+' no planejamento com status diferente de Publicado.</p></div><div class="editorial-links"><button type="button" class="secondary-button" id="team-review-open">Revisar equipe</button><button type="button" class="secondary-button" id="editorial-review-open">Revisar conteúdos e prazos</button><button type="button" class="secondary-button" id="editorial-calendar-open">Calendário editorial</button><button class="secondary-button" data-editorial="materiais">Materiais educativos</button></div></section>';
 }
 function quickActionsMarkup(){
   const actions=[
@@ -651,15 +667,18 @@ function renderHome(){
   const firstName=String(state.user?.name||state.user?.login||'').trim().split(/\s+/)[0];
   const greeting=(state.authMode==='access-code'||!firstName)?'Bem-vindo ao painel':'Olá, '+firstName;
   $('#page-content').innerHTML=
-    '<div class="page-heading dashboard-intro"><div><h1>'+esc(greeting)+'</h1><p>Escolha o que editar. Os rascunhos ficam neste navegador até a publicação.</p></div><button class="secondary-button" id="refresh-button">Atualizar dados</button></div>'+
+    '<div class="page-heading dashboard-intro"><div><h1>'+esc(greeting)+'</h1><p>Escolha o que editar. Os rascunhos ficam neste navegador até a publicação.</p></div><div class="collection-tools"><button type="button" class="secondary-button" id="global-search-open">Busca global</button><button class="secondary-button" id="refresh-button">Atualizar dados</button></div></div>'+
     '<div class="stats-grid">'+stats.map(item=>'<article class="stat-card"><span>'+esc(item[0])+'</span><strong>'+item[1]+'</strong>'+(item[2]?'<small>'+esc(item[2])+'</small>':'')+'</article>').join('')+'</div>'+batch.banner()+
     quickActionsMarkup()+renderEditorialReview()+'<section class="panel-card maintenance-home"><div><h2>Central de manutenção</h2><p>Confira publicações, versões e cópias de segurança.</p></div><button type="button" class="secondary-button" id="maintenance-open">Abrir central</button></section>'+
     '<section class="dashboard-activity-card"><div class="dashboard-activity-heading"><div><h2>Adições recentes</h2></div><button type="button" class="secondary-button" id="refresh-activity">Atualizar histórico</button></div><div id="recent-activity" aria-live="polite"></div></section>';
   editorialReport();
   $('#team-review-open')?.addEventListener('click',openTeamReview);
+  $('#editorial-review-open')?.addEventListener('click',()=>openMaintenance('editorial'));
+  $('#editorial-calendar-open')?.addEventListener('click',()=>openMaintenance('calendar'));
   document.querySelectorAll('[data-editorial]').forEach(button=>button.onclick=()=>{const index=state.collections.findIndex(c=>c.name===button.dataset.editorial);if(index>=0)openCollection(index)});
    document.querySelectorAll('[data-quick]').forEach(button=>button.onclick=()=>{const index=state.collections.findIndex(c=>c.name===button.dataset.quick);if(index>=0)openCollection(index)});
   $('#maintenance-open')?.addEventListener('click',()=>openMaintenance());
+  $('#global-search-open')?.addEventListener('click',()=>openMaintenance('search'));
   $('#admin-settings-open')?.addEventListener('click',openSettingsHub);
   $('#admin-media-open')?.addEventListener('click',()=>openMediaLibrary());
   $('#page-content').querySelector('[data-batch-review]')?.addEventListener('click',openPendingReview);
