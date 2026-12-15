@@ -43,7 +43,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a0553aa4c99fb9d39e550b19c082de55.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-df26c58aed02dcdd5c0ba44189723f76.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "Nenhum resultado",
@@ -209,11 +209,58 @@ Participe dessa reflexão sobre um dos principais desafios relacionados ao direi
 
 #insegurancaalimentar #segurançaalimentarenutricional #saudepublica #direitoàalimentação</p>
 </div>
-<a class="btn btn-secondary" href="https://www.instagram.com/p/DIj-lrluFu7/" target="_blank" rel="noopener noreferrer">Acessar a fonte original</a>
-<a class="btn btn-secondary" href="noticias.html">Voltar às notícias</a>
+<nav class="gp-noticia-acoes" aria-label="Ações da notícia">
+<a class="gp-noticia-acao gp-noticia-fonte" href="https://www.instagram.com/p/DIj-lrluFu7/" target="_blank" rel="noopener noreferrer">
+Acessar a fonte original
+<i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+</a>
+<a class="gp-noticia-acao gp-noticia-voltar" href="noticias.html">
+<i class="bi bi-arrow-left" aria-hidden="true"></i>
+Voltar às notícias
+</a>
+</nav>
 </div>
 </div>
 </div>
+<style>
+/* Ações das notícias individuais, também preservadas pelo finalizador. */
+html body #quarto-content .noticia-detalhe-item .gp-noticia-acoes {
+  display:flex; flex-wrap:wrap; align-items:center; gap:12px;
+  width:100%; min-width:0; box-sizing:border-box; margin-top:1.1rem;
+}
+html body #quarto-content .noticia-detalhe-item .gp-noticia-acoes > a.gp-noticia-acao {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  box-sizing:border-box; min-height:44px; max-width:100%; min-width:0;
+  padding:10px 16px; margin:0; border:1px solid transparent; border-radius:6px;
+  font-size:.9rem; font-weight:650; line-height:1.4; text-transform:none!important;
+  letter-spacing:normal!important; text-align:center; white-space:normal;
+  text-decoration:none!important; box-shadow:none;
+}
+html body #quarto-content .noticia-detalhe-item .gp-noticia-acoes > a.gp-noticia-fonte {
+  background:#a8480e; color:#fff!important; border-color:#a8480e;
+}
+html body #quarto-content .noticia-detalhe-item .gp-noticia-acoes > a.gp-noticia-fonte:hover {
+  background:#873908; border-color:#873908; color:#fff!important;
+}
+html body #quarto-content .noticia-detalhe-item .gp-noticia-acoes > a.gp-noticia-voltar {
+  background:transparent; color:#1f4d2b!important; border-color:#b7c9b5;
+}
+html body #quarto-content .noticia-detalhe-item .gp-noticia-acoes > a.gp-noticia-voltar:hover {
+  background:#edf4e9; border-color:#1f4d2b;
+}
+html body #quarto-content .noticia-detalhe-item .gp-noticia-acoes > a:focus-visible {
+  outline:2px solid #1f4d2b; outline-offset:3px;
+}
+html body #quarto-content .noticia-detalhe-item .gp-noticia-acoes .bi {flex:none;}
+@media(max-width:600px){
+  html body #quarto-content .noticia-detalhe-item .gp-noticia-acoes {
+    flex-direction:column; align-items:stretch; gap:10px;
+  }
+  html body #quarto-content .noticia-detalhe-item .gp-noticia-acoes > a.gp-noticia-acao {
+    width:100%; min-height:46px; padding:12px;
+  }
+}
+</style>
 
 
 
@@ -517,7 +564,7 @@ Participe dessa reflexão sobre um dos principais desafios relacionados ao direi
 </style>
 
 <!-- Faixa fotográfica da home: avanço automático, deslize e controles discretos. -->
-<script defer src="js/galeria-home.js?v=20261214-controles-inferiores"></script>
+<script defer src="js/galeria-home.js?v=20261214-autoplay-mobile"></script>
 
 <!-- Paginação numérica por categoria para notícias e atualizações. -->
 <script defer src="js/paginacao-noticias.js?v=20261129-auditoria"></script>

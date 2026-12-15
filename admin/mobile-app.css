@@ -1,10 +1,10 @@
 /* Elementos exclusivos do aplicativo; jamais aparecem no desktop. */
 #app .mobile-app-intro,#app .mobile-app-public{display:none;}
 /* GPENSC · experiência mobile editorial
-   O desktop usa editorial-ui.css. Esta folha age somente até 700px.
+   O desktop usa editorial-ui.css. Esta folha atende telas estreitas e dispositivos de toque até 1100px.
    Padrão de navegação: 4 destinos, telas de conteúdo, formulários em tela cheia.
 */
-@media (max-width:700px){
+@media (max-width:900px), (hover:none) and (pointer:coarse) and (max-width:1100px){
  :root{
   --app-bg:#f4f5f3;--app-card:#fff;--app-ink:#202b24;--app-muted:#5b6a61;
   --app-hairline:#e6eae5;--app-green:#286443;--app-pale:#e9f3e9;
@@ -426,13 +426,13 @@
  #app .mobile-dock *,#app .mobile-app-intro *,#app .sidebar.mobile-open *{transition:none!important}
 }
 
-@media(max-width:700px){
+@media (max-width:900px), (hover:none) and (pointer:coarse) and (max-width:1100px){
  html[data-admin-theme="dark"] #app .mobile-dock button:not(.active){color:#c9d9ca!important}
  html[data-admin-theme="dark"] #app .mobile-dock button.has-pending:not(.active){color:#ffc288!important}
 }
 
 /* Fechar a biblioteca editorial: ícone explícito e área de toque fixa. */
-@media(max-width:700px){
+@media (max-width:900px), (hover:none) and (pointer:coarse) and (max-width:1100px){
   #app .sidebar.mobile-open .mobile-nav-head #mobile-menu-close{
     box-sizing:border-box!important;display:inline-flex!important;
     align-items:center!important;justify-content:center!important;

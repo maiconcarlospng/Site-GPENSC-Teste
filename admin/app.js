@@ -1231,7 +1231,7 @@ function selectMediaFolder(folder){
 function openMediaLibrary(){
   if(!canLeaveCurrentEditor())return;
   state.view='media';state.active=null;updateMobileTabs();renderNav();
-  state.mediaFolder=state.mediaFolder||(matchMedia('(max-width:700px)').matches?MEDIA_ALL_FOLDERS:'img');
+  state.mediaFolder=state.mediaFolder||(mobileLayout.matches?MEDIA_ALL_FOLDERS:'img');
   state.mediaUploadFolder=state.mediaUploadFolder||MEDIA_DEFAULT_FOLDER;
   state.mediaPage=state.mediaPage||1;
   state.mediaView=state.mediaView||'grid';
@@ -1242,7 +1242,7 @@ function openMediaLibrary(){
     '<div class="page-heading media-page-heading"><div><h1>Biblioteca de mídia</h1></div>',
     '<div class="media-page-actions"><input id="media-upload-new" type="file" multiple accept="'+MEDIA_ACCEPT+'" hidden><button type="button" class="secondary-button" id="media-refresh">Atualizar</button><button type="button" class="primary-button" id="media-add">Adicionar arquivos</button></div></div>',
     '<div class="media-library-shell">',
-    '<aside class="media-folder-panel" aria-label="Pastas do site"><details class="media-folder-details"'+(matchMedia('(min-width:701px)').matches?' open':'')+'><summary>Pastas</summary><nav id="media-folder-nav" class="media-folder-nav" aria-label="Navegar por pastas"></nav><p class="media-folder-note">As pastas são as mesmas do repositório. Organizar a visualização não altera os endereços das imagens.</p></details></aside>',
+    '<aside class="media-folder-panel" aria-label="Pastas do site"><details class="media-folder-details"'+(!mobileLayout.matches?' open':'')+'><summary>Pastas</summary><nav id="media-folder-nav" class="media-folder-nav" aria-label="Navegar por pastas"></nav><p class="media-folder-note">As pastas são as mesmas do repositório. Organizar a visualização não altera os endereços das imagens.</p></details></aside>',
     '<section class="media-browser" aria-label="Arquivos da pasta">',
     '<div class="media-browser-top"><nav id="media-breadcrumb" class="media-breadcrumb" aria-label="Caminho da pasta"></nav><div class="media-view-switch" role="group" aria-label="Exibição de arquivos"><button type="button" data-media-view="grid" aria-label="Exibir em grade">Grade</button><button type="button" data-media-view="list" aria-label="Exibir em lista">Lista</button></div></div>',
     '<div class="media-toolbar">',
@@ -1372,7 +1372,7 @@ function mediaReferences(contents){
 function renderMediaFiles(){
   const grid=$('#media-grid');if(!grid)return;
   state.mediaSelection=state.mediaSelection||new Set();
-  state.mediaFolder=state.mediaFolder||(matchMedia('(max-width:700px)').matches?MEDIA_ALL_FOLDERS:'img');
+  state.mediaFolder=state.mediaFolder||(mobileLayout.matches?MEDIA_ALL_FOLDERS:'img');
   const allFolders=mediaFolderPaths();
   if(state.mediaFolder!==MEDIA_ALL_FOLDERS&&!allFolders.includes(state.mediaFolder))state.mediaFolder='img';
   if(!allFolders.includes(state.mediaUploadFolder))state.mediaUploadFolder=MEDIA_DEFAULT_FOLDER;
@@ -1389,7 +1389,7 @@ function renderMediaFiles(){
     ].join('');
     folderNav.querySelectorAll('[data-media-folder]').forEach(button=>button.onclick=()=>{
       selectMediaFolder(button.dataset.mediaFolder);
-      if(matchMedia('(max-width:700px)').matches)folderNav.closest('details').open=false;
+      if(mobileLayout.matches)folderNav.closest('details').open=false;
     });
   }
   const uploadSelect=$('#media-upload-folder');
@@ -2031,9 +2031,16 @@ $('#pending-trigger').addEventListener('click',openPendingReview);
 $('#token-login-button').addEventListener('click',loginWithCode);
 $('#retry-loading')?.addEventListener('click',()=>initialize());
 $('#access-code').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();loginWithCode()}});
+const mobileLayout=matchMedia('(max-width:900px), (hover:none) and (pointer:coarse) and (max-width:1100px)');
+let mobileMenuInvoker=null;
 function updateMobileTabs(){
   const menuOpen=$('.sidebar').classList.contains('mobile-open');
-  $('#mobile-sections').setAttribute('aria-expanded',String(menuOpen));
+  ['#mobile-sections','#mobile-dock-menu'].forEach(id=>$(id)?.setAttribute('aria-expanded',String(menuOpen)));
+  for(const [id,current] of [['#mobile-home',state.view==='summary'],['#mobile-review',state.view==='review'],['#mobile-dock-menu',menuOpen]]){
+    const button=$(id);if(!button)continue;
+    button.classList.toggle('active',current);
+    if(current&&id!=='#mobile-dock-menu')button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  }
 }
 function closeMobileMenu(){
   const side=$('.sidebar');
@@ -2041,10 +2048,12 @@ function closeMobileMenu(){
   const restoreFocus=side.contains(document.activeElement)||document.activeElement===document.body;
   side.classList.remove('mobile-open');
   document.body.classList.remove('mobile-menu-open');
+  $('.main-area').inert=false;
   $('#page-content').inert=false;
   const filter=$('#mobile-collection-search');if(filter){filter.value='';filter.dispatchEvent(new Event('input'))}
   updateMobileTabs();
-  if(restoreFocus)$('#mobile-sections').focus({preventScroll:true});
+  if(restoreFocus&&mobileLayout.matches)(mobileMenuInvoker||$('#mobile-sections')).focus({preventScroll:true});
+  mobileMenuInvoker=null;
 }
 $('.brand').addEventListener('click',event=>{event.preventDefault();renderHome();closeMobileMenu()});
 $('#mobile-menu-close').addEventListener('click',closeMobileMenu);
@@ -2065,16 +2074,22 @@ function launchGlobalSearch(){const q=$('#mobile-collection-search').value.trim(
 $('#mobile-collection-search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();launchGlobalSearch()}});
 $('#nav-global-search')?.addEventListener('click',launchGlobalSearch);
 $('#top-global-search')?.addEventListener('click',()=>openMaintenance('search'));
-$('#mobile-sections').addEventListener('click',()=>{
+function toggleMobileMenu(event){
   const side=$('.sidebar');
-  const open=!side.classList.contains('mobile-open');
-  if(!open){closeMobileMenu();return}
+  if(side.classList.contains('mobile-open')){closeMobileMenu();return}
+  if(!mobileLayout.matches||!canLeaveCurrentEditor())return;
+  mobileMenuInvoker=event?.currentTarget||$('#mobile-sections');
   side.classList.add('mobile-open');
   document.body.classList.add('mobile-menu-open');
-  $('#page-content').inert=true;
+  $('.main-area').inert=true;
   $('#mobile-menu-close').focus({preventScroll:true});
   updateMobileTabs();
-});
+}
+$('#mobile-sections').addEventListener('click',toggleMobileMenu);
+$('#mobile-dock-menu').addEventListener('click',toggleMobileMenu);
+$('#mobile-home').addEventListener('click',()=>{renderHome();window.scrollTo(0,0)});
+$('#mobile-review').addEventListener('click',()=>{openPendingReview();window.scrollTo(0,0)});
+mobileLayout.addEventListener?.('change',event=>{if(!event.matches)closeMobileMenu();updateMobileTabs()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('.photo-crop-dialog[open]'))closeMobileMenu()});
 $('#logout-button').addEventListener('click',async()=>{
   if(!canLeaveCurrentEditor())return;
@@ -2104,7 +2119,7 @@ window.visualViewport?.addEventListener('resize',updateVisibleViewport);
 window.visualViewport?.addEventListener('scroll',updateVisibleViewport);
 window.addEventListener('resize',()=>{
   updateVisibleViewport();
-  if(window.innerWidth>700&&document.body.classList.contains('mobile-menu-open'))closeMobileMenu();
+  if(!mobileLayout.matches&&document.body.classList.contains('mobile-menu-open'))closeMobileMenu();
 });
 if(state.token)initialize();
 })();
