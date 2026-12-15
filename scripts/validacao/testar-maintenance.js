@@ -112,3 +112,44 @@ assert.equal(fields['#login-actions'].hidden,false);
 assert.equal(fields['#login-loading'].hidden,true);
 assert.equal(fields['#login-status'].dataset.kind,'error');
 console.log('Interface de autenticação: estados e visibilidade do código verificados.');
+
+// Regressões: o menu não confirma descarte antes da navegação; cada destino
+// só fecha o menu se o editor autorizar a saída.
+const navStart=app.indexOf('function toggleMobileMenu('),navEnd=app.indexOf("$('#mobile-sections').addEventListener('click',toggleMobileMenu)",navStart);
+assert.ok(navStart>=0&&navEnd>navStart);
+assert.ok(!app.slice(navStart,navEnd).includes('canLeaveCurrentEditor()'));
+for(const name of ['renderHome','openPendingReview','openCollection','openSettingsHub','openMaintenance','openMediaLibrary']){
+ const pos=app.indexOf('function '+name+'(');
+ assert.ok(pos>=0);
+ assert.ok(app.slice(pos,pos+240).includes('if(!canLeaveCurrentEditor())return false;closeMobileMenu();'),name+' respeita cancelamento');
+}
+assert.ok(app.includes('const result=publicData;')&&!app.includes('publicData.catch'));
+
+// Simula atualização concorrente sem acessar o GitHub e sem modificar registros.
+(async()=>{
+ const start=app.indexOf('let refreshingData=false;'),end=app.indexOf('function listField(',start);
+ assert.ok(start>=0&&end>start);
+ const oldContents={'a':{itens:[{nome:'Original'}]},'b':{}},oldSha={a:'old-a',b:'old-b'};
+ const fakeState={collections:[{file:'a',label:'A'},{file:'b',label:'B'}],contents:oldContents,sha:oldSha};
+ let finishA,finishB,after=0;
+ const mock=vm.createContext({state:fakeState,batch:{afterLoad(){after++}},readFile:p=>new Promise((resolve,reject)=>{if(p==='a')finishA={resolve,reject};else finishB={resolve,reject}})});
+ vm.runInContext(app.slice(start,end),mock);
+ const pending=vm.runInContext('loadAll()',mock);
+ assert.equal(vm.runInContext('refreshingData',mock),true);
+ await assert.rejects(vm.runInContext('loadAll()',mock),/andamento/);
+ finishA.resolve({data:{itens:[]},sha:'new-a'});finishB.reject(Error('falha simulada'));
+ await assert.rejects(pending,/falha simulada/);
+ assert.equal(fakeState.contents,oldContents);assert.equal(fakeState.sha,oldSha);
+ assert.equal(after,0);assert.equal(vm.runInContext('refreshingData',mock),false);
+ const success=vm.runInContext('loadAll()',mock);
+ finishA.resolve({data:{itens:[]},sha:'new-a'});finishB.resolve({data:{itens:[]},sha:'new-b'});
+ await success;
+ assert.equal(fakeState.sha.a,'new-a');assert.equal(fakeState.sha.b,'new-b');
+ assert.equal(after,1);assert.equal(vm.runInContext('refreshingData',mock),false);
+ // Timeout test: fetch em memória que só encerra ao receber abort.
+ const timeoutStart=app.indexOf('async function readJsonWithTimeout('),timeoutEnd=app.indexOf('async function api(',timeoutStart);
+ const timeoutContext=vm.createContext({AbortController,setTimeout,clearTimeout,fetch:(_url,opts)=>new Promise((_resolve,reject)=>opts.signal.addEventListener('abort',()=>reject(Error('aborted')),{once:true}))});
+ vm.runInContext(app.slice(timeoutStart,timeoutEnd),timeoutContext);
+ await assert.rejects(vm.runInContext("readJsonWithTimeout('mock',{},5)",timeoutContext),/tempo de espera/);
+ console.log('Proteção de navegação, atualização atômica dos dados e timeout: testes aprovados.');
+})().catch(error=>{console.error(error);process.exitCode=1});
