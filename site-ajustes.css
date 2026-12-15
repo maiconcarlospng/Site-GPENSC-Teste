@@ -1024,3 +1024,57 @@ body:has(.gp-ag-programa) .pagina-agenda .agenda-sem-atividades-link{
     width:43px!important;height:43px!important;
   }
 }
+
+
+/* Diretório da equipe: ações explícitas para contato e currículo. */
+html body #quarto-content main.content .membro-nome {
+  color: var(--gp-verde, #1f4d2b) !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+}
+html body #quarto-content main.content .membro-links {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 12px !important;
+}
+html body #quarto-content main.content .membro-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-height: 36px !important;
+  padding: 7px 11px !important;
+  border: 1px solid #dce7d8 !important;
+  border-radius: 7px !important;
+  background: #f3f7f0 !important;
+  color: #285536 !important;
+  font-size: .82rem !important;
+  font-weight: 650 !important;
+  line-height: 1.2 !important;
+  text-decoration: none !important;
+  transition: background-color .16s ease, border-color .16s ease, transform .16s ease !important;
+}
+html body #quarto-content main.content .membro-link:hover {
+  background: #e7f0e2 !important;
+  border-color: #b9cfb1 !important;
+  color: #1f4d2b !important;
+  transform: translateY(-1px);
+}
+html body #quarto-content main.content .membro-link:focus-visible {
+  outline: 3px solid #d9731f !important;
+  outline-offset: 2px !important;
+}
+html body #quarto-content main.content .membro-cargo {
+  color: #a85a24 !important;
+  font-size: .72rem !important;
+  font-weight: 750 !important;
+  letter-spacing: .035em !important;
+  line-height: 1.25 !important;
+  text-transform: uppercase !important;
+}
+@media (max-width: 600px) {
+  html body #quarto-content main.content .membro-links { gap: 7px !important; }
+  html body #quarto-content main.content .membro-link { min-height: 42px !important; }
+}
