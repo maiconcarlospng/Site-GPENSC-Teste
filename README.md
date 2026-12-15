@@ -29,6 +29,8 @@ Este espaço reúne a história, a equipe, as linhas e os projetos de pesquisa, 
 
 O site pode ser atualizado pelas professoras e pelos colaboradores autorizados **sem precisar programar ou editar arquivos do GitHub**. O painel administrativo é a ferramenta de trabalho da equipe; o repositório guarda o conteúdo, o código e o histórico das alterações.
 
+A página inicial apresenta a galeria com controles discretos na parte inferior, atalhos de pesquisa, a Árvore do Conhecimento, notícias e agenda quando houver atividades. Não apresenta contadores de linhas, projetos ou egressos. Em Quem somos, os egressos estão recolhidos e os botões de e-mail revelam o endereço ao serem acionados; o nome abre o Currículo Lattes quando cadastrado.
+
 ## Como se localizar no painel
 
 O menu organiza os conteúdos por área: Notícias, Equipe, Pesquisa, Extensão, Ensino, Divulgação científica, Agenda, Institucional e Biblioteca de mídia. As áreas com várias subseções podem ser expandidas. Use a busca no menu ou a lupa para pesquisar todos os conteúdos. A estrela permite marcar seções favoritas e a visão geral oferece um atalho para retomar a última seção editada. Essas preferências ficam no navegador. Configurações do site, Gestão editorial, Manutenção técnica e Ajuda e manuais têm entradas separadas.
@@ -62,7 +64,7 @@ O painel permite preparar várias alterações antes de publicar. Os rascunhos f
 
 ### Revisão periódica dos conteúdos
 
-Em **Revisar equipe**, é possível selecionar pessoas individualmente, por categoria ou em lote. Em **Gestão editorial → Revisão de conteúdos**, também é possível revisar projetos, parcerias, materiais educativos e informações institucionais, além de definir o intervalo de revisão de cada seção (12 meses por padrão). Registre a revisão somente depois de conferir os dados; a data não significa que o sistema verificou automaticamente a informação. As revisões entram na fila de publicação.
+Em **Equipe → Integrantes e egressos → Revisar perfis em lote**, é possível selecionar pessoas individualmente, por categoria ou em lote. Em **Gestão editorial → Revisão de conteúdos**, também é possível revisar projetos, parcerias, materiais educativos e informações institucionais, além de definir o intervalo de revisão de cada seção (12 meses por padrão). Registre a revisão somente depois de conferir os dados; a data não significa que o sistema verificou automaticamente a informação. As revisões entram na fila de publicação.
 
 ### Notícias do Instagram
 
@@ -83,7 +85,7 @@ A rotina de coleta do perfil público @gpenscufop consulta novas publicações d
 
 ## Arquitetura e funcionamento
 
-O GPENSC usa Quarto e R para transformar arquivos YAML, páginas `.qmd` e componentes em um site estático. O painel em `/admin/` gera rascunhos e envia as edições revisadas ao GitHub. O GitHub Actions executa as verificações e publica o resultado no GitHub Pages.
+O GPENSC usa Quarto e R para transformar arquivos YAML, páginas `.qmd` e componentes em um site estático. O painel em `/admin/` gera rascunhos e envia as edições revisadas ao GitHub. O GitHub Actions executa as verificações e publica o resultado no GitHub Pages. O editor Sveltia em `admin/cms.html` é uma alternativa, não a interface principal. A compilação pode reutilizar HTML publicado quando somente recursos estáticos elegíveis mudam.
 
 ### Como o código cria uma página
 
@@ -93,11 +95,13 @@ O Quarto combina `_quarto.yml`, as páginas da raiz e os componentes em `partial
 
 O painel confirma o envio ao GitHub. O commit em `main` inicia a validação e a compilação. O conteúdo novo aparece no site após o deploy bem-sucedido. [Ver o fluxograma](docs/publicacao.md#o-que-acontece-ao-clicar-em-publicar-no-painel) · [Acompanhar no GitHub Actions](https://github.com/maiconcarlospng/Site-GPENSC-Teste/actions)
 
-## Portabilidade futura para a conta do GPENSC
+## Entrega e portabilidade institucional
 
 O repositório ainda está na conta de desenvolvimento. O [plano de portabilidade](docs/portabilidade.md) explica como transferir o código, os dados, o histórico, as mídias e os serviços para a gestão institucional do GPENSC. Inclui GitHub Pages e Actions, os dois modos de acesso ao painel, Cloudflare Workers e Web Analytics, Apify e Instagram, auditoria periódica de links e a publicação adicional via Render, se estiver conectada.
 
-A migração deve ser realizada com responsáveis definidos pela coordenação, novos acessos institucionais, cópias de segurança e testes. Não é necessário manter uma assinatura do ChatGPT para operar o site. As contas externas, eventuais custos e credenciais devem ser conferidos separadamente; não se deve guardar senhas, códigos ou tokens no repositório público.
+O [checklist de entrega](docs/portabilidade.md#checklist-antes-da-institucionalização) orienta a conferência antes de mudar o endereço ou desligar serviços da origem. O código do OAuth fica em um repositório separado, que também precisa ser inventariado e entregue. A migração deve ser realizada com responsáveis definidos pela coordenação, novos acessos institucionais, cópias de segurança e testes. Não é necessário manter uma assinatura do ChatGPT para operar o site. As contas externas, eventuais custos e credenciais devem ser conferidos separadamente; não se deve guardar senhas, códigos ou tokens no repositório público.
+
+**Situação da entrega:** a validação automatizada foi aprovada na última versão verificada; a implantação final, os testes autenticados dos dois modos de acesso, a recuperação de backup, a auditoria de links externos e a aceitação pela coordenação devem ser confirmados antes da troca de titularidade. Os guias não comprovam que serviços externos foram transferidos.
 
 ## Licença e uso
 
