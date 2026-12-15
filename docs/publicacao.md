@@ -33,7 +33,7 @@ Um commit em `main` dispara a publicação quando altera caminhos monitorados. A
 
 Na compilação completa, `scripts/publicacao/finalizar-site.py` gera as páginas individuais e a paginação de notícias, preserva os links antigos por âncora e produz o sitemap. O GitHub Actions prepara o inventário de mídias depois dessa etapa.
 
-O workflow [Auditoria periódica de links externos](../.github/workflows/auditar-links.yml) é independente, às segundas-feiras 09h25 UTC e sob demanda; grava o relatório em `editorial-auditoria`, não em `main`. A primeira execução precisa concluir para disponibilizar a consulta em Gestão editorial. O workflow [Sincronizar Instagram](../.github/workflows/instagram.yml) é independente e tem agendamento próprio. O [guia de portabilidade](portabilidade.md) explica como migrar a conta Apify, configurar o token de coleta e manter a medição no Cloudflare Web Analytics sob controle institucional.
+O workflow [Auditoria periódica de links externos](../.github/workflows/auditar-links.yml) é independente, às segundas-feiras 09h25 UTC, sob demanda e ao atualizar a rotina; grava o relatório em `editorial-auditoria`, não em `main`. A primeira execução foi concluída em 15/12/2026, disponibilizando a consulta em Gestão editorial. O workflow [Sincronizar Instagram](../.github/workflows/instagram.yml) é independente e tem agendamento próprio. O [guia de portabilidade](portabilidade.md) explica como migrar a conta Apify, configurar o token de coleta e manter a medição no Cloudflare Web Analytics sob controle institucional.
 
 ### Configuração necessária no GitHub
 
@@ -74,3 +74,7 @@ Um status verde de validação não significa, sozinho, que a publicação termi
 | Cloudflare Web Analytics não mostra acessos | Conferir o hostname, a tag publicada e as visitas posteriores à instalação. |
 | Uma página não aparece no menu | Navegação em `_quarto.yml` e controles de visibilidade nas configurações. |
 | `git push` é rejeitado | Outra alteração pode ter sido gravada pelo painel; faça `git pull --rebase` e resolva conflitos. |
+
+## Teste móvel e evidências de aceite
+
+O workflow `auditar-mobile.yml` usa Chromium e emulação de toque com API simulada, sem credenciais ou escrita remota. O relatório `mobile-qa/report.json` e as capturas ficam no artefato da execução por 14 dias. Leia os resultados individuais, não apenas o estado do job. [HOMOLOGACAO.md](HOMOLOGACAO.md) registra resultados e limitações. O teste não substitui a verificação com dispositivos reais nem a confirmação do deploy da revisão mais recente.
