@@ -1,5 +1,8 @@
 # Como editar o site do GPENSC
 
+> Para a edição cotidiana, comece pelo [guia das professoras e colaboradores](GUIA-DAS-PROFESSORAS.md). As instruções de código deste documento são opcionais e destinadas à manutenção técnica.
+
+
 Guia para quem está começando. A regra central:
 
 > **O conteúdo mora nos arquivos `.yml` da pasta `data/`, e você os edita pelo painel `/admin/`. O visual mora em `styles.css` e `custom.scss`. As páginas `.qmd` só juntam os dois.**
