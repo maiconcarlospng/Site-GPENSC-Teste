@@ -598,9 +598,6 @@ function renderHome(){
     '<div class="page-heading dashboard-intro"><div><h1>'+esc(greeting)+'</h1><p>Escolha o que editar. Os rascunhos ficam neste navegador até a publicação.</p></div><button class="secondary-button" id="refresh-button">Atualizar dados</button></div>'+
     '<div class="stats-grid">'+stats.map(item=>'<article class="stat-card"><span>'+esc(item[0])+'</span><strong>'+item[1]+'</strong>'+(item[2]?'<small>'+esc(item[2])+'</small>':'')+'</article>').join('')+'</div>'+batch.banner()+
     quickActionsMarkup()+renderEditorialReview()+'<section class="panel-card maintenance-home"><div><h2>Central de manutenção</h2><p>Confira publicações, versões e cópias de segurança.</p></div><button type="button" class="secondary-button" id="maintenance-open">Abrir central</button></section>'+
-    '<section class="dashboard-chart-card dashboard-content-summary" aria-labelledby="content-area-title">'+
-      '<div class="dashboard-chart-heading"><h2 id="content-area-title">Conteúdos por área</h2></div>'+
-      contentAreaBars(contentCountsByArea())+'</section>'+
     '<section class="dashboard-activity-card"><div class="dashboard-activity-heading"><div><h2>Adições recentes</h2></div><button type="button" class="secondary-button" id="refresh-activity">Atualizar histórico</button></div><div id="recent-activity" aria-live="polite"></div></section>';
   editorialReport();
   document.querySelectorAll('[data-editorial]').forEach(button=>button.onclick=()=>{const index=state.collections.findIndex(c=>c.name===button.dataset.editorial);if(index>=0)openCollection(index)});
