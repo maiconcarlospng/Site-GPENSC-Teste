@@ -29,6 +29,10 @@ Este espaço reúne a história, a equipe, as linhas e os projetos de pesquisa, 
 
 O site pode ser atualizado pelas professoras e pelos colaboradores autorizados **sem precisar programar ou editar arquivos do GitHub**. O painel administrativo é a ferramenta de trabalho da equipe; o repositório guarda o conteúdo, o código e o histórico das alterações.
 
+## Como se localizar no painel
+
+O menu organiza os conteúdos por área: Notícias, Equipe, Pesquisa, Extensão, Ensino, Divulgação científica, Agenda, Institucional e Biblioteca de mídia. As áreas com várias subseções podem ser expandidas. Use a busca no menu ou a lupa para pesquisar todos os conteúdos. A estrela permite marcar seções favoritas e a visão geral oferece um atalho para retomar a última seção editada. Essas preferências ficam no navegador. Configurações do site, Gestão editorial, Manutenção técnica e Ajuda e manuais têm entradas separadas.
+
 ## Como atualizar o site
 
 1. Abra o [painel administrativo](https://maiconcarlospng.github.io/Site-GPENSC-Teste/admin/).
@@ -36,7 +40,7 @@ O site pode ser atualizado pelas professoras e pelos colaboradores autorizados *
 3. Escolha a seção desejada, adicione ou edite o conteúdo e confira os dados.
 4. Clique em **Adicionar à fila**. As alterações ainda são rascunhos e não aparecem no site público.
 5. Abra **Revisar e publicar**, confira as mudanças e confirme a publicação.
-6. Acompanhe o andamento na Central de manutenção, em **Publicações**. A atualização aparece no site depois que a compilação termina com sucesso.
+6. Acompanhe o andamento em **Manutenção técnica → Publicações**. A atualização aparece no site depois que a compilação termina com sucesso.
 
 O painel permite preparar várias alterações antes de publicar. Os rascunhos ficam no navegador em que foram criados; não limpe os dados do navegador antes de concluir a publicação.
 
@@ -52,11 +56,13 @@ O painel permite preparar várias alterações antes de publicar. Os rascunhos f
 | Divulgação e materiais | Cadastrar materiais educativos, podcasts, produções científicas e relatos de impacto. |
 | Galerias e biblioteca de mídia | Organizar fotografias e arquivos, legendas e enquadramento. |
 | Parcerias e informações institucionais | Atualizar instituições parceiras, contato, história e demais informações do grupo. |
-| Central de manutenção | Buscar registros e arquivos, consultar histórico, preparar backups, revisar conteúdos e acompanhar publicações e relatórios de links externos. |
+| Gestão editorial | Buscar registros e arquivos, revisar conteúdos, planejar atividades e consultar histórico individual e links externos. |
+| Manutenção técnica | Acompanhar publicações, consultar versões, preparar backups e administrar acessos. |
+| Ajuda e manuais | Abrir orientações de edição, operação e portabilidade. |
 
 ### Revisão periódica dos conteúdos
 
-Em **Revisar equipe**, é possível selecionar pessoas individualmente, por categoria ou em lote. Em **Central de manutenção → Revisão de conteúdos**, também é possível revisar projetos, parcerias, materiais educativos e informações institucionais, além de definir o intervalo de revisão de cada seção (12 meses por padrão). Registre a revisão somente depois de conferir os dados; a data não significa que o sistema verificou automaticamente a informação. As revisões entram na fila de publicação.
+Em **Revisar equipe**, é possível selecionar pessoas individualmente, por categoria ou em lote. Em **Gestão editorial → Revisão de conteúdos**, também é possível revisar projetos, parcerias, materiais educativos e informações institucionais, além de definir o intervalo de revisão de cada seção (12 meses por padrão). Registre a revisão somente depois de conferir os dados; a data não significa que o sistema verificou automaticamente a informação. As revisões entram na fila de publicação.
 
 ### Notícias do Instagram
 
