@@ -107,9 +107,9 @@ collections:
                   widget: "relation"
                   collection: "pesquisa"
                   file: "linhas"
-                  value_field: "id"
-                  display_fields: ["nome"]
-                  search_fields: ["nome", "id"]
+                  value_field: "{{itens.*.id}}"
+                  display_fields: ["{{itens.*.nome}}"]
+                  search_fields: ["{{itens.*.nome}}", "{{itens.*.id}}"]
                   multiple: false
                   required: false
                   hint: "Escolha pelo nome da linha. O painel grava automaticamente o ID correspondente (L1, L2 etc.)."
@@ -159,8 +159,8 @@ collections:
                   collection: "pesquisa"
                   file: "projetos"
                   value_field: "{{itens.*.id}}"
-                  display_fields: ["titulo"]
-                  search_fields: ["titulo", "id"]
+                  display_fields: ["{{itens.*.titulo}}"]
+                  search_fields: ["{{itens.*.titulo}}", "{{itens.*.id}}"]
                   multiple: false
                   required: false
                   hint: "Vincule esta produção ao projeto correspondente. O produto aparecerá como fruto no ramo do projeto."
