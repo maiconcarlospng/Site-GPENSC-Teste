@@ -266,3 +266,24 @@
 .modal-head,.modal-foot {flex-shrink:0;}
 .collection-heading h1,.record-card strong {overflow-wrap:anywhere;}
 
+
+
+/* Ferramentas de conferência de ORCID e Lattes: botões separados e retorno legível. */
+#app .gp-review-tools {
+  display:flex; flex-wrap:wrap; align-items:center; gap:9px;
+  margin-top:14px; padding:14px; border:1px solid #e2e9e1;
+  border-radius:10px; background:#f8faf7;
+}
+#app .gp-review-tools > .secondary-button {
+  display:inline-flex; align-items:center; justify-content:center;
+  gap:6px; min-height:38px; margin:0; white-space:normal;
+}
+#app .gp-review-tools > [role="status"] {
+  flex:1 0 100%; min-height:1.5em; margin:2px 0 0;
+  color:#536b59; font-size:12px; line-height:1.5;
+}
+#app .gp-review-tools > [role="status"]:empty { display:none; }
+@media(max-width:560px) {
+  #app .gp-review-tools { display:grid; grid-template-columns:1fr; }
+  #app .gp-review-tools > .secondary-button { width:100%; }
+}
