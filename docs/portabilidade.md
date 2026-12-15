@@ -269,3 +269,12 @@ Testar site na raiz e em subdiretório. Copiar um endereço de mídia com espaç
 - [ ] Equipe verificou a restauração do backup e revisou pendências antes de encerrar a transição.
 - [ ] Após o aceite, remover os acessos do responsável anterior, substituir chaves sob sua guarda, testar novamente e atualizar os meios de recuperação.
 - [ ] Coordenação e responsável técnico registraram aceite, data, exceções, prazo de solução e próxima revisão no espaço privado. Repetir a cada mudança de equipe.
+
+
+## Funcionalidades editoriais recentes e sua portabilidade
+
+As revisões, os intervalos por seção, a identificação das notícias importadas, a legenda original e as pautas editoriais são armazenados nos arquivos YAML correspondentes. Preserve esses arquivos e o histórico Git; a busca, o calendário e o histórico individual são funções do painel e não exigem um banco de dados ou assinatura de IA adicional. Os rascunhos locais devem ser publicados ou tratados antes da troca de endereço, pois não migram automaticamente entre navegadores ou origens.
+
+O workflow `.github/workflows/auditar-links.yml` verifica os links externos semanalmente (segunda-feira, 09h25 UTC), ou por execução manual. Preserve o script `scripts/validacao/auditar-links-externos.py` e, quando existente, a branch `editorial-auditoria` com o relatório. No destino, confirme a permissão de gravação do `GITHUB_TOKEN` do workflow para a branch de relatório, execute a auditoria manualmente e abra **Central de manutenção → Links externos**. Não é necessário criar um token externo para esse fluxo. O relatório não modifica os dados publicados.
+
+No teste de aceite, inclua a seleção individual e em lote, a configuração de prazos, o calendário, o histórico por registro, a busca por seção e arquivo e a comparação entre legenda original e notícia importada. O tratamento das legendas continua baseado em regras Python; não há dependência de API generativa. A configuração do Apify e o controle de créditos continuam necessários. O [manual de edição](COMO-EDITAR.md) descreve essas funções em linguagem voltada à equipe editorial.
