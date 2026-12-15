@@ -4,9 +4,9 @@
 
 [Inventário, cópia de segurança, retorno e termo de entrega](#entrega-operacional)
 
-## Portabilidade futura para a conta do GPENSC
+## Plano de transferência para a conta do GPENSC
 
-> **Plano para executar depois — não iniciado.** Nenhum repositório, domínio, token ou serviço foi transferido por esta documentação. Até a migração ser aprovada e testada, os links e a configuração de produção continuam apontando para a infraestrutura de desenvolvimento.
+> **Plano de entrega próxima — migração ainda não executada.** Nenhum repositório, domínio, token ou serviço foi transferido por esta documentação. Até a migração ser aprovada e testada, os links e a configuração de produção continuam apontando para a infraestrutura de desenvolvimento.
 
 **Objetivo:** que o próprio GPENSC seja capaz de administrar o código, editar conteúdo, publicar o site, acessar o Instagram e as métricas, renovar serviços e recuperar contas **sem depender das credenciais pessoais utilizadas na criação do protótipo**.
 
@@ -49,7 +49,9 @@ Antes de mudar qualquer configuração:
 
 ### 2. Fazer inventário e cópias de segurança
 
-- Guardar um backup Git com todas as branches e tags relevantes, especialmente `main` (fontes, YAML e painel) e `render-published` (saída publicada e capas de publicações históricas). Conferir também as branches experimentais que a equipe deseja preservar.
+**Repositório separado do OAuth:** o manual de administração identifica `maiconcarlospng/sveltia-cms-auth` como origem do código do Worker OAuth (`src/index.js` e `wrangler.toml`). Confirme acesso, titularidade e versão em execução; faça cópia verificável desse repositório também e transfira ou reproduza o código na conta institucional. A transferência do repositório do site não transfere o OAuth nem seu repositório separado.
+
+- Guardar um backup Git com todas as branches e tags relevantes, especialmente `main` (fontes, YAML e painel) e `render-published` (saída publicada e capas de publicações históricas). Inclua `editorial-auditoria` quando existir e as branches do inventário histórico do Instagram. Conferir também as branches experimentais que a equipe deseja preservar.
 - Conferir `data/`, `img/`, `admin/`, `.github/workflows/`, `R/`, `js/`, os arquivos `.qmd` e os guias antes de migrar. Imagens externas vinculadas ao Instagram podem expirar; revisar o acervo publicado e as capas arquivadas.
 - Inventariar variáveis, segredos, URLs dos Workers, aplicativo OAuth, site no Web Analytics e conta Apify **sem copiar valores de segredos para o Git**.
 - Anotar o estado inicial: último commit da `main`, última publicação bem-sucedida, URL pública, acesso ao painel, coleta do Instagram e disponibilidade das métricas.
@@ -167,6 +169,8 @@ Após conhecer o destino definitivo, buscar no código por `maiconcarlospng`, `S
 
 ### 9. Testes de aceite e desativação da infraestrutura pessoal
 
+**Não confundir validação com homologação:** antes da mudança, confirme o último deploy aprovado; no destino, registre testes autenticados reais e autorizados para ambos os modos de acesso. Verifique que um acesso sem permissão não grava. Teste envio de imagem, revisão em lote, fila, conflitos, restauração de backup e histórico; nunca use registros fictícios como conteúdo público. Confira controles inferiores da galeria, botão expansível de e-mail, egressos recolhidos, ausência de contadores na home e destaque da árvore em desktop e celular.
+
 A migração estará concluída **apenas depois** de a equipe testar, usando suas próprias contas:
 
 - [ ] A organização institucional tem pelo menos dois administradores e recuperação configurada.
@@ -281,3 +285,7 @@ No teste de aceite, inclua a seleção individual e em lote, a configuração de
 
 
 A navegação editorial, os menus expansíveis, os favoritos, a busca global e a ajuda contextual são implementados em `admin/app.js`, `admin/app.html` e `admin/maintenance.js`. As preferências de navegação são locais e não precisam ser migradas; após a troca de endereço, os colaboradores podem configurá-las novamente. No aceite, teste também os grupos, a navegação móvel, os favoritos, os atalhos e a separação entre gestão editorial e manutenção técnica.
+
+### Registro de situação pré-entrega
+
+Na última validação automatizada consultada (14/12/2026), o job de validação do painel e conteúdo passou. O build/publicação final, os testes autenticados, a primeira auditoria de links, os ensaios de recuperação e o aceite da coordenação devem ser conferidos novamente na versão efetivamente entregue. Não registre como executados testes que ainda não foram feitos. Os nomes e o endereço institucionais permanecem a definir; nenhum serviço foi transferido nesta revisão.
