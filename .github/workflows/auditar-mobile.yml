@@ -1,0 +1,34 @@
+name: Auditoria móvel do painel
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/validacao/auditar-mobile.cjs'
+      - '.github/workflows/auditar-mobile.yml'
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar navegador e dependências de teste
+        run: |
+          npm install --no-save --no-package-lock playwright js-yaml
+          npx playwright install --with-deps chromium
+      - name: Testar painel em 320, 390, 430 e 980 pixels
+        run: node scripts/validacao/auditar-mobile.cjs
+      - name: Guardar medições e capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auditoria-mobile
+          path: mobile-qa/
+          retention-days: 14
