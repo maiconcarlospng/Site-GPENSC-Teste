@@ -1152,8 +1152,16 @@ html body:has(#gp49) #quarto-content #gp49 #gp49-map::after {
   #gp49 #gp49-detail .gp49-detail-content .gp49-related-links {grid-template-columns:1fr}
 }
 
+
+/* Indicação de foco visível sem alterar a geometria dos ramos. */
+html body:has(#gp49) #gp49 #gp49-map:focus-visible{outline:3px solid #b9560f!important;outline-offset:-4px!important}
+html body:has(#gp49) #gp49 #gp49-map svg :is(path[role="button"],text[role="button"]):focus-visible{
+ stroke:#b9560f!important;stroke-width:3px!important;vector-effect:non-scaling-stroke!important;paint-order:stroke fill
+}
+#gp49 .gp49-step-hint .gp49-help-button{min-height:44px}
+#gp49 #gp49-detail .gp49-close{min-height:44px!important}
 </style>
-<script src="js/arvore.js?v=20261214-frutos" defer></script>
+<script src="js/arvore.js?v=20261215-auditoria" defer></script>
 
 
 
@@ -1456,7 +1464,7 @@ html body:has(#gp49) #quarto-content #gp49 #gp49-map::after {
 </style>
 
 <!-- Faixa fotográfica da home: avanço automático, deslize e controles discretos. -->
-<script defer src="js/galeria-home.js?v=20261214-autoplay-mobile"></script>
+<script defer src="js/galeria-home.js?v=20261215-auditoria"></script>
 
 <!-- Paginação numérica por categoria para notícias e atualizações. -->
 <script defer src="js/paginacao-noticias.js?v=20261129-auditoria"></script>

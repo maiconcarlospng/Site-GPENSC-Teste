@@ -262,6 +262,18 @@ html body #quarto-content .noticia-detalhe-item .gp-noticia-acoes .bi {flex:none
     width:100%; min-height:46px; padding:12px;
   }
 }
+
+/* A notícia individual prioriza a imagem original, sem fundo desfocado
+   que possa ser confundido com uma fotografia de baixa qualidade. */
+html body #quarto-content .noticia-detalhe-capa .nt-img--detail .gp-ig-gallery{
+ background:#edf2eb!important;
+}
+html body #quarto-content .noticia-detalhe-capa .nt-img--detail .gp-ig-gallery::before{
+ content:none!important;display:none!important;
+}
+html body #quarto-content .noticia-detalhe-capa .nt-img--detail .gp-ig-gallery img.gp-ig-photo{
+ filter:none!important;object-fit:contain!important;
+}
 </style>
 
 
@@ -566,7 +578,7 @@ html body #quarto-content .noticia-detalhe-item .gp-noticia-acoes .bi {flex:none
 </style>
 
 <!-- Faixa fotográfica da home: avanço automático, deslize e controles discretos. -->
-<script defer src="js/galeria-home.js?v=20261214-autoplay-mobile"></script>
+<script defer src="js/galeria-home.js?v=20261215-auditoria"></script>
 
 <!-- Paginação numérica por categoria para notícias e atualizações. -->
 <script defer src="js/paginacao-noticias.js?v=20261129-auditoria"></script>

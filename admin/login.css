@@ -148,7 +148,7 @@ body:has(#login-view:not([hidden])){
   width:100%!important;min-width:0!important;
   height:44px!important;min-height:44px!important;
   margin:0!important;padding:9px 12px!important;
-  border:1px solid #ccd7ce!important;
+  border:1px solid #758779!important;
   border-radius:7px!important;
   background:#fff!important;
   color:#293b2e!important;
@@ -158,13 +158,13 @@ body:has(#login-view:not([hidden])){
   box-shadow:none!important;
 }
 #app #login-view #access-code::placeholder{
-  color:#87978b!important;
+  color:#5e6f62!important;
   font-size:13px!important;
   opacity:1;
 }
 #app #login-view #access-code:focus{
   border-color:#39815a!important;
-  outline:2px solid #b9d5c1!important;
+  outline:2px solid #39815a!important;
   outline-offset:1px;
 }
 #app #login-view #token-login-button{
@@ -273,7 +273,7 @@ html[data-admin-theme="dark"] #app #login-view :is(.login-description,.login-ide
 }
 html[data-admin-theme="dark"] #app #login-view #access-code{
   background:#22362a!important;
-  border-color:#536a57!important;
+  border-color:#91a896!important;
   color:#f2f7f1!important;
 }
 html[data-admin-theme="dark"] #app #login-view #access-code::placeholder{
@@ -281,7 +281,7 @@ html[data-admin-theme="dark"] #app #login-view #access-code::placeholder{
 }
 html[data-admin-theme="dark"] #app #login-view #token-login-button{
   background:#2b4434!important;color:#edf6ee!important;
-  border-color:#58715d!important;
+  border-color:#91a896!important;
 }
 html[data-admin-theme="dark"] #app #login-view .login-divider::before,
 html[data-admin-theme="dark"] #app #login-view .login-divider::after{
@@ -306,7 +306,7 @@ html[data-admin-theme="dark"] #app #login-view:not([hidden]){
 #app #login-view .login-access-help{margin:0 0 9px!important}
 #app #login-view .login-code-field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;min-width:0}
 #app #login-view .login-code-field #access-code{height:auto!important;min-height:48px!important;border-radius:7px 0 0 7px!important}
-#app #login-view #login-code-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:76px;padding:8px 10px;margin:0;border:1px solid #ccd7ce;border-left:0;border-radius:0 7px 7px 0;background:#f3f6f1;color:#1f4d2b;font:inherit;font-size:.8125rem;font-weight:650;cursor:pointer}
+#app #login-view #login-code-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:76px;padding:8px 10px;margin:0;border:1px solid #758779;border-left:0;border-radius:0 7px 7px 0;background:#f3f6f1;color:#1f4d2b;font:inherit;font-size:.8125rem;font-weight:650;cursor:pointer}
 #app #login-view #login-code-toggle:focus-visible{outline:2px solid #b9560f;outline-offset:2px;z-index:1}
 #app #login-view #token-login-button{background:#1f4d2b!important;border-color:#1f4d2b!important;color:#fff!important;min-height:48px!important}
 #app #login-view #token-login-button:hover{background:#173b22!important;border-color:#173b22!important}
@@ -331,7 +331,7 @@ html[data-admin-theme="dark"] #app #login-view:not([hidden]){
  #app #login-view :is(#login-button,#token-login-button){font-size:14px!important}
 }
 @media(prefers-reduced-motion:reduce){#app #login-view .login-spinner{animation:none}}
-html[data-admin-theme="dark"] #app #login-view #login-code-toggle{background:#2b4434;border-color:#58715d;color:#edf6ee}
+html[data-admin-theme="dark"] #app #login-view #login-code-toggle{background:#2b4434;border-color:#91a896;color:#edf6ee}
 html[data-admin-theme="dark"] #app #login-view #token-login-button{background:#38674a!important;border-color:#38674a!important}
 html[data-admin-theme="dark"] #app #login-view :is(.login-method-help,.login-loading,.login-loading p){color:#c8d9cb}
 html[data-admin-theme="dark"] #app #login-view #login-status:not(:empty){background:#263e2c;color:#e6f3e4!important}
