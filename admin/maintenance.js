@@ -73,7 +73,7 @@ function validateVersion(c,old){
   const schema=c.fields||[],allowed=new Set(schema.map(x=>x.name));
   if(Object.keys(old).some(k=>!allowed.has(k)))throw Error('A versão contém campos incompatíveis com a configuração atual.');
   const list=schema.find(x=>Array.isArray(x.fields)&&x.widget==='list');
-  if(list){const known=new Set([...list.fields.map(x=>x.name),'atualizado_em']);if(!Array.isArray(old[list.name])||old[list.name].some(x=>!x||typeof x!=='object'||Object.keys(x).some(k=>!known.has(k))))throw Error('A estrutura antiga é incompatível com o editor atual. Consulte o histórico no GitHub.')}
+  if(list){const known=new Set([...list.fields.map(x=>x.name),'atualizado_em','legenda_instagram','metodo_importacao']);if(!Array.isArray(old[list.name])||old[list.name].some(x=>!x||typeof x!=='object'||Object.keys(x).some(k=>!known.has(k))))throw Error('A estrutura antiga é incompatível com o editor atual. Consulte o histórico no GitHub.')}
   return true;
 }
 function githubLogin(value){const login=clean(value).replace(/^@/,'');return /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i.test(login)?login:''}
