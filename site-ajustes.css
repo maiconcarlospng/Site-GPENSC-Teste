@@ -929,3 +929,98 @@ html body #quarto-content .pagina-defesas .dataTables_wrapper .dataTables_pagina
   html body #quarto-content .pagina-defesas .gp-thesis-filters select{font-size:16px!important}
 }
 
+
+
+/* Controles da linha do tempo histórica — navegação horizontal acessível. */
+html body #quarto-content main.content .historia-controles{
+  display:grid!important;grid-template-columns:42px minmax(0,1fr) 42px!important;
+  align-items:center!important;gap:13px!important;width:min(100%,760px)!important;
+  margin:4px auto 13px!important;padding:10px 13px!important;
+  border:1px solid #dce8d8!important;border-radius:14px!important;
+  background:linear-gradient(105deg,#f7faf5,#eef5eb)!important;
+}
+html body #quarto-content main.content .historia-controle-seta{
+  display:grid!important;place-items:center!important;width:42px!important;height:42px!important;
+  padding:0!important;border:1px solid #cbdcc6!important;border-radius:50%!important;
+  background:#fff!important;color:#1f4d2b!important;font-size:1.65rem!important;
+  line-height:1!important;box-shadow:0 2px 7px rgba(31,77,43,.07)!important;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease!important;
+}
+html body #quarto-content main.content .historia-controle-seta:hover:not(:disabled){
+  background:#e8f2e4!important;border-color:#8eb487!important;transform:translateY(-1px);
+}
+html body #quarto-content main.content .historia-controle-seta:disabled{
+  opacity:.38!important;cursor:not-allowed!important;box-shadow:none!important;
+}
+html body #quarto-content main.content .historia-progresso{min-width:0!important;display:grid!important;gap:5px!important}
+html body #quarto-content main.content .historia-progresso-legenda{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;color:#5d725f!important;font-size:.73rem!important;font-weight:700!important;
+}
+html body #quarto-content main.content .historia-progresso-ano{
+  color:#a65313!important;font-size:.82rem!important;font-weight:850!important;
+}
+html body #quarto-content main.content .historia-progresso-range{
+  display:block!important;width:100%!important;height:7px!important;margin:2px 0!important;
+  padding:0!important;accent-color:#5f9a3e!important;cursor:grab!important;
+}
+html body #quarto-content main.content .historia-progresso-range:active{cursor:grabbing!important}
+html body #quarto-content main.content .historia-controles :focus-visible{
+  outline:3px solid #d9731f!important;outline-offset:3px!important;
+}
+@media(max-width:760px){
+  html body #quarto-content main.content .historia-controles{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html body #quarto-content main.content .historia-controle-seta{transition:none!important}
+}
+
+/* Estado vazio da agenda: apresentação institucional intencional, não aparência de seção incompleta. */
+body:has(.gp-ag-programa) .pagina-agenda .agenda-sem-atividades{
+  display:grid!important;grid-template-columns:88px minmax(0,1fr)!important;
+  align-items:center!important;gap:20px!important;min-height:148px!important;
+  margin:3px 0 5px!important;padding:22px 25px!important;
+  border:1px solid #dce8d7!important;border-left:4px solid #5f9a3e!important;
+  border-radius:13px!important;
+  background:linear-gradient(105deg,#f6faf3 0%,#fbfcf9 100%)!important;
+}
+body:has(.gp-ag-programa) .pagina-agenda .agenda-sem-atividades-icone{
+  display:grid!important;place-items:center!important;width:78px!important;height:78px!important;
+  border-radius:50%!important;background:#eaf3e5!important;
+}
+body:has(.gp-ag-programa) .pagina-agenda .agenda-sem-atividades-icone img{
+  display:block!important;width:62px!important;height:62px!important;object-fit:contain!important;
+}
+body:has(.gp-ag-programa) .pagina-agenda .agenda-sem-atividades-selo{
+  display:inline-flex!important;align-items:center!important;gap:7px!important;
+  margin:0 0 6px!important;color:#66805f!important;font-size:.67rem!important;
+  line-height:1.4!important;font-weight:850!important;letter-spacing:.09em!important;
+}
+body:has(.gp-ag-programa) .pagina-agenda .agenda-sem-atividades-selo::before{
+  content:"";width:7px;height:7px;border-radius:50%;background:#5f9a3e;
+}
+body:has(.gp-ag-programa) .pagina-agenda .agenda-sem-atividades-texto h3{
+  margin:0 0 6px!important;padding:0!important;border:0!important;
+  color:#285337!important;font-size:1.04rem!important;line-height:1.35!important;font-weight:800!important;
+}
+body:has(.gp-ag-programa) .pagina-agenda .agenda-sem-atividades-texto p{
+  margin:0!important;max-width:68ch!important;color:#637466!important;
+  font-size:.86rem!important;line-height:1.6!important;
+}
+body:has(.gp-ag-programa) .pagina-agenda .agenda-sem-atividades-link{
+  display:inline-flex!important;align-items:center!important;min-height:40px!important;
+  margin:9px 0 0!important;color:#285d38!important;font-size:.82rem!important;
+  font-weight:800!important;text-decoration:underline!important;text-underline-offset:3px!important;
+}
+@media(max-width:540px){
+  body:has(.gp-ag-programa) .pagina-agenda .agenda-sem-atividades{
+    grid-template-columns:55px minmax(0,1fr)!important;gap:13px!important;
+    min-height:0!important;padding:16px 13px!important;
+  }
+  body:has(.gp-ag-programa) .pagina-agenda .agenda-sem-atividades-icone{
+    width:52px!important;height:52px!important;
+  }
+  body:has(.gp-ag-programa) .pagina-agenda .agenda-sem-atividades-icone img{
+    width:43px!important;height:43px!important;
+  }
+}
