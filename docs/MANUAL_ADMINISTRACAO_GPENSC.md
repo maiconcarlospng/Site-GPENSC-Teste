@@ -28,7 +28,7 @@
 | Código do Worker de acesso | `admin-access-worker/worker.js`, `wrangler.toml` |
 | Esquema de conteúdo | `admin/config.yml` |
 
-Essas referências foram revisadas no código do site em 14/12/2026. As configurações ativas das contas externas devem ser verificadas pelos administradores; não são comprovadas pela documentação.
+Essas referências foram revisadas no código do site em 15/12/2026. As configurações ativas das contas externas devem ser verificadas pelos administradores; não são comprovadas pela documentação.
 
 ## 3. Configuração do Sveltia CMS
 
@@ -213,7 +213,7 @@ Confirme o URL de publicação, os caminhos relativos/base URL do Quarto, a pres
 
 ### Alterações no painel quebraram após uma atualização
 
-Se foram adicionados estilos que dependem da estrutura interna do Sveltia, reverta temporariamente esses ajustes e teste novamente. Prefira as opções de configuração documentadas pelo CMS e mantenha um ambiente de teste.
+Identifique se a falha ocorre no painel próprio (`admin/app.html`, `admin/app.js` e folhas de estilo) ou no Sveltia alternativo. Confira o cache, o commit publicado, os logs e os testes de regressão antes de alterar estilos. Reproduza problemas de responsividade com a auditoria móvel e não modifique registros reais para testar.
 
 ## 10. Checklist periódico
 
@@ -221,7 +221,11 @@ Se foram adicionados estilos que dependem da estrutura interna do Sveltia, rever
 - [ ] Revisar integrantes e equipes com acesso ao repositório.
 - [ ] Revisar pessoas com acesso ao Cloudflare e à aplicação OAuth.
 - [ ] Verificar se as variáveis do Worker permanecem em Runtime.
-- [ ] Testar periodicamente o login e a gravação pelo CMS.
+- [ ] Testar periodicamente os dois logins e a gravação autorizada pelo painel próprio.
 - [ ] Manter backup e registro das mudanças de configuração.
 - [ ] Nunca salvar Client Secret ou tokens no repositório.
 - [ ] Atualizar este manual quando URLs, contas, repositórios, domínios ou fluxos de publicação mudarem.
+
+## 11. Homologação e estabilidade
+
+Consulte [HOMOLOGACAO.md](HOMOLOGACAO.md). O painel protege formulários não salvos com confirmação visível, limita o tempo de consultas de leitura e impede navegação durante a atualização dos cadastros. O workflow de auditoria móvel testa 320, 390, 430 e 980 px com API simulada; não precisa de credenciais. A auditoria periódica de links publica relatório na branch `editorial-auditoria`. A disponibilidade do relatório não comprova que todo link funciona em todos os navegadores. O código de acesso não tem a mesma rastreabilidade individual que o GitHub.
