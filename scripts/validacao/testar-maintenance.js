@@ -92,3 +92,23 @@ assert.ok(html.includes('grid-template-columns:repeat(4,minmax(0,1fr))'));
 assert.ok(html.includes('(hover:none) and (pointer:coarse) and (max-width:1100px)'));
 assert.ok(app.includes("$('.main-area').inert=true")&&app.includes("$('.main-area').inert=false"));
 console.log('Estrutura móvel: navegação, responsividade e controle de foco conferidos.');
+
+// Verifica os controles do login sem autenticar nem enviar credenciais.
+for(const id of ['access-code','login-code-toggle','login-actions','login-loading','login-status']){
+  assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,'Elemento de login: '+id);
+}
+const loginStart=app.indexOf('function setLoginStatus('),loginEnd=app.indexOf('async function loginWithCode()',loginStart);
+const fields={'#login-status':{dataset:{}},'#access-code':{type:'password'},'#login-code-toggle':{setAttribute(k,v){this[k]=v}},'#login-actions':{},'#login-loading':{},'#login-view .login-card':{dataset:{}}};
+const loginContext=vm.createContext({$:key=>fields[key]});
+vm.runInContext(app.slice(loginStart,loginEnd),loginContext);
+vm.runInContext('showAccessCode(true)',loginContext);
+assert.equal(fields['#access-code'].type,'text');
+vm.runInContext('setLoginLoading(true)',loginContext);
+assert.equal(fields['#access-code'].type,'password');
+assert.equal(fields['#login-actions'].hidden,true);
+assert.equal(fields['#login-loading'].hidden,false);
+vm.runInContext("setLoginLoading(false);setLoginStatus('Confira o código','error')",loginContext);
+assert.equal(fields['#login-actions'].hidden,false);
+assert.equal(fields['#login-loading'].hidden,true);
+assert.equal(fields['#login-status'].dataset.kind,'error');
+console.log('Interface de autenticação: estados e visibilidade do código verificados.');
