@@ -1,6 +1,6 @@
 # Adequação ao documento de sugestões do GPENSC
 
-Checklist editorial baseado nas sugestões do encontro de 19/10 e no estado do repositório revisado em 14/12/2026. **Implementado no código** não significa que a página já possua dados completos, nem que o GitHub Pages tenha concluído a publicação.
+Checklist editorial baseado nas sugestões do encontro de 19/10 e no estado do repositório revisado em 15/12/2026. **Implementado no código** não significa que a página já possua dados completos, nem que o GitHub Pages tenha concluído a publicação.
 
 ## Decisões contempladas pelo site
 
@@ -54,6 +54,7 @@ Checklist editorial baseado nas sugestões do encontro de 19/10 e no estado do r
 - [ ] Fazer auditoria de performance e consolidar folhas CSS antigas sem quebrar componentes.
 - [ ] Revisar GitHub Pages, dois modos de autenticação do painel, Sveltia alternativo, Cloudflare Workers e Cloudflare Web Analytics na futura migração para a conta institucional.
 
-- [ ] Confirmar deploy final, navegação autenticada, recuperação de backup, primeira auditoria de links e portabilidade das contas externas conforme [guia de portabilidade](portabilidade.md).
+- [x] Publicação das correções de links, navegação autenticada desktop, primeira auditoria de links e teste móvel em Chromium com API simulada verificados.
+- [ ] Repetir os testes no endereço definitivo, confirmar os dois logins e dispositivos reais, recuperação controlada de backup e portabilidade das contas externas conforme [guia de portabilidade](portabilidade.md). Veja [HOMOLOGACAO.md](HOMOLOGACAO.md) para o escopo das evidências.
 
 **Regra editorial:** o CMS prepara a publicação; não cria evidências. Nunca preencher uma lacuna com resultados, nomes ou vínculos presumidos.
