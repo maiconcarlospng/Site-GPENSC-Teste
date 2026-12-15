@@ -194,3 +194,5 @@ A navegação agrupa os conteúdos em seções expansíveis. Configurações do 
 ## Interface e proteção das alterações (15/12/2026)
 
 O login exibe a marca institucional, fundo verde em degradê, opções GitHub e código, visibilidade opcional do código e carregamento separado. No celular, Início, Menu, Revisar e Site ficam na barra inferior; o menu ocupa a tela e mantém o formulário se a navegação for cancelada. Antes de sair de um editor com alterações, escolha Continuar editando ou Descartar alterações; isso não remove rascunhos que já estão na fila. Durante Atualizar dados, a abertura de outros conteúdos fica bloqueada. Os arquivos e seus SHAs são substituídos em conjunto quando todas as consultas terminam. Consultas de leitura têm limite de espera; não repita publicação sem conferir o estado do repositório. Consulte [testes e pendências](HOMOLOGACAO.md).
+
+**Solução de problemas:** consulte o [guia de diagnóstico e recuperação do painel](DIAGNOSTICO-DO-PAINEL.md) para entrada por código, OAuth, permissões, falhas de carregamento, publicação e recuperação de rascunhos.
