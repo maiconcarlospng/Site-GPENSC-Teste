@@ -414,6 +414,16 @@ html[data-admin-font="large"] #app #workspace #page-content :is(h2,h3){font-size
   html[data-admin-font="large"] #app #workspace .topbar #page-crumb{font-size:.9375rem!important;max-width:none!important}
 }
 
+
+/* Aviso de descarte visível, sem depender de diálogo nativo do navegador. */
+#modal-root #editor-discard[hidden]{display:none!important}
+#modal-root #editor-discard{flex:0 0 auto;min-width:0;padding:12px 18px;background:#fff4e8;color:#603912;border-block:1px solid #c99862;line-height:1.45}
+#modal-root #editor-discard strong{display:block;font-size:.95rem}
+#modal-root #editor-discard p{margin:4px 0 10px;font-size:.85rem}
+#modal-root #editor-discard>div{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+#modal-root #editor-discard button{min-height:44px;white-space:normal;max-width:100%}
+html[data-admin-theme="dark"] #modal-root #editor-discard{background:#463221;color:#ffead3;border-color:#bd8857}
+@media(max-width:480px){#modal-root #editor-discard>div{display:grid;grid-template-columns:minmax(0,1fr)}#modal-root #editor-discard button{width:100%}}
 </style>
 </head>
 <body>
@@ -504,7 +514,7 @@ html[data-admin-font="large"] #app #workspace #page-content :is(h2,h3){font-size
   <script src="lote-edicoes.js?v=tabelas-1412c"></script>
   <script src="photo-crop.js?v=20261129-auditoria"></script>
   <script src="maintenance.js?v=legibilidade-20261214"></script>
-  <script src="app.js?v=20261215-estabilidade2"></script>
+  <script src="app.js?v=20261215-descarte-seguro"></script>
   <script src="admin-preferences.js?v=20261203-painel-editorial"></script>
 </body>
 </html>
