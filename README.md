@@ -14,7 +14,7 @@
   &nbsp;·&nbsp;
   <a href="https://maiconcarlospng.github.io/Site-GPENSC-Teste/admin/"><strong>Abrir o painel</strong></a>
   &nbsp;·&nbsp;
-  <a href="docs/COMO-EDITAR.md"><strong>Manual de edição</strong></a>
+  <a href="docs/GUIA-DAS-PROFESSORAS.md"><strong>Manual de edição</strong></a>
 </p>
 
 <p align="center">
@@ -22,6 +22,26 @@
   <img alt="R" src="https://img.shields.io/badge/R-componentes-5F9A3E?style=flat-square">
   <img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub%20Pages-publica%C3%A7%C3%A3o-D9731F?style=flat-square">
 </p>
+
+## Comece aqui — professoras e colaboradores
+
+**Não é necessário saber programar, instalar aplicativos ou utilizar o GitHub para editar o conteúdo.** O painel funciona no navegador do computador e do celular.
+
+| O que desejo fazer | Onde acessar |
+| --- | --- |
+| Consultar o site do grupo | [Site público](https://maiconcarlospng.github.io/Site-GPENSC-Teste/) |
+| Atualizar notícias, equipe, projetos ou agenda | [Painel administrativo](https://maiconcarlospng.github.io/Site-GPENSC-Teste/admin/) |
+| Aprender a usar o painel | [Guia prático das professoras](docs/GUIA-DAS-PROFESSORAS.md) · [Manual de edição em PDF](docs/pdf/manual-edicao.pdf) |
+| Acompanhar publicações e administrar acessos | [Manual de administração](docs/pdf/manual-administracao.pdf) |
+| Transferir o site para a gestão institucional | [Manual de portabilidade](docs/pdf/manual-portabilidade.pdf) |
+
+**Primeiro acesso:** solicite à coordenação uma conta GitHub autorizada ou o código de acesso. Entre pelo botão Admin, no rodapé do site. Não divulgue o código. O endereço é o atual ambiente de desenvolvimento; após a transferência, use o endereço informado pela coordenação.
+
+**Uma atualização completa, na prática:** por exemplo, para divulgar uma notícia, abra Notícias → Adicionar registro, preencha título, data e resumo, inclua imagem e fonte se disponíveis, clique em Adicionar à fila, abra Revisar e publicar, confira e confirme Publicar tudo. A atualização do site só aparece após a publicação bem-sucedida.
+
+**No celular:** toque em Menu para escolher uma área, Revisar para conferir os rascunhos, Início para voltar à visão geral e Site para consultar a página pública.
+
+**Se algo der errado:** confira se a edição está na fila e se a publicação terminou em Manutenção técnica → Publicações. Não repita envios sem conferir. Se não conseguir entrar, informe a mensagem à coordenação, sem enviar senhas ou códigos.
 
 ## Sobre o site
 
@@ -80,7 +100,7 @@ Versões PDF para leitura e entrega: [Manual de edição](docs/pdf/manual-edicao
 
 | Se você quer | Abra |
 | --- | --- |
-| Aprender a editar o conteúdo, passo a passo | [Manual de edição](docs/COMO-EDITAR.md) |
+| Aprender a editar o conteúdo, passo a passo | [Guia prático para professoras](docs/GUIA-DAS-PROFESSORAS.md) · [Manual de edição completo](docs/COMO-EDITAR.md) |
 | Entender os acessos, rascunhos e publicações | [Operação do painel](docs/operacao-do-painel.md) |
 | Transferir o site, contas e serviços para o grupo | [Portabilidade institucional](docs/portabilidade.md) |
 | Encontrar uma pasta, página, script ou configuração | [Mapa do repositório](docs/estrutura.md) |
