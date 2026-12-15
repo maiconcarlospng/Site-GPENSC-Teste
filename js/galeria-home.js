@@ -51,7 +51,7 @@
         const botao = document.createElement("button");
         botao.type = "button";
         botao.className = "galeria-controle " + classe;
-        botao.textContent = simbolo;
+        botao.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="' + (simbolo === "‹" ? "m15 6-6 6 6 6" : "m9 6 6 6-6 6") + '"/></svg>';
         botao.setAttribute("aria-label", texto);
         botao.title = texto;
         botao.setAttribute("aria-controls", faixa.id);
@@ -84,7 +84,7 @@
         indicadores.appendChild(botao);
         return botao;
       });
-      galeria.appendChild(indicadores);
+      navegacao.insertBefore(indicadores, proximo);
       const atualizarIndicadores = () => bolinhas.forEach((botao, i) => {
         const ativo = i === atual;
         botao.classList.toggle("ativo", ativo);
@@ -151,7 +151,7 @@
         pause.title=manual?'Retomar galeria':'Pausar galeria';
       };
       syncPause();
-      navegacao.insertBefore(pause, proximo);
+      navegacao.appendChild(pause);
       reduzir.addEventListener?.('change',syncPause);
       new MutationObserver(syncPause).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
       pause.onclick=()=>{manual=!manual;syncPause();iniciarAutomatico()};
