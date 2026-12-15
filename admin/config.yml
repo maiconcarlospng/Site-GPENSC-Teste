@@ -233,16 +233,28 @@ collections:
                 - { label: "ORCID", name: "orcid", widget: "string", required: false, hint: "Informe somente o identificador, sem https://orcid.org/.", pattern: ['^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$', 'Informe o ORCID no formato 0000-0002-1825-0097.'] }
                 - label: "Linhas de pesquisa vinculadas"
                   name: "linhas_ids"
-                  widget: "vinculos-checkboxes"
-                  source_file: "../data/linhas.yml"
+                  widget: "relation"
+                  collection: "pesquisa"
+                  file: "linhas"
+                  value_field: "itens.*.id"
+                  display_fields: ["itens.*.nome"]
+                  search_fields: ["itens.*.nome", "itens.*.id"]
+                  multiple: true
+                  dropdown_threshold: 1
                   required: false
-                  hint: "Marque ou desmarque livremente as linhas em que a pessoa atua. É possível selecionar várias sem usar Shift ou Ctrl."
+                  hint: "Para selecionar mais de uma linha, mantenha Ctrl pressionado e clique nas opções. Para selecionar um intervalo, use Shift. Para retirar uma opção, mantenha Ctrl e clique nela novamente."
                 - label: "Projetos vinculados"
                   name: "projetos_ids"
-                  widget: "vinculos-checkboxes"
-                  source_file: "../data/projetos.yml"
+                  widget: "relation"
+                  collection: "pesquisa"
+                  file: "projetos"
+                  value_field: "itens.*.id"
+                  display_fields: ["itens.*.titulo"]
+                  search_fields: ["itens.*.titulo", "itens.*.id"]
+                  multiple: true
+                  dropdown_threshold: 1
                   required: false
-                  hint: "Marque ou desmarque livremente os projetos em que a pessoa participa. É possível selecionar vários sem usar Shift ou Ctrl."
+                  hint: "Para selecionar mais de um projeto, mantenha Ctrl pressionado e clique nas opções. Para selecionar um intervalo, use Shift. Para retirar uma opção, mantenha Ctrl e clique nela novamente."
   - name: "midia_parcerias"
     label: "04 · Mídia, galeria e parcerias"
     files:
