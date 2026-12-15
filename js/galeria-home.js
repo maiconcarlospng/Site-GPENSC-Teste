@@ -53,6 +53,7 @@
         botao.className = "galeria-controle " + classe;
         botao.textContent = simbolo;
         botao.setAttribute("aria-label", texto);
+        botao.title = texto;
         botao.setAttribute("aria-controls", faixa.id);
         galeria.appendChild(botao);
         return botao;
@@ -145,11 +146,12 @@
       pause.setAttribute('aria-controls',faixa.id);
       const syncPause=()=>{
         pause.hidden=reduzir.matches||document.documentElement.classList.contains('gp-a11y-motion');
-        pause.textContent=manual?'▶ Retomar':'Ⅱ Pausar';
+        pause.innerHTML=manual?'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>':'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></svg>';
         pause.setAttribute('aria-label',manual?'Retomar galeria':'Pausar galeria');
+        pause.title=manual?'Retomar galeria':'Pausar galeria';
       };
       syncPause();
-      galeria.appendChild(pause);
+      navegacao.insertBefore(pause, proximo);
       reduzir.addEventListener?.('change',syncPause);
       new MutationObserver(syncPause).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
       pause.onclick=()=>{manual=!manual;syncPause();iniciarAutomatico()};
