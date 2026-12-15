@@ -623,3 +623,13 @@ html body #quarto-content .galeria--faixa > .gp-galeria-navegacao .gp-galeria-in
 @media(max-width:380px){
  #quarto-content .gp-acervo-controles{grid-template-columns:minmax(0,1fr)}
 }
+
+
+/* Busca de notícias: resultados textuais com o mesmo ritmo editorial do acervo. */
+#quarto-content .gp-noticias-resultados-lista{display:grid;gap:0}
+#quarto-content .gp-noticia-resultado{padding:1rem 0;border-bottom:1px solid #dce5d9}
+#quarto-content .gp-noticia-resultado h3{margin:.3rem 0 .45rem;font-size:1.12rem;line-height:1.4}
+#quarto-content .gp-noticia-resultado h3 a{color:#1f4d2b;text-decoration:underline;text-underline-offset:.16em}
+#quarto-content .gp-noticia-resultado p{margin:.25rem 0;overflow-wrap:anywhere}
+#quarto-content .gp-noticia-resultado .gp-noticia-resultado-meta{font-size:.83rem;color:#52675a}
+#quarto-content .gp-acervo-resultados button{min-height:44px;min-width:44px}

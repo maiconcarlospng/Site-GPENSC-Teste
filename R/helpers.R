@@ -601,12 +601,12 @@ renderizar_acervo <- function(nome, vazio) {
 }
 
 # A mesma coleção editorial alimenta Notícias e as páginas temáticas.
-lista_noticias_area <- function(itens) {
+lista_noticias_area <- function(itens, fn = cartao_noticia) {
   # Todas as notícias permanecem presentes no HTML; a paginação é progressiva
   # e cada área mantém seus próprios números de página.
   limite <- 12L
   total <- nrow(itens)
-  if (total <= limite) return(cartoes(itens, cartao_noticia))
+  if (total <= limite) return(cartoes(itens, fn))
   paginas <- split(seq_len(total), ceiling(seq_len(total) / limite))
   div(
     class = "gp-noticias-paginadas",
@@ -616,7 +616,7 @@ lista_noticias_area <- function(itens) {
       div(
         class = "gp-noticias-pagina",
         `data-gp-page` = i,
-        cartoes(itens[paginas[[i]], , drop = FALSE], cartao_noticia)
+        cartoes(itens[paginas[[i]], , drop = FALSE], fn)
       )
     })
   )

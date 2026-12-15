@@ -145,6 +145,31 @@ def paginator(category, current, count):
     return nav
 
 
+def write_news_index(doc, directory):
+    """Índice leve e separado do HTML, sem imagens nem duplicar páginas públicas."""
+    entries = []
+    for card in doc.xpath('//*[@data-gp-index="1"]'):
+        links = card.find_class("nt-titulo-link")
+        if links:
+            link = links[0]
+            summaries = card.find_class("nt-resumo")
+            entries.append({
+                "title": compact(link.text_content()),
+                "href": link.get("href"),
+                "category": card.get("data-gp-categoria", ""),
+                "date": card.get("data-gp-dia", ""),
+                "summary": compact(summaries[0].text_content()) if summaries else "",
+                "content": compact(card.get("data-gp-conteudo", "")),
+            })
+        for key in ("data-gp-index", "data-gp-categoria", "data-gp-dia", "data-gp-conteudo"):
+            card.attrib.pop(key, None)
+    entries.sort(key=lambda x: x["date"], reverse=True)
+    (directory / "indice-noticias.json").write_text(
+        json.dumps(entries, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
+    print(f"Índice de busca de notícias: {len(entries)} registros.")
+
+
 def split_news_list(doc, site_url):
     groups = doc.find_class("gp-noticias-paginadas")
     batch = []
@@ -241,6 +266,7 @@ def build(directory, site_url, site_description):
         if path.name == "index.html":
             doc.get_element_by_id("quarto-content").set("role", "main")
         if path.name == "noticias.html":
+            write_news_index(doc, directory)
             for name, page, canonical in split_news_list(doc, site_url):
                 write(directory / name, page)
                 locations.append(canonical)

@@ -86,7 +86,73 @@
     reset.addEventListener('click',()=>{search.value='';category.value='';year.value='';if(period)period.value='';refresh();search.focus();});
     controls.hidden=false;render();
   }
+
+  async function initNews(root){
+    const controls=root.querySelector('.gp-acervo-controles');
+    const results=root.querySelector('.gp-acervo-resultados');
+    const original=root.querySelector('.gp-acervo-categorias');
+    if(!controls||!results||!original)return;
+    // O acervo categorizado e suas URLs continuam disponíveis mesmo sem JavaScript.
+    // Só o índice textual é carregado; não há centenas de imagens ocultas.
+    let entries;
+    try {
+      const response=await fetch('indice-noticias.json',{cache:'no-cache'});
+      if(!response.ok)throw new Error('Índice indisponível');
+      entries=await response.json();
+      if(!Array.isArray(entries)||!entries.length)return;
+    }catch{
+      const note=make('p','A busca está temporariamente indisponível. Consulte as categorias abaixo.','gp-acervo-status');
+      original.before(note);return;
+    }
+    const meta=entries.filter(x=>x&&typeof x.title==='string'&&typeof x.href==='string').map(x=>({...x,text:norm([x.title,x.summary,x.content,x.category].join(' '))}));
+    if(!meta.length)return;
+    const search=make('input');search.type='search';search.placeholder='Título ou palavra-chave';
+    function label(name,el){const wrap=make('label');wrap.append(make('span',name),el);controls.append(wrap);}
+    function select(name,values,all){const el=make('select');for(const [v,t] of [['',all],...values.map(v=>[v,v])]){const o=make('option',t);o.value=v;el.append(o);}label(name,el);return el;}
+    label('Buscar',search);
+    const category=select('Categoria',[...new Set(meta.map(x=>x.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')),'Todas');
+    const year=select('Ano',[...new Set(meta.map(x=>String(x.date||'').slice(0,4)).filter(Boolean))].sort().reverse(),'Todos');
+    const clear=make('button','Limpar filtros');clear.type='button';controls.append(clear);
+    const status=make('p',null,'gp-acervo-status');status.setAttribute('role','status');controls.append(status);
+    let page=1;
+    function render(focus=false){
+      const words=norm(search.value).split(/\s+/).filter(Boolean);
+      const active=words.length>0||category.value||year.value;
+      original.hidden=!!active;results.hidden=!active;results.replaceChildren();
+      if(!active){status.textContent='Consulte as categorias abaixo ou use os filtros.';return;}
+      const matches=meta.filter(x=>(!category.value||x.category===category.value)&&(!year.value||String(x.date||'').startsWith(year.value))&&words.every(w=>x.text.includes(w)));
+      const total=Math.max(1,Math.ceil(matches.length/12));page=Math.min(page,total);const start=(page-1)*12;
+      status.textContent=matches.length?'Exibindo '+(start+1)+'–'+Math.min(matches.length,start+12)+' de '+matches.length+' notícias.':'Nenhum resultado encontrado.';
+      if(!matches.length){results.append(make('p','Experimente outros termos ou limpe os filtros.','gp-acervo-vazio'));return;}
+      const list=make('div',null,'gp-noticias-resultados-lista');results.append(list);
+      for(const x of matches.slice(start,start+12)){
+        const item=make('article',null,'gp-noticia-resultado');
+        const heading=make('h3');const link=make('a',x.title);
+        // Os links são relativos e gerados pelo finalizador, nunca executados como HTML.
+        if(/^(?:noticia-[a-z0-9-]+|registro-[A-Za-z0-9_-]+)\.html$/.test(x.href)||/^noticia\.html#[A-Za-z0-9_-]+$/.test(x.href))link.href=x.href;
+        heading.append(link);
+        const parts=[x.category];if(/^\d{4}-\d{2}-\d{2}$/.test(x.date||''))parts.push(x.date.split('-').reverse().join('/'));
+        item.append(make('p',parts.filter(Boolean).join(' · '),'gp-noticia-resultado-meta'),heading);
+        if(x.summary)item.append(make('p',x.summary));
+        list.append(item);
+      }
+      if(total>1){
+        const nav=make('nav',null,'gp-noticias-paginacao');nav.setAttribute('aria-label','Páginas dos resultados');
+        const buttons=make('div',null,'gp-noticias-paginacao-botoes');nav.append(buttons);results.append(nav);
+        function add(t,n,k,disabled=false){const btn=make('button',t,'gp-noticias-pagina-btn');btn.type='button';btn.disabled=disabled;if(k==='number'&&n===page){btn.classList.add('is-current');btn.setAttribute('aria-current','page');}btn.setAttribute('aria-label',k==='number'?'Página '+n+' de '+total:k==='prev'?'Página anterior':'Próxima página');btn.addEventListener('click',()=>{page=n;render(true);});buttons.append(btn);}
+        add('‹ Anterior',page-1,'prev',page===1);
+        let prev=0;for(const n of [...new Set([1,total,page-1,page,page+1])].filter(n=>n>=1&&n<=total).sort((a,b)=>a-b)){if(n-prev>1){const dots=make('span','…');dots.setAttribute('aria-hidden','true');buttons.append(dots);}add(String(n),n,'number');prev=n;}
+        add('Próxima ›',page+1,'next',page===total);
+        if(focus){buttons.querySelector('[aria-current=page]')?.focus({preventScroll:true});controls.scrollIntoView({block:'start'});}
+      }
+    }
+    const refresh=()=>{page=1;render();};
+    search.addEventListener('input',refresh);category.addEventListener('change',refresh);year.addEventListener('change',refresh);
+    clear.addEventListener('click',()=>{search.value='';category.value='';year.value='';refresh();search.focus();});
+    controls.hidden=false;render();
+  }
   function start(){
+    const news=document.getElementById('gp-acervo-noticias');if(news)initNews(news);
     document.querySelectorAll('[data-gp-acervo]').forEach(init);
     const current=location.pathname.split('/').pop()||'index.html';
     const aliases={ 'projetos.html':'linhas.html','teses.html':'linhas.html','publicacoes.html':'linhas.html','pesquisa.html':'linhas.html','noticia.html':'noticias.html','conteudos.html':'biblioteca.html','ciencia-sociedade.html':'biblioteca.html' };

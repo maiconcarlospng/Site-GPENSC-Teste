@@ -1,26 +1,40 @@
 ```{r}
 source("R/helpers.R")
+
 noticias_publicadas <- registros_reais(noticias, "titulo")
+
+cartao_noticia_busca <- function(n, i) {
+  categoria <- valor_publico(n$categoria)
+  if (is.null(categoria)) categoria <- "Notícias"
+  htmltools::tagAppendAttributes(cartao_noticia(n, i),
+    "data-gp-index" = "1",
+    "data-gp-categoria" = categoria,
+    "data-gp-dia" = if (!is.na(n$data[1])) format(n$data[1], "%Y-%m-%d") else "",
+    "data-gp-conteudo" = paste(c(valor_publico(n$titulo), valor_publico(n$resumo), valor_publico(n$conteudo)), collapse = " "))
+}
 
 if (secao_ativa("mostrar_noticias")) {
   if (nrow(noticias_publicadas) == 0) {
     estado_vazio("Nenhuma notícia publicada", NULL)
   } else {
-    noticias_publicadas <- noticias_publicadas |> arrange(desc(data))
-    div(id = "gp-acervo-noticias", class = "gp-acervo-filtravel", 
-      "data-gp-acervo" = "noticias", "data-gp-limite" = "12",
-      p(class = "gp-noticias-overview", paste0(nrow(noticias_publicadas), " notícias disponíveis. Consulte as publicações mais recentes ou localize por tema e ano.")),
+    categorias <- ifelse(
+      is.na(noticias_publicadas$categoria) | !nzchar(trimws(noticias_publicadas$categoria)),
+      "Notícias", noticias_publicadas$categoria
+    )
+    div(id = "gp-acervo-noticias", class = "gp-acervo-filtravel",
+      p(class = "gp-noticias-overview", paste0(nrow(noticias_publicadas), " notícias disponíveis. Consulte as categorias ou busque por tema e ano.")),
       div(class = "gp-acervo-controles", hidden = "hidden"),
-      cartoes(noticias_publicadas, function(n, i) {
-        categoria <- valor_publico(n$categoria)
-        if (is.null(categoria)) categoria <- "Notícias"
-        htmltools::tagAppendAttributes(cartao_noticia(n, i),
-          "data-gp-filter-item" = "1",
-          "data-gp-categoria" = categoria,
-          "data-gp-ano" = if (!is.na(n$data[1])) format(n$data[1], "%Y") else "",
-          "data-gp-conteudo" = paste(c(valor_publico(n$titulo), valor_publico(n$resumo), valor_publico(n$conteudo)), collapse = " "))
-      }),
-      div(class = "gp-acervo-paginacao", hidden = "hidden")
+      div(class = "gp-acervo-resultados", hidden = "hidden"),
+      div(class = "gp-acervo-categorias",
+        lapply(unique(categorias), function(categoria) {
+          itens <- noticias_publicadas[categorias == categoria, , drop = FALSE] |> arrange(desc(data))
+          tagList(
+            h2(class = "gp-noticias-categoria-titulo", categoria,
+              span(class = "gp-noticias-categoria-total", paste0("(", nrow(itens), ")"))),
+            lista_noticias_area(itens, cartao_noticia_busca)
+          )
+        })
+      )
     )
   }
 } else {
