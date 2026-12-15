@@ -158,6 +158,7 @@
     const aliases={ 'projetos.html':'linhas.html','teses.html':'linhas.html','publicacoes.html':'linhas.html','pesquisa.html':'linhas.html','noticia.html':'noticias.html','conteudos.html':'biblioteca.html','ciencia-sociedade.html':'biblioteca.html' };
     const target=aliases[current]||current;
     for(const a of document.querySelectorAll('#quarto-header .navbar a[href]')){
+      if(a.classList.contains('dropdown-toggle')||(a.getAttribute('href')||'').startsWith('#'))continue;
       const href=new URL(a.href,location.href);
       if(href.origin!==location.origin||href.pathname.split('/').pop()!==target)continue;
       if(a.classList.contains('nav-link')||a.classList.contains('dropdown-item')){

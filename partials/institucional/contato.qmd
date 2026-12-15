@@ -10,9 +10,13 @@ mapa_url <- paste0(
 telefone <- as.character(cfg$telefone)
 telefone_url <- paste0("tel:", gsub("[^0-9+]", "", telefone))
 if (secao_ativa("mostrar_contato")) {
-div(
-  class = "pagina-contato",
-  p(class = "contato-intro", cfg$intro_contato),
+tagList(
+  div(class = "gp-illustrated-lead",
+    p(cfg$intro_contato),
+    tags$img(src = "img/ilustracoes/contato.svg", alt = "", `aria-hidden` = "true", loading = "lazy", width = "130", height = "91")
+  ),
+  div(
+  class = "pagina-contato", id = "contato",
   div(
     class = "contato-grade",
     div(
@@ -69,6 +73,7 @@ div(
   div(
     class = "contato-assinatura",
     p(paste(cfg$unidade, cfg$departamento, sep = " · "))
+  )
   )
 )
 } else {

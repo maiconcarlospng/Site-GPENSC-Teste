@@ -633,3 +633,7 @@ html body #quarto-content .galeria--faixa > .gp-galeria-navegacao .gp-galeria-in
 #quarto-content .gp-noticia-resultado p{margin:.25rem 0;overflow-wrap:anywhere}
 #quarto-content .gp-noticia-resultado .gp-noticia-resultado-meta{font-size:.83rem;color:#52675a}
 #quarto-content .gp-acervo-resultados button{min-height:44px;min-width:44px}
+
+#quarto-content .gp-ag-history-link{display:inline-flex;min-height:44px;align-items:center;font-weight:700;color:#1f4d2b;text-decoration:underline;text-underline-offset:.2em}
+#quarto-content #contato{scroll-margin-top:7rem}
+#quarto-header .dropdown-item.gp-nav-atual{font-weight:700;text-decoration:underline;text-underline-offset:.2em}

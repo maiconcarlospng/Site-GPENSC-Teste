@@ -20,3 +20,8 @@
 - No aceite, repita navegação, login, editores e revisão com dispositivos reais. Nunca exponha código compartilhado, tokens ou Client Secret em capturas, logs ou arquivos públicos.
 
 Consulte [Portabilidade](portabilidade.md), [Administração](MANUAL_ADMINISTRACAO_GPENSC.md) e [Operação](operacao-do-painel.md).
+
+
+### Refinamento das páginas públicas — 15/12/2026
+
+A auditoria visual de 13 páginas motivou ajustes de navegação interna, busca de notícias por texto/categoria/ano, filtros de ensino, títulos da história, identificação de parceiros, orientações recolhíveis da árvore, ordem dos podcasts e acabamento da agenda. O índice textual de notícias é gerado por `scripts/publicacao/finalizar-site.py` na compilação; as páginas individuais e a paginação estática por categoria continuam disponíveis sem JavaScript. Não há novos campos editoriais obrigatórios nem serviços externos adicionais. A publicação e os testes de interação desta revisão devem ser confirmados no workflow e no endereço publicado; a configuração do Worker de entrada por código permanece para a portabilidade institucional.
