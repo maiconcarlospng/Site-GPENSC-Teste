@@ -371,4 +371,11 @@ Na visão geral, confira primeiro as revisões e pendências; o resumo dos regis
 
 ### Galeria e contatos no site público
 
+A galeria avança automaticamente, pausa ao posicionar o mouse sobre as fotografias ou acionar Pausar e retoma ao afastar o mouse, se a reprodução não tiver sido pausada manualmente. No celular, os gestos de deslizar não desativam permanentemente o avanço. A preferência de movimento reduzido é respeitada. Na Árvore do Conhecimento, as setas do teclado deslocam o mapa quando ele está em foco, e o botão Ver árvore inteira reenquadra os ramos visíveis. Nas notícias individuais, as imagens do carrossel são exibidas inteiras, com fundo neutro.
+
+
 Na página inicial, as setas, os indicadores e o botão de pausar/retomar ficam abaixo das fotos. O enquadramento é definido no cadastro da galeria. Os botões de e-mail dos integrantes revelam o endereço sem abrir imediatamente um aplicativo de mensagens. Os endereços continuam públicos no HTML: esse comportamento é visual, não uma proteção de privacidade.
+
+### Entrada no painel
+
+O acesso individual utiliza uma conta GitHub autorizada; o código compartilhado é fornecido pela coordenação. O botão Mostrar/Ocultar altera apenas a visibilidade do código digitado. Durante a consulta dos cadastros, o painel apresenta um estado de carregamento separado. Em caso de erro, siga a mensagem e, quando disponível, use Tentar carregar novamente. O código não deve ser enviado por canais públicos.
