@@ -385,3 +385,5 @@ O acesso individual utiliza uma conta GitHub autorizada; o código compartilhado
 Ao tentar fechar um registro alterado, o editor exibe **Descartar alterações não salvas?**. Clique em **Continuar editando** para manter o formulário ou **Descartar alterações** para fechar sem gravar. Os rascunhos já na fila e o conteúdo publicado permanecem intactos. Para guardar a edição, use Adicionar à fila; depois abra Revisar e publicar para conferir antes de enviar. Aguarde a conclusão de Atualizar dados antes de abrir outro registro. Em caso de erro de rede, leia a mensagem e confira o estado da fila antes de tentar novamente.
 
 Na engrenagem do cabeçalho estão modo escuro, modo compacto, alto contraste, fonte maior e redução de animações. As preferências são locais ao navegador. Consulte [homologação](HOMOLOGACAO.md) para o estado das verificações.
+
+**Solução de problemas:** consulte o [guia de diagnóstico e recuperação do painel](DIAGNOSTICO-DO-PAINEL.md) para entrada por código, OAuth, permissões, falhas de carregamento, publicação e recuperação de rascunhos.
