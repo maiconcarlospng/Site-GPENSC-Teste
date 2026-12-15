@@ -293,3 +293,5 @@ Em 15/12/2026, a publicação das correções de links foi aprovada. O painel fo
 ### Documentação de entrega
 
 Os manuais PDF são gerados das fontes Markdown em `docs/pdf/`. Entregue-os juntamente com o repositório e o registro de homologação, sem incluir credenciais. O ensaio móvel em Chromium não substitui testes com iPhone/Safari e Android reais. O alerta de descarte protege alterações ainda não adicionadas à fila; os rascunhos locais não são automaticamente transferidos entre endereços ou navegadores.
+
+**Solução de problemas:** consulte o [guia de diagnóstico e recuperação do painel](DIAGNOSTICO-DO-PAINEL.md) para entrada por código, OAuth, permissões, falhas de carregamento, publicação e recuperação de rascunhos.
