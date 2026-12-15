@@ -1,77 +1,25 @@
-/* Navegação acessível da linha do tempo histórica do GPENSC. */
+/* Navegação da linha do tempo histórica do GPENSC. */
 (() => {
   'use strict';
-  const timeline = document.querySelector('.historia-linha-tempo');
-  if (!timeline || timeline.dataset.navigationReady === 'true') return;
-  const items = [...timeline.querySelectorAll('.historia-item')];
-  if (items.length < 2) return;
-  timeline.dataset.navigationReady = 'true';
-
-  const controls = document.createElement('nav');
-  controls.className = 'historia-controles';
-  controls.setAttribute('aria-label', 'Navegação pela linha do tempo');
-
-  const makeButton = (label, glyph, direction) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'historia-controle-seta';
-    button.setAttribute('aria-label', label);
-    button.textContent = glyph;
-    button.addEventListener('click', () => {
-      const current = items.findIndex(item =>
-        item.offsetLeft + item.offsetWidth > timeline.scrollLeft + 24
-      );
-      const base = current < 0 ? items.length - 1 : current;
-      const target = Math.max(0, Math.min(items.length - 1, base + direction));
-      timeline.scrollTo({left: Math.max(0, items[target].offsetLeft), behavior: reducedMotion.matches ? 'auto' : 'smooth'});
-    });
-    return button;
-  };
-
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const previous = makeButton('Marco anterior', '‹', -1);
-  const next = makeButton('Próximo marco', '›', 1);
-  const progressWrap = document.createElement('div');
-  progressWrap.className = 'historia-progresso';
-  const labels = document.createElement('div');
-  labels.className = 'historia-progresso-legenda';
-  const currentLabel = document.createElement('span');
-  currentLabel.className = 'historia-progresso-ano';
-  currentLabel.setAttribute('aria-live', 'polite');
-  const count = document.createElement('span');
-  count.className = 'historia-progresso-contagem';
-  labels.append(currentLabel, count);
-  const range = document.createElement('input');
-  range.type = 'range';
-  range.min = '0';
-  range.max = String(items.length - 1);
-  range.step = '1';
-  range.value = '0';
-  range.setAttribute('aria-label', 'Percorrer os anos da linha do tempo');
-  range.className = 'historia-progresso-range';
-  range.addEventListener('input', () => {
-    const target = items[Number(range.value)];
-    target?.scrollIntoView({behavior: reducedMotion.matches ? 'auto' : 'smooth', block:'nearest', inline:'start'});
-  });
-  progressWrap.append(labels, range);
-  controls.append(previous, progressWrap, next);
-  timeline.parentNode.insertBefore(controls, timeline);
-
-  let ticking = false;
-  const update = () => {
-    const center = timeline.scrollLeft + timeline.clientWidth * .35;
-    let index = 0;
-    items.forEach((item, i) => { if (item.offsetLeft <= center) index = i; });
-    range.value = String(index);
-    currentLabel.textContent = items[index].querySelector('.historia-ano')?.textContent || '';
-    count.textContent = (index + 1) + ' de ' + items.length + ' marcos';
-    previous.disabled = index === 0;
-    next.disabled = index === items.length - 1;
-    ticking = false;
-  };
-  timeline.addEventListener('scroll', () => {
-    if (!ticking) { window.requestAnimationFrame(update); ticking = true; }
-  }, {passive:true});
-  window.addEventListener('resize', update, {passive:true});
-  update();
+  const timeline=document.querySelector('.historia-linha-tempo');
+  if(!timeline||timeline.dataset.navigationReady==='true')return;
+  const items=[...timeline.querySelectorAll('.historia-item')];
+  if(items.length<2)return;
+  timeline.dataset.navigationReady='true';
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const controls=document.createElement('nav');controls.className='historia-controles';controls.setAttribute('aria-label','Navegação pela linha do tempo');
+  const progress=document.createElement('div');progress.className='historia-progresso';
+  const labels=document.createElement('div');labels.className='historia-progresso-legenda';
+  const year=document.createElement('strong');year.className='historia-progresso-ano';year.setAttribute('aria-live','polite');
+  const count=document.createElement('span');count.className='historia-progresso-contagem';labels.append(year,count);
+  const range=document.createElement('input');range.type='range';range.min='0';range.max=String(items.length-1);range.step='1';range.value='0';range.className='historia-progresso-range';range.setAttribute('aria-label','Percorrer os marcos históricos');progress.append(labels,range);
+  const activeIndex=()=>{let best=0,dist=Infinity;items.forEach((item,i)=>{const d=Math.abs(item.offsetLeft-timeline.scrollLeft);if(d<dist){dist=d;best=i;}});return best;};
+  const scrollToItem=i=>timeline.scrollTo({left:Math.max(0,items[i].offsetLeft-4),behavior:reduced.matches?'auto':'smooth'});
+  const makeButton=(label,glyph,delta)=>{const b=document.createElement('button');b.type='button';b.className='historia-controle-seta';b.setAttribute('aria-label',label);b.textContent=glyph;b.addEventListener('click',()=>scrollToItem(Math.max(0,Math.min(items.length-1,activeIndex()+delta))));return b;};
+  const prev=makeButton('Marco anterior','‹',-1),next=makeButton('Próximo marco','›',1);controls.append(prev,progress,next);timeline.parentNode.insertBefore(controls,timeline);
+  let ticking=false;
+  const update=()=>{const i=activeIndex();range.value=String(i);year.textContent=items[i].querySelector('.historia-ano')?.textContent?.trim()||'';count.textContent=(i+1)+' de '+items.length+' marcos';prev.disabled=i===0;next.disabled=i===items.length-1;ticking=false;};
+  range.addEventListener('input',()=>scrollToItem(Number(range.value)));
+  timeline.addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(update);ticking=true;}},{passive:true});
+  window.addEventListener('resize',update,{passive:true});update();
 })();

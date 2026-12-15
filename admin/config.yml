@@ -77,7 +77,7 @@ collections:
               fields:
                 - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
                 - { label: "ID", name: "id", widget: "string", hint: "Código curto, usado em Projetos e Publicações. Não mude depois de criado." }
-                - { label: "Nome", name: "nome", widget: "string" }
+                - { label: "Nome completo *", name: "nome", widget: "string", required: true, hint: "Informe o nome completo como deve aparecer no site." }
                 - { label: "Descrição", name: "descricao", widget: "text", required: false }
                 - { label: "Palavras-chave", name: "palavras_chave", widget: "string", required: false }
         - label: "Projetos de pesquisa e extensão"
@@ -240,6 +240,7 @@ collections:
                   display_fields: ["itens.*.nome"]
                   search_fields: ["itens.*.nome", "itens.*.id"]
                   multiple: true
+                  dropdown_threshold: 1
                   required: false
                   hint: "Selecione todas as linhas em que a pessoa atua. O nome aparecerá na página da linha, com link para o Lattes cadastrado, e nos ramos correspondentes da árvore."
                 - label: "Projetos vinculados"
@@ -251,6 +252,7 @@ collections:
                   display_fields: ["itens.*.titulo"]
                   search_fields: ["itens.*.titulo", "itens.*.id"]
                   multiple: true
+                  dropdown_threshold: 1
                   required: false
                   hint: "Selecione os projetos em que a pessoa participa. Os vínculos aparecerão como frutos no ramo do projeto."
   - name: "midia_parcerias"

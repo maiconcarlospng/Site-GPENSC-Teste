@@ -581,11 +581,12 @@ async function compressPhoto(file){
 }
 function editorialTools(form,c){
  const tools=document.createElement('section');tools.className='gp-review-tools';
- const status=document.createElement('p');status.setAttribute('role','status');
+ const status=document.createElement('p');status.className='gp-review-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ const actions=document.createElement('div');actions.className='gp-review-actions';
  const preview=document.createElement('article');
  const field=k=>form.elements.namedItem(k);
  const val=k=>field(k)?.value?.trim()||'';
- const action=(name,handler)=>{const b=document.createElement('button');b.type='button';b.className='secondary-button';b.textContent=name;b.onclick=handler;tools.append(b)};
+ const action=(name,handler)=>{const b=document.createElement('button');b.type='button';b.className='secondary-button';b.textContent=name;b.onclick=handler;actions.append(b)};
  if(state.editing.original.atualizado_em){const date=document.createElement('small');date.textContent='Última edição registrada: '+new Date(state.editing.original.atualizado_em).toLocaleString('pt-BR');tools.append(date)}
  if(c.name==='noticias'){
   const original=state.editing.original;
@@ -654,9 +655,9 @@ function editorialTools(form,c){
   const record=Object.fromEntries(new FormData(form)),seen=new Map();
   entryList(c).forEach((x,i)=>{if(i!==state.editing.index&&x)reviewIssues(c,x,seen,i)});
   if(form.querySelector('[data-upload-for="imagem"]')?.files.length)record.imagem='upload';
-  status.textContent=reviewIssues(c,record,seen,-1).join(' · ')
+  const issues=reviewIssues(c,record,seen,-1);status.classList.toggle('is-error',issues.length>0);status.classList.toggle('is-ok',issues.length===0);status.textContent=issues.length?'⚠ '+issues.join(' · '):'✓ Nenhuma pendência identificada.'
  };
- tools.append(status,preview);form.querySelector('.modal-body').append(tools);
+ tools.append(actions,status,preview);form.querySelector('.modal-body').append(tools);
  form.addEventListener('change',update);update()
 }
 function teamReviewMonths(){const c=state.collections.find(x=>x.name==='equipe');return window.GPENSCMaintenance.reviewMonths(c,state.contents[c?.file])}

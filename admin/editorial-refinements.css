@@ -686,3 +686,17 @@ html[data-admin-theme="dark"] #app #page-content{--summary-line:#42584a;--summar
   #app #page-content .data-table .row-actions{flex-direction:column}
 }
 #app #page-content .record-card .record-compact{white-space:nowrap!important}
+
+
+/* Ferramentas do cadastro: ações agrupadas e pendências impossíveis de ignorar. */
+#app .gp-review-tools { display:grid; gap:12px; margin-top:14px; padding:14px; border:1px solid var(--border-color,rgba(100,120,100,.24)); border-radius:12px; background:var(--background-secondary,rgba(120,140,120,.045)); }
+#app .gp-review-actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px; }
+#app .gp-review-actions button { min-height:42px; padding:9px 14px; border-radius:8px; font-weight:700; }
+#app .gp-review-status { display:block; margin:0; padding:11px 13px; border:1px solid transparent; border-radius:9px; font-size:13px; line-height:1.5; font-weight:750; overflow-wrap:anywhere; }
+#app .gp-review-status.is-error { color:#9f202b; background:#fff0f0; border-color:#e9a5aa; border-left:5px solid #c62835; }
+#app .gp-review-status.is-ok { color:#245b37; background:#edf7ef; border-color:#b8d8bf; border-left:5px solid #438653; }
+@media(max-width:560px) {
+ #app .gp-review-tools { padding:11px; }
+ #app .gp-review-actions { display:grid; grid-template-columns:minmax(0,1fr); }
+ #app .gp-review-actions button { width:100%; }
+}

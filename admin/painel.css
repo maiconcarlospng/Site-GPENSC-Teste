@@ -269,6 +269,27 @@
 
 
 
+/* Ferramentas de conferência de ORCID e Lattes: botões separados e retorno legível. */
+#app .gp-review-tools {
+  display:flex; flex-wrap:wrap; align-items:center; gap:9px;
+  margin-top:14px; padding:14px; border:1px solid #e2e9e1;
+  border-radius:10px; background:#f8faf7;
+}
+#app .gp-review-tools > .secondary-button {
+  display:inline-flex; align-items:center; justify-content:center;
+  gap:6px; min-height:38px; margin:0; white-space:normal;
+}
+#app .gp-review-tools > [role="status"] {
+  flex:1 0 100%; min-height:1.5em; margin:2px 0 0;
+  color:#536b59; font-size:12px; line-height:1.5;
+}
+#app .gp-review-tools > [role="status"]:empty { display:none; }
+@media(max-width:560px) {
+  #app .gp-review-tools { display:grid; grid-template-columns:1fr; }
+  #app .gp-review-tools > .secondary-button { width:100%; }
+}
+
+
 /* app-melhorias.css */
 /* Painel GPENSC: acabamentos finais e editor desktop lado a lado. */
 :root{--ad-green:#28583b;--ad-border:#dfe8df;--ad-orange:#d9731f}
@@ -3395,6 +3416,20 @@ html[data-admin-theme="dark"] #app #page-content{--summary-line:#42584a;--summar
   #app #page-content .data-table .row-actions{flex-direction:column}
 }
 #app #page-content .record-card .record-compact{white-space:nowrap!important}
+
+
+/* Ferramentas do cadastro: ações agrupadas e pendências impossíveis de ignorar. */
+#app .gp-review-tools { display:grid; gap:12px; margin-top:14px; padding:14px; border:1px solid var(--border-color,rgba(100,120,100,.24)); border-radius:12px; background:var(--background-secondary,rgba(120,140,120,.045)); }
+#app .gp-review-actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px; }
+#app .gp-review-actions button { min-height:42px; padding:9px 14px; border-radius:8px; font-weight:700; }
+#app .gp-review-status { display:block; margin:0; padding:11px 13px; border:1px solid transparent; border-radius:9px; font-size:13px; line-height:1.5; font-weight:750; overflow-wrap:anywhere; }
+#app .gp-review-status.is-error { color:#9f202b; background:#fff0f0; border-color:#e9a5aa; border-left:5px solid #c62835; }
+#app .gp-review-status.is-ok { color:#245b37; background:#edf7ef; border-color:#b8d8bf; border-left:5px solid #438653; }
+@media(max-width:560px) {
+ #app .gp-review-tools { padding:11px; }
+ #app .gp-review-actions { display:grid; grid-template-columns:minmax(0,1fr); }
+ #app .gp-review-actions button { width:100%; }
+}
 
 
 /* login.css */
