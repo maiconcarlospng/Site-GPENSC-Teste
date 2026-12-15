@@ -2,7 +2,7 @@ itens:
   - nome: Ariene Silva do Carmo
     categoria: Líderes
     situacao_vinculo: Ativo
-    papel: Líder do grupo
+    papel: Pesquisadora
     formacao: ""
     email: ariene.carmo@ufop.edu.br
     foto: >-
@@ -15,7 +15,7 @@ itens:
   - nome: Raquel de Deus Mendonça
     categoria: Líderes
     situacao_vinculo: Ativo
-    papel: Líder do grupo
+    papel: Pesquisadora
     formacao: ""
     foto: ""
     email: raquel.mendonca@ufop.edu.br
