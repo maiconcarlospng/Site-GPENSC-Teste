@@ -447,9 +447,27 @@ for(const target of [trunkPath,trunkLabel]){
 function fit(){
  zoomAnimation++;
  root.classList.remove('gp49-zoom-details');
- const boxes=[limbs,nodes].map(layer=>layer.getBBox());
- const minX=Math.min(...boxes.map(b=>b.x)),minY=Math.min(...boxes.map(b=>b.y));
- const maxX=Math.max(...boxes.map(b=>b.x+b.width)),maxY=Math.max(...boxes.map(b=>b.y+b.height));
+ // Elementos ocultos ainda participam de getBBox() do grupo. Medir apenas
+ // ramos visíveis, convertendo as caixas locais ao sistema de coordenadas do SVG.
+ if(!map.clientWidth||!map.clientHeight)return;
+ const matrix=svg.getScreenCTM();
+ if(!matrix)return;
+ const inverse=matrix.inverse();
+ const points=[];
+ for(const layer of [limbs,nodes]){
+   for(const child of layer.children){
+     if(child.style.visibility==='hidden'||child.style.display==='none')continue;
+     const box=child.getBBox(),ctm=child.getScreenCTM();
+     if(!ctm||(!box.width&&!box.height))continue;
+     const m=inverse.multiply(ctm);
+     for(const [x,y] of [[box.x,box.y],[box.x+box.width,box.y],[box.x,box.y+box.height],[box.x+box.width,box.y+box.height]]){
+       const p=svg.createSVGPoint();p.x=x;p.y=y;points.push(p.matrixTransform(m));
+     }
+   }
+ }
+ if(!points.length)return;
+ const minX=Math.min(...points.map(p=>p.x)),minY=Math.min(...points.map(p=>p.y));
+ const maxX=Math.max(...points.map(p=>p.x)),maxY=Math.max(...points.map(p=>p.y));
  const aspect=map.clientWidth/Math.max(1,map.clientHeight);
  const width=(maxX-minX)*1.12,height=(maxY-minY)*1.12;
  camera.w=Math.max(width,height*aspect,120);
@@ -516,7 +534,21 @@ directory.addEventListener('keydown',event=>{
 toggle.addEventListener('click',()=>{listOpen=!listOpen;filterDirectory()});
 rows.forEach((row,i)=>row.querySelector('button')?.addEventListener('click',()=>selectResult(i)));
 filterDirectory();
-map.addEventListener('keydown',e=>{if(e.target!==map)return;if(e.key==='+'||e.key==='=')zoom(.75);else if(e.key==='-')zoom(1.3);else if(e.key==='Home')resetTree();else return;e.preventDefault();});
+map.addEventListener('keydown',e=>{
+ if(e.target!==map)return;
+ if(e.key==='+'||e.key==='=')zoom(.75);
+ else if(e.key==='-')zoom(1.3);
+ else if(e.key==='Home')resetTree();
+ else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+   zoomAnimation++;
+   if(e.key==='ArrowLeft')camera.x-=camera.w*.1;
+   if(e.key==='ArrowRight')camera.x+=camera.w*.1;
+   if(e.key==='ArrowUp')camera.y-=camera.h*.1;
+   if(e.key==='ArrowDown')camera.y+=camera.h*.1;
+   paint();
+ }else return;
+ e.preventDefault();
+});
 function sizeViewport(){
   const top=Math.max(0,root.getBoundingClientRect().top+window.scrollY);
   root.style.setProperty('--gp49-measured-top',top+'px');
