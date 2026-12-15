@@ -23,6 +23,8 @@ jobs:
         run: |
           npm install --no-save --no-package-lock markdown-it@14.1.0 playwright
           npx playwright install chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
       - name: Gerar manuais
         run: node scripts/documentacao/gerar-pdfs.cjs
       - name: Verificar PDFs e renderizar amostras
@@ -41,6 +43,7 @@ jobs:
           path: docs/pdf/
           retention-days: 30
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: previa-visual-pdf
           path: pdf-preview/
