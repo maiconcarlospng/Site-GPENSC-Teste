@@ -13,7 +13,7 @@
 | Cadastros | [`data/`](../data/) | Notícias, eventos, equipe e demais registros, com configuração institucional em `data/configuracoes/`. |
 | Mídias | [`img/`](../img/) | Imagens, materiais e outros arquivos públicos referenciados pelo site e pelo painel. |
 | Rotinas Python e Node | [`scripts/`](../scripts/) | Validação, processamento de saída e importação de mídia. |
-| Automação | [`.github/workflows/`](../.github/workflows/) | Workflows de publicação do Quarto e sincronização do Instagram. |
+| Automação | [`.github/workflows/`](../.github/workflows/) | Workflows de publicação do Quarto, sincronização do Instagram e auditoria de links. |
 | Serviço de acesso | [`admin-access-worker/`](../admin-access-worker/) | Código e configuração de deploy do Worker de acesso da Cloudflare. |
 | Documentação | [`docs/`](README.md) | Mapas, manuais, operação, publicação e transferência institucional. |
 
@@ -43,3 +43,5 @@ A navegação ativa está em [`_quarto.yml`](../_quarto.yml). Há também págin
 A branch `main` guarda os arquivos usados para editar e compilar. O Quarto gera `_site/` localmente. O GitHub Actions sincroniza a saída em `render-published` e publica no GitHub Pages. O Render usa a branch gerada quando está conectado ao repositório.
 
 Para editar conteúdo ou layout, escolha o arquivo na `main` e consulte o [pipeline de publicação](publicacao.md).
+
+O Worker OAuth usa um repositório separado, identificado no [manual de administração](MANUAL_ADMINISTRACAO_GPENSC.md). O painel principal é `admin/app.html`; o editor Sveltia alternativo é `admin/cms.html`. `admin/maintenance.js` implementa gestão editorial e manutenção técnica; `admin/lote-edicoes.js` controla a fila. A galeria da home usa `js/galeria-home.js`, `site-density.css` e estilos específicos em `index.qmd`. `partials/institucional/sobre.qmd` e `js/equipe-progressiva.css` controlam perfis e e-mail expansível. A branch `editorial-auditoria`, quando criada, contém o relatório de links, não a fonte do site.
