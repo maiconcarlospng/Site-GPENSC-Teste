@@ -60,3 +60,5 @@ No destino, atualize `REPO` em `worker.js`, `ALLOWED_ORIGIN` em `wrangler.toml` 
 ## Conferência atual
 
 O formulário de acesso por código permite mostrar ou ocultar o código e distingue carregamento, erro e sessão aberta. As consultas de leitura possuem prazo de espera; a publicação por código continua sequencial e não equivale ao commit atômico do acesso GitHub. Os testes automatizados simularam os dois modos de envio, mas o login real por código e a revogação no destino precisam ser homologados com a coordenação. Não amplie permissões ou publique segredos para contornar falhas. Veja [estado de homologação](../docs/HOMOLOGACAO.md).
+
+**Solução de problemas:** consulte o [guia de diagnóstico e recuperação do painel](../docs/DIAGNOSTICO-DO-PAINEL.md) para entrada por código, OAuth, permissões, falhas de carregamento, publicação e recuperação de rascunhos.
