@@ -1,5 +1,5 @@
 /* GPENSC — faixa de fotografias: centralizada no primeiro quadro e contínua.
-   O cursor parado sobre a galeria não deve impedir o avanço no desktop.
+   A galeria pausa enquanto o mouse está sobre as fotos; no toque, retoma após o gesto.
    Pausa com interação manual, foco pelo teclado e preferência de movimento reduzido. */
 (() => {
   "use strict";
@@ -140,7 +140,7 @@
         }
         atualizarIndicadores();
       };
-      let manual=false;
+      let manual=false, mouseSobreFotos=false;
       const pause=document.createElement('button');
       pause.type='button';pause.className='gp-pause';
       pause.setAttribute('aria-controls',faixa.id);
@@ -156,7 +156,7 @@
       new MutationObserver(syncPause).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
       pause.onclick=()=>{manual=!manual;limparTempo(retomada);syncPause();iniciarAutomatico()};
       const podeAvancar = () => {
-        if(manual)return false;
+        if(manual||mouseSobreFotos)return false;
         if (document.hidden || reduzir.matches || document.documentElement.classList.contains("gp-a11y-motion")) return false;
         if (document.activeElement!==pause && galeria.contains(document.activeElement)) return false;
         return true;
@@ -189,6 +189,17 @@
       });
       galeria.addEventListener("focusin", parar);
       galeria.addEventListener("focusout", () => setTimeout(iniciarAutomatico, 50));
+      // Não usar :hover no celular: o toque pode simular hover persistente.
+      faixa.addEventListener("pointerenter", event => {
+        if(event.pointerType!=="mouse")return;
+        mouseSobreFotos=true;
+        parar();
+      });
+      faixa.addEventListener("pointerleave", event => {
+        if(event.pointerType!=="mouse")return;
+        mouseSobreFotos=false;
+        iniciarAutomatico();
+      });
       faixa.addEventListener("pointerdown", pausarTemporariamente, { passive: true });
       const terminarGesto = () => {
         // No celular, o navegador pode cancelar o ponteiro ao iniciar o deslize.
