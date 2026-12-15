@@ -115,13 +115,28 @@ html body #quarto-content main.content .pagina-sobre .gp-lattes-nota{
   color:#536056; font-size:.85rem; line-height:1.5; margin:.35rem 0 .8rem;
 }
 
-/* Endereço visível para leitura, cópia e contato direto. */
-#quarto-content .equipe-categoria-coordenacao .membro-links a.email-lider{
-  display:inline-block;max-width:100%;min-width:0;overflow-wrap:anywhere;
-  white-space:normal;font-size:1rem;line-height:1.5;color:#215636;
-  text-decoration:underline;text-underline-offset:.2em;
+/* E-mail revelado sob demanda, sem abrir o aplicativo automaticamente. */
+#quarto-content .pagina-sobre .membro-email{
+  min-width:0;max-width:100%;margin:0;padding:0;border:0;background:none;
 }
-#quarto-content .equipe-categoria-coordenacao .membro-links a.email-lider:hover{color:#98400d}
+#quarto-content .pagina-sobre .membro-email>summary{
+  display:inline-flex;align-items:center;gap:.35rem;cursor:pointer;list-style:none;
+  min-height:36px;max-width:100%;padding:.35rem .65rem;box-sizing:border-box;
+}
+#quarto-content .pagina-sobre .membro-email>summary::-webkit-details-marker{display:none}
+#quarto-content .pagina-sobre .membro-email>summary::marker{content:""}
+#quarto-content .pagina-sobre .membro-email>summary .gp-email-seta{font-size:.7em;transition:transform .15s}
+#quarto-content .pagina-sobre .membro-email[open]>summary .gp-email-seta{transform:rotate(180deg)}
+#quarto-content .pagina-sobre .membro-email[open]{flex-basis:100%;width:100%}
+#quarto-content .pagina-sobre .membro-email .membro-email-endereco{
+  display:block;max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:normal;
+  white-space:normal;font-size:.85rem;line-height:1.5;color:#215636;
+  text-decoration:underline;text-underline-offset:.2em;margin-top:.3rem;
+}
+#quarto-content .pagina-sobre .membro-email:not([open]) .membro-email-endereco{display:none}
+#quarto-content .pagina-sobre .membro-email :is(summary,a):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:767px){#quarto-content .pagina-sobre .membro-email>summary{min-height:44px}}
+@media(prefers-reduced-motion:reduce){#quarto-content .pagina-sobre .membro-email>summary .gp-email-seta{transition:none}}
 
 #quarto-content details.equipe-arquivo-egressos>summary{
   color:#1f4d2b;font-size:1.18rem;font-weight:700;cursor:pointer;
