@@ -32,3 +32,17 @@ assert.equal(commitAuthor({author:{avatar_url:'javascript:alert(1)'}}).avatar,''
 assert.equal(authorMarkup(person,v=>String(v)).includes('<img'),true);
 assert.equal(authorMarkup(commitAuthor({}),v=>String(v)).includes('gp-author-initial'),true);
 console.log('Autoria GitHub: verificações aprovadas.');
+const {reviewMonths,reviewDue,recordKey,changedFields,calendarRows}=window.GPENSCMaintenance;
+assert.equal(reviewMonths({},{}),12);
+assert.equal(reviewMonths({},{prazo_revisao_meses:6}),6);
+for(const invalid of [0,61,1.5,'x'])assert.equal(reviewMonths({},{prazo_revisao_meses:invalid}),12);
+assert.equal(reviewDue('2026-06-14',6,new Date(2026,11,14)),true);
+assert.equal(reviewDue('2026-06-15',6,new Date(2026,11,14)),false);
+assert.equal(reviewDue('2026-08-31',6,new Date(2027,1,28)),true);
+assert.equal(reviewDue('',12,new Date(2026,11,14)),true);
+assert.equal(reviewDue('2027-01-01',12,new Date(2026,11,14)),true);
+assert.equal(recordKey({id:'PR1',titulo:'Título antigo'}),recordKey({id:'PR1',titulo:'Novo título'}));
+assert.deepEqual(changedFields({nome:'Maria',email:'a'},{nome:'Maria',email:'b'}),['email']);
+assert.deepEqual(changedFields(undefined,{nome:'Maria'}),['nome']);
+assert.equal(calendarRows([{name:'planejamento',file:'data/planejamento.yml',label:'Planejamento'}],{'data/planejamento.yml':{itens:[{titulo:'Ação',data:'2026-12-15'}]}})[0].date,'2026-12-15');
+console.log('Revisão periódica, identificação de registros e calendário: verificações aprovadas.');
