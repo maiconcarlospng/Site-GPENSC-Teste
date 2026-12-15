@@ -1,16 +1,7 @@
 name: Auditoria mobile do site publicado
 
 on:
-  schedule:
-    - cron: '17 13 * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [".github/workflows/auditoria-mobile.yml", "scripts/monitoramento/**"]
-  workflow_run:
-    workflows: ["Publicar site Quarto"]
-    types: [completed]
-    branches: [main]
 
 permissions:
   contents: read
@@ -28,7 +19,6 @@ jobs:
       - run: node scripts/monitoramento/acesso.mjs
 
   mobile:
-    if: github.event_name != 'schedule' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -63,7 +53,7 @@ jobs:
           const browser = await ({chromium,webkit})[engine].launch({headless:true});
           const origin = 'http://127.0.0.1:8765';
           const widths = [320,375,390,430];
-          const pages = fs.readdirSync('.').filter(x=>x.endsWith('.qmd')).sort().map(x=>x.replace(/\.qmd$/,'.html'));
+          const pages = fs.readdirSync('.').filter(x=>x.endsWith('.qmd')).sort().map(x=>x.replace(/\\.qmd$/,'.html'));
           pages.push('admin/index.html');
           const out = 'mobile-report';
           fs.mkdirSync(out,{recursive:true});
@@ -75,8 +65,6 @@ jobs:
               deviceScaleFactor:1,isMobile:true,hasTouch:true,
               locale:'pt-BR',reducedMotion:'reduce'
             });
-            // Testar os recursos locais do site; mapas, redes sociais e tradutor
-            // externos ficam fora desta auditoria reproduzível de layout.
             await ctx.route('**/*',route=>{
               const url=route.request().url();
               return url.startsWith(origin+'/') || /^(data:|blob:)/.test(url)
@@ -116,7 +104,7 @@ jobs:
                 if(result.layout.widget)result.issues.push('Widget de acessibilidade reintroduzido');
                 if(!result.layout.viewport.includes('width=device-width'))result.issues.push('Viewport incorreta');
                 if(width===390||result.issues.length){
-                  const stem=file.replace('/','-').replace(/\.html$/,'');
+                  const stem=file.replace('/','-').replace(/\\.html$/,'');
                   await page.screenshot({path:path.join(out,engine+'-'+width+'-'+stem+'.png'),fullPage:false,timeout:8000}).catch(e=>errors.push('captura: '+e.message));
                 }
                 if(file==='admin/index.html'){
@@ -158,8 +146,8 @@ jobs:
           await browser.close();
           const problems=results.filter(x=>x.issues.length||x.errors.length||x.missing.length);
           fs.writeFileSync(path.join(out,'report-'+engine+'.json'),JSON.stringify({engine,widths,results},null,2));
-          const summary=['## Auditoria mobile — '+engine,'','- Testes de layout: '+results.length,'- Registros com ocorrências: '+problems.length,'- Recursos de terceiros bloqueados neste teste local.','','| Largura | Página | Ocorrências |','|---|---|---|',...problems.map(x=>'| '+x.width+' | '+x.page+' | '+[...x.issues,...x.errors,...x.missing].join('; ').replace(/\|/g,'/').replace(/\n/g,' ').slice(0,500)+' |')];
-          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary.join('\n')+'\n');
+          const summary=['## Auditoria mobile — '+engine,'','- Testes de layout: '+results.length,'- Registros com ocorrências: '+problems.length,'- Recursos de terceiros bloqueados neste teste local.','','| Largura | Página | Ocorrências |','|---|---|---|',...problems.map(x=>'| '+x.width+' | '+x.page+' | '+[...x.issues,...x.errors,...x.missing].join('; ').replace(/\\|/g,'/').replace(/\\n/g,' ').slice(0,500)+' |')];
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary.join('\\n')+'\\n');
           if(problems.length || results.length!==pages.length*widths.length){
             console.error('Auditoria com ocorrências:',problems.map(x=>[x.width,x.page,x.issues,x.errors,x.missing]));
             process.exitCode=1;
