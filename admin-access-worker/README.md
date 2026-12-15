@@ -52,3 +52,7 @@ Configure uma regra de rate limiting no Cloudflare para limitar tentativas de `P
 - `POST /token/login`: valida o código e emite uma sessão temporária.
 - `GET /github?path=...`: faz leituras permitidas no GitHub.
 - `PUT /github?path=...`: grava YAML/imagens nas pastas permitidas.
+
+## Transferência institucional
+
+No destino, atualize `REPO` em `worker.js`, `ALLOWED_ORIGIN` em `wrangler.toml` e `ACCESS_WORKER` em `admin/app.js`; configure novos Secrets de produção, confirme token restrito, limite de tentativas e teste login, expiração, gravação e rejeição de operações fora da lista autorizada. O Worker OAuth é separado. Veja [o roteiro integral](../docs/portabilidade.md). Não desative a origem antes do aceite.
