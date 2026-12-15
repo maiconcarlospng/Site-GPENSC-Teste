@@ -59,6 +59,56 @@
 #app .gp-instagram-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:12px}
 #app .gp-instagram-compare section{min-width:0;padding:12px;border:1px solid rgba(128,128,128,.3);border-radius:5px}
 #app .gp-instagram-compare p{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Hierarquia editorial: navegação compacta, sem alterar as cores institucionais. */
+#app #admin-sidebar #collection-nav .gp-nav-caption{color:#c4d7c6;font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:14px 10px 6px;border-top:1px solid #ffffff26;margin-top:8px}
+#app #admin-sidebar #collection-nav .gp-nav-row{display:flex;align-items:stretch;min-width:0;gap:2px}
+#app #admin-sidebar #collection-nav .gp-nav-row .gp-nav-link{flex:1;min-width:0;width:auto;text-align:left;min-height:42px}
+#app #admin-sidebar #collection-nav .gp-nav-row .gp-nav-favorite{width:32px;min-width:32px;flex:0 0 32px;padding:0!important;font-size:19px;justify-content:center;align-items:center;display:flex;color:#d6e2d5!important;background:transparent;border:0}
+#app #admin-sidebar #collection-nav .gp-nav-favorite[aria-pressed=true]{color:#ffad56!important}
+#app #admin-sidebar #collection-nav .gp-nav-group{margin:0!important;padding:0;gap:0!important;min-width:0}
+#app #admin-sidebar #collection-nav .gp-nav-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;text-align:left}
+#app #admin-sidebar #collection-nav .gp-nav-chevron{flex:none;opacity:.75;transition:transform .15s}
+#app #admin-sidebar #collection-nav .gp-nav-toggle[aria-expanded=true] .gp-nav-chevron{transform:rotate(180deg)}
+#app #admin-sidebar #collection-nav .gp-nav-children{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:0!important;padding:0 0 0 12px!important;margin-left:10px;border-left:1px solid #ffffff25}
+#app #admin-sidebar #collection-nav .gp-nav-children .gp-nav-link{font-size:.83rem}
+#app #admin-sidebar #collection-nav .gp-nav-children .admin-nav-art{width:16px;height:16px;flex:0 0 16px}
+#app #admin-sidebar #collection-nav .gp-nav-favorites{display:grid;gap:0}
+#app #admin-sidebar #collection-nav :is(.gp-nav-row,.gp-nav-group,.gp-nav-caption,.gp-nav-children,.summary-nav-item)[hidden]{display:none!important}
+#app #admin-sidebar #collection-nav :is(.gp-nav-toggle,.gp-nav-link,.gp-nav-favorite):focus-visible,#app #nav-global-search:focus-visible{outline:2px solid #ffad56!important;outline-offset:-2px}
+#app .gp-nav-search-row{display:flex;gap:5px;min-width:0;align-items:stretch}
+#app #admin-sidebar .gp-nav-search-row input{flex:1;min-width:0;width:0!important}
+#app #nav-global-search{display:grid;place-items:center;width:42px;min-width:42px;padding:0;border:1px solid #ffffff38;border-radius:6px;background:#ffffff12;color:#fff;cursor:pointer}
+#app .gp-summary-counts{margin:12px 0;padding:12px 16px}
+#app .gp-summary-counts summary{font-weight:650;cursor:pointer}
+#app .gp-summary-counts .stats-grid{margin-top:12px}
+#app .gp-resume-section{margin:12px 0}
+#app .gp-maint-help .maintenance-workspace{grid-template-columns:minmax(0,1fr)}
+#app .gp-maint-help .maintenance-tabs{display:none}
+#app .gp-maint-technical .maintenance-overview{grid-template-columns:minmax(0,1fr)}
+#app .gp-maint-editorial .maintenance-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+#app .maintenance-shell .maintenance-hero{padding:12px 0;background:none;border:0;box-shadow:none;color:inherit}
+#app .maintenance-shell .maintenance-hero :is(h1,p){color:inherit}
+#app .maintenance-shell .maintenance-hero p{opacity:.8}
+@media(max-width:700px){
+#app #admin-sidebar.mobile-open #collection-nav .gp-nav-row .gp-nav-link{min-height:44px;padding-block:10px!important}
+#app #admin-sidebar.mobile-open #collection-nav .gp-nav-row .gp-nav-favorite{width:44px;min-width:44px;flex:0 0 44px;min-height:44px}
+#app #admin-sidebar.mobile-open #collection-nav .gp-nav-toggle{min-height:44px}
+#app #admin-sidebar.mobile-open #collection-nav .gp-nav-children{padding-left:8px!important}
+#app #top-global-search{display:flex!important;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+#app .topbar #page-crumb{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .maintenance-shell .maintenance-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#app .maintenance-shell .maintenance-tab{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){#app .gp-nav-chevron{transition:none}}
+
+#app #admin-sidebar #collection-nav button:not([aria-current="page"]) .admin-nav-art{color:#ffad56!important}
+#app .gp-form-help{grid-column:1/-1;padding:10px 12px;border-left:3px solid #5f9a3e;background:transparent}
+#app .gp-form-help summary{font-weight:650;cursor:pointer;min-height:36px;display:list-item}
+#app .gp-form-help p{font-size:.875rem;line-height:1.5;margin:8px 0}
+#app #admin-sidebar #collection-nav .gp-nav-row .gp-nav-favorite{border:0!important}
+#app #admin-sidebar #collection-nav .gp-nav-link .admin-nav-label{min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:700px){#app #admin-sidebar.mobile-open #collection-nav .gp-nav-row .gp-nav-favorite{padding:0!important}#app .gp-form-help summary{min-height:44px}}
 </style>
 </head>
 <body>
@@ -100,7 +150,7 @@
       <aside class="sidebar" id="admin-sidebar">
         <a class="brand" href="#inicio"><img src="../img/logo_gpensc.png" alt=""><span><strong>GPENSC</strong><small>Painel administrativo</small></span></a>
         <div class="mobile-nav-head"><div><strong>Navegação</strong></div><button type="button" id="mobile-menu-close" aria-label="Fechar navegação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
-        <div class="mobile-nav-search"><label for="mobile-collection-search">Buscar no menu</label><input id="mobile-collection-search" type="search" placeholder="Notícias, equipe, projetos…" autocomplete="off"></div>
+        <div class="mobile-nav-search"><label for="mobile-collection-search">Buscar conteúdo</label><div class="gp-nav-search-row"><input id="mobile-collection-search" type="search" placeholder="Notícias, equipe, projetos…" autocomplete="off"><button type="button" id="nav-global-search" aria-label="Pesquisar em todos os conteúdos" title="Pesquisar em todos os conteúdos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button></div></div>
         <nav id="collection-nav" aria-label="Seções do painel"></nav>
         <div class="sidebar-bottom">
           <a href="../" target="_blank" rel="noopener">Abrir site público ↗</a>
@@ -112,7 +162,7 @@
           <button type="button" id="mobile-sections" class="mobile-menu-trigger" aria-controls="admin-sidebar" aria-expanded="false"><span aria-hidden="true">☰</span> Menu</button>
           <button type="button" id="mobile-app-back" class="mobile-app-back" aria-label="Voltar para o início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
           <div class="topbar-location"><span class="workspace-label">GPENSC</span><span class="crumb-separator" aria-hidden="true">/</span><strong id="page-crumb">Visão geral</strong></div>
-          <div class="user-area"><button type="button" id="admin-settings-trigger" class="admin-settings-trigger" aria-haspopup="dialog" aria-controls="admin-preferences-dialog" aria-label="Configurações de aparência" title="Configurações de aparência"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="11" cy="17" r="2" fill="currentColor" stroke="none"/></svg></button><button type="button" id="pending-trigger" class="batch-topbar" aria-label="Revisar alterações pendentes"><span class="batch-topbar-label">Revisar alterações</span><span class="batch-counter" id="pending-count">0</span></button><span id="user-name">Conectado</span><span class="status-dot"></span><a class="mobile-app-public" href="../" target="_blank" rel="noopener noreferrer" aria-label="Abrir site público" title="Abrir site público"><img src="../img/logo_gpensc.png" alt=""></a></div>
+          <div class="user-area"><button type="button" id="top-global-search" class="admin-settings-trigger" aria-label="Busca global" title="Busca global"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button type="button" id="admin-settings-trigger" class="admin-settings-trigger" aria-haspopup="dialog" aria-controls="admin-preferences-dialog" aria-label="Configurações de aparência" title="Configurações de aparência"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="11" cy="17" r="2" fill="currentColor" stroke="none"/></svg></button><button type="button" id="pending-trigger" class="batch-topbar" aria-label="Revisar alterações pendentes"><span class="batch-topbar-label">Revisar alterações</span><span class="batch-counter" id="pending-count">0</span></button><span id="user-name">Conectado</span><span class="status-dot"></span><a class="mobile-app-public" href="../" target="_blank" rel="noopener noreferrer" aria-label="Abrir site público" title="Abrir site público"><img src="../img/logo_gpensc.png" alt=""></a></div>
         </header>
         <div class="page-content" id="page-content">
           <div class="loading-state">Carregando conteúdos do GPENSC…</div>
@@ -138,8 +188,8 @@
   <script src="static-media-references.js?v=20261119-auditoria"></script>
   <script src="lote-edicoes.js?v=tabelas-1412c"></script>
   <script src="photo-crop.js?v=20261129-auditoria"></script>
-  <script src="maintenance.js?v=instagram-editorial-v2"></script>
-  <script src="app.js?v=instagram-editorial-v2"></script>
+  <script src="maintenance.js?v=nav-editorial-20261214"></script>
+  <script src="app.js?v=nav-editorial-20261214b"></script>
   <script src="admin-preferences.js?v=20261203-painel-editorial"></script>
 </body>
 </html>
