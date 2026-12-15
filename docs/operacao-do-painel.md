@@ -156,11 +156,11 @@ O painel administrativo mostra:
 - quantidade de integrantes;
 - quantidade de projetos;
 - total de notícias e eventos;
-- gráfico de conteúdos por frente de atuação;
-- gráfico de registros por tipo de conteúdo;
+- atalhos para edição, revisão de conteúdos, calendário e busca global;
+- pendências editoriais e fila de alterações;
 - histórico das adições mais recentes identificadas no repositório.
 
-Os gráficos excluem registros reconhecidos como exemplos/demonstrações. O histórico consulta commits recentes do GitHub e tenta identificar novos itens pelas linhas adicionadas aos arquivos YAML.
+Os indicadores de conteúdo excluem registros reconhecidos como exemplos/demonstrações. O histórico consulta commits recentes do GitHub e tenta identificar novos itens pelas linhas adicionadas aos arquivos YAML.
 
 **Limitação do histórico:** a quantidade de itens é estimada a partir dos trechos de diff fornecidos pelo GitHub. Alterações muito grandes, patches truncados ou reorganizações de listas podem fazer a contagem diferir do número exato de registros novos. Use o link do commit para conferir a alteração original.
 
@@ -180,3 +180,8 @@ A Árvore do Conhecimento utiliza agora o explorador de ramificações em `js/ar
 ### Organização atual do menu
 
 O menu definido em `_quarto.yml` apresenta **O GPENSC**, **Pesquisa**, **Extensão**, **Ensino**, **Divulgação**, **Notícias**, **Agenda** e **Contato**. As páginas e coleções editáveis devem ser conferidas nessa configuração ao mudar a estrutura de navegação. A Árvore do Conhecimento possui navegação interativa própria.
+
+
+## Revisão, calendário e conferência de notícias
+
+A Central de manutenção reúne as funções de revisão periódica, prazos configuráveis, calendário editorial, histórico por registro, busca global e relatório de links externos. O passo a passo está no [manual de edição](COMO-EDITAR.md#central-de-gestão-editorial). As novas notícias importadas do Instagram preservam a legenda original e podem ser conferidas pelo painel; consulte [a revisão editorial do Instagram](COMO-EDITAR.md#notícias-importadas-do-instagram--revisão-editorial). As mudanças continuam passando pela fila de publicação; a revisão humana não é substituída pela automação. O relatório de links depende de uma execução concluída da auditoria semanal.
