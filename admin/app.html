@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="mobile-app.css?v=20261214-mobile-final">
   <link rel="stylesheet" href="admin-preferences.css?v=20261119-revisao-final-v3">
   <link rel="stylesheet" href="editorial-refinements.css?v=tabelas-1412c">
-  <link rel="stylesheet" href="login.css?v=20261214-degrade">
+  <link rel="stylesheet" href="login.css?v=20261215-contraste">
   <link rel="stylesheet" href="maintenance.css?v=20261214-legibilidade">
 <style>
 #app .gp-report{margin:12px 0;padding:14px;overflow-wrap:anywhere}
@@ -359,6 +359,27 @@
 }
 @media(max-width:340px){
   #app #workspace #page-content .editorial-links{grid-template-columns:minmax(0,1fr)!important}
+}
+
+
+/* Auditoria de contraste: limites dos campos e foco visível. */
+#app #workspace :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=hidden]),select,textarea),
+#app .modal :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=hidden]),select,textarea),
+#modal-root .modal :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=hidden]),select,textarea){
+ border-color:#758779!important;
+}
+#app #workspace :is(input,textarea)::placeholder,#app .modal :is(input,textarea)::placeholder,#modal-root .modal :is(input,textarea)::placeholder{color:#5e6f62!important;opacity:1}
+#app #workspace :is(.admin-shortcut-copy small,.maintenance-tab-copy small,.gp-team-person small,.gp-team-links small){color:#526257!important}
+#app #workspace :is(input,select,textarea):focus-visible,#modal-root .modal :is(input,select,textarea):focus-visible{outline:2px solid #b9560f!important;outline-offset:2px!important}
+html[data-admin-theme="dark"] #app #workspace :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=hidden]),select,textarea),
+html[data-admin-theme="dark"] #modal-root .modal :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=hidden]),select,textarea){border-color:#91a896!important}
+html[data-admin-theme="dark"] #app #workspace :is(input,textarea)::placeholder,html[data-admin-theme="dark"] #modal-root .modal :is(input,textarea)::placeholder{color:#c1d0c3!important}
+html[data-admin-theme="dark"] #app #workspace :is(.admin-shortcut-copy small,.maintenance-tab-copy small,.gp-team-person small,.gp-team-links small){color:#c1d0c3!important}
+#app #workspace #admin-sidebar .mobile-nav-search input::placeholder{color:#e0ece0!important}
+@media(max-width:900px), (hover:none) and (pointer:coarse) and (max-width:1100px){
+ html:has(#workspace:not([hidden])){scroll-padding-top:76px;scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ #app #workspace #page-content :is(button,a,input,select,textarea,summary){scroll-margin-top:76px;scroll-margin-bottom:calc(88px + env(safe-area-inset-bottom))}
+ #app #workspace #admin-sidebar.mobile-open .mobile-nav-search input::placeholder{color:#5e6f62!important}
 }
 
 </style>
