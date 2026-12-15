@@ -112,3 +112,5 @@ O [checklist de entrega](docs/portabilidade.md#checklist-antes-da-institucionali
 ## Licença e uso
 
 Este repositório foi desenvolvido como ambiente de trabalho para o GPENSC. Antes de definir uma licença pública ou permitir reutilização, o grupo deve decidir quem detém os direitos do código, dos textos, das fotografias, dos logotipos e dos demais materiais. A disponibilidade pública do repositório não significa que todas as imagens e marcas possam ser reutilizadas livremente.
+
+**Solução de problemas:** consulte o [guia de diagnóstico e recuperação do painel](docs/DIAGNOSTICO-DO-PAINEL.md) para entrada por código, OAuth, permissões, falhas de carregamento, publicação e recuperação de rascunhos.
