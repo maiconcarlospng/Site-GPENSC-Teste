@@ -204,10 +204,16 @@ div(
         if (!is.null(formacao)) p(class = "membro-bio", formacao),
         if (!is.null(email) || !is.null(orcid_url)) div(
           class = "membro-links",
-          if (!is.null(email)) tags$a(
-            class = if (identical(categoria, "Líderes")) "email-lider" else "membro-link",
-            href = paste0("mailto:", email),
-            if (identical(categoria, "Líderes")) email else "E-mail"
+          if (!is.null(email)) tags$details(
+            class = "membro-email",
+            tags$summary(
+              class = "membro-link",
+              `aria-label` = paste("E-mail de", nome),
+              tags$i(class = "bi bi-envelope", `aria-hidden` = "true"),
+              "E-mail",
+              tags$i(class = "bi bi-chevron-down gp-email-seta", `aria-hidden` = "true")
+            ),
+            tags$a(class = "membro-email-endereco", href = paste0("mailto:", email), email)
           ),
           if (!is.null(orcid_url)) tags$a(
             class = "membro-link membro-link-secundario",
@@ -317,7 +323,7 @@ div(
 
 
 ```{=html}
-<link rel="stylesheet" href="js/equipe-progressiva.css?v=20261214-email">
+<link rel="stylesheet" href="js/equipe-progressiva.css?v=20261214-email-revelar">
 <script defer src="js/galeria-sobre.js"></script>
 <script defer src="js/equipe-progressiva.js?v=20261214-egressos"></script>
 ```
