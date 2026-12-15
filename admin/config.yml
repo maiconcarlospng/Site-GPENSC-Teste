@@ -40,6 +40,9 @@ collections:
                 - { label: "Link da fonte original", name: "url", widget: "string", required: false, pattern: ['^https?://[^\s]+$', 'Use uma URL completa iniciada por http:// ou https://.'] }
                 - { label: "Imagem", name: "imagem", widget: "image", required: false, hint: "A imagem de posts importados do Instagram pode expirar; envie a foto para a biblioteca de mídia para preservá-la." }
                 - { label: "Texto alternativo da imagem", name: "alt_imagem", widget: "string", required: false }
+                - { label: "Legenda original do Instagram", name: "legenda_instagram", widget: "hidden", required: false }
+                - { label: "Método de importação", name: "metodo_importacao", widget: "hidden", required: false }
+                - { label: "Revisão do texto importado", name: "revisao_importacao", widget: "select", options: ["Pendente", "Revisado"], required: false, hint: "Marque Revisado somente após comparar o texto com a legenda original." }
         - label: "Agenda e eventos"
           name: "eventos"
           file: "data/eventos.yml"
