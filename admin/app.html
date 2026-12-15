@@ -294,6 +294,23 @@
   #app #workspace #page-content .admin-shortcut-grid{grid-template-columns:minmax(0,1fr)!important}
 }
 
+
+/* Marca institucional no cabeçalho móvel, sem alterar o desktop. */
+#app .gp-mobile-header-logo{display:none}
+@media (max-width:900px), (hover:none) and (pointer:coarse) and (max-width:1100px){
+  #app #workspace .topbar .topbar-location{
+    grid-template-columns:34px minmax(0,1fr)!important;
+    grid-template-rows:auto auto;column-gap:9px!important;row-gap:2px!important;
+    align-items:center;align-content:center;text-align:left!important;
+  }
+  #app #workspace .topbar .gp-mobile-header-logo{
+    display:block!important;grid-column:1;grid-row:1 / span 2;
+    width:34px;height:34px;min-width:34px;max-width:34px;object-fit:contain;
+    box-sizing:border-box;padding:3px;background:#fff;border-radius:7px;
+  }
+  #app #workspace .topbar .workspace-label{grid-column:2;grid-row:1;text-align:left!important;font-size:13px!important}
+  #app #workspace .topbar #page-crumb{grid-column:2;grid-row:2;text-align:left!important}
+}
 </style>
 </head>
 <body>
@@ -346,7 +363,7 @@
         <header class="topbar">
           <button type="button" id="mobile-sections" class="mobile-menu-trigger" aria-label="Menu do painel" aria-controls="admin-sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="gp-menu-text">Menu</span></button>
           <button type="button" id="mobile-app-back" class="mobile-app-back" aria-label="Voltar para o início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
-          <div class="topbar-location"><span class="workspace-label">GPENSC</span><span class="crumb-separator" aria-hidden="true">/</span><strong id="page-crumb">Visão geral</strong></div>
+          <div class="topbar-location"><img class="gp-mobile-header-logo" src="../img/logo_gpensc.png" alt="" width="34" height="34"><span class="workspace-label">GPENSC</span><span class="crumb-separator" aria-hidden="true">/</span><strong id="page-crumb">Visão geral</strong></div>
           <div class="user-area"><button type="button" id="top-global-search" class="admin-settings-trigger" aria-label="Busca global" title="Busca global"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button type="button" id="admin-settings-trigger" class="admin-settings-trigger" aria-haspopup="dialog" aria-controls="admin-preferences-dialog" aria-label="Configurações de aparência" title="Configurações de aparência"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="11" cy="17" r="2" fill="currentColor" stroke="none"/></svg></button><button type="button" id="pending-trigger" class="batch-topbar" aria-label="Revisar alterações pendentes"><span class="batch-topbar-label">Revisar alterações</span><span class="batch-counter" id="pending-count">0</span></button><span id="user-name">Conectado</span><span class="status-dot"></span><a class="mobile-app-public" href="../" target="_blank" rel="noopener noreferrer" aria-label="Abrir site público" title="Abrir site público"><img src="../img/logo_gpensc.png" alt=""></a></div>
         </header>
         <div class="page-content" id="page-content">
