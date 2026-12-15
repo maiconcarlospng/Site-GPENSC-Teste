@@ -19,7 +19,7 @@
     
 
 
-    <!-- Mantém a sequência de inicialização testada do Sveltia e registra os widgets antes do CMS.init(). -->
+    <!-- Mantém a sequência de inicialização testada do Sveltia e registra os widgets nativos do painel antes do CMS.init(). -->
     <script>window.CMS_MANUAL_INIT = true;</script>
     <script src="https://unpkg.com/@sveltia/cms@0.250.1/dist/sveltia-cms.js"></script>
     <script src="galeria-multipla.js?v=20261023-3"></script>
@@ -30,7 +30,7 @@
     <script src="preview.js?v=20261111-1" defer></script>
     <script>
       // Inicia diretamente a autenticação do Sveltia ao abrir /admin/.
-      // O widget personalizado já foi registrado no script anterior.
+      // Os widgets próprios restantes já foram registrados nos scripts anteriores.
       document.title = "Painel Administrativo GPENSC";
 
       // Marca a coleção de configurações para separá-la visualmente das áreas de uso diário.
