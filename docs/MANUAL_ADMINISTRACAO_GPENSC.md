@@ -1,37 +1,34 @@
 # Manual de Administração do Site do GPENSC — UFOP
 
-> **Objetivo:** registrar a configuração atual do site de testes, o funcionamento do Sveltia CMS e do OAuth, a gestão de usuários, as opções de personalização do painel e o plano para migrar o projeto para um GitHub institucional do GPENSC.
+> **Objetivo:** registrar a configuração atual do site de testes, o funcionamento do painel próprio, do Sveltia alternativo, dos dois modos de acesso, a gestão de usuários, a operação atual do painel e o plano para migrar o projeto para um GitHub institucional do GPENSC.
 >
 > **Segurança:** este documento não contém Client Secret, tokens ou senhas. Não coloque esses valores neste repositório.
 
 ## 1. Arquitetura atual
 
-O projeto utiliza quatro componentes:
-
-- **Quarto:** ferramenta de geração e organização do site.
-- **GitHub e GitHub Pages:** armazenam o código e publicam o site.
-- **Sveltia CMS:** fornece a interface de edição de conteúdo.
-- **Cloudflare Workers:** intermedeia a autenticação OAuth entre o CMS e o GitHub.
-
-Fluxo simplificado: a pessoa abre o painel, autentica-se pelo GitHub, o Worker participa do fluxo OAuth e o GitHub aplica as permissões da conta no repositório. Se o usuário tiver permissão de escrita suficiente, poderá editar conteúdo pelo CMS.
-
-**Visualizar o site público não concede permissão para editá-lo.** A edição depende das permissões da conta GitHub e da autorização usada pelo CMS.
+- Quarto, R, YAML, CSS e JavaScript geram o site estático; o GitHub Actions valida e publica no GitHub Pages e sincroniza a saída em `render-published`.
+- `admin/index.html` redireciona para `admin/app.html`, o painel próprio do GPENSC. Ele lê o esquema `admin/config.yml`, prepara rascunhos e grava os lotes aprovados no GitHub. O Sveltia em `admin/cms.html` é o editor alternativo, não o motor dos formulários próprios.
+- Dois Workers Cloudflare sustentam a autenticação: OAuth GitHub individual e acesso por código compartilhado com sessão temporária. O token de serviço permanece no Worker.
+- O Apify fornece a coleta de Instagram; Python adapta as legendas sem IA generativa. Cloudflare Web Analytics mede o tráfego. O Render pode consumir `render-published`, quando conectado.
+- O fluxo de auditoria de links gera o relatório separado na branch `editorial-auditoria`, depois da primeira execução bem-sucedida.
 
 ## 2. Endereços e configuração atuais
 
-| Componente | Valor atual |
+| Componente | Ambiente de desenvolvimento |
 |---|---|
-| Site de testes | https://maiconcarlospng.github.io/Site-GPENSC-Teste/ |
-| Repositório do site | `maiconcarlospng/Site-GPENSC-Teste` |
-| Branch principal | `main` |
-| Painel administrativo | https://maiconcarlospng.github.io/Site-GPENSC-Teste/admin/ |
+| Site | https://maiconcarlospng.github.io/Site-GPENSC-Teste/ |
+| Repositório | `maiconcarlospng/Site-GPENSC-Teste` |
+| Branch de fontes | `main` |
+| Saída compilada | `render-published` |
+| Painel principal | `/admin/` → `admin/app.html` |
+| Editor alternativo | `admin/cms.html` |
 | Worker OAuth | https://sveltia-cms-auth.maicon-carlos.workers.dev |
-| Repositório do Worker | `maiconcarlospng/sveltia-cms-auth` |
-| Configuração do CMS | `admin/config.yml` |
-| Código principal do Worker | `src/index.js` |
-| Configuração do Wrangler | `wrangler.toml` |
+| Código OAuth (repositório separado) | `maiconcarlospng/sveltia-cms-auth` — confirmar acesso e versão efetivamente publicada |
+| Worker de código compartilhado | https://gpensc-admin-access.maicon-carlos.workers.dev |
+| Código do Worker de acesso | `admin-access-worker/worker.js`, `wrangler.toml` |
+| Esquema de conteúdo | `admin/config.yml` |
 
-Esses valores correspondem à estrutura de testes existente em outubro de 2026. Atualize a tabela após a migração institucional.
+Essas referências foram revisadas no código do site em 14/12/2026. As configurações ativas das contas externas devem ser verificadas pelos administradores; não são comprovadas pela documentação.
 
 ## 3. Configuração do Sveltia CMS
 
@@ -68,11 +65,7 @@ backend:
 
 ## 4. Aplicação OAuth do GitHub
 
-O Client ID público da aplicação OAuth atual é:
-
-```text
-Ov23liLz0U2FQC0maAJ9
-```
+Consulte o Client ID público na aplicação OAuth efetivamente usada. Não reutilize o identificador antigo para uma nova aplicação institucional.
 
 O **Client Secret é confidencial**. Deve ficar somente no armazenamento de segredos do ambiente de execução, nunca neste manual, em `config.yml`, em JavaScript público, em URLs ou no repositório.
 
@@ -148,7 +141,7 @@ A URL de teste não deve conter Client Secret.
 
 ## 6. Como liberar acesso a integrantes
 
-Cada integrante deve usar sua própria conta GitHub. Não compartilhe uma conta ou senha entre membros.
+Para acesso individual, cada integrante deve usar sua própria conta GitHub. Não compartilhe contas nem senhas. O painel também oferece acesso por código, com as limitações descritas na seção 7.
 
 Para editar conteúdo pelo CMS, a conta normalmente precisa de permissão de escrita no repositório. A permissão de leitura, sozinha, não permite gravar alterações.
 
@@ -184,105 +177,21 @@ Organizações podem restringir aplicações OAuth. Se o login funcionar, mas o 
 
 O OAuth não concede edição a qualquer usuário automaticamente. Acesso ao repositório também não concede, por si só, acesso administrativo ao Cloudflare.
 
-## 7. Personalização visual do painel administrativo
+## 7. Painel administrativo em produção
 
-É possível melhorar a experiência de edição mantendo o Sveltia CMS como motor. A opção mais segura é personalizar e organizar a interface que ele já fornece, sem substituir seu fluxo central de autenticação e gravação no GitHub.
+O painel principal possui navegação expansível no menu verde, busca global, favoritos e atalhos locais, ajuda contextual nos formulários e divisão entre Gestão editorial e Manutenção técnica. A edição entra em uma fila; o envio ao GitHub ocorre apenas após Revisar e publicar. Consulte o [manual de edição](COMO-EDITAR.md) e [operação do painel](operacao-do-painel.md). A interface própria é mantida em `admin/app.html`, `admin/app.js`, `admin/maintenance.js` e folhas CSS locais. Não altere o Sveltia esperando que isso modifique automaticamente o painel principal.
 
-Na versão atual, o arquivo `admin/index.html` inicia o Sveltia diretamente ao abrir `/admin/`, sem tela de apresentação intermediária. A tela de login recebeu um cartão branco institucional, faixa verde, logotipo redimensionado, título e texto auxiliar, botões de autenticação com hierarquia visual clara e adaptação para celular. O tema da interface interna do CMS também personaliza a barra superior, a navegação lateral, os campos em cartões, o espaçamento e os estados de foco. O botão fixo **Ver site público** é ocultado durante o login e aparece na área de edição; ele abre o site em uma nova aba para não descartar uma edição em andamento. Em `admin/config.yml`, `site_url` e `display_url` apontam explicitamente para `https://maiconcarlospng.github.io/Site-GPENSC-Teste/`.
+### Acesso por código
 
-Essas regras visuais usam seletores da interface atual do CMS. Como não fazem parte de uma API formal de temas, devem ser conferidas sempre que o Sveltia for atualizado. A busca interna do CMS continua sendo o recurso nativo do Sveltia; não é substituída por uma implementação paralela.
+O segundo Worker usa `ALLOWED_ORIGIN` (origem exata sem caminho), `GITHUB_TOKEN` com acesso restrito ao repositório, `ACCESS_CODE` e `SESSION_SECRET`. Consulte [instruções do Worker](../admin-access-worker/README.md). O código é compartilhado, não identifica cada pessoa. A troca do código invalida as sessões anteriores; configure controle de tentativas e teste as operações autorizadas e bloqueadas.
 
-### O que pode ser melhorado
+### Configurações e tópicos de localização
 
-- **Identidade visual:** logotipo, nome do projeto e elementos de marca que sejam suportados pela configuração do CMS.
-- **Organização do conteúdo:** nomes claros nas coleções, descrições, grupos e ordem dos campos.
-- **Formulários de edição:** rótulos compreensíveis, campos obrigatórios bem definidos, instruções curtas, campos agrupados e widgets adequados para textos, imagens, datas e categorias.
-- **Pré-visualização:** melhorar os templates de preview para que textos e notícias se pareçam com as páginas publicadas.
-- **Ajuda aos editores:** instruções dentro dos formulários e documentação rápida para tarefas frequentes.
-- **Ajustes de CSS:** avaliar a possibilidade de aplicar uma folha de estilos personalizada compatível com a versão do Sveltia instalada, depois de testar a abordagem. Alterações que dependam de classes internas podem quebrar em atualizações.
-
-### “Painel personalizado com Sveltia como motor”: abordagem recomendada
-
-Há dois níveis diferentes de personalização:
-
-**Nível 1 — Sveltia personalizado (recomendado para começar).** Mantém o painel e os componentes de edição do Sveltia; ajusta marca, coleções, campos, descrições, preview e, se a instalação permitir de modo estável, alguns estilos. O usuário continua editando por meio da interface do Sveltia. É a opção de menor complexidade e manutenção.
-
-**Nível 2 — Interface própria integrada ao Sveltia.** Um portal com visual personalizado pode oferecer uma tela inicial de tarefas, links diretos para as coleções e instruções contextualizadas, e direcionar o usuário ao Sveltia para editar. Isso dá uma aparência mais própria, mas a tela inicial não substitui os formulários do CMS. Não se deve presumir que o Sveltia exponha uma API pública e estável para que outra aplicação controle internamente todos os seus componentes de edição.
-
-Criar formulários próprios que gravem diretamente no GitHub enquanto “usam Sveltia como motor” seria uma integração mais complexa e precisa de desenho técnico específico. Não deve ser tratada como uma simples troca de tema. É preciso definir autenticação, permissões, validação do conteúdo, tratamento de imagens, conflitos de edição e gravações no repositório.
-
-### Plano sugerido para o GPENSC
-
-1. Começar pela organização das coleções e dos campos em `admin/config.yml`.
-2. Definir tarefas usuais dos editores (por exemplo: editar integrantes, publicar notícias ou atualizar projetos) e desenhar os formulários para essas tarefas.
-3. Configurar marca e pré-visualizações permitidas pelo CMS.
-4. Se necessário, acrescentar instruções curtas dentro dos próprios formulários de edição, sem inserir uma tela intermediária antes do login.
-5. Testar qualquer CSS adicional em ambiente de teste e após atualizações do Sveltia.
-6. Somente se isso não atender às necessidades, avaliar uma interface externa ou fork próprio.
-
-Não é recomendável alterar arquivos internos do pacote do Sveltia sem uma estratégia para manter essas mudanças ao atualizar a dependência.
-
-### Criar e apagar tópicos adicionais de localização
-
-A coleção **Configurações do site** contém a lista **Tópicos adicionais do endereço**. Dentro dela, o editor pode adicionar itens com **Nome do tópico** e **Informação**, ou excluir individualmente os itens existentes. Eles aparecem abaixo do endereço no cartão de localização da página Contato. O endereço completo continua sendo a origem única do link do Google Maps.
-
-Esse mecanismo permite criar e remover *itens de conteúdo* sem alterar o código. Ele não cria uma nova propriedade fixa do CMS: campos estruturais novos em outros formulários ainda exigem alteração em `admin/config.yml` e, quando o site precisa exibi-los, no código correspondente.
+Em Configurações, edite textos institucionais e listas de tópicos do endereço. Campos estruturais novos exigem revisão do esquema, do painel e do renderizador. Alterações de conteúdo não exigem programação.
 
 ## 8. Transferência para GitHub institucional do GPENSC
 
-Planeje a migração para não interromper a publicação. Recomenda-se que pelo menos duas pessoas de confiança tenham acesso administrativo à estrutura institucional.
-
-### Antes de começar
-
-- Definir a conta ou organização institucional.
-- Definir o nome final do repositório.
-- Definir responsáveis por repositório, Cloudflare e OAuth.
-- Confirmar acesso administrativo ao Cloudflare que hospeda o Worker.
-- Fazer backup do repositório atual.
-- Registrar os endereços e configurações sem guardar segredos.
-- Decidir se o endereço final será GitHub Pages ou domínio próprio.
-
-### Etapa A — Migrar o repositório do site
-
-1. Crie ou prepare o repositório institucional, ou transfira o existente seguindo o procedimento do GitHub.
-2. Preserve os arquivos do Quarto, conteúdo, pasta `admin/` e configurações.
-3. Confirme a branch principal e os arquivos necessários à publicação.
-4. Configure o GitHub Pages e o processo de publicação no destino.
-5. Atualize `admin/config.yml` com o valor real `ORGANIZACAO/REPOSITORIO`.
-6. Confirme o novo endereço publicado.
-7. Teste as páginas, imagens, links internos, o CMS e a gravação de conteúdo.
-
-Não presuma que a URL do GitHub Pages permanecerá igual após mudar o proprietário ou nome do repositório. Revise também os caminhos/base URL do Quarto.
-
-### Etapa B — Atualizar o domínio autorizado
-
-1. Confirme o domínio final do site publicado.
-2. Examine `src/index.js` para entender como `ALLOWED_DOMAINS` é interpretada.
-3. Atualize a variável em **Runtime variables and secrets → Production**.
-4. Se o Worker mudar de endereço, atualize `base_url` em `admin/config.yml`.
-5. Teste usando a URL, o domínio e o `site_id` reais do novo site.
-
-### Etapa C — OAuth e Worker
-
-1. Decida se o Worker existente continuará sendo usado ou será criado outro sob uma conta institucional do Cloudflare.
-2. Decida se a aplicação OAuth atual continuará sendo administrada pela conta original ou será substituída por uma nova aplicação institucional.
-3. Se criar outra aplicação OAuth, configure seu callback para o endereço final do Worker, coloque o novo Client ID e Client Secret em **Runtime variables and secrets → Production** e teste o fluxo.
-4. Revise o acesso de administradores aos repositórios do site e do Worker.
-5. Teste o login com uma conta de editor e confirme leitura e gravação no repositório.
-
-### Etapa D — Validação final
-
-- [ ] Site público carrega corretamente.
-- [ ] Página `/admin/` abre.
-- [ ] Login OAuth conclui sem erros.
-- [ ] Um usuário sem acesso não consegue gravar conteúdo.
-- [ ] Um editor autorizado consegue salvar uma mudança de teste.
-- [ ] A mudança é publicada conforme o fluxo configurado.
-- [ ] Imagens, links internos e pré-visualizações funcionam.
-- [ ] Client Secret e demais segredos não aparecem em arquivos ou no histórico público.
-- [ ] Pelo menos duas pessoas de confiança têm o acesso administrativo necessário.
-
-Mantenha o site antigo disponível até validar o destino, quando isso for viável.
+Use como roteiro único o [guia de portabilidade institucional](portabilidade.md), que inclui inventário, cópia verificável, transferência do repositório, reconfiguração dos dois Workers, OAuth, Pages, Actions, Apify, Web Analytics, Render, auditoria de links, testes de aceite e retorno. O repositório do OAuth é independente do site: não esqueça de transferir ou reproduzir seu código e deploy, além de confirmar o aplicativo OAuth e o callback. Não execute a troca antes de definir a conta, o domínio e os responsáveis institucionais. Não desligue a origem até a homologação.
 
 ## 9. Manutenção e resolução de problemas
 
