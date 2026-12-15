@@ -49,7 +49,7 @@ No Worker de autenticação, mantenha as variáveis de runtime e segredos exigid
 
 O painel foi personalizado para uso em desktop e celular e inclui:
 
-- **Painel de resumo:** indicadores de conteúdo, gráficos de distribuição por frente de atuação e por tipo de conteúdo, além do histórico de adições.
+- **Visão geral:** revisão e pendências prioritárias, atalhos de edição, resumo de registros recolhido e histórico de adições recentes. Não há gráfico de conteúdos por área.
 - **Conteúdo do site:** navegação separada das configurações institucionais.
 - **Edição de registros:** criação, edição e exclusão de itens das coleções.
 - **Configurações institucionais:** formulários para editar arquivos YAML de campos únicos e listas aninhadas, como os tópicos adicionais do endereço.
@@ -70,7 +70,7 @@ O código é um segredo compartilhado, não uma identidade individual. Todos os 
 
 ## Coleções e configurações
 
-O menu do painel próprio separa **CONTEÚDO DO SITE** de **CONFIGURAÇÕES**.
+O menu do painel próprio reúne **Conteúdos** e **Gestão**, com grupos expansíveis, Configurações centralizadas, Gestão editorial, Manutenção técnica e Ajuda e manuais.
 
 No computador, use a navegação lateral. No celular, toque em **Menu** no cabeçalho para abrir uma seção ou acessar a fila em **Revisar e publicar**. Em **Biblioteca de mídia**, expanda **Pastas** para escolher uma pasta ou **Filtros e ordenação** para restringir a lista e definir o destino de novos arquivos.
 
@@ -150,7 +150,7 @@ O arquivo `styles.css` controla o cartão e os ajustes responsivos dessa chamada
 
 ## Painel de resumo e histórico
 
-O painel administrativo mostra:
+A visão geral prioriza revisões e atalhos; o resumo de registros é expansível. Ela inclui:
 
 - quantidade de registros reais cadastrados;
 - quantidade de integrantes;
@@ -174,7 +174,7 @@ As sugestões do grupo sobre curadoria, atualização e divisão de responsabili
 
 A conferência requisito por requisito, incluindo os dados que ainda precisam ser aprovados pelo grupo, está em [CHECKLIST-DOCUMENTO-GPENSC.md](CHECKLIST-DOCUMENTO-GPENSC.md).
 
-A Árvore do Conhecimento utiliza agora o explorador de ramificações em `js/arvore.js`, com foco parcial em vez de exibir a copa inteira. A página [Ciência para a sociedade](../resultados.qmd) recebe apenas sínteses de publicações com fonte e revisão, cadastradas no painel.
+A Árvore do Conhecimento utiliza o explorador de ramificações em `js/arvore.js`. A seleção realça o ramo escolhido com borda, sem esmaecer os outros; os vínculos dependem de dados confirmados. A página [Ciência para a sociedade](../resultados.qmd) recebe apenas sínteses de publicações com fonte e revisão, cadastradas no painel.
 
 
 ### Organização atual do menu
@@ -188,3 +188,5 @@ A Gestão editorial reúne as funções de revisão periódica, prazos configur�
 
 
 A navegação agrupa os conteúdos em seções expansíveis. Configurações do site tem uma única entrada principal; Gestão editorial e Manutenção técnica são áreas distintas. A busca global permanece acessível pelo cabeçalho. Favoritos e última seção visitada são preferências locais, não registros institucionais. A seção Ajuda e manuais contém links para os guias. Nenhuma dessas alterações muda o fluxo da fila ou as permissões do GitHub.
+
+**Aceite após migração:** testar login individual e por código, envio de imagem, edição, fila, publicação, backup, recuperação por registro/seção e revogação de acesso. Em modo código, consultas a dados públicos do GitHub podem sofrer limites de API; não se deve ampliar o token do Worker para contornar esses limites. Os endereços e credenciais de produção devem ser conferidos no ambiente real.
