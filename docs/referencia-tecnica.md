@@ -179,7 +179,7 @@ Esta seção explica **como o código-fonte se transforma no site publicado** e 
 
 **4. `data/configuracoes/*.yml` — preferências institucionais.** Guardam textos e opções das seções, como identidade, parcerias, página inicial, agenda, contato e rodapé. O nome do arquivo não é necessariamente o rótulo exibido no painel.
 
-**5. `admin/config.yml` — esquema do Sveltia CMS.** Descreve coleções, campos, tipos de entrada, validações e relações do editor alternativo. Ele **não substitui** o código do painel próprio em `admin/app.js`. Ao criar um campo, confira também o formulário do painel principal, os leitores R e as páginas que o utilizam.
+**5. `admin/config.yml` — esquema compartilhado dos cadastros.** Descreve coleções, campos, tipos de entrada, validações e relações do painel próprio e do editor alternativo. Ele **não substitui** o código do painel próprio em `admin/app.js`. Ao criar um campo, confira também o formulário do painel principal, os leitores R e as páginas que o utilizam.
 
 **6. `.github/workflows/publish.yml` — automação do GitHub Actions.** Apesar de também ser YAML, não é um arquivo de conteúdo: define quando e como validar, compilar e publicar o projeto.
 
@@ -222,7 +222,7 @@ O workflow monitora os caminhos indicados no próprio `on.push.paths`. **Alterar
 | `js/arvore.js` | Interação e apresentação da Árvore do Conhecimento |
 | `js/galeria-home.js` e `js/galeria-sobre.js` | Galerias independentes da home e da página institucional |
 | `admin/app.js` | Interface, leitura, edição e publicação pelo painel próprio |
-| `admin/config.yml` | Campos e coleções do editor Sveltia |
+| `admin/config.yml` | Campos e coleções do painel próprio e do Sveltia alternativo |
 | `scripts/validacao/validar-painel.py` | Validação da configuração e dos arquivos do painel |
 | `scripts/validacao/auditar-site.py` | Auditoria de links, páginas e recursos |
 | `scripts/publicacao/gerar-inventario-materiais.py` | Inventário de referências aos materiais do site |
@@ -246,3 +246,7 @@ Para uma mudança estrutural, faça um commit isolado, confira as validações e
 ## Minissite Vi no Rótulo
 
 A página `vi-no-rotulo.qmd` atualmente redireciona para o projeto Vi no Rótulo na página de Extensão; o antigo CSS do minissite foi descontinuado. A área de publicações é editável no painel administrativo, em **Vi no Rótulo · Minissite**, salvando em `data/vi-no-rotulo.yml`. Os conteúdos não são importados automaticamente do Instagram: somente registros cadastrados e autorizados aparecem no site. O canal oficial permanece em https://www.instagram.com/vinorotulo/.
+
+## Componentes editoriais e ajustes da home
+
+`admin/maintenance.js` reúne revisão periódica, calendário, busca, histórico e relatório de links; a fila fica em `admin/lote-edicoes.js`. O workflow `auditar-links.yml` executa `scripts/validacao/auditar-links-externos.py` e publica em branch própria. O importador mantém a legenda original e a situação de revisão nos registros novos. A home não exibe contadores de linhas, projetos e egressos; a galeria tem controles inferiores em `js/galeria-home.js`, `site-density.css` e `index.qmd`. Os botões de e-mail usam `details/summary` em `partials/institucional/sobre.qmd`; os endereços permanecem no HTML público.
