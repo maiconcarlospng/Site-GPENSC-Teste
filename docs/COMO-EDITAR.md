@@ -348,7 +348,7 @@ Na visão geral, clique em **Revisar equipe** (ou, na seção Equipe, em **Revis
 
 ## Central de gestão editorial
 
-Na **Central de manutenção**:
+Em **Gestão editorial**:
 
 - **Revisão de conteúdos**: escolha Equipe, Projetos, Parcerias, Materiais educativos ou uma seção institucional. Filtre pendências, selecione os itens conferidos e registre a data. O prazo padrão é de 12 meses; informe um intervalo de 1 a 60 meses para a seção e salve na fila. A contagem da equipe também respeita o prazo escolhido. Nas seções institucionais, a revisão vale para o conjunto de informações da seção. A edição e a revisão são eventos distintos; não marque perfis ou registros sem conferência.
 - **Calendário editorial**: navegue pelos meses, filtre Agenda ou Planejamento e abra o registro para alterar a data ou situação. Pautas sem data ficam em uma lista separada. A visão inclui rascunhos.
@@ -361,3 +361,8 @@ Todas as alterações de dados continuam passando pela fila **Revisar e publicar
 ## Notícias importadas do Instagram — revisão editorial
 
 A importação automática continua usando Apify e Python, sem um modelo generativo. O método extrai títulos completos ou usa uma identificação neutra com categoria e data quando não há título confiável. Prioriza trechos informativos no resumo, remove chamadas promocionais simples e preserva informações de inscrição, datas, nomes, números e links na medida em que constam da legenda. A legenda original é armazenada separadamente, sem alterações. As notícias novas são sinalizadas como **Pendente**; a edição não é uma validação científica automática. No painel, abra Notícias e use **Comparar original e notícia**, revise o texto, clique em **Confirmar revisão do texto** e adicione à fila para publicar. O status é editorial e não impede a publicação automática da notícia importada. Registros anteriores não são reescritos; não se presume que suas legendas antigas sejam idênticas ao original. Os testes do fluxo de publicação não consultam a API do Instagram nem alteram notícias existentes.
+
+
+## Organização da navegação
+
+Na visão geral, confira primeiro as revisões e pendências; o resumo dos registros pode ser expandido quando necessário. No menu, abra os grupos de conteúdo pela seta. Use a estrela para adicionar ou retirar favoritos. A busca no menu filtra as seções; pressione Enter ou use a lupa para pesquisar registros e arquivos. O botão Continuar abre a última seção visitada. Essas preferências são locais ao navegador. Em Gestão editorial estão revisões, pendências, calendário, planejamento, histórico por registro, links externos e busca; em Manutenção técnica estão publicações, versões, backup e acessos. A divisão é organizacional, não altera permissões. Ajuda e manuais reúne a documentação; os formulários têm orientações contextuais expansíveis. No celular, use Menu e feche-o para retornar à edição.
