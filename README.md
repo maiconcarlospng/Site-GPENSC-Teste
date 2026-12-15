@@ -23,16 +23,55 @@
   <img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub%20Pages-publica%C3%A7%C3%A3o-D9731F?style=flat-square">
 </p>
 
-## Comece aqui
+## Sobre o site
+
+Este espaço reúne a história, a equipe, as linhas e os projetos de pesquisa, as atividades de ensino e extensão, a produção científica, as notícias e a agenda do GPENSC. A Árvore do Conhecimento permite explorar as relações entre linhas, projetos, integrantes e produções cadastradas.
+
+O site pode ser atualizado pelas professoras e pelos colaboradores autorizados **sem precisar programar ou editar arquivos do GitHub**. O painel administrativo é a ferramenta de trabalho da equipe; o repositório guarda o conteúdo, o código e o histórico das alterações.
+
+## Como atualizar o site
+
+1. Abra o [painel administrativo](https://maiconcarlospng.github.io/Site-GPENSC-Teste/admin/).
+2. Entre com uma conta GitHub autorizada ou com o código de acesso fornecido pela coordenação.
+3. Escolha a seção desejada, adicione ou edite o conteúdo e confira os dados.
+4. Clique em **Adicionar à fila**. As alterações ainda são rascunhos e não aparecem no site público.
+5. Abra **Revisar e publicar**, confira as mudanças e confirme a publicação.
+6. Acompanhe o andamento na Central de manutenção, em **Publicações**. A atualização aparece no site depois que a compilação termina com sucesso.
+
+O painel permite preparar várias alterações antes de publicar. Os rascunhos ficam no navegador em que foram criados; não limpe os dados do navegador antes de concluir a publicação.
+
+## O que é possível fazer pelo painel
+
+| Área | Para que serve |
+| --- | --- |
+| Notícias | Editar título, resumo, texto e fotos; conferir notícias importadas do Instagram. |
+| Equipe | Atualizar integrantes, egressos, contatos, Lattes e vínculos; registrar revisões individuais ou em lote. |
+| Pesquisa | Manter linhas, projetos, integrantes confirmados, publicações, teses e dissertações. Os vínculos alimentam a Árvore do Conhecimento. |
+| Extensão e ensino | Atualizar projetos de extensão, cursos, oficinas e outras atividades. |
+| Agenda e calendário editorial | Acompanhar eventos e pautas planejadas, com datas e situação. |
+| Divulgação e materiais | Cadastrar materiais educativos, podcasts, produções científicas e relatos de impacto. |
+| Galerias e biblioteca de mídia | Organizar fotografias e arquivos, legendas e enquadramento. |
+| Parcerias e informações institucionais | Atualizar instituições parceiras, contato, história e demais informações do grupo. |
+| Central de manutenção | Buscar registros e arquivos, consultar histórico, preparar backups, revisar conteúdos e acompanhar publicações e relatórios de links externos. |
+
+### Revisão periódica dos conteúdos
+
+Em **Revisar equipe**, é possível selecionar pessoas individualmente, por categoria ou em lote. Em **Central de manutenção → Revisão de conteúdos**, também é possível revisar projetos, parcerias, materiais educativos e informações institucionais, além de definir o intervalo de revisão de cada seção (12 meses por padrão). Registre a revisão somente depois de conferir os dados; a data não significa que o sistema verificou automaticamente a informação. As revisões entram na fila de publicação.
+
+### Notícias do Instagram
+
+A rotina de coleta do perfil público @gpenscufop consulta novas publicações diariamente por meio do Apify. Um script em Python adapta as legendas para o formato de notícia, sem utilizar um modelo de inteligência artificial generativa. As novas notícias podem ser publicadas automaticamente; a legenda original fica preservada e o painel sinaliza a necessidade de revisão editorial. É possível comparar o original com o texto adaptado, corrigir os dados e confirmar a revisão. Títulos e resumos já editados não são substituídos pela próxima coleta. A coleta depende da disponibilidade do serviço e dos créditos da conta Apify.
+
+## Manuais e documentação
 
 | Se você quer | Abra |
 | --- | --- |
-| Editar o conteúdo e entender os formulários | [Manual de edição](docs/COMO-EDITAR.md) |
-| Encontrar uma pasta, página, script ou configuração | [Mapa do repositório](docs/estrutura.md) |
-| Gerenciar acessos, rascunhos e publicações no painel | [Operação do painel](docs/operacao-do-painel.md) |
-| Entender o pipeline ou verificar uma atualização | [Validação, compilação e publicação](docs/publicacao.md) |
-| Rodar o site localmente e consultar o código | [Referência técnica](docs/referencia-tecnica.md) |
+| Aprender a editar o conteúdo, passo a passo | [Manual de edição](docs/COMO-EDITAR.md) |
+| Entender os acessos, rascunhos e publicações | [Operação do painel](docs/operacao-do-painel.md) |
 | Transferir o site, contas e serviços para o grupo | [Portabilidade institucional](docs/portabilidade.md) |
+| Encontrar uma pasta, página, script ou configuração | [Mapa do repositório](docs/estrutura.md) |
+| Entender o fluxo de publicação ou diagnosticar uma falha | [Validação, compilação e publicação](docs/publicacao.md) |
+| Rodar o site localmente e consultar o código | [Referência técnica](docs/referencia-tecnica.md) |
 
 [Índice completo da documentação](docs/README.md)
 
@@ -50,7 +89,9 @@ O painel confirma o envio ao GitHub. O commit em `main` inicia a validação e a
 
 ## Portabilidade futura para a conta do GPENSC
 
-O repositório ainda está na conta de desenvolvimento. O plano documenta os backups, a transferência do GitHub e a configuração institucional de OAuth, Pages, Render, Instagram e Cloudflare Web Analytics. [Abrir o plano de portabilidade](docs/portabilidade.md)
+O repositório ainda está na conta de desenvolvimento. O [plano de portabilidade](docs/portabilidade.md) explica como transferir o código, os dados, o histórico, as mídias e os serviços para a gestão institucional do GPENSC. Inclui GitHub Pages e Actions, os dois modos de acesso ao painel, Cloudflare Workers e Web Analytics, Apify e Instagram, auditoria periódica de links e a publicação adicional via Render, se estiver conectada.
+
+A migração deve ser realizada com responsáveis definidos pela coordenação, novos acessos institucionais, cópias de segurança e testes. Não é necessário manter uma assinatura do ChatGPT para operar o site. As contas externas, eventuais custos e credenciais devem ser conferidos separadamente; não se deve guardar senhas, códigos ou tokens no repositório público.
 
 ## Licença e uso
 
