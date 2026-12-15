@@ -297,8 +297,8 @@ const NAV_GROUPS=[
  {id:'noticias',label:'Notícias',icon:'noticias',items:['noticias']},
  {id:'equipe',label:'Equipe',icon:'equipe',items:['equipe','galeria']},
  {id:'pesquisa',label:'Pesquisa',icon:'linhas',items:['linhas','projetos','publicacoes','defesas','metodos']},
- {id:'extensao',label:'Extensão',icon:'projetos',items:[],shortcut:{name:'projetos',scope:'extensao',label:'Projetos de extensão'}},
- {id:'ensino',label:'Ensino',icon:'eventos',items:[],shortcut:{name:'eventos',scope:'ensino',label:'Atividades de ensino'}},
+ {id:'extensao',label:'Extensão',icon:'Extensão',items:[],shortcut:{name:'projetos',scope:'extensao',label:'Projetos de extensão'}},
+ {id:'ensino',label:'Ensino',icon:'Ensino',items:[],shortcut:{name:'eventos',scope:'ensino',label:'Atividades de ensino'}},
  {id:'divulgacao',label:'Divulgação científica',icon:'materiais',items:['materiais','livros','noar','videos','impactos']},
  {id:'agenda',label:'Agenda',icon:'eventos',items:['eventos']},
  {id:'institucional',label:'Institucional',icon:'parcerias',items:['galeria_home','linha_tempo','parcerias','apoio']}
@@ -326,7 +326,7 @@ function renderNav(){
   const direct=({c,i},scope='',label='',favorite=true)=>{
     const selected=state.active===i&&(collectionScope||'')===scope&&['collection','team-review','config'].includes(state.view);
     const title=label||NAV_LABELS[c.name]||c.label;
-    return '<div class="gp-nav-row"><button type="button" data-index="'+i+'" data-scope="'+esc(scope)+'" class="gp-nav-link '+(selected?'active':'')+'"><span class="admin-nav-label">'+adminArt(c.name)+'<span>'+esc(title)+'</span></span></button>'+(favorite?favoriteControl(c,scope):'')+'</div>';
+    return '<div class="gp-nav-row"><button type="button" data-index="'+i+'" data-scope="'+esc(scope)+'" class="gp-nav-link '+(selected?'active':'')+'"><span class="admin-nav-label">'+adminArt(scope==='extensao'?'Extensão':scope==='ensino'?'Ensino':c.name)+'<span>'+esc(title)+'</span></span></button>'+(favorite?favoriteControl(c,scope):'')+'</div>';
   };
   const group=(id,label,icon,inner,active)=>{
     const open=active||prefs.expanded.includes(id);
@@ -344,14 +344,14 @@ function renderNav(){
   const favoriteRows=prefs.favorites.map(key=>{const [name,scope]=key.split(':');const x=find(name);return x?direct(x,scope||'',scopeTitle(scope)||NAV_LABELS[name]||x.c.label):''}).join('');
   const action=(id,label,icon,active=false)=>'<button type="button" data-nav-action="'+id+'" class="summary-nav-item '+(active?'active':'')+'"><span class="admin-nav-label">'+adminArt(icon)+'<span>'+esc(label)+'</span></span></button>';
   const mode=state.maintenanceMode||'editorial';
-  nav.innerHTML='<button type="button" data-summary class="summary-nav-item '+(state.view==='summary'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Visão geral</span></span></button>'+
+  nav.innerHTML='<button type="button" data-summary class="summary-nav-item '+(state.view==='summary'?'active':'')+'"><span class="admin-nav-label">'+adminArt('home')+'<span>Visão geral</span></span></button>'+
     '<button type="button" data-review class="summary-nav-item batch-sidebar-link '+(state.view==='review'?'active':'')+'"><span class="admin-nav-label">'+adminArt('planejamento')+'<span>Revisar e publicar</span></span><span class="nav-count" data-batch-count>0</span></button>'+
     (favoriteRows?'<div class="gp-nav-caption">Favoritos</div><div class="gp-nav-favorites">'+favoriteRows+'</div>':'')+
     '<div class="gp-nav-caption">Conteúdos</div>'+content+
     (extra.length?group('outros','Outros conteúdos','materiais',extra.map(x=>direct(x)).join(''),extra.some(x=>x.i===state.active)):'')+
     '<button type="button" data-media-home class="summary-nav-item '+(state.view==='media'?'active':'')+'"><span class="admin-nav-label">'+adminArt('galeria')+'<span>Biblioteca de mídia</span></span></button>'+
     '<div class="gp-nav-caption">Gestão</div>'+
-    action('editorial','Gestão editorial','planejamento',state.view==='maintenance'&&mode==='editorial'||state.collections[state.active]?.name==='planejamento')+
+    action('editorial','Gestão editorial','planejamento',(state.view==='maintenance'&&mode==='editorial')||(state.view==='collection'&&state.collections[state.active]?.name==='planejamento'))+
     '<button type="button" data-settings-home class="summary-nav-item '+(['settings','config'].includes(state.view)?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Configurações</span></span></button>'+
     '<button type="button" data-maintenance class="summary-nav-item '+(state.view==='maintenance'&&mode==='technical'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Manutenção técnica</span></span></button>'+
     action('help','Ajuda e manuais','admin',state.view==='maintenance'&&mode==='help');
@@ -1629,7 +1629,21 @@ async function saveMediaFile(file,replacePath,sourceElement){
   finally{if(button){button.disabled=false;if(button.tagName!=='INPUT')button.textContent=button.dataset.originalLabel||'Adicionar materiais'}}
 }
 function defaultItem(fields){const item={};fields.forEach(f=>{if(f.widget==='list')item[f.name]=[];else if(f.widget==='object')item[f.name]=defaultItem(f.fields||[]);else if(f.widget==='boolean')item[f.name]=false;else item[f.name]=''});return item}
-function editItem(index){if(!canLeaveCurrentEditor())return;const c=state.collections[state.active];const schema=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const original=index===null?defaultItem(schema):structuredClone(entryList(c)[index]);if(index===null&&collectionScope==='extensao'&&c.name==='projetos')original.tipo='Extensão';if(index===null&&collectionScope==='ensino'&&c.name==='eventos')original.tipo='Workshop';state.editing={index,original};const fields=schema.map(f=>renderField(collectionScope==='ensino'&&c.name==='eventos'&&f.name==='tipo'?{...f,options:TEACHING_EVENT_TYPES,required:true}:collectionScope==='extensao'&&c.name==='projetos'&&f.name==='tipo'?{...f,options:['Extensão'],required:true}:f,original[f.name])).join('');$('#modal-root').innerHTML='<div class="modal-backdrop"><form class="modal" id="entry-form" role="dialog" aria-modal="true" aria-label="Editar conteúdo"><div class="modal-head"><h2>'+(index===null?'Novo registro':'Editar registro')+'</h2><button type="button" class="small-button" id="close-modal">Fechar</button></div><div class="modal-body">'+fields+'</div><div class="modal-foot"><span class="eyebrow">RASCUNHO LOCAL · AINDA NÃO PUBLICADO</span><div><button type="button" class="secondary-button" id="cancel-modal">Cancelar</button><button type="submit" class="primary-button" id="save-entry">Adicionar à fila</button></div></div></form></div>';$('#close-modal').onclick=$('#cancel-modal').onclick=()=>closeModal();$('#entry-form').onsubmit=e=>saveEntry(e,schema);const form=$('#entry-form');editorialTools(form,c);if(c.name==='parcerias')setupPartnerLocation(form);form.setAttribute('aria-modal',String(window.matchMedia('(max-width:1449px)').matches));form.dataset.dirty='false';form.addEventListener('input',()=>{form.dataset.dirty='true'});form.addEventListener('change',()=>{form.dataset.dirty='true'});document.body.classList.add('editor-open');form.querySelector('input,select,textarea,button')?.focus()}
+const EDITOR_GUIDANCE={
+ noticias:'Escreva um título objetivo, um resumo curto e confira o texto e a fonte. Se a notícia veio do Instagram, compare com a legenda original.',
+ equipe:'Confira nome, vínculo, e-mail, foto e Lattes. Nos egressos, mantenha o Lattes e a situação do vínculo. Não preencha dados não confirmados.',
+ projetos:'Informe apenas dados confirmados. Os integrantes e os vínculos podem ser completados depois, quando estiverem disponíveis.',
+ linhas:'Mantenha o identificador da linha. Os vínculos alimentam as páginas de pesquisa e a Árvore do Conhecimento.',
+ publicacoes:'Confira autoria, ano, título, periódico e DOI ou link da publicação original.',
+ defesas:'Confira título, autoria, data e o vínculo com a linha de pesquisa.',
+ eventos:'Confira data, tipo, local e link. Eventos de ensino também aparecem na área de Ensino.',
+ materiais:'Informe título, público, formato e link do material. Use fotos e arquivos autorizados.',
+ parcerias:'Confira o nome, a sigla, o país e o site oficial da instituição.',
+ planejamento:'Registre a pauta, o responsável, a data prevista e a situação. O planejamento é uma ferramenta de gestão.',
+ noar:'Confira título, episódio e endereço de acesso ao podcast.'
+};
+function contextualEditorHelp(c){return '<details class="gp-form-help field full"><summary>Como preencher este registro</summary><p>'+esc(EDITOR_GUIDANCE[c.name]||'Preencha os campos obrigatórios e confira as informações antes de adicionar à fila.')+'</p><p>Os campos com asterisco são obrigatórios. A edição só aparece no site depois da publicação.</p><a href="https://github.com/'+esc(REPO)+'/blob/'+esc(BRANCH)+'/docs/COMO-EDITAR.md" target="_blank" rel="noopener noreferrer">Manual de edição</a></details>'}
+function editItem(index){if(!canLeaveCurrentEditor())return;const c=state.collections[state.active];const schema=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const original=index===null?defaultItem(schema):structuredClone(entryList(c)[index]);if(index===null&&collectionScope==='extensao'&&c.name==='projetos')original.tipo='Extensão';if(index===null&&collectionScope==='ensino'&&c.name==='eventos')original.tipo='Workshop';state.editing={index,original};const fields=schema.map(f=>renderField(collectionScope==='ensino'&&c.name==='eventos'&&f.name==='tipo'?{...f,options:TEACHING_EVENT_TYPES,required:true}:collectionScope==='extensao'&&c.name==='projetos'&&f.name==='tipo'?{...f,options:['Extensão'],required:true}:f,original[f.name])).join('');$('#modal-root').innerHTML='<div class="modal-backdrop"><form class="modal" id="entry-form" role="dialog" aria-modal="true" aria-label="Editar conteúdo"><div class="modal-head"><h2>'+(index===null?'Novo registro':'Editar registro')+'</h2><button type="button" class="small-button" id="close-modal">Fechar</button></div><div class="modal-body">'+contextualEditorHelp(c)+fields+'</div><div class="modal-foot"><span class="eyebrow">RASCUNHO LOCAL · AINDA NÃO PUBLICADO</span><div><button type="button" class="secondary-button" id="cancel-modal">Cancelar</button><button type="submit" class="primary-button" id="save-entry">Adicionar à fila</button></div></div></form></div>';$('#close-modal').onclick=$('#cancel-modal').onclick=()=>closeModal();$('#entry-form').onsubmit=e=>saveEntry(e,schema);const form=$('#entry-form');editorialTools(form,c);if(c.name==='parcerias')setupPartnerLocation(form);form.setAttribute('aria-modal',String(window.matchMedia('(max-width:1449px)').matches));form.dataset.dirty='false';form.addEventListener('input',()=>{form.dataset.dirty='true'});form.addEventListener('change',()=>{form.dataset.dirty='true'});document.body.classList.add('editor-open');form.querySelector('input,select,textarea,button')?.focus()}
 function setupPartnerLocation(form) {
   const latitude = form.elements.namedItem('latitude');
   const longitude = form.elements.namedItem('longitude');
@@ -2047,7 +2061,7 @@ $('#mobile-collection-search').addEventListener('input',event=>{
   nav.querySelectorAll('.summary-nav-item').forEach(b=>b.hidden=!!term&&!normalize(b.textContent).includes(term));
   nav.querySelectorAll('.gp-nav-caption').forEach(el=>el.hidden=!!term);
 });
-function launchGlobalSearch(){const q=$('#mobile-collection-search').value.trim();openMaintenance('search',q);closeMobileMenu()}
+function launchGlobalSearch(){const q=$('#mobile-collection-search').value.trim();closeMobileMenu();openMaintenance('search',q)}
 $('#mobile-collection-search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();launchGlobalSearch()}});
 $('#nav-global-search')?.addEventListener('click',launchGlobalSearch);
 $('#top-global-search')?.addEventListener('click',()=>openMaintenance('search'));
