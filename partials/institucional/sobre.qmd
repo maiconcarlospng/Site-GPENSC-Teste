@@ -65,8 +65,15 @@ nome_com_lattes <- function(nome, lattes) {
 
 div(
   class = "pagina-institucional pagina-sobre",
+  tags$nav(class = "gp-local-nav", `aria-label` = "Nesta página",
+    tags$span("Nesta página:"), tags$a("Sobre o grupo", href = "#gp-sobre-intro"),
+    tags$a("Objetivos", href = "#gp-sobre-objetivos"),
+    if (nrow(fotos_sobre) > 0) tags$a("Galeria", href = "#gp-sobre-fotos"),
+    tags$a("Equipe", href = "#equipe"),
+    if (nrow(integrantes_egressos) > 0) tags$a("Egressos", href = "#egressos")
+  ),
   div(
-    class = "sobre-abertura",
+    class = "sobre-abertura", id = "gp-sobre-intro",
     p(cfg$historico)
   ),
 
@@ -86,7 +93,7 @@ div(
     )
   ),
 
-  h2(cfg$titulo_objetivos),
+  h2(id = "gp-sobre-objetivos", cfg$titulo_objetivos),
   div(
     class = "objetivos-grid",
     lapply(seq_along(objetivos), function(i) {

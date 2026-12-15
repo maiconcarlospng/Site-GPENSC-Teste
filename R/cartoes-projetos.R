@@ -106,7 +106,7 @@ cartoes_projetos <- function(tipo_cartoes_projetos) {
             }))
           )
         ),
-        p(class="gp-tabela-nota","Selecione uma linha de pesquisa para consultar seus vínculos.")
+        p(class="gp-tabela-nota","Clique no nome de uma linha de pesquisa para consultar seus vínculos na página de pesquisa.")
       ) else {
         estado_vazio(if (extensao) "Projetos de extensão em atualização" else "Projetos de pesquisa em atualização",NULL)
       }

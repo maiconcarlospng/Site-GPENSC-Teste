@@ -40,13 +40,13 @@ if (nrow(parcerias_site) > 0) {
             rel = "noopener noreferrer",
             title = paste("Visitar", nome),
             `aria-label` = paste("Visitar o site de", nome),
-            marca
+            marca, tags$span(class = "gp-parceria-nome", nome)
           )
         } else {
           div(
             class = "parcerias-logo-sem-link",
             title = nome,
-            marca
+            marca, tags$span(class = "gp-parceria-nome", nome)
           )
         }
       )

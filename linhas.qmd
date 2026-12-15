@@ -104,8 +104,13 @@ if (secao_ativa("mostrar_linhas")) {
         if (secao_ativa("mostrar_teses"))
           p(tags$a("Consultar o acervo de teses e dissertações", href="teses.html"))
       ),
+      tags$nav(class="gp-local-nav gp-linhas-nav", `aria-label`="Ir para uma linha de pesquisa",
+        tags$span("Ir para:"), lapply(seq_len(nrow(linhas_publicadas)), function(i) {
+          tags$a(as.character(linhas_publicadas$nome[i]), href=paste0("#linha-",linhas_publicadas$id[i]))
+        })
+      ),
       div(class="gp-tabela-rolagem",role="region",tabindex="0",
-        `aria-label`="Tabela de linhas de pesquisa, com rolagem horizontal em telas menores",
+        `aria-label`="Tabela de linhas de pesquisa",
         tags$table(class="gp-tabela-dados",
           tags$caption("Linhas de pesquisa do GPENSC"),
           tags$thead(tags$tr(

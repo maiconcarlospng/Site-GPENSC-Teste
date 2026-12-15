@@ -27,7 +27,7 @@
 .gp-ag-programa .gp-ag-calendar{display:flex;flex-direction:column}
 .gp-ag-programa .gp-ag-nav{display:grid;grid-template-columns:40px minmax(0,1fr) 40px auto;
   align-items:center;gap:7px;margin-bottom:18px}
-.gp-ag-programa .gp-ag-nav strong{min-width:0;text-align:center;text-transform:capitalize;
+.gp-ag-programa .gp-ag-nav strong{min-width:0;text-align:center;text-transform:none;
   font-weight:800;color:var(--ag-green);font-size:.98rem}
 .gp-ag-programa button{font:inherit;cursor:pointer}
 .gp-ag-programa .gp-ag-nav button{display:grid;place-items:center;min-height:40px;padding:0 10px;

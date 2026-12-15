@@ -10,6 +10,11 @@ lista_episodios <- function(programa) {
     identical(origem, programa) && tem(item$titulo)
   }, episodios)
   if (!length(selecionados)) return(NULL)
+  datas <- vapply(selecionados, function(item) {
+    d <- parse_data_site(if (tem(item$data)) item$data else "")
+    if (length(d) && !is.na(d[1])) as.numeric(d[1]) else NA_real_
+  }, numeric(1))
+  selecionados <- selecionados[order(datas, decreasing = TRUE, na.last = TRUE)]
 
   tags$ul(class = "gp-episodios-lista",
     lapply(selecionados, function(item) {

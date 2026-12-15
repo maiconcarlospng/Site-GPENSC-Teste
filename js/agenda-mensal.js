@@ -88,7 +88,7 @@
     const activeDay = selected ? Number(selected.slice(8,10)) : null;
     const dateLabel = selected ? activeDay+' de '+label : label;
 
-    root.querySelector('.gp-ag-nav strong').textContent = label;
+    root.querySelector('.gp-ag-nav strong').textContent = label.charAt(0).toLocaleUpperCase('pt-BR') + label.slice(1);
     period.textContent = selected ? 'Atividades de '+dateLabel : 'Atividades de '+label;
     if (subtitle) subtitle.textContent = selected
       ? (selectedEvents.length ? 'Programação da data selecionada.' : 'Nenhuma atividade registrada nesta data.')

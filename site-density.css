@@ -576,3 +576,25 @@ html body #quarto-content .galeria--faixa > .gp-galeria-navegacao .gp-galeria-in
 @media(prefers-reduced-motion:reduce){
   html body #quarto-content .galeria--faixa > .gp-galeria-navegacao button{transition:none!important}
 }
+
+
+/* Refinamento institucional — navegação e leitura, sem alterar a identidade. */
+#quarto-content .gp-local-nav{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1.1rem;margin:1rem 0 1.5rem;padding:.65rem 0;border-block:1px solid #dce5d9;font-size:.91rem}
+#quarto-content .gp-local-nav>span{color:#435746;font-weight:700}
+#quarto-content .gp-local-nav>a{color:#1f4d2b;text-decoration:underline;text-underline-offset:.2em;line-height:1.5}
+#quarto-content .gp-local-nav>a:hover{color:#a94d13}
+#quarto-content :is(#gp-sobre-intro,#gp-sobre-objetivos,#gp-sobre-fotos,#equipe,#egressos,tr[id^="linha-"],#materiais,#livros,#anuario){scroll-margin-top:7rem}
+#quarto-content .gp-tabela-dados tr:target>td{background:#eef5e9}
+#quarto-content .historia-registro,#quarto-content .historia-conteudo{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#quarto-content .historia-conteudo h2{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;max-width:100%;overflow-wrap:anywhere}
+#quarto-content .historia-conteudo img{max-width:100%;height:auto;object-fit:contain}
+#quarto-content .parcerias-logo-item :is(.parcerias-logo-link,.parcerias-logo-sem-link){height:auto!important;min-height:8rem;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;padding:.7rem;white-space:normal}
+#quarto-content .parcerias-logo-item .parcerias-logo-imagem{max-width:100%;max-height:72px;object-fit:contain}
+#quarto-content .gp-parceria-nome{font-size:.83rem;line-height:1.35;text-align:center;color:#1f4d2b;overflow-wrap:anywhere}
+#quarto-content .gp-tabela-auxiliar{font-size:.84rem;color:#52675a}
+#quarto-content :is(a,button,input,select,summary):focus-visible,#quarto-header :is(a,button):focus-visible{outline:2px solid #b9560f;outline-offset:3px}
+@media(max-width:767px){
+ #quarto-content .gp-local-nav{gap:.25rem .85rem;font-size:.9rem}
+ #quarto-content .gp-local-nav>a{padding:.5rem 0;min-height:44px;display:inline-flex;align-items:center}
+ #quarto-content .gp-linhas-nav>a{width:auto;max-width:100%}
+}
