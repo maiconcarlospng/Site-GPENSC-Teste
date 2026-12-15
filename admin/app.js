@@ -1359,7 +1359,7 @@ async function loadMediaFiles(){
     // use leitura pública sem credenciais para exibir a biblioteca em ambos os logins.
     const mediaApi=state.authMode==='access-code'?async path=>{
       const {response,data:publicData}=await readJsonWithTimeout(API+path,{headers:{'Accept':'application/vnd.github+json'}});
-      const result=publicData.catch(()=>({}));
+      const result=publicData;
       if(!response.ok)throw new Error(result.message||'Falha ao listar arquivos públicos.');
       return result;
     }:api;
