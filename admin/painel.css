@@ -2094,3 +2094,36 @@ body.gpen-cms-active .gpen-preview-trigger:hover { background:#173d29 !important
  .gpen-preview-body dl { grid-template-columns:1fr; }
  body.gpen-cms-active .gpen-preview-trigger { margin:6px; min-height:36px; padding:0 10px; font-size:.75rem !important; }
 }
+
+
+/* GPENSC · corrigir o estiramento dos campos no formulário nativo do Sveltia. */
+body.gpen-cms-active:not(.gpen-login-active) .content-editor .body {
+  align-items:start !important;
+  align-content:start !important;
+  grid-auto-rows:max-content;
+}
+body.gpen-cms-active:not(.gpen-login-active) .content-editor section.field[role="group"][data-key-path] {
+  align-self:start !important;
+  min-width:0 !important;
+}
+body.gpen-cms-active:not(.gpen-login-active) .content-editor section.field[role="group"][data-key-path] > :not(header) {
+  min-width:0;
+}
+body.gpen-cms-active:not(.gpen-login-active) .content-editor :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea) {
+  box-sizing:border-box;
+  max-width:100%;
+  align-self:start;
+}
+body.gpen-cms-active:not(.gpen-login-active) .content-editor textarea {
+  min-height:104px;
+  height:auto;
+}
+body.gpen-cms-active:not(.gpen-login-active) .content-editor :is(.field-control,.field-widget,.field-control-wrapper) {
+  align-self:start !important;
+  min-width:0;
+}
+@media(max-width:850px) {
+  body.gpen-cms-active:not(.gpen-login-active) .content-editor .body {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
