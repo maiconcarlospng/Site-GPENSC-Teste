@@ -1682,7 +1682,7 @@ const EDITOR_GUIDANCE={
  noar:'Confira título, episódio e endereço de acesso ao podcast.'
 };
 function contextualEditorHelp(c){return '<details class="gp-form-help field full"><summary>Como preencher este registro</summary><p>'+esc(EDITOR_GUIDANCE[c.name]||'Preencha os campos obrigatórios e confira as informações antes de adicionar à fila.')+'</p><p>Os campos com asterisco são obrigatórios. A edição só aparece no site depois da publicação.</p><a href="https://github.com/'+esc(REPO)+'/blob/'+esc(BRANCH)+'/docs/COMO-EDITAR.md" target="_blank" rel="noopener noreferrer">Manual de edição</a></details>'}
-function editItem(index){if(!canLeaveCurrentEditor())return;const c=state.collections[state.active];const schema=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const original=index===null?defaultItem(schema):structuredClone(entryList(c)[index]);if(index===null&&collectionScope==='extensao'&&c.name==='projetos')original.tipo='Extensão';if(index===null&&collectionScope==='ensino'&&c.name==='eventos')original.tipo='Workshop';state.editing={index,original};const fields=schema.map(f=>renderField(collectionScope==='ensino'&&c.name==='eventos'&&f.name==='tipo'?{...f,options:TEACHING_EVENT_TYPES,required:true}:collectionScope==='extensao'&&c.name==='projetos'&&f.name==='tipo'?{...f,options:['Extensão'],required:true}:f,original[f.name])).join('');$('#modal-root').innerHTML='<div class="modal-backdrop"><form class="modal" id="entry-form" role="dialog" aria-modal="true" aria-label="Editar conteúdo"><div class="modal-head"><h2>'+(index===null?'Novo registro':'Editar registro')+'</h2><button type="button" class="small-button" id="close-modal">Fechar</button></div><div class="modal-body">'+contextualEditorHelp(c)+fields+'</div><div class="modal-foot"><span class="eyebrow">RASCUNHO LOCAL · AINDA NÃO PUBLICADO</span><div><button type="button" class="secondary-button" id="cancel-modal">Cancelar</button><button type="submit" class="primary-button" id="save-entry">Adicionar à fila</button></div></div></form></div>';$('#close-modal').onclick=$('#cancel-modal').onclick=()=>closeModal();$('#entry-form').onsubmit=e=>saveEntry(e,schema);const form=$('#entry-form');editorialTools(form,c);if(c.name==='parcerias')setupPartnerLocation(form);form.setAttribute('aria-modal',String(window.matchMedia('(max-width:1449px)').matches));form.dataset.dirty='false';form.addEventListener('input',()=>{form.dataset.dirty='true'});form.addEventListener('change',()=>{form.dataset.dirty='true'});document.body.classList.add('editor-open');form.querySelector('input,select,textarea,button')?.focus()}
+function editItem(index){if(!canLeaveCurrentEditor())return;const c=state.collections[state.active];const schema=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const original=index===null?defaultItem(schema):structuredClone(entryList(c)[index]);if(index===null&&collectionScope==='extensao'&&c.name==='projetos')original.tipo='Extensão';if(index===null&&collectionScope==='ensino'&&c.name==='eventos')original.tipo='Workshop';state.editing={index,original};const fields=schema.map(f=>renderField(collectionScope==='ensino'&&c.name==='eventos'&&f.name==='tipo'?{...f,options:TEACHING_EVENT_TYPES,required:true}:collectionScope==='extensao'&&c.name==='projetos'&&f.name==='tipo'?{...f,options:['Extensão'],required:true}:f,original[f.name])).join('');$('#modal-root').innerHTML='<div class="modal-backdrop"><form class="modal" id="entry-form" role="dialog" aria-modal="true" aria-label="Editar conteúdo"><div class="modal-head"><h2>'+(index===null?'Novo registro':'Editar registro')+'</h2><button type="button" class="small-button" id="close-modal">Fechar</button></div><div class="modal-body">'+contextualEditorHelp(c)+fields+'</div><div class="gp-editor-discard" id="editor-discard" role="group" aria-labelledby="editor-discard-title" hidden><strong id="editor-discard-title">Descartar alterações não salvas?</strong><p>As mudanças neste formulário serão perdidas. O conteúdo publicado e os rascunhos já adicionados à fila não serão alterados.</p><div><button type="button" class="secondary-button" id="editor-continue">Continuar editando</button><button type="button" class="danger-button" id="editor-discard-confirm">Descartar alterações</button></div></div><div class="modal-foot"><span class="eyebrow">RASCUNHO LOCAL · AINDA NÃO PUBLICADO</span><div><button type="button" class="secondary-button" id="cancel-modal">Cancelar</button><button type="submit" class="primary-button" id="save-entry">Adicionar à fila</button></div></div></form></div>';$('#close-modal').onclick=$('#cancel-modal').onclick=()=>closeModal();$('#entry-form').onsubmit=e=>saveEntry(e,schema);const form=$('#entry-form');editorialTools(form,c);if(c.name==='parcerias')setupPartnerLocation(form);form.setAttribute('aria-modal',String(window.matchMedia('(max-width:1449px)').matches));form.dataset.dirty='false';form.dataset.initialFingerprint=editorFingerprint(form);form.addEventListener('input',()=>{form.dataset.dirty='true'});form.addEventListener('change',()=>{form.dataset.dirty='true'});$('#editor-continue').onclick=()=>{$('#editor-discard').hidden=true;$('#close-modal').focus({preventScroll:true})};$('#editor-discard-confirm').onclick=()=>{if(form.dataset.saving!=='true')closeModal(true)};document.body.classList.add('editor-open');form.querySelector('input,select,textarea,button')?.focus()}
 function setupPartnerLocation(form) {
   const latitude = form.elements.namedItem('latitude');
   const longitude = form.elements.namedItem('longitude');
@@ -2041,12 +2041,25 @@ async function uploadImage(file,folder=null){
   return batch.stageMedia(file,path);
 }
 async function deleteItem(index){if(!canLeaveCurrentEditor())return;if(!confirm('Mover esta exclusão para a fila? O site não mudará até você publicar.'))return;const c=state.collections[state.active];const items=entryList(c).slice();items.splice(index,1);try{await saveCollection(c,{...state.contents[c.file],[listKey(c)]:items});openCollection(state.active);renderNav();toast('Exclusão adicionada à fila de revisão.')}catch(e){toast(e.message,true)}}
+function editorFingerprint(form){
+  return JSON.stringify(Array.from(form.elements||[]).filter(el=>el.name&&!['button','submit','reset'].includes(el.type)).map(el=>[
+    el.name,el.type,el.type==='file'?Array.from(el.files||[]).map(file=>[file.name,file.size,file.lastModified]):
+      el.type==='checkbox'||el.type==='radio'?el.checked:el.multiple?Array.from(el.selectedOptions||[]).map(option=>option.value):el.value
+  ]));
+}
+function editorHasChanges(form){
+  return !!form&&(form.dataset.dirty==='true'||(typeof form.dataset.initialFingerprint==='string'&&editorFingerprint(form)!==form.dataset.initialFingerprint));
+}
 function closeModal(force=false){
   const form=$('#entry-form');
   const modal=$('#modal-root .modal');
   if(!force&&modal?.dataset.saving==='true'){toast('A importação ainda está sendo gravada.',true);return false;}
   if(!force&&form?.dataset.saving==='true')return false;
-  if(!force&&form?.dataset.dirty==='true'&&!confirm('Existem alterações não salvas. Deseja descartá-las?'))return false;
+  if(!force&&editorHasChanges(form)){
+    const warning=$('#editor-discard');
+    if(warning){warning.hidden=false;$('#editor-continue')?.focus({preventScroll:true});return false}
+    if(!confirm('Existem alterações não salvas. Deseja descartá-las?'))return false;
+  }
   $('#modal-root').innerHTML='';
   document.body.classList.remove('editor-open');
   $('#new-item')?.focus();
@@ -2064,7 +2077,7 @@ function canLeaveCurrentEditor(){
 }
 window.addEventListener('beforeunload',event=>{
   const form=$('#entry-form')||$('#config-form')||$('#gallery-form');
-  if(batch?.isPublishing()||form?.dataset.dirty==='true'){event.preventDefault();event.returnValue='';}
+  if(batch?.isPublishing()||editorHasChanges(form)){event.preventDefault();event.returnValue='';}
 });
 $('#login-button').addEventListener('click',login);
 $('#pending-trigger').addEventListener('click',openPendingReview);
