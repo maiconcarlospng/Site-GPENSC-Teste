@@ -10,14 +10,32 @@ const state={token:sessionStorage.getItem('gpen_admin_token')||'',authMode:sessi
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=(message,error=false)=>{const el=document.createElement('div');el.className='toast'+(error?' error':'');el.textContent=message;$('#toast-root').append(el);setTimeout(()=>el.remove(),3800)};
 const apiHeaders=()=>({'Authorization':'Bearer '+state.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+// Prazo finito para consultas, incluindo a leitura da resposta.
+async function readJsonWithTimeout(url,options={},timeout=30000){
+  const controller=new AbortController(), caller=options.signal;
+  const abort=()=>controller.abort();
+  if(caller?.aborted)abort();else caller?.addEventListener('abort',abort,{once:true});
+  const timer=setTimeout(abort,timeout);
+  try{
+    const response=await fetch(url,{...options,signal:controller.signal});
+    const data=await response.json().catch(error=>{if(controller.signal.aborted)throw error;return {}});
+    return {response,data};
+  }catch(error){
+    if(controller.signal.aborted&&!caller?.aborted)throw new Error('A consulta excedeu o tempo de espera. Confira a conexão e tente novamente.');
+    throw error;
+  }finally{clearTimeout(timer);caller?.removeEventListener('abort',abort)}
+}
 async function api(path,options={}){
   const viaAccessCode=state.authMode==='access-code';
   const url=viaAccessCode?ACCESS_WORKER+'/github?path='+encodeURIComponent(path):API+path;
   const headers=viaAccessCode
     ?{'Authorization':'Bearer '+state.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(options.headers||{})}
     :{...apiHeaders(),...(options.headers||{})};
-  const r=await fetch(url,{...options,headers});
-  const data=await r.json().catch(()=>({}));
+  // Escritas não são repetidas nem abortadas automaticamente: podem ter sido aceitas.
+  const reading=!options.method||['GET','HEAD'].includes(options.method.toUpperCase());
+  let r,data;
+  if(reading){const result=await readJsonWithTimeout(url,{...options,headers});r=result.response;data=result.data}
+  else{r=await fetch(url,{...options,headers});data=await r.json().catch(()=>({}))}
   if(!r.ok){const error=new Error(data.message||data.error||'Falha ao comunicar com o GitHub.');error.status=r.status;throw error;}
   return data;
 }
@@ -46,9 +64,8 @@ async function loginWithCode(){
   button.disabled=true;button.textContent='Verificando…';
   $('#access-code').removeAttribute('aria-invalid');showAccessCode(false);setLoginStatus('Validando o código de acesso…');
   try{
-    const response=await fetch(ACCESS_WORKER+'/token/login',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({code})});
+    const {response,data}=await readJsonWithTimeout(ACCESS_WORKER+'/token/login',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({code})});
     if(response.status===404||response.status>=500)throw new Error('A entrada por código está indisponível. Use o GitHub se tiver acesso ou avise a coordenação.');
-    const data=await response.json().catch(()=>({}));
     if(!response.ok||!data.token){const error=new Error(data.error||'Não foi possível validar o código. Confira o código fornecido pela coordenação.');error.status=response.status;throw error}
     state.token=data.token;state.authMode='access-code';
     sessionStorage.setItem(CODE_DRAFT_SESSION,crypto.randomUUID());
@@ -168,34 +185,40 @@ async function readFile(path){
   if(r.encoding==='none'){
     const blobPath='/repos/'+REPO+'/git/blobs/'+r.sha;
     if(state.authMode==='access-code'){
-      const response=await fetch(API+blobPath,{headers:{Accept:'application/vnd.github+json'}});
+      const {response,data}=await readJsonWithTimeout(API+blobPath,{headers:{Accept:'application/vnd.github+json'}});
       if(!response.ok)throw new Error('Falha ao abrir o arquivo público '+path);
-      encoded=(await response.json()).content;
+      encoded=data.content;
     }else{
       encoded=(await api(blobPath)).content;
     }
   }
   if(typeof encoded!=='string')throw new Error('Conteúdo indisponível: '+path);
   const data=jsyaml.load(decodeURIComponent(escape(atob(encoded.replace(/\n/g,'')))))||{itens:[]};
-  state.sha[path]=r.sha;
-  return data;
+  return {data,sha:r.sha};
 }
+let refreshingData=false;
 async function loadAll(){
-  // Carrega até quatro arquivos simultâneos para reduzir falhas de API.
-  const list=state.collections;
-  const results=new Array(list.length);
-  let cursor=0;
-  async function loadNext(){
-    while(cursor<list.length){
-      const index=cursor++;
-      const item=list[index];
-      try{results[index]={file:item.file,data:await readFile(item.file)}}
-      catch(error){throw Object.assign(new Error('Falha ao carregar '+item.label+': '+error.message),{status:error.status})}
+  if(refreshingData)throw new Error('Uma atualização dos dados já está em andamento.');
+  refreshingData=true;
+  try{
+    // Conteúdo e SHA são trocados juntos, só quando todas as consultas terminarem.
+    const list=state.collections.slice(),results=new Array(list.length);
+    let cursor=0,failed=false;
+    async function loadNext(){
+      while(!failed&&cursor<list.length){
+        const index=cursor++,item=list[index];
+        try{results[index]={file:item.file,...await readFile(item.file)}}
+        catch(error){failed=true;throw Object.assign(new Error('Falha ao carregar '+item.label+': '+error.message),{status:error.status})}
+      }
     }
-  }
-  await Promise.all(Array.from({length:Math.min(4,list.length)},()=>loadNext()));
-  for(const result of results)state.contents[result.file]=result.data;
-  batch.afterLoad();
+    const settled=await Promise.allSettled(Array.from({length:Math.min(4,list.length)},()=>loadNext()));
+    const failure=settled.find(r=>r.status==='rejected');
+    if(failure)throw failure.reason;
+    const contents={...state.contents},sha={...state.sha};
+    for(const result of results){contents[result.file]=result.data;sha[result.file]=result.sha}
+    state.contents=contents;state.sha=sha;
+    batch.afterLoad();
+  }finally{refreshingData=false}
 }
 function listField(entry){return (entry?.fields||[]).find(field=>field.widget==='list'&&Array.isArray(field.fields))}
 function listKey(entry){return listField(entry)?.name||'itens'}
@@ -371,13 +394,13 @@ function renderNav(){
     '<button type="button" data-settings-home class="summary-nav-item '+(['settings','config'].includes(state.view)?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Configurações</span></span></button>'+
     '<button type="button" data-maintenance class="summary-nav-item '+(state.view==='maintenance'&&mode==='technical'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Manutenção técnica</span></span></button>'+
     action('help','Ajuda e manuais','admin',state.view==='maintenance'&&mode==='help');
-  nav.querySelector('[data-summary]').onclick=()=>{renderHome();closeMobileMenu()};
-  nav.querySelector('[data-review]').onclick=()=>{openPendingReview();closeMobileMenu()};
-  nav.querySelector('[data-settings-home]').onclick=()=>{openSettingsHub();closeMobileMenu()};
-  nav.querySelector('[data-maintenance]').onclick=()=>{openMaintenance('deploy');closeMobileMenu()};
-  nav.querySelector('[data-media-home]').onclick=()=>{openMediaLibrary();closeMobileMenu()};
-  nav.querySelectorAll('[data-nav-action]').forEach(b=>b.onclick=()=>{openMaintenance(b.dataset.navAction);closeMobileMenu()});
-  nav.querySelectorAll('[data-index]').forEach(b=>b.onclick=()=>{openCollection(Number(b.dataset.index),b.dataset.scope||'');closeMobileMenu()});
+  nav.querySelector('[data-summary]').onclick=()=>renderHome();
+  nav.querySelector('[data-review]').onclick=()=>openPendingReview();
+  nav.querySelector('[data-settings-home]').onclick=()=>openSettingsHub();
+  nav.querySelector('[data-maintenance]').onclick=()=>openMaintenance('deploy');
+  nav.querySelector('[data-media-home]').onclick=()=>openMediaLibrary();
+  nav.querySelectorAll('[data-nav-action]').forEach(b=>b.onclick=()=>openMaintenance(b.dataset.navAction));
+  nav.querySelectorAll('[data-index]').forEach(b=>b.onclick=()=>openCollection(Number(b.dataset.index),b.dataset.scope||''));
   nav.querySelectorAll('[data-favorite]').forEach(b=>b.onclick=()=>{
     const key=b.dataset.favorite;
     if(prefs.favorites.includes(key))prefs.favorites=prefs.favorites.filter(x=>x!==key);
@@ -715,7 +738,7 @@ function quickActionsMarkup(){
       '</div></section>';
 }
 function renderHome(){
-  if(!canLeaveCurrentEditor())return;
+  if(!canLeaveCurrentEditor())return false;closeMobileMenu();
   state.view='summary';
   state.active=null;
   updateMobileTabs();
@@ -772,7 +795,7 @@ function renderHome(){
   loadRecentActivity();
 }
 function openPendingReview(){
-  if(!canLeaveCurrentEditor())return;
+  if(!canLeaveCurrentEditor())return false;closeMobileMenu();
   state.view='review';state.active=null;updateMobileTabs();renderNav();
   $('#page-crumb').textContent='Revisar e publicar';
   batch.renderReview($('#page-content'),{
@@ -864,17 +887,17 @@ function recordCell(field,item){
   const style=compact?'record-compact':/\S{25}/.test(value)?'record-long':'record-text';
   return '<td class="'+style+'">'+recordText(value)+'</td>';
 }
-function openCollection(index,scope){if(!canLeaveCurrentEditor())return;collectionScope=scope??(state.active===index?collectionScope:'');state.view='collection';state.active=index;updateMobileTabs();const c=state.collections[index];rememberCollection(c,collectionScope);if(isConfigCollection(c)){openConfigCollection(index);return}if(isGalleryCollection(c)){openGalleryCollection(index);return}renderNav();$('#page-crumb').textContent=scopeTitle(collectionScope)||c.label;const items=entryList(c);const visibleItems=items.filter(item=>inCollectionScope(item,collectionScope));const real=visibleItems.filter(item=>!isExampleRecord(item)).length;const examples=visibleItems.length-real;const fields=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const columns=fields.filter(f=>!['object','list'].includes(f.widget)).slice(0,3);const table=items.length?'<div class="table-wrap"><table class="data-table"><thead><tr>'+columns.map(f=>'<th>'+esc(f.label||f.name)+'</th>').join('')+'<th></th></tr></thead><tbody>'+items.map((item,i)=>'<tr>'+columns.map(f=>recordCell(f,item)).join('')+'<td><div class="row-actions"><button class="small-button" data-edit="'+i+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'">Excluir</button></div></td></tr>').join('')+'</tbody></table></div>':'<div class="panel-card empty-state">Nenhum registro cadastrado nesta seção. Você pode começar adicionando o primeiro.</div>';const mobile=items.length?'<div class="mobile-record-list">'+items.map((item,i)=>'<article class="record-card"><div class="record-card-heading"><strong>'+recordText(titleOf(item))+'</strong><span>'+(isExampleRecord(item)?'Exemplo para revisão':'Registro '+(i+1))+'</span></div><div class="record-card-meta">'+columns.filter(f=>f.name!=='titulo'&&f.name!=='nome').slice(0,2).map(f=>'<div><small>'+esc(f.label||f.name)+'</small><span>'+recordText(item[f.name]??'—')+'</span></div>').join('')+'</div><div class="record-card-actions"><button class="small-button" data-edit="'+i+'" aria-label="Editar '+esc(titleOf(item))+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'" aria-label="Excluir '+esc(titleOf(item))+'">Excluir</button></div></article>').join('')+'</div>':'';const canBatch=Array.isArray(fields)&&fields.length>0;$('#page-content').innerHTML='<div class="page-heading collection-heading"><div><span class="eyebrow">'+esc(collectionScope==='extensao'?'Extensão':collectionScope==='ensino'?'Ensino':siteArea(c))+'</span><h1>'+esc(scopeTitle(collectionScope)||c.label)+'</h1><p>'+real+' registros de conteúdo'+(examples?' · '+examples+' exemplos para revisão':'')+'.</p>'+(collectionScope?'<p>Esta lista usa o cadastro compartilhado. O Excel respeita a seção selecionada.</p>':c.name==='linhas'?'<p>Os vínculos são editados em Equipe, Projetos, Publicações e Teses. A Árvore do Conhecimento é atualizada a partir desses dados. <a href="../arvore.html" target="_blank" rel="noopener noreferrer">Ver árvore</a></p>':'')+'</div><div class="collection-tools">'+(canBatch?'<button class="secondary-button" id="export-xlsx">Exportar Excel</button><button class="secondary-button" id="import-xlsx">Importar planilha</button>':'')+(c.name==='planejamento'?'':'<a class="secondary-button collection-site-link" href="'+esc(sitePage(c))+'" target="_blank" rel="noopener noreferrer">Ver página no site</a>')+'<button class="primary-button" id="new-item">Adicionar registro</button></div></div>'+'<div class="collection-search"><label for="record-search">Buscar nesta seção</label><input id="record-search" type="search" placeholder="Título, nome ou conteúdo…"><p id="search-count" role="status"></p><div class="collection-sort-control"><label for="record-sort">Ordenar registros</label><select id="record-sort" aria-label="Ordenar registros desta seção"></select></div></div>'+table+mobile;if(c.name==='equipe'){const b=document.createElement('button');b.type='button';b.className='secondary-button';b.textContent='Revisar perfis em lote';b.onclick=openTeamReview;$('#page-content .collection-tools').prepend(b)}initializeCollectionSorting(c,items,fields);$('#record-search').oninput=event=>{const term=event.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let count=0;items.forEach((item,i)=>{const match=inCollectionScope(item,collectionScope)&&JSON.stringify(item).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(term);if(match)count++;$('#page-content').querySelectorAll('[data-edit="'+i+'"]').forEach(b=>{b.closest('tr,.record-card').hidden=!match})});$('#search-count').textContent=count+' registros encontrados'};if(collectionScope)$('#record-search').dispatchEvent(new Event('input'));$('#new-item').onclick=()=>editItem(null);if(canBatch){$('#export-xlsx').onclick=()=>exportExcel(c,fields);$('#import-xlsx').onclick=()=>openExcelImport(c,fields)}$('#page-content').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editItem(Number(b.dataset.edit)));$('#page-content').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteItem(Number(b.dataset.delete)))}
+function openCollection(index,scope){if(!canLeaveCurrentEditor())return false;closeMobileMenu();collectionScope=scope??(state.active===index?collectionScope:'');state.view='collection';state.active=index;updateMobileTabs();const c=state.collections[index];rememberCollection(c,collectionScope);if(isConfigCollection(c)){openConfigCollection(index);return}if(isGalleryCollection(c)){openGalleryCollection(index);return}renderNav();$('#page-crumb').textContent=scopeTitle(collectionScope)||c.label;const items=entryList(c);const visibleItems=items.filter(item=>inCollectionScope(item,collectionScope));const real=visibleItems.filter(item=>!isExampleRecord(item)).length;const examples=visibleItems.length-real;const fields=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const columns=fields.filter(f=>!['object','list'].includes(f.widget)).slice(0,3);const table=items.length?'<div class="table-wrap"><table class="data-table"><thead><tr>'+columns.map(f=>'<th>'+esc(f.label||f.name)+'</th>').join('')+'<th></th></tr></thead><tbody>'+items.map((item,i)=>'<tr>'+columns.map(f=>recordCell(f,item)).join('')+'<td><div class="row-actions"><button class="small-button" data-edit="'+i+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'">Excluir</button></div></td></tr>').join('')+'</tbody></table></div>':'<div class="panel-card empty-state">Nenhum registro cadastrado nesta seção. Você pode começar adicionando o primeiro.</div>';const mobile=items.length?'<div class="mobile-record-list">'+items.map((item,i)=>'<article class="record-card"><div class="record-card-heading"><strong>'+recordText(titleOf(item))+'</strong><span>'+(isExampleRecord(item)?'Exemplo para revisão':'Registro '+(i+1))+'</span></div><div class="record-card-meta">'+columns.filter(f=>f.name!=='titulo'&&f.name!=='nome').slice(0,2).map(f=>'<div><small>'+esc(f.label||f.name)+'</small><span>'+recordText(item[f.name]??'—')+'</span></div>').join('')+'</div><div class="record-card-actions"><button class="small-button" data-edit="'+i+'" aria-label="Editar '+esc(titleOf(item))+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'" aria-label="Excluir '+esc(titleOf(item))+'">Excluir</button></div></article>').join('')+'</div>':'';const canBatch=Array.isArray(fields)&&fields.length>0;$('#page-content').innerHTML='<div class="page-heading collection-heading"><div><span class="eyebrow">'+esc(collectionScope==='extensao'?'Extensão':collectionScope==='ensino'?'Ensino':siteArea(c))+'</span><h1>'+esc(scopeTitle(collectionScope)||c.label)+'</h1><p>'+real+' registros de conteúdo'+(examples?' · '+examples+' exemplos para revisão':'')+'.</p>'+(collectionScope?'<p>Esta lista usa o cadastro compartilhado. O Excel respeita a seção selecionada.</p>':c.name==='linhas'?'<p>Os vínculos são editados em Equipe, Projetos, Publicações e Teses. A Árvore do Conhecimento é atualizada a partir desses dados. <a href="../arvore.html" target="_blank" rel="noopener noreferrer">Ver árvore</a></p>':'')+'</div><div class="collection-tools">'+(canBatch?'<button class="secondary-button" id="export-xlsx">Exportar Excel</button><button class="secondary-button" id="import-xlsx">Importar planilha</button>':'')+(c.name==='planejamento'?'':'<a class="secondary-button collection-site-link" href="'+esc(sitePage(c))+'" target="_blank" rel="noopener noreferrer">Ver página no site</a>')+'<button class="primary-button" id="new-item">Adicionar registro</button></div></div>'+'<div class="collection-search"><label for="record-search">Buscar nesta seção</label><input id="record-search" type="search" placeholder="Título, nome ou conteúdo…"><p id="search-count" role="status"></p><div class="collection-sort-control"><label for="record-sort">Ordenar registros</label><select id="record-sort" aria-label="Ordenar registros desta seção"></select></div></div>'+table+mobile;if(c.name==='equipe'){const b=document.createElement('button');b.type='button';b.className='secondary-button';b.textContent='Revisar perfis em lote';b.onclick=openTeamReview;$('#page-content .collection-tools').prepend(b)}initializeCollectionSorting(c,items,fields);$('#record-search').oninput=event=>{const term=event.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let count=0;items.forEach((item,i)=>{const match=inCollectionScope(item,collectionScope)&&JSON.stringify(item).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(term);if(match)count++;$('#page-content').querySelectorAll('[data-edit="'+i+'"]').forEach(b=>{b.closest('tr,.record-card').hidden=!match})});$('#search-count').textContent=count+' registros encontrados'};if(collectionScope)$('#record-search').dispatchEvent(new Event('input'));$('#new-item').onclick=()=>editItem(null);if(canBatch){$('#export-xlsx').onclick=()=>exportExcel(c,fields);$('#import-xlsx').onclick=()=>openExcelImport(c,fields)}$('#page-content').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editItem(Number(b.dataset.edit)));$('#page-content').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteItem(Number(b.dataset.delete)))}
 
 
 function openMaintenance(tab='editorial',query=''){
-  if(!canLeaveCurrentEditor())return;
+  if(!canLeaveCurrentEditor())return false;closeMobileMenu();
   state.view='maintenance';state.active=null;collectionScope='';state.maintenanceMode=TECH_TABS.includes(tab)?'technical':tab==='help'?'help':'editorial';updateMobileTabs();renderNav();
   $('#page-crumb').textContent=state.maintenanceMode==='technical'?'Manutenção técnica':state.maintenanceMode==='help'?'Ajuda e manuais':'Gestão editorial';
   window.GPENSCMaintenance.open({root:$('#page-content'),state,repo:REPO,branch:BRANCH,api,esc,toast,batch,entryList,summaryRecords,titleOf,openCollection,editItem,stage:saveCollection,review:openPendingReview,tab,query,mode:state.maintenanceMode,onPlan:()=>openRemembered('planejamento')});
 }
 function openSettingsHub(){
-  if(!canLeaveCurrentEditor())return;
+  if(!canLeaveCurrentEditor())return false;closeMobileMenu();
   state.view='settings';
   state.active=null;
   updateMobileTabs();
@@ -1245,7 +1268,7 @@ function selectMediaFolder(folder){
   renderMediaFiles();
 }
 function openMediaLibrary(){
-  if(!canLeaveCurrentEditor())return;
+  if(!canLeaveCurrentEditor())return false;closeMobileMenu();
   state.view='media';state.active=null;updateMobileTabs();renderNav();
   state.mediaFolder=state.mediaFolder||(mobileLayout.matches?MEDIA_ALL_FOLDERS:'img');
   state.mediaUploadFolder=state.mediaUploadFolder||MEDIA_DEFAULT_FOLDER;
@@ -1335,8 +1358,8 @@ async function loadMediaFiles(){
     // A relação de arquivos é pública. O proxy por código restringe a API de escrita;
     // use leitura pública sem credenciais para exibir a biblioteca em ambos os logins.
     const mediaApi=state.authMode==='access-code'?async path=>{
-      const response=await fetch(API+path,{headers:{'Accept':'application/vnd.github+json'}});
-      const result=await response.json().catch(()=>({}));
+      const {response,data:publicData}=await readJsonWithTimeout(API+path,{headers:{'Accept':'application/vnd.github+json'}});
+      const result=publicData.catch(()=>({}));
       if(!response.ok)throw new Error(result.message||'Falha ao listar arquivos públicos.');
       return result;
     }:api;
@@ -2030,6 +2053,7 @@ function closeModal(force=false){
   return true;
 }
 function canLeaveCurrentEditor(){
+  if(refreshingData){toast('Aguarde a atualização dos dados antes de abrir outro conteúdo.',true);return false;}
   if(batch.isPublishing()){toast('Aguarde o envio das alterações.',true);return false;}
   if($('#entry-form'))return closeModal();
   if($('#modal-root .excel-modal'))return closeModal();
@@ -2073,7 +2097,7 @@ function closeMobileMenu(){
   if(restoreFocus&&mobileLayout.matches)(mobileMenuInvoker||$('#mobile-sections')).focus({preventScroll:true});
   mobileMenuInvoker=null;
 }
-$('.brand').addEventListener('click',event=>{event.preventDefault();renderHome();closeMobileMenu()});
+$('.brand').addEventListener('click',event=>{event.preventDefault();renderHome()});
 $('#mobile-menu-close').addEventListener('click',closeMobileMenu);
 $('#mobile-collection-search').addEventListener('input',event=>{
   const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -2088,14 +2112,14 @@ $('#mobile-collection-search').addEventListener('input',event=>{
   nav.querySelectorAll('.summary-nav-item').forEach(b=>b.hidden=!!term&&!normalize(b.textContent).includes(term));
   nav.querySelectorAll('.gp-nav-caption').forEach(el=>el.hidden=!!term);
 });
-function launchGlobalSearch(){const q=$('#mobile-collection-search').value.trim();closeMobileMenu();openMaintenance('search',q)}
+function launchGlobalSearch(){const q=$('#mobile-collection-search').value.trim();openMaintenance('search',q)}
 $('#mobile-collection-search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();launchGlobalSearch()}});
 $('#nav-global-search')?.addEventListener('click',launchGlobalSearch);
 $('#top-global-search')?.addEventListener('click',()=>openMaintenance('search'));
 function toggleMobileMenu(event){
   const side=$('.sidebar');
   if(side.classList.contains('mobile-open')){closeMobileMenu();return}
-  if(!mobileLayout.matches||!canLeaveCurrentEditor())return;
+  if(!mobileLayout.matches)return;
   mobileMenuInvoker=event?.currentTarget||$('#mobile-sections');
   side.classList.add('mobile-open');
   document.body.classList.add('mobile-menu-open');
@@ -2105,8 +2129,8 @@ function toggleMobileMenu(event){
 }
 $('#mobile-sections').addEventListener('click',toggleMobileMenu);
 $('#mobile-dock-menu').addEventListener('click',toggleMobileMenu);
-$('#mobile-home').addEventListener('click',()=>{renderHome();window.scrollTo(0,0)});
-$('#mobile-review').addEventListener('click',()=>{openPendingReview();window.scrollTo(0,0)});
+$('#mobile-home').addEventListener('click',()=>{if(renderHome()!==false)window.scrollTo(0,0)});
+$('#mobile-review').addEventListener('click',()=>{if(openPendingReview()!==false)window.scrollTo(0,0)});
 mobileLayout.addEventListener?.('change',event=>{if(!event.matches)closeMobileMenu();updateMobileTabs()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('.photo-crop-dialog[open]'))closeMobileMenu()});
 $('#logout-button').addEventListener('click',async()=>{
