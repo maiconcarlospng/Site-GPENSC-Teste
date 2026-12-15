@@ -2127,21 +2127,3 @@ body.gpen-cms-active:not(.gpen-login-active) .content-editor :is(.field-control,
     grid-template-columns:minmax(0,1fr) !important;
   }
 }
-
-
-/* Campos de vínculos: seleção múltipla por caixas independentes. */
-.gpen-vinculos{border:1px solid #d8e2d8;border-radius:10px;background:#fff;padding:12px;color:#263b2c}
-.gpen-vinculos__topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px;color:#315b3b;font-size:13px}
-.gpen-vinculos__limpar{border:1px solid #d7e3d7;border-radius:7px;background:#f3f7f1;color:#315b3b;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
-.gpen-vinculos__limpar:hover{background:#e6f0e4;border-color:#9db99f}
-.gpen-vinculos__lista{display:grid;grid-template-columns:1fr;gap:5px;max-height:250px;overflow:auto;padding:2px}
-.gpen-vinculos__opcao{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border:1px solid #e5ebe4;border-radius:7px;background:#fbfcfa;cursor:pointer;font-size:13px;line-height:1.4;color:#35443a}
-.gpen-vinculos__opcao:hover{background:#f0f6ed;border-color:#b8cdb5}
-.gpen-vinculos__opcao input{flex:0 0 auto;width:16px;height:16px;margin:1px 0 0;accent-color:#2f6945;cursor:pointer}
-.gpen-vinculos__opcao:has(input:checked){background:#edf5e9;border-color:#a8c6a2;color:#244d32;font-weight:600}
-.gpen-vinculos__antigo{border-style:dashed}
-.gpen-vinculos__estado,.gpen-vinculos__erro{margin:8px 2px;font-size:13px;color:#66766a}
-.gpen-vinculos__erro{color:#b42318;font-weight:700}
-html[data-theme="dark"] .gpen-vinculos,html[data-color-scheme="dark"] .gpen-vinculos{background:#202b23;border-color:#455b49;color:#e2ece3}
-html[data-theme="dark"] .gpen-vinculos__opcao,html[data-color-scheme="dark"] .gpen-vinculos__opcao{background:#26342a;border-color:#405445;color:#e0e9e1}
-html[data-theme="dark"] .gpen-vinculos__opcao:has(input:checked),html[data-color-scheme="dark"] .gpen-vinculos__opcao:has(input:checked){background:#304a35;border-color:#668a69;color:#f0f6ef}
