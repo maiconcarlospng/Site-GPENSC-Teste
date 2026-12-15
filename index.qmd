@@ -12,7 +12,14 @@ title-block-banner: false
 ```{r}
 source("R/helpers.R")
 # A apresentação institucional e a faixa de fotos abrem a página, nessa ordem.
-faixa_galeria("ambos")
+tagList(
+  faixa_galeria("ambos"),
+  tags$nav(class="gp-numeros", `aria-label`="GPENSC em números",
+    tags$a(href="linhas.html",strong(nrow(registros_reais(linhas,"nome")))," linhas de pesquisa"),
+    tags$a(href="arvore.html",strong(nrow(registros_reais(projetos,"titulo")))," projetos"),
+    tags$a(href="grupo.html#egressos",strong(sum(equipe$situacao_vinculo %in% "Egresso" | equipe$categoria %in% "Egressos" | grepl("egresso|ex-integrante",equipe$papel,ignore.case=TRUE),na.rm=TRUE))," egressos")
+  )
+)
 ```
 
 

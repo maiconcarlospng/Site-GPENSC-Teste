@@ -329,3 +329,15 @@ No painel, abra **Configurações e textos do site** para editar os dados instit
 Os controles **Ativar conteúdo da página ...** permitem mostrar o conteúdo ou substituí-lo por um aviso de seção temporariamente indisponível. Eles não apagam registros e não removem automaticamente o item correspondente do menu. Para alterar o menu, é necessário editar `_quarto.yml`.
 
 Antes de desativar uma seção, salve e publique, depois confira o site e a aba **Actions**. Todos os controles de visibilidade começam ativados.
+
+## Revisão editorial e produção científica
+
+Na visão geral, expanda **Pendências editoriais**. Filtre por seção, nome ou tipo de aviso. Confira possíveis duplicatas antes de decidir se representam o mesmo registro. Perfis homônimos podem ser legítimos. O relatório não exclui cadastros. A data de edição aparece no formulário após a primeira alteração registrada pelo painel e pode incluir um rascunho ainda local.
+
+Em **Notícias**, informe o texto alternativo da foto e use **Pré-visualizar notícia** para ler o conteúdo antes de enviá-lo à fila. A prévia usa o texto e a imagem do formulário. A aparência final depende do site. Nas galerias, descreva a foto na legenda. Fotos JPEG e PNG acima de 300 kB passam por uma tentativa de redução para até 2.200 px no lado maior. O painel só usa o resultado se for menor e mantiver o formato. Preserve o original fora do site.
+
+Em **Projetos**, registre o objetivo na descrição, informe situação, período, financiamento e coordenação quando conhecidos. Em **Integrantes confirmados**, separe nomes por ponto e vírgula. Deixe o campo em branco enquanto não houver confirmação. Para relacionar um artigo ao projeto, selecione o projeto e a linha no formulário da publicação.
+
+Em **Publicações**, informe o DOI e use **Consultar DOI no Crossref**. A consulta envia o DOI ao Crossref. Confira título e autoria antes de aceitar o preenchimento de campos vazios. Verifique a vinculação ao GPENSC, escolha o tipo, confira o ano e o veículo, informe os identificadores ORCID públicos e revise o resumo. Marque acesso aberto somente após confirmar o acesso integral. Cole a referência ABNT revisada para habilitar a cópia no site. Se a consulta não encontrar o registro, confira o endereço na editora e preencha os dados manualmente.
+
+Em **Equipe**, os botões de Lattes e ORCID abrem os perfis externos para conferir a identidade. A verificação automática de formato não confirma que o currículo pertence à pessoa. Reveja o conteúdo e conclua em **Revisar e publicar**.

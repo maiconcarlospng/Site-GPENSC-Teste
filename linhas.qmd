@@ -125,20 +125,20 @@ if (secao_ativa("mostrar_linhas")) {
             defesas_linha <- filtrar_por_linha(defesas_publicadas,id)
             pessoas_linha <- pessoas_vinculadas(id)
             tags$tr(id=paste0("linha-",id),
-              tags$td(class="gp-tabela-principal",
+              tags$td(`data-label`="Linha de pesquisa",class="gp-tabela-principal",
                 tags$strong(as.character(linha$nome[1])),
                 if (!is.null(descricao)) p(class="gp-tabela-resumo",descricao),
                 if (!is.null(palavras)) p(class="gp-tabela-temas",tags$strong("Temas: "),palavras)
               ),
-              tags$td(listar_pessoas(pessoas_linha)),
-              tags$td(listar_projetos(projetos_linha)),
-              tags$td(if (nrow(defesas_linha)) listar_producoes(defesas_linha,"defesa") else texto_sem_vinculo("Sem trabalhos vinculados")),
-              tags$td(if (nrow(publicacoes_linha)) listar_producoes(publicacoes_linha,"publicacao") else texto_sem_vinculo("Sem publicações vinculadas"))
+              tags$td(`data-label`="Integrantes",listar_pessoas(pessoas_linha)),
+              tags$td(`data-label`="Projetos vinculados",listar_projetos(projetos_linha)),
+              tags$td(`data-label`="Teses e dissertações",if (nrow(defesas_linha)) listar_producoes(defesas_linha,"defesa") else texto_sem_vinculo("Sem trabalhos vinculados")),
+              tags$td(`data-label`="Publicações",if (nrow(publicacoes_linha)) listar_producoes(publicacoes_linha,"publicacao") else texto_sem_vinculo("Sem publicações vinculadas"))
             )
           }))
         )
       ),
-      p(class="gp-tabela-nota","No celular, deslize a tabela lateralmente para visualizar todas as colunas.")
+      p(class="gp-tabela-nota","Selecione os nomes para consultar os perfis disponíveis.")
     )
   } else {
     estado_vazio("Nenhuma linha de pesquisa disponível","As linhas cadastradas serão exibidas aqui.","Fale com o grupo","contato.html")

@@ -515,3 +515,34 @@ html body #quarto-content :is(.gp-tabela-dados,.contato-card,.gp-research-index,
   html body #quarto-content :is(.gp-ensino-secao,.home-arvore-texto,.sobre-card)>h2{margin-bottom:10px!important}
   html body #quarto-content .home-arvore-texto .btn{min-height:44px;display:inline-flex;align-items:center}
 }
+
+#quarto-content .galeria--faixa .gp-pause{
+ position:absolute;z-index:12;right:clamp(16px,2.3vw,40px);bottom:16px;
+ padding:8px 14px;font-weight:600;font-size:14px;line-height:1.3;color:white;background:#163f2bf5;border:1px solid white;border-radius:22px;min-height:44px;
+}
+#quarto-content .gp-pause[hidden],#gp-obras article[hidden]{display:none!important}
+#quarto-content .gp-numeros{display:flex;justify-content:center;gap:4vw;align-items:center;margin:18px auto 24px;max-width:100%;padding-inline:10px}
+#quarto-content .gp-numeros a{color:#214d2d;font-size:1rem;text-align:center;text-decoration:none;line-height:1.3}
+#quarto-content .gp-numeros strong{font-size:1.6rem;margin-inline-end:.25em;font-variant-numeric:tabular-nums}
+#quarto-content .gp-numeros a:hover{text-decoration:underline}
+#quarto-content .pagina-sobre .membro-identidade img.foto{object-fit:cover!important;object-position:50% 32%!important;aspect-ratio:1;border-radius:50%!important}
+#gp49 .gp-tree-key{font-size:13px;line-height:1.55}
+#gp49 .gp-tree-key summary,#gp-obras summary{cursor:pointer;font-weight:650;color:#225532}
+#gp-obras .gp-filtros{display:grid;grid-template-columns:2fr 1fr 2fr;gap:14px}
+#gp-obras :is(input,select,button){width:100%;min-width:0;min-height:44px;padding:8px;border:1px solid #a6bfa6;border-radius:5px;background:white;color:#1f4d2b}
+#gp-obras label{min-width:0}
+#gp-obras article{border-top:1px solid #c3d8c6;padding:18px 0;overflow-wrap:anywhere;scroll-margin-top:100px}
+#gp-obras article a{display:inline-block;margin:0 16px 10px 0;max-width:100%}
+#gp-obras article button{width:auto}
+@media(max-width:767px){
+ #quarto-content .galeria--faixa .gp-pause{bottom:56px;right:12px;font-size:13px}
+ #quarto-content .gp-numeros{gap:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+ #quarto-content .gp-numeros strong{display:block;margin:0;font-size:1.35rem}
+ #quarto-content .gp-numeros a{font-size:14px}
+ #gp-obras .gp-filtros{grid-template-columns:1fr}
+ html body #quarto-content main.content .gp-tabela-rolagem table.gp-tabela-dados:has(td[data-label]){width:100%!important;min-width:0!important;display:block!important}
+ #quarto-content .gp-tabela-dados:has(td[data-label]) thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ html body #quarto-content main.content .gp-tabela-dados:has(td[data-label]) :is(tbody,tr,td){display:block!important;box-sizing:border-box;width:100%!important;min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important;white-space:normal!important}
+ #quarto-content .gp-tabela-dados tr:has(td[data-label]){border-bottom:3px solid #abc3a5}
+ #quarto-content .gp-tabela-dados td[data-label]:not(:first-child)::before{content:attr(data-label);display:block;font-weight:700;color:#245238;margin-bottom:4px}
+}

@@ -50,14 +50,14 @@ secao_ativa <- function(chave) {
 # COLUNAS: lista de campos de cada tabela. Tem que bater com os campos do
 # painel (admin/config.yml). Se você criar um campo novo lá, acrescente aqui.
 COLUNAS <- list(
-  noticias    = c("data", "categoria", "titulo", "resumo", "conteudo", "url", "imagem"),
+  noticias    = c("data", "categoria", "titulo", "resumo", "conteudo", "url", "imagem", "alt_imagem"),
   eventos     = c("data", "tipo", "titulo", "local", "url"),
   equipe      = c("nome", "categoria", "situacao_vinculo", "papel", "formacao", "email", "foto", "lattes", "orcid", "linhas_ids", "projetos_ids", "revisado_em"),
   linhas      = c("id", "nome", "descricao", "palavras_chave"),
   projetos    = c("id", "titulo", "tipo", "situacao", "coordenador", "inicio", "fim",
-                  "linha_id", "financiamento", "url", "resumo", "imagem"),
+                  "linha_id", "financiamento", "url", "resumo", "imagem", "integrantes"),
   publicacoes = c("ano", "tipo", "autores", "titulo", "veiculo", "doi", "url", "linha_id", "projeto_id",
-                  "resumo_publico", "aplicacao", "fonte_divulgacao"),
+                  "resumo_publico", "aplicacao", "fonte_divulgacao", "aberto", "abnt", "orcids"),
   livros      = c("ano", "titulo", "autores", "editora", "url"),
   defesas     = c("data", "nivel", "etapa", "autor", "titulo", "orientador", "url", "linha_id", "projeto_id"),
   disciplinas = c("nivel", "codigo", "nome", "docente", "periodo", "ementa"),
@@ -457,7 +457,7 @@ noticia_icone_svg <- function(icone) {
   ))
 }
 
-capa_noticia <- function(imagem, categoria, titulo, classe = "nt-img", fonte = NULL) {
+capa_noticia <- function(imagem, categoria, titulo, classe = "nt-img", fonte = NULL, alt_imagem = NULL) {
   visual <- noticia_visual_categoria(categoria)
   src <- if (tem(imagem)) caminho_img(imagem, "noticias") else ""
   div(
@@ -468,7 +468,7 @@ capa_noticia <- function(imagem, categoria, titulo, classe = "nt-img", fonte = N
       span(class = "nt-fallback-label", visual$nome)),
     if (nzchar(src)) tags$img(
       class = "nt-photo", src = src, loading = "lazy", decoding = "async",
-      alt = paste("Imagem da publicação:", as.character(titulo)[1]),
+      alt = if (tem(alt_imagem)) as.character(alt_imagem)[1] else paste("Imagem da publicação:", as.character(titulo)[1]),
       onerror = "this.remove()"
     ),
     if (tem(categoria)) span(
@@ -483,7 +483,7 @@ cartao_noticia <- function(n, i) {
   detalhe_href <- paste0("noticia.html#", id_noticia(n$titulo, n$imagem))
   div(
     class = paste("nt reveal", cor_de(i)),
-    capa_noticia(n$imagem, n$categoria, n$titulo, fonte = n$url),
+    capa_noticia(n$imagem, n$categoria, n$titulo, fonte = n$url, alt_imagem = n$alt_imagem),
     div(
       class = "nt-corpo",
       h4(tags$a(class = "nt-titulo-link", href = detalhe_href, n$titulo)),

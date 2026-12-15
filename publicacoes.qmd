@@ -16,7 +16,7 @@ artigos_periodicos <- publicacoes_publicadas |>
 
 if (secao_ativa("mostrar_publicacoes")) {
 if (nrow(publicacoes_publicadas) == 0) {
-  estado_vazio("Nenhuma publicação cadastrada no momento.", NULL)
+  estado_vazio("Acervo em atualização", "Enquanto os artigos são cadastrados, conheça as pesquisas do grupo.", "Ver projetos", "projetos.html")
 } else {
   tagList(
     h2("Produção por ano"),
@@ -62,7 +62,35 @@ if (nrow(publicacoes_publicadas) == 0) {
       p("Indicadores de citação e impacto bibliométrico só serão apresentados quando houver levantamento com fonte, data de consulta e método de contagem documentados.")
     ),
 
-    h2("Lista de publicações"),
+    h2("Consultar publicações"),
+    div(id="gp-obras",
+      div(class="gp-filtros",
+        tags$label("Autor",tags$input(type="search",id="gp-autor")),
+        tags$label("Ano",tags$select(id="gp-ano",tags$option(value="","Todos"),lapply(sort(unique(publicacoes_publicadas$ano),decreasing=TRUE),function(y) tags$option(value=y,y)))),
+        tags$label("Linha de pesquisa",tags$select(id="gp-linha",tags$option(value="","Todas"),lapply(seq_len(nrow(linhas)),function(i) tags$option(value=linhas$id[i],linhas$nome[i]))))
+      ),
+      p(id="gp-total",role="status"),
+      lapply(seq_len(nrow(publicacoes_publicadas)),function(i){
+        x <- publicacoes_publicadas[i,]
+        campo <- function(k) if(tem(x[[k]])) trimws(as.character(x[[k]][1])) else ""
+        doi <- sub("^https?://(dx[.])?doi[.]org/","",campo("doi"),ignore.case=TRUE)
+        ids <- trimws(unlist(strsplit(campo("orcids"),";")))
+        ids <- ids[grepl("^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$",ids)]
+        linha <- linhas$nome[which(linhas$id==campo("linha_id"))]
+        tags$article(id=paste0("obra-",i),`data-ano`=campo("ano"),`data-autor`=campo("autores"),`data-linha`=campo("linha_id"),
+          tags$small(paste(c(campo("ano"),linha),collapse=" · ")),
+          tags$h3(campo("titulo")),p(campo("autores")),p(campo("veiculo")),
+          if(tolower(campo("aberto")) %in% c("true","sim")) strong("Acesso aberto "),
+          if(grepl("^10[.][0-9]+/",doi)) tags$a(href=paste0("https://doi.org/",doi),paste("DOI",doi)),
+          if(grepl("^https?://",campo("url"))) tags$a(href=campo("url"),"Acessar publicação"),
+          lapply(ids,function(o) tags$a(href=paste0("https://orcid.org/",o),paste("ORCID",o))),
+          if(tem(x$resumo_publico)) tags$details(tags$summary("Resumo"),p(campo("resumo_publico"))),
+          if(tem(x$abnt)) tags$details(tags$summary("Referência ABNT"),p(campo("abnt")),tags$button(type="button","Copiar referência"))
+        )
+      })
+    ),
+    tags$script(src="js/publicacoes.js",defer="defer"),
+    h2("Tabela e exportação"),
     publicacoes_publicadas |>
       transmute(
         Ano = ano,

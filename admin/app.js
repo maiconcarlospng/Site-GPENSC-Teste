@@ -145,7 +145,7 @@ async function initialize(){
     loadingSession=false;
   }
 }
-async function loadConfig(){const r=await api('/repos/'+REPO+'/contents/admin/config.yml?ref='+BRANCH);state.sha['admin/config.yml']=r.sha;const raw=decodeURIComponent(escape(atob(r.content.replace(/\n/g,''))));state.config=jsyaml.load(raw);state.collections=(state.config.collections||[]).flatMap(group=>(group.files||[]).map(file=>({...file,groupName:group.label,group:group.name})))}
+async function loadConfig(){const r=await api('/repos/'+REPO+'/contents/admin/config.yml?ref='+BRANCH);state.sha['admin/config.yml']=r.sha;const raw=decodeURIComponent(escape(atob(r.content.replace(/\n/g,''))));state.config=jsyaml.load(raw);for(const group of state.config.collections||[])for(const file of group.files||[])for(const f of file.fields||[])if(f.name==='itens'&&f.fields)f.fields=f.fields.filter(k=>k.name!=='atualizado_em');state.collections=(state.config.collections||[]).flatMap(group=>(group.files||[]).map(file=>({...file,groupName:group.label,group:group.name})))}
 async function readFile(path){
   const r=await api('/repos/'+REPO+'/contents/'+path+'?ref='+BRANCH);
   let encoded=r.content;
@@ -428,6 +428,130 @@ function contentCountsByArea(){
   return [...areas].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value||a.label.localeCompare(b.label,'pt-BR'));
 }
 
+function cleanDoi(x){return String(x||'').trim().replace(/^(?:doi:\s*|https?:\/\/(?:dx\.)?doi\.org\/)/i,'')}
+function validLattes(x){
+ return /^https?:\/\/(?:lattes\.cnpq\.br\/\d{16}\/?(?:[?#]\S*)?|buscatextual\.cnpq\.br\/buscatextual\/visualizacv\.do\?(?:[^#\s]*&)?id=[a-z0-9]{6,20}(?:[&#]\S*)?)$/i.test(String(x).trim())
+}
+function reviewIssues(c,x,seen,i){
+ const issues=[], norm=v=>String(v??'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
+ const fields=c.fields?.find(f=>f.widget==='list'&&f.fields)?.fields||[];
+ for(const f of fields)if(f.required!==false&&!norm(x[f.name]))issues.push('Falta '+(f.label||f.name));
+ if(x.lattes&&!validLattes(x.lattes))issues.push('Confira o endereço Lattes');
+ const doi=cleanDoi(x.doi);
+ if(doi&&!/^10\.\d{4,9}\/\S+$/i.test(doi))issues.push('Confira o DOI');
+ if((x.imagem||x.foto||c.name.startsWith('galeria')&&x.arquivo)&&![x.alt_imagem,x.legenda,x.descricao_alternativa,x.alt,x.texto_alternativo,x.nome].some(norm))issues.push('Falta descrição da imagem');
+ const title=norm(x.titulo||x.nome);
+ const keys=[doi&&'doi:'+norm(doi),x.id&&'id:'+norm(x.id),title&&'nome:'+title+'|'+norm(x.data||x.ano),x.lattes&&'lattes:'+norm(x.lattes)];
+ for(const k of keys.filter(Boolean)){
+  if(seen.has(k))issues.push('Possível duplicata do registro '+(seen.get(k)+1));else seen.set(k,i)
+ }
+ return [...new Set(issues)]
+}
+function editorialReport(){
+ const rows=[];
+ state.collections.forEach((c,index)=>{
+  if(isConfigCollection(c))return;
+  const seen=new Map();
+  entryList(c).forEach((x,i)=>{
+   if(!x||isExampleRecord(x))return;
+   const issues=reviewIssues(c,x,seen,i);
+   if(issues.length)rows.push({index,i,label:c.label,title:x.titulo||x.nome||x.arquivo||'Registro '+(i+1),issues})
+  })
+ });
+ const box=document.createElement('details');
+ box.className='panel-card gp-report';
+ box.innerHTML='<summary>Pendências editoriais ('+rows.length+')</summary><p>Confira as sugestões antes de editar. A verificação de Lattes confere o endereço e o identificador, sem confirmar a disponibilidade do currículo.</p><input type="search" aria-label="Filtrar pendências" placeholder="Nome, seção ou problema"><div class="gp-issues"></div>';
+ const list=box.lastElementChild;
+ const draw=()=>{
+  const q=box.querySelector('input').value.toLowerCase();
+  list.replaceChildren();
+  for(const row of rows){
+   const label=row.label+' · '+row.title+' — '+row.issues.join(' · ');
+   if(!label.toLowerCase().includes(q))continue;
+   const b=document.createElement('button');b.type='button';b.className='secondary-button';b.textContent=label;
+   b.onclick=()=>{openCollection(row.index);if(!isGalleryCollection(state.collections[row.index]))editItem(row.i)};
+   list.append(b)
+  }
+  if(!list.children.length)list.textContent='Nenhuma pendência encontrada.'
+ };
+ box.ontoggle=()=>{if(box.open)draw()};box.querySelector('input').oninput=draw;
+ $('#page-content .stats-grid')?.after(box)
+}
+async function compressPhoto(file){
+ if(!file||file.size<300000||file.size>20*1024*1024||!['image/jpeg','image/png'].includes(file.type))return file;
+ let bitmap;
+ try{
+  if(file.type==='image/png'&&new TextDecoder().decode(await file.slice(0,65536).arrayBuffer()).includes('acTL'))return file;
+  bitmap=await createImageBitmap(file);
+  const factor=Math.min(1,2200/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*factor));canvas.height=Math.max(1,Math.round(bitmap.height*factor));
+  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const blob=await new Promise(done=>canvas.toBlob(done,file.type,.86));
+  if(blob&&blob.size<file.size&&blob.type===file.type)return new File([blob],file.name,{type:file.type})
+ }catch{}finally{bitmap?.close()}
+ return file
+}
+function editorialTools(form,c){
+ const tools=document.createElement('section');tools.className='gp-review-tools';
+ const status=document.createElement('p');status.setAttribute('role','status');
+ const preview=document.createElement('article');
+ const field=k=>form.elements.namedItem(k);
+ const val=k=>field(k)?.value?.trim()||'';
+ const action=(name,handler)=>{const b=document.createElement('button');b.type='button';b.className='secondary-button';b.textContent=name;b.onclick=handler;tools.append(b)};
+ if(state.editing.original.atualizado_em){const date=document.createElement('small');date.textContent='Última edição registrada: '+new Date(state.editing.original.atualizado_em).toLocaleString('pt-BR');tools.append(date)}
+ if(c.name==='noticias'){
+  let objectUrl;
+  action('Pré-visualizar notícia',()=>{
+   if(objectUrl)URL.revokeObjectURL(objectUrl);
+   preview.replaceChildren();
+   const add=(tag,t)=>{const el=document.createElement(tag);el.textContent=t;preview.append(el)};
+   add('small',[val('categoria'),val('data')].filter(Boolean).join(' · '));
+   add('h2',val('titulo')||'Sem título');
+   const input=form.querySelector('[data-upload-for="imagem"]'),file=input&&selectedPhotos(input)[0];
+   let src=val('imagem');
+   if(file)src=objectUrl=URL.createObjectURL(file);
+   else if(/^\/?img\//.test(src))src=mediaFileUrl(src);
+   if(/^(https:\/\/|blob:)/.test(src)){const img=new Image();img.alt=val('alt_imagem')||'Imagem sem descrição';img.referrerPolicy='no-referrer';img.src=src;preview.append(img)}
+   add('p',val('resumo'));if(val('conteudo')!==val('resumo'))add('p',val('conteudo'));
+   if(val('url'))add('small',val('url'));
+   preview.scrollIntoView({block:'nearest'})
+  })
+ }
+ if(field('orcid'))action('Consultar ORCID',()=>{
+  const id=val('orcid').toUpperCase();
+  if(!/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/.test(id)){status.textContent='Confira o identificador ORCID.';return}
+  window.open('https://orcid.org/'+id,'_blank','noopener,noreferrer')
+ });
+ if(field('lattes'))action('Conferir Lattes',()=>{
+  status.textContent=validLattes(val('lattes'))?'Formato válido. Confirme o perfil na página do CNPq.':'Confira o link do currículo Lattes.';
+  if(validLattes(val('lattes')))window.open(val('lattes'),'_blank','noopener,noreferrer')
+ });
+ if(field('doi'))action('Consultar DOI no Crossref',async()=>{
+  const doi=cleanDoi(val('doi'));
+  if(!/^10\.\d{4,9}\/\S+$/i.test(doi)){status.textContent='Informe um DOI válido.';return}
+  status.textContent='Consultando Crossref…';
+  try{
+   const r=await fetch('https://api.crossref.org/works/'+encodeURIComponent(doi),{signal:AbortSignal.timeout(12000)});
+   if(!r.ok)throw Error();
+   const m=(await r.json()).message;
+   if(!form.isConnected||cleanDoi(val('doi'))!==doi)return;
+   const authors=m.author||[],title=m.title?.[0]||'';
+   const values={titulo:title,ano:m.published?.['date-parts']?.[0]?.[0],veiculo:m['container-title']?.[0],autores:authors.map(a=>a.name||[a.family?.toUpperCase(),a.given].filter(Boolean).join(', ')).join('; '),orcids:authors.map(a=>a.ORCID?.split('/').pop()).filter(Boolean).join('; '),url:m.URL};
+   status.textContent='DOI encontrado: '+title+'. Confira os dados antes de publicar.';
+   if(confirm('Crossref: '+title+'\n'+(values.autores||'')+'\nPreencher apenas os campos vazios?')){
+    for(const [k,v] of Object.entries(values))if(v&&field(k)&&!val(k)){field(k).value=v;field(k).dispatchEvent(new Event('input',{bubbles:true}))}
+   }
+  }catch{status.textContent='Não foi possível confirmar no Crossref. Confira o DOI no site da editora.'}
+ });
+ const update=()=>{
+  const record=Object.fromEntries(new FormData(form)),seen=new Map();
+  entryList(c).forEach((x,i)=>{if(i!==state.editing.index&&x)reviewIssues(c,x,seen,i)});
+  if(form.querySelector('[data-upload-for="imagem"]')?.files.length)record.imagem='upload';
+  status.textContent=reviewIssues(c,record,seen,-1).join(' · ')
+ };
+ tools.append(status,preview);form.querySelector('.modal-body').append(tools);
+ form.addEventListener('change',update);update()
+}
 function renderEditorialReview(){
   const team=state.collections.find(c=>c.name==='equipe');
   const people=team?summaryRecords(team):[];
@@ -478,6 +602,7 @@ function renderHome(){
       '<div class="dashboard-chart-heading"><h2 id="content-area-title">Conteúdos por área</h2></div>'+
       contentAreaBars(contentCountsByArea())+'</section>'+
     '<section class="dashboard-activity-card"><div class="dashboard-activity-heading"><div><h2>Adições recentes</h2></div><button type="button" class="secondary-button" id="refresh-activity">Atualizar histórico</button></div><div id="recent-activity" aria-live="polite"></div></section>';
+  editorialReport();
   document.querySelectorAll('[data-editorial]').forEach(button=>button.onclick=()=>{const index=state.collections.findIndex(c=>c.name===button.dataset.editorial);if(index>=0)openCollection(index)});
    document.querySelectorAll('[data-quick]').forEach(button=>button.onclick=()=>{const index=state.collections.findIndex(c=>c.name===button.dataset.quick);if(index>=0)openCollection(index)});
   $('#maintenance-open')?.addEventListener('click',()=>openMaintenance());
@@ -787,7 +912,7 @@ function openGalleryCollection(index){
     '<div class="gallery-sort-bar"><label for="gallery-sort">Ordenar fotos na visualização</label><select id="gallery-sort"><option value="original">Sequência da galeria</option><option value="caption">Legenda (A–Z)</option><option value="caption-desc">Legenda (Z–A)</option><option value="file">Nome do arquivo (A–Z)</option><option value="file-desc">Nome do arquivo (Z–A)</option></select><p>Esta ordenação é apenas visual e não altera a sequência publicada das fotos.</p></div>'+
     '<form id="gallery-form" class="gallery-form"><div class="gallery-photo-grid">'+items.map((item,i)=>
       '<article class="gallery-photo-card" data-gallery-row data-index="'+i+'"><div class="gallery-photo-preview"><img src="'+esc(galleryPreviewUrl(item.arquivo))+'" alt="'+esc(item.legenda||'Foto da galeria')+'" loading="lazy"><span>Foto '+(i+1)+'</span></div>'+
-      '<div class="gallery-photo-fields"><div class="field full"><label>Legenda</label><input type="text" data-gallery-caption value="'+esc(item.legenda||'')+'" placeholder="Descreva a foto (opcional)"></div>'+
+      '<div class="gallery-photo-fields">'+(item.atualizado_em?'<small>Última edição: '+esc(new Date(item.atualizado_em).toLocaleString('pt-BR'))+'</small>':'')+'<div class="field full"><label>Legenda e descrição da foto</label><input type="text" data-gallery-caption value="'+esc(item.legenda||'')+'" placeholder="Descreva a foto (opcional)"></div>'+
       (homeGallery?galleryHomeFields(item):'')+
       '<div class="field"><label>Foco horizontal (%)</label><input type="number" data-gallery-focus-x min="0" max="100" step="1" value="'+esc(item.foco_x??'')+'" placeholder="50"></div>'+
       '<div class="field"><label>Foco vertical (%)</label><input type="number" data-gallery-focus-y min="0" max="100" step="1" value="'+esc(item.foco_y??'')+'" placeholder="50"></div>'+
@@ -1358,6 +1483,7 @@ function validateMaterial(file){
 }
 async function stageNewMaterial(file, folder=state.mediaUploadFolder||MEDIA_DEFAULT_FOLDER){
   validateMaterial(file);
+  file=await compressPhoto(file);
   const safe=file.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9._-]/g,'-');
   const path=mediaFolderPaths().includes(folder)&&folder!=='img'&&/^img\/[A-Za-z0-9_/-]+$/.test(folder)?folder:MEDIA_DEFAULT_FOLDER;
   return batch.stageMedia(file,path+'/'+crypto.randomUUID()+'-'+safe);
@@ -1371,7 +1497,7 @@ async function saveMediaFile(file,replacePath,sourceElement){
   const button=sourceElement||$('#media-add');
   if(button){button.disabled=true;button.dataset.originalLabel=button.tagName==='INPUT'?'':button.textContent;if(button.tagName!=='INPUT')button.textContent='Preparando…'}
   try{
-    if(replacePath)await batch.stageMedia(file,replacePath,current?.sha);
+    if(replacePath)await batch.stageMedia(await compressPhoto(file),replacePath,current?.sha);
     else await stageNewMaterial(file);
     toast('Material adicionado à fila. Nenhuma mídia foi publicada.');
     batch.updateUI();
@@ -1379,7 +1505,7 @@ async function saveMediaFile(file,replacePath,sourceElement){
   finally{if(button){button.disabled=false;if(button.tagName!=='INPUT')button.textContent=button.dataset.originalLabel||'Adicionar materiais'}}
 }
 function defaultItem(fields){const item={};fields.forEach(f=>{if(f.widget==='list')item[f.name]=[];else if(f.widget==='object')item[f.name]=defaultItem(f.fields||[]);else if(f.widget==='boolean')item[f.name]=false;else item[f.name]=''});return item}
-function editItem(index){if(!canLeaveCurrentEditor())return;const c=state.collections[state.active];const schema=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const original=index===null?defaultItem(schema):structuredClone(entryList(c)[index]);if(index===null&&collectionScope==='extensao'&&c.name==='projetos')original.tipo='Extensão';if(index===null&&collectionScope==='ensino'&&c.name==='eventos')original.tipo='Workshop';state.editing={index,original};const fields=schema.map(f=>renderField(collectionScope==='ensino'&&c.name==='eventos'&&f.name==='tipo'?{...f,options:TEACHING_EVENT_TYPES,required:true}:collectionScope==='extensao'&&c.name==='projetos'&&f.name==='tipo'?{...f,options:['Extensão'],required:true}:f,original[f.name])).join('');$('#modal-root').innerHTML='<div class="modal-backdrop"><form class="modal" id="entry-form" role="dialog" aria-modal="true" aria-label="Editar conteúdo"><div class="modal-head"><h2>'+(index===null?'Novo registro':'Editar registro')+'</h2><button type="button" class="small-button" id="close-modal">Fechar</button></div><div class="modal-body">'+fields+'</div><div class="modal-foot"><span class="eyebrow">RASCUNHO LOCAL · AINDA NÃO PUBLICADO</span><div><button type="button" class="secondary-button" id="cancel-modal">Cancelar</button><button type="submit" class="primary-button" id="save-entry">Adicionar à fila</button></div></div></form></div>';$('#close-modal').onclick=$('#cancel-modal').onclick=()=>closeModal();$('#entry-form').onsubmit=e=>saveEntry(e,schema);const form=$('#entry-form');if(c.name==='parcerias')setupPartnerLocation(form);form.setAttribute('aria-modal',String(window.matchMedia('(max-width:1449px)').matches));form.dataset.dirty='false';form.addEventListener('input',()=>{form.dataset.dirty='true'});form.addEventListener('change',()=>{form.dataset.dirty='true'});document.body.classList.add('editor-open');form.querySelector('input,select,textarea,button')?.focus()}
+function editItem(index){if(!canLeaveCurrentEditor())return;const c=state.collections[state.active];const schema=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const original=index===null?defaultItem(schema):structuredClone(entryList(c)[index]);if(index===null&&collectionScope==='extensao'&&c.name==='projetos')original.tipo='Extensão';if(index===null&&collectionScope==='ensino'&&c.name==='eventos')original.tipo='Workshop';state.editing={index,original};const fields=schema.map(f=>renderField(collectionScope==='ensino'&&c.name==='eventos'&&f.name==='tipo'?{...f,options:TEACHING_EVENT_TYPES,required:true}:collectionScope==='extensao'&&c.name==='projetos'&&f.name==='tipo'?{...f,options:['Extensão'],required:true}:f,original[f.name])).join('');$('#modal-root').innerHTML='<div class="modal-backdrop"><form class="modal" id="entry-form" role="dialog" aria-modal="true" aria-label="Editar conteúdo"><div class="modal-head"><h2>'+(index===null?'Novo registro':'Editar registro')+'</h2><button type="button" class="small-button" id="close-modal">Fechar</button></div><div class="modal-body">'+fields+'</div><div class="modal-foot"><span class="eyebrow">RASCUNHO LOCAL · AINDA NÃO PUBLICADO</span><div><button type="button" class="secondary-button" id="cancel-modal">Cancelar</button><button type="submit" class="primary-button" id="save-entry">Adicionar à fila</button></div></div></form></div>';$('#close-modal').onclick=$('#cancel-modal').onclick=()=>closeModal();$('#entry-form').onsubmit=e=>saveEntry(e,schema);const form=$('#entry-form');editorialTools(form,c);if(c.name==='parcerias')setupPartnerLocation(form);form.setAttribute('aria-modal',String(window.matchMedia('(max-width:1449px)').matches));form.dataset.dirty='false';form.addEventListener('input',()=>{form.dataset.dirty='true'});form.addEventListener('change',()=>{form.dataset.dirty='true'});document.body.classList.add('editor-open');form.querySelector('input,select,textarea,button')?.focus()}
 function setupPartnerLocation(form) {
   const latitude = form.elements.namedItem('latitude');
   const longitude = form.elements.namedItem('longitude');
@@ -1529,7 +1655,11 @@ function renderField(f,value){
   }
   return '<div class="field'+full+'"><label for="'+id+'">'+label+(f.required!==false?' *':'')+'</label>'+input+(f.hint?'<small>'+esc(f.hint)+'</small>':'')+'</div>';
 }
-async function saveEntry(event,schema){event.preventDefault();const form=event.currentTarget;if(form.dataset.saving)return;const item={...state.editing.original};for(const f of schema){const el=form.elements.namedItem(f.name);if(!el)continue;let value=f.multiple?[...el.selectedOptions].map(o=>o.value):el.value;if(Array.isArray(f.pattern)&&value&&!new RegExp(f.pattern[0]).test(String(value))){toast(f.pattern[1]||'Confira '+f.label,true);el.focus();return}if(f.widget==='number'&&value!=='')value=Number(value);if(f.widget==='boolean')value=value==='true';if(['list','object'].includes(f.widget)){try{value=JSON.parse(value);if(f.widget==='list'?!Array.isArray(value):!value||typeof value!=='object'||Array.isArray(value))throw new Error('Tipo inválido')}catch(e){toast('O campo '+(f.label||f.name)+' precisa conter JSON válido.',true);return}}if((f.widget==='image'||f.widget==='file')&&f.required!==false&&!value&&!selectedPhotos(form.querySelector('[data-upload-for="'+f.name+'"]')).length){toast('Selecione um arquivo ou preencha '+f.label+'.',true);el.focus();return}if(value!==''||f.required||Object.prototype.hasOwnProperty.call(item,f.name))item[f.name]=value}form.dataset.saving='true';const saveButton=form.querySelector('[type=submit]');saveButton.disabled=true;saveButton.textContent='Preparando…';const unlock=()=>{delete form.dataset.saving;saveButton.disabled=false;saveButton.textContent='Adicionar à fila'};const uploads=form.querySelectorAll('[data-upload-for]');for(const input of uploads){const file=selectedPhotos(input)[0];if(!file)continue;try{const path=await uploadImage(file);item[input.dataset.uploadFor]=path}catch(e){unlock();toast(e.message,true);return}}const c=state.collections[state.active];const list=entryList(c).slice();if(state.editing.index===null)list.push(item);else list[state.editing.index]=item;try{await saveCollection(c,{...state.contents[c.file],[listKey(c)]:list});closeModal(true);openCollection(state.active);renderNav();toast('Registro adicionado à fila de revisão.')}catch(error){unlock();toast(error.message,true)}}
+async function saveEntry(event,schema){event.preventDefault();const form=event.currentTarget;if(form.dataset.saving)return;const item={...state.editing.original};for(const f of schema){const el=form.elements.namedItem(f.name);if(!el)continue;let value=f.multiple?[...el.selectedOptions].map(o=>o.value):el.value;if(Array.isArray(f.pattern)&&value&&!new RegExp(f.pattern[0]).test(String(value))){toast(f.pattern[1]||'Confira '+f.label,true);el.focus();return}if(f.widget==='number'&&value!=='')value=Number(value);if(f.widget==='boolean')value=value==='true';if(['list','object'].includes(f.widget)){try{value=JSON.parse(value);if(f.widget==='list'?!Array.isArray(value):!value||typeof value!=='object'||Array.isArray(value))throw new Error('Tipo inválido')}catch(e){toast('O campo '+(f.label||f.name)+' precisa conter JSON válido.',true);return}}if((f.widget==='image'||f.widget==='file')&&f.required!==false&&!value&&!selectedPhotos(form.querySelector('[data-upload-for="'+f.name+'"]')).length){toast('Selecione um arquivo ou preencha '+f.label+'.',true);el.focus();return}if(value!==''||f.required||Object.prototype.hasOwnProperty.call(item,f.name))item[f.name]=value}const seen=new Map(),collection=state.collections[state.active];
+ entryList(collection).forEach((r,i)=>{if(r&&i!==state.editing.index)reviewIssues(collection,r,seen,i)});
+ const alerts=reviewIssues(collection,item,seen,-1).filter(a=>/duplicata|Lattes|DOI/.test(a));
+ if(alerts.length&&!confirm(alerts.join('\n')+'\nContinuar mesmo assim?'))return;
+ form.dataset.saving='true';const saveButton=form.querySelector('[type=submit]');saveButton.disabled=true;saveButton.textContent='Preparando…';const unlock=()=>{delete form.dataset.saving;saveButton.disabled=false;saveButton.textContent='Adicionar à fila'};const uploads=form.querySelectorAll('[data-upload-for]');for(const input of uploads){const file=selectedPhotos(input)[0];if(!file)continue;try{const path=await uploadImage(file);item[input.dataset.uploadFor]=path}catch(e){unlock();toast(e.message,true);return}}const c=state.collections[state.active];const list=entryList(c).slice();if(state.editing.index===null)list.push(item);else list[state.editing.index]=item;try{await saveCollection(c,{...state.contents[c.file],[listKey(c)]:list});closeModal(true);openCollection(state.active);renderNav();toast('Registro adicionado à fila de revisão.')}catch(error){unlock();toast(error.message,true)}}
 
 function normalizeHeader(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
 function excelCell(value){if(value instanceof Date&&!isNaN(value))return value.toISOString().slice(0,10);return value??''}
@@ -1717,8 +1847,16 @@ function openExcelImport(c,fields){
     }catch(error){delete modal.dataset.saving;fileInput.disabled=false;modeInput.disabled=false;button.textContent='Adicionar à fila';render();toast(error.message,true)}
   };
 }
-async function saveCollection(c,content){return batch.stage(c,content)}
+async function saveCollection(c,content){
+ if(!isConfigCollection(c)&&Array.isArray(content.itens)){
+  const before=new Set(entryList(c).map(x=>JSON.stringify(x)));
+  const now=new Date().toISOString();
+  content={...content,itens:content.itens.map(x=>before.has(JSON.stringify(x))?x:{...x,atualizado_em:now})};
+ }
+ return batch.stage(c,content)
+}
 async function uploadImage(file,folder=null){
+  file=await compressPhoto(file);
   if(!folder)return batch.stageMedia(file);
   if(!['img/galeria','img/galeria-home'].includes(folder))throw new Error('Pasta de galeria inválida.');
   const safe=file.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9._-]/g,'-');

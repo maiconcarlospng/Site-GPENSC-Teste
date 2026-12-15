@@ -200,7 +200,7 @@ def validate_data_against_fields(data, fields, context: str) -> None:
         elif widget == "galeria-multipla-v2" and value is not None:
             if not isinstance(value, list):
                 fail(f"A galeria em {context}.{name} não contém uma lista.")
-            allowed = {"arquivo", "legenda", "foco_x", "foco_y", "zoom"}
+            allowed = {"arquivo", "legenda", "foco_x", "foco_y", "zoom", "atualizado_em"}
             for index, photo in enumerate(value, start=1):
                 if not isinstance(photo, dict):
                     fail(f"Foto {index} em {context}.{name} não é um objeto YAML.")

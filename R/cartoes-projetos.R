@@ -54,7 +54,7 @@ cartoes_projetos <- function(tipo_cartoes_projetos) {
             tags$thead(tags$tr(
               tags$th(scope="col","Projeto"),
               tags$th(scope="col","Linha de pesquisa"),
-              tags$th(scope="col","Coordenação"),
+              tags$th(scope="col","Equipe e apoio"),
               tags$th(scope="col","Informações e acesso")
             )),
             tags$tbody(lapply(seq_len(nrow(selecionados)),function(i) {
@@ -74,19 +74,26 @@ cartoes_projetos <- function(tipo_cartoes_projetos) {
                                  if (!is.null(fim)) paste0("Fim: ",fim)),collapse=" · ")
               tags$tr(
                 id=if (!is.null(id)) paste0("projeto-",id) else NULL,
-                tags$td(class="gp-tabela-principal",
+                tags$td(`data-label`="Projeto",class="gp-tabela-principal",
                   tags$strong(titulo),
                   if (!is.null(resumo)) p(class="gp-tabela-resumo",resumo)
                 ),
-                tags$td(if (!is.null(linha)) {
+                tags$td(`data-label`="Linha de pesquisa",if (!is.null(linha)) {
                   tags$a(linha$nome,href=paste0("linhas.html#linha-",linha$id))
                 } else auxiliar("Sem vínculo informado")),
-                tags$td(
-                  if (!is.null(coordenador)) tags$span(coordenador) else auxiliar("Não informada"),
+                tags$td(`data-label`="Equipe e apoio",
+                  if (!is.null(coordenador)) tags$span(strong("Coordenação: "),coordenador),
+                  if (tem(projeto$integrantes)) p(strong("Integrantes: "),as.character(projeto$integrantes[1])),
+                  if (is.null(coordenador) && !tem(projeto$integrantes) && is.null(financiamento)) auxiliar("—"),
                   if (!is.null(financiamento)) p(class="gp-tabela-temas",
                     tags$strong("Financiamento: "),financiamento)
                 ),
-                tags$td(
+                tags$td(`data-label`="Informações e acesso",
+                  if (!is.null(id)) {
+                    relacionados <- registros_reais(pubs,"titulo")
+                    ids <- which(relacionados$projeto_id %in% id)
+                    if (length(ids)) tags$details(tags$summary("Publicações vinculadas"),tags$ul(lapply(ids,function(k) tags$li(tags$a(relacionados$titulo[k],href=paste0("publicacoes.html#obra-",k))))))
+                  },
                   if (!is.null(situacao)) span(class="gp-tabela-situacao",situacao),
                   if (nzchar(periodo)) p(class="gp-tabela-periodo",periodo),
                   if (!is.null(url) && grepl("^https?://",url)) tags$a(
@@ -99,7 +106,7 @@ cartoes_projetos <- function(tipo_cartoes_projetos) {
             }))
           )
         ),
-        p(class="gp-tabela-nota","No celular, deslize a tabela lateralmente para visualizar todas as colunas.")
+        p(class="gp-tabela-nota","Selecione uma linha de pesquisa para consultar seus vínculos.")
       ) else {
         estado_vazio(if (extensao) "Projetos de extensão em atualização" else "Projetos de pesquisa em atualização",NULL)
       }
