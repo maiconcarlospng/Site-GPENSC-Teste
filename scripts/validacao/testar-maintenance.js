@@ -203,3 +203,21 @@ assert.ok(app.includes('const result=publicData;')&&!app.includes('publicData.ca
   assert.equal(c.calls.filter(x=>x.method==='PUT').length,1);
   console.log('Fila local, publicação GitHub e por código, bloqueio de conflitos e recuperação: testes isolados aprovados.');
 })().catch(error=>{console.error(error);process.exitCode=1});
+
+// Descarte explícito: mudanças feitas sem evento de input também são detectadas.
+{
+ const start=app.indexOf('function editorFingerprint('),end=app.indexOf('function canLeaveCurrentEditor()',start);
+ assert.ok(start>=0&&end>start);
+ const field={name:'titulo',type:'text',value:'Original'},form={elements:[field],dataset:{dirty:'false'}};
+ const warning={hidden:true},button={focus(){this.focused=true}},root={innerHTML:'editor'},modal={dataset:{}};
+ const nodes={'#entry-form':form,'#modal-root .modal':modal,'#editor-discard':warning,'#editor-continue':button,'#modal-root':root};
+ const ctx=vm.createContext({$:key=>nodes[key]||null,document:{body:{classList:{remove(){}}}},confirm:()=>{throw Error('Não deve usar diálogo nativo')},toast(){}});
+ vm.runInContext(app.slice(start,end),ctx);
+ form.dataset.initialFingerprint=vm.runInContext('editorFingerprint($("#entry-form"))',ctx);
+ assert.equal(vm.runInContext('editorHasChanges($("#entry-form"))',ctx),false);
+ field.value='Alterado';
+ assert.equal(vm.runInContext('closeModal()',ctx),false);
+ assert.equal(warning.hidden,false);assert.equal(root.innerHTML,'editor');assert.equal(button.focused,true);
+ assert.equal(vm.runInContext('closeModal(true)',ctx),true);assert.equal(root.innerHTML,'');
+ console.log('Descarte explícito e detecção de alterações nos campos: aprovados.');
+}
