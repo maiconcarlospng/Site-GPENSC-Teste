@@ -72,7 +72,7 @@ O código é um segredo compartilhado, não uma identidade individual. Todos os 
 
 O menu do painel próprio separa **CONTEÚDO DO SITE** de **CONFIGURAÇÕES**.
 
-No computador, use a navegação lateral. No celular, toque em **Menu** no cabeçalho para abrir uma seção ou acessar a fila em **Revisar e publicar**. Em **Materiais do site**, expanda **Pastas** para escolher uma pasta ou **Filtros e ordenação** para restringir a lista e definir o destino de novos arquivos.
+No computador, use a navegação lateral. No celular, toque em **Menu** no cabeçalho para abrir uma seção ou acessar a fila em **Revisar e publicar**. Em **Biblioteca de mídia**, expanda **Pastas** para escolher uma pasta ou **Filtros e ordenação** para restringir a lista e definir o destino de novos arquivos.
 
 ### Cadastros de conteúdo
 
@@ -184,4 +184,7 @@ O menu definido em `_quarto.yml` apresenta **O GPENSC**, **Pesquisa**, **Extens�
 
 ## Revisão, calendário e conferência de notícias
 
-A Central de manutenção reúne as funções de revisão periódica, prazos configuráveis, calendário editorial, histórico por registro, busca global e relatório de links externos. O passo a passo está no [manual de edição](COMO-EDITAR.md#central-de-gestão-editorial). As novas notícias importadas do Instagram preservam a legenda original e podem ser conferidas pelo painel; consulte [a revisão editorial do Instagram](COMO-EDITAR.md#notícias-importadas-do-instagram--revisão-editorial). As mudanças continuam passando pela fila de publicação; a revisão humana não é substituída pela automação. O relatório de links depende de uma execução concluída da auditoria semanal.
+A Gestão editorial reúne as funções de revisão periódica, prazos configuráveis, calendário editorial, histórico por registro, busca global e relatório de links externos. O passo a passo está no [manual de edição](COMO-EDITAR.md#central-de-gestão-editorial). As novas notícias importadas do Instagram preservam a legenda original e podem ser conferidas pelo painel; consulte [a revisão editorial do Instagram](COMO-EDITAR.md#notícias-importadas-do-instagram--revisão-editorial). As mudanças continuam passando pela fila de publicação; a revisão humana não é substituída pela automação. O relatório de links depende de uma execução concluída da auditoria semanal.
+
+
+A navegação agrupa os conteúdos em seções expansíveis. Configurações do site tem uma única entrada principal; Gestão editorial e Manutenção técnica são áreas distintas. A busca global permanece acessível pelo cabeçalho. Favoritos e última seção visitada são preferências locais, não registros institucionais. A seção Ajuda e manuais contém links para os guias. Nenhuma dessas alterações muda o fluxo da fila ou as permissões do GitHub.
