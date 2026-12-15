@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '25 9 * * 1'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/auditar-links.yml'
+      - 'scripts/validacao/auditar-links-externos.py'
 
 permissions:
   contents: read
