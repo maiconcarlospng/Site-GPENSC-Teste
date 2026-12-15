@@ -1,5 +1,8 @@
 # Portabilidade institucional do GPENSC
 
+> **Para professoras e colaboradores:** consulte primeiro o [guia prático de uso do painel](GUIA-DAS-PROFESSORAS.md). Os procedimentos de infraestrutura deste manual ficam a cargo dos responsáveis técnicos.
+
+
 [Voltar ao índice da documentação](README.md)
 
 [Inventário, cópia de segurança, retorno e termo de entrega](#entrega-operacional)
