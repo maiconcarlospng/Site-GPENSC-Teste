@@ -1,5 +1,8 @@
 # Documentação do GPENSC
 
+> Revisão documental de 14/12/2026. Endereços atuais referem-se ao ambiente de desenvolvimento; a migração institucional ainda deve ser executada e homologada.
+
+
 | Preciso de | Onde consultar |
 | --- | --- |
 | Professoras e colaboradores: editar textos, notícias, agenda, integrantes ou fotos | [Manual de edição](COMO-EDITAR.md) |
@@ -11,6 +14,8 @@
 | Conferir as decisões e pendências de conteúdo | [Organização editorial](ORGANIZACAO-EDITORIAL.md) · [Checklist do grupo](CHECKLIST-DOCUMENTO-GPENSC.md) |
 | Consultar procedimentos de OAuth e Cloudflare | [Manual de administração](MANUAL_ADMINISTRACAO_GPENSC.md) |
 | Entender o acervo antigo do Instagram e recuperar versões | [Curadoria do acervo](instagram-curadoria-reversivel.md) |
+
+**Para a entrega institucional:** leia primeiro o guia de portabilidade, depois o manual de administração e o checklist do grupo. Os guias em Markdown são a referência atualizável do repositório.
 
 Para quem vai apenas atualizar o site, recomenda-se começar pelo manual de edição. Não é necessário utilizar comandos ou editar código. Os guias de administração e portabilidade são destinados às pessoas responsáveis pela infraestrutura.
 
