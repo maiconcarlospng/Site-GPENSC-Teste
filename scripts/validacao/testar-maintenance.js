@@ -76,3 +76,8 @@ assert.ok(stored.size>0);
 for(const id of ['nav-global-search','top-global-search','mobile-collection-search'])assert.ok(html.includes('id="'+id+'"'));
 assert.ok(app.includes('contextualEditorHelp(c)+fields'));
 console.log('Navegação editorial: cobertura das coleções, grupos, favoritos e busca aprovados.');
+
+// Datas YAML podem chegar como Date ou como texto. Datas inexistentes nunca comprovam revisão.
+assert.equal(reviewDue(new Date('2026-12-01T00:00:00Z'),12,new Date(2026,11,14)),false);
+assert.equal(reviewDue('2026-02-30',12,new Date(2026,11,14)),true);
+assert.equal(reviewDue('2026-13-01',12,new Date(2026,11,14)),true);
