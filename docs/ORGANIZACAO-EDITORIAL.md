@@ -34,3 +34,7 @@ As atribuições sugeridas no documento são: coordenação editorial/comissão,
 - Conferir projetos, publicações e defesas existentes e completar somente dados confirmados.
 - Confirmar marcos da linha do tempo e creditar fotos.
 - Validar calendário de atividades, materiais educativos, impactos documentados e traduções completas.
+
+## Operação editorial atual
+
+O painel separa Gestão editorial de Manutenção técnica. Há revisão periódica individual e em lote, calendário, busca global, histórico e relatório de links. A revisão registra a data somente após confirmação humana e inclusão na fila; não atribui automaticamente vínculo, autoria ou conteúdo. Os rascunhos exigem conferência antes de publicar. O relatório de links classifica também ocorrências que dependem de verificação manual. Consulte [HOMOLOGACAO.md](HOMOLOGACAO.md) e [manual de edição](COMO-EDITAR.md).
