@@ -108,27 +108,31 @@
       const note=make('p','A busca está temporariamente indisponível. Consulte as categorias abaixo.','gp-acervo-status');
       original.before(note);return;
     }
-    const meta=entries.filter(x=>x&&typeof x.title==='string'&&typeof x.href==='string').map(x=>({...x,text:norm([x.title,x.summary,x.content,x.category].join(' '))}));
-    if(!meta.length)return;
+    let videos = new URLSearchParams(location.search).get('videos') === '1';
+    const allEntries=entries.filter(x=>x&&typeof x.title==='string'&&typeof x.href==='string').map(x=>({...x,text:norm([x.title,x.summary,x.content,x.category].join(' '))}));
+    if(!allEntries.length)return;
+    const meta=allEntries.filter(x=>!x.videoOnly);
     const search=make('input');search.type='search';search.placeholder='Título ou palavra-chave';
     function label(name,el){const wrap=make('label');wrap.append(make('span',name),el);controls.append(wrap);}
     function select(name,values,all){const el=make('select');for(const [v,t] of [['',all],...values.map(v=>[v,v])]){const o=make('option',t);o.value=v;el.append(o);}label(name,el);return el;}
     label('Buscar',search);
-    const category=select('Categoria',[...new Set(meta.map(x=>x.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')),'Todas');
-    const year=select('Ano',[...new Set(meta.map(x=>String(x.date||'').slice(0,4)).filter(Boolean))].sort().reverse(),'Todos');
+    const category=select('Categoria',[...new Set(allEntries.filter(x=>videos?x.video:!x.videoOnly).map(x=>x.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')),'Todas');
+    const year=select('Ano',[...new Set(allEntries.map(x=>String((videos?x.video?.date:x.date)||'').slice(0,4)).filter(Boolean))].sort().reverse(),'Todos');
     const clear=make('button','Limpar filtros');clear.type='button';controls.append(clear);
     const status=make('p',null,'gp-acervo-status');status.setAttribute('role','status');controls.append(status);
-    let videos = new URLSearchParams(location.search).get('videos') === '1';
+    const clips=allEntries.filter(x=>x.video).map(x=>({...x,...x.video,
+      text:norm([x.video.title,x.video.summary,x.category].join(' '))}))
+      .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
     let page=1;
     function render(focus=false){
       const words=norm(search.value).split(/\s+/).filter(Boolean);
       const active=videos||words.length>0||category.value||year.value;
       original.hidden=!!active;results.hidden=!active;results.replaceChildren();
       if(!active){status.textContent='Consulte as categorias abaixo ou use os filtros.';return;}
-      const matches=meta.filter(x=>(!videos||x.video)&&(!category.value||x.category===category.value)&&(!year.value||String(x.date||'').startsWith(year.value))&&words.every(w=>x.text.includes(w)));
+      const matches=(videos?clips:meta).filter(x=>(!category.value||x.category===category.value)&&(!year.value||String(x.date||'').startsWith(year.value))&&words.every(w=>x.text.includes(w)));
       const total=Math.max(1,Math.ceil(matches.length/12));page=Math.min(page,total);const start=(page-1)*12;
       status.textContent=matches.length?'Exibindo '+(start+1)+'–'+Math.min(matches.length,start+12)+' de '+matches.length+' notícias.':'Nenhum resultado encontrado.';
-      if(videos)status.textContent='Vídeos · '+status.textContent;
+      if(videos)status.textContent=matches.length?status.textContent.replace('notícias.',matches.length===1?'vídeo.':'vídeos.'):'Nenhum vídeo encontrado.';
       if(!matches.length){results.append(make('p','Experimente outros termos ou limpe os filtros.','gp-acervo-vazio'));return;}
       const list=make('div',null,'gp-noticias-resultados-lista');results.append(list);
       for(const x of matches.slice(start,start+12)){
@@ -136,6 +140,17 @@
         const heading=make('h3');const link=make('a',x.title);
         // Os links são relativos e gerados pelo finalizador, nunca executados como HTML.
         if(/^(?:noticia-[a-z0-9-]+|registro-[A-Za-z0-9_-]+)\.html$/.test(x.href)||/^noticia\.html#[A-Za-z0-9_-]+$/.test(x.href))link.href=x.href;
+        if(videos && x.videoOnly && /^https?:\/\//i.test(x.href)){
+          link.href=x.href;link.target='_blank';link.rel='noopener noreferrer';
+        }
+        if(videos && x.image){
+          const src=String(x.image).replace(/^\/img\//,'img/');
+          if(/^(img\/|https:\/\/)/i.test(src)){
+            const image=make('img');image.alt='';image.loading='lazy';
+            image.style.cssText='width:96px;max-width:100%;height:auto';
+            image.onerror=()=>image.remove();image.src=src;item.append(image);
+          }
+        }
         heading.append(link);
         const parts=[x.category];if(/^\d{4}-\d{2}-\d{2}$/.test(x.date||''))parts.push(x.date.split('-').reverse().join('/'));
         item.append(make('p',parts.filter(Boolean).join(' · '),'gp-noticia-resultado-meta'),heading);
@@ -160,6 +175,11 @@
         const url=new URL(location.href);
         url.searchParams.delete('videos');
         history.replaceState(history.state,'',url);
+        for(const [el,values] of [[category,meta.map(x=>x.category)],[year,meta.map(x=>String(x.date||'').slice(0,4))]]){
+          el.length=1;
+          const unique=[...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+          for(const v of (el===year?unique.reverse():unique))el.add(new Option(v,v));
+        }
       }
       search.value='';category.value='';year.value='';refresh();search.focus();});
     controls.hidden=false;render();

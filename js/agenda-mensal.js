@@ -41,7 +41,7 @@
           ? 'Escolha outro dia ou veja a programação do mês.'
           : 'Novas reuniões, defesas e eventos aparecem aqui quando forem publicados.'));
       if(mode==='month' && root.dataset.agenda==='mes' && document.getElementById('atividades-anteriores')){
-        const link=make('a','Consultar atividades anteriores','gp-ag-history-link');
+        const link=make('a',document.querySelector('#atividades-anteriores summary')?.textContent.trim()||'Consultar atividades anteriores','gp-ag-history-link');
         link.href='#atividades-anteriores';
         link.addEventListener('click',()=>{document.getElementById('atividades-anteriores').open=true;});
         state.append(link);

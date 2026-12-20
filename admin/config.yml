@@ -32,6 +32,8 @@ collections:
               summary: "{{fields.titulo}} — {{fields.data}}"
               fields:
                 - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
+                - { label: "Endereço permanente", name: "rota", widget: "hidden", required: false }
+                - { label: "Endereço anterior", name: "rota_anterior", widget: "hidden", required: false }
                 - { label: "Data", name: "data", widget: "datetime", type: "date", picker_utc: true, hint: "Escolha a data no calendário; o site mantém o formato AAAA-MM-DD.", pattern: ['^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$', 'Use o formato AAAA-MM-DD (ex.: 2026-10-23).'] }
                 - { label: "Categoria", name: "categoria", widget: "string", required: false }
                 - { label: "Título", name: "titulo", widget: "string" }
@@ -415,8 +417,6 @@ collections:
             - { label: "Última revisão institucional", name: "revisado_em", widget: "datetime", type: "date", required: false }
             - { label: "Título: pesquisas na página inicial", name: "titulo_home_pesquisas", widget: "string" }
             - { label: "Título: notícias na página inicial", name: "titulo_home_noticias", widget: "string" }
-            - { label: "Aviso: título das notícias de demonstração", name: "texto_aviso_noticias_home_titulo", widget: "string" }
-            - { label: "Aviso: texto das notícias de demonstração", name: "texto_aviso_noticias_home", widget: "text" }
             - { label: "Chamada da agenda na página inicial", name: "titulo_home_agenda", widget: "string" }
             - { label: "Texto do botão Sobre nós", name: "botao_sobre", widget: "string" }
 
@@ -429,10 +429,10 @@ collections:
             - { label: "Título da missão", name: "titulo_missao", widget: "string" }
             - { label: "Título da visão", name: "titulo_visao", widget: "string" }
             - { label: "Título dos objetivos", name: "titulo_objetivos", widget: "string" }
-            - { label: "Título dos vínculos", name: "titulo_vinculos", widget: "string" }
+            - { label: "Identificação dos vínculos no rodapé", name: "titulo_vinculos", widget: "string" }
             - { label: "Título da equipe", name: "titulo_equipe", widget: "string" }
-            - { label: "Aviso: título da equipe", name: "texto_aviso_equipe_titulo", widget: "string" }
-            - { label: "Aviso: texto da equipe", name: "texto_aviso_equipe", widget: "text" }
+            - { label: "Aviso: título da equipe", name: "texto_aviso_equipe_titulo", widget: "string", required: false }
+            - { label: "Aviso: texto da equipe", name: "texto_aviso_equipe", widget: "text", required: false }
             - { label: "Chamada final da página Quem somos", name: "texto_cta_sobre", widget: "text" }
             - { label: "Botão Diretório CNPq", name: "botao_dgp", widget: "string" }
 
@@ -467,12 +467,12 @@ collections:
             - { label: "Instagram (URL)", name: "instagram", widget: "string", pattern: ['^https?://[^\s]+$', 'Use uma URL completa iniciada por http:// ou https://.'] }
             - { label: "Usuário Instagram", name: "instagram_user", widget: "string" }
             - { label: "YouTube", name: "youtube", widget: "string", required: false, pattern: ['^https?://[^\s]+$', 'Use uma URL completa iniciada por http:// ou https://.'] }
-            - label: "Link do Spotify (ícone flutuante e UFOP Cast)"
+            - label: "Link do UFOP Cast no Spotify"
               name: "spotify"
               widget: "string"
               required: false
-              hint: "Endereço usado pelo ícone flutuante da página inicial e pelo botão UFOP Cast na seção Podcasts da Multimídia. Informe uma URL completa iniciada por https://."
-              pattern: ['^https?://.+$', 'Informe uma URL completa iniciada por http:// ou https://.']
+              hint: "Endereço do UFOP Cast em https://open.spotify.com/ para a página Podcasts."
+              pattern: ['^https://open[.]spotify[.]com/[^\s]+$', 'Use um link de https://open.spotify.com/.']
             - { label: "Introdução Contato", name: "intro_contato", widget: "text" }
             - { label: "Título do cartão E-mail", name: "titulo_email", widget: "string" }
             - { label: "Título do cartão Instagram", name: "titulo_instagram", widget: "string" }
@@ -512,11 +512,11 @@ collections:
             - { label: "Ativar acervo de detalhes dos projetos", name: "mostrar_projetos", widget: "boolean", default: true }
             - { label: "Ativar conteúdo da página Publicações", name: "mostrar_publicacoes", widget: "boolean", default: true }
             - { label: "Ativar conteúdo da página Extensão", name: "mostrar_extensao", widget: "boolean", default: true }
-            - { label: "Ativar conteúdo da página Notícias", name: "mostrar_noticias", widget: "boolean", default: true }
+            - { label: "Ativar Notícias na página inicial, na busca e nas páginas individuais", name: "mostrar_noticias", widget: "boolean", default: true }
             - { label: "Ativar conteúdo da página Contato", name: "mostrar_contato", widget: "boolean", default: true }
             - { label: "Ativar conteúdo da página Teses e dissertações", name: "mostrar_teses", widget: "boolean", default: true }
             - { label: "Ativar Livros e e-books na Biblioteca", name: "mostrar_livros", widget: "boolean", default: true }
-            - { label: "Ativar Vídeos na Multimídia", name: "mostrar_videos", widget: "boolean", default: true }
+            - { label: "Ativar vídeos na busca de Notícias", name: "mostrar_videos", widget: "boolean", default: true }
 
         - label: "11 · Rodapé"
           name: "cfg_rodape"
