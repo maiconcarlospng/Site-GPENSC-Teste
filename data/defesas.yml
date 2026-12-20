@@ -1,4 +1,11 @@
 itens:
+  - data: "2026-10-29"
+    nivel: "Doutorado"
+    etapa: "Qualificação"
+    autor: "Renata Cristina Queiroz Silva Bento"
+    titulo: "Qualificação de doutorado — Renata Cristina Queiroz Silva Bento (título não informado na postagem)"
+    orientador: "Júlia Cristina Cardoso Carraro"
+    url: "https://www.instagram.com/p/DgvgKpAhSrV/"
   - data: "2026-08-26"
     nivel: "Doutorado"
     etapa: "Qualificação"
@@ -69,6 +76,24 @@ itens:
     titulo: "Interface entre consumo de bebidas alcoólicas, sexo, escolaridade e trabalho remoto frente a pandemia da COVID-19"
     orientador: "Adriana Lúcia Meireles"
     url: "https://www.instagram.com/p/DBzjV0Xxuul/"
+  - data: "2024-02-20"
+    nivel: "Mestrado"
+    etapa: "Defesa"
+    autor: "Mariana Cassemira Aparecida Vidigal"
+    titulo: "Consumo de bebidas adoçadas e sintomas de ansiedade, depressão e estresse entre estudantes universitários de Minas Gerais: PADu-multicêntrico"
+    orientador: "Adriana Lúcia Meireles"
+    url: "https://www.instagram.com/p/C4ynYP-uO5H/"
+    projeto_id: PR-PADU
+    linha_id: L17
+  - data: "2023-02-15"
+    nivel: "Mestrado"
+    etapa: "Defesa"
+    autor: "Thaís Calcagno Vidon Bruno"
+    titulo: "Percepção de suporte social, consumo alimentar e ganho de peso em estudantes universitários durante a pandemia de covid-19: estudo PADu-covid"
+    orientador: "Júlia Cristina Cardoso Carraro"
+    url: "https://www.instagram.com/p/Cp3YaepOOJm/"
+    projeto_id: PR-PADU
+    linha_id: L17
   - data: "2020-10-02"
     nivel: "Mestrado"
     etapa: "Defesa"

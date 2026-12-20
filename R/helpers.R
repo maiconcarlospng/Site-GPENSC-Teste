@@ -410,7 +410,7 @@ card_pesq <- function(titulo, href, arquivo, classe, icone = NULL) {
 
 # ---------- NOTÍCIAS ----------
 # O link "LEIA MAIS" só aparece se a notícia tiver o campo Link preenchido.
-id_noticia <- function(titulo, imagem = NULL) {
+id_noticia <- function(titulo, imagem = NULL, legado = FALSE) {
   if (tem(imagem) && grepl("^/?img/instagram-acervo/[A-Za-z0-9_-]+[.]webp$", imagem[1])) {
     return(paste0("registro-", tools::file_path_sans_ext(basename(imagem[1]))))
   }
@@ -420,7 +420,9 @@ id_noticia <- function(titulo, imagem = NULL) {
   valor_ascii <- iconv(valor, from = "", to = "ASCII//TRANSLIT")
   if (is.na(valor_ascii) || !nzchar(trimws(valor_ascii))) valor_ascii <- valor
 
-  slug <- tolower(gsub("[^a-z0-9]+", "-", valor_ascii))
+  # O formato anterior serve apenas para redirecionar links já divulgados.
+  if (!legado) valor_ascii <- tolower(valor_ascii)
+  slug <- gsub("[^a-z0-9]+", "-", valor_ascii)
   slug <- gsub("(^-+|-+$)", "", slug)
   if (!nzchar(slug)) slug <- "noticia"
 
@@ -544,7 +546,9 @@ iniciais <- function(nome) {
 # foto_pessoa(): foto redonda ou círculo com as iniciais.
 foto_pessoa <- function(nome, foto) {
   if (tem(foto)) {
-    tags$img(class = "foto", src = caminho_img(foto, "equipe"), alt = paste("Foto de", nome))
+    tags$img(class = "foto", src = caminho_img(foto, "equipe"), alt = paste("Foto de", nome),
+      `data-iniciais` = iniciais(nome),
+      onerror = "const a=document.createElement('div');a.className='foto avatar';a.textContent=this.dataset.iniciais;this.replaceWith(a)")
   } else {
     div(class = "foto avatar", iniciais(nome))
   }

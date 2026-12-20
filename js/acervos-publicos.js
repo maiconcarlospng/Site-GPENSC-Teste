@@ -1,6 +1,10 @@
 /* Navegação pública: dados já publicados pelo Quarto; sem API ou coleta externa. */
 (() => {
   'use strict';
+  if (location.pathname.endsWith('/multimidia.html') && location.hash === '#videos') {
+    location.replace('noticias.html?videos=1');
+    return;
+  }
   const make = (tag, text, cls) => {
     const el = document.createElement(tag);
     if (text != null) el.textContent = text;
@@ -114,15 +118,17 @@
     const year=select('Ano',[...new Set(meta.map(x=>String(x.date||'').slice(0,4)).filter(Boolean))].sort().reverse(),'Todos');
     const clear=make('button','Limpar filtros');clear.type='button';controls.append(clear);
     const status=make('p',null,'gp-acervo-status');status.setAttribute('role','status');controls.append(status);
+    let videos = new URLSearchParams(location.search).get('videos') === '1';
     let page=1;
     function render(focus=false){
       const words=norm(search.value).split(/\s+/).filter(Boolean);
-      const active=words.length>0||category.value||year.value;
+      const active=videos||words.length>0||category.value||year.value;
       original.hidden=!!active;results.hidden=!active;results.replaceChildren();
       if(!active){status.textContent='Consulte as categorias abaixo ou use os filtros.';return;}
-      const matches=meta.filter(x=>(!category.value||x.category===category.value)&&(!year.value||String(x.date||'').startsWith(year.value))&&words.every(w=>x.text.includes(w)));
+      const matches=meta.filter(x=>(!videos||x.video)&&(!category.value||x.category===category.value)&&(!year.value||String(x.date||'').startsWith(year.value))&&words.every(w=>x.text.includes(w)));
       const total=Math.max(1,Math.ceil(matches.length/12));page=Math.min(page,total);const start=(page-1)*12;
       status.textContent=matches.length?'Exibindo '+(start+1)+'–'+Math.min(matches.length,start+12)+' de '+matches.length+' notícias.':'Nenhum resultado encontrado.';
+      if(videos)status.textContent='Vídeos · '+status.textContent;
       if(!matches.length){results.append(make('p','Experimente outros termos ou limpe os filtros.','gp-acervo-vazio'));return;}
       const list=make('div',null,'gp-noticias-resultados-lista');results.append(list);
       for(const x of matches.slice(start,start+12)){
@@ -148,7 +154,14 @@
     }
     const refresh=()=>{page=1;render();};
     search.addEventListener('input',refresh);category.addEventListener('change',refresh);year.addEventListener('change',refresh);
-    clear.addEventListener('click',()=>{search.value='';category.value='';year.value='';refresh();search.focus();});
+    clear.addEventListener('click',()=>{
+      if(videos){
+        videos=false;
+        const url=new URL(location.href);
+        url.searchParams.delete('videos');
+        history.replaceState(history.state,'',url);
+      }
+      search.value='';category.value='';year.value='';refresh();search.focus();});
     controls.hidden=false;render();
   }
   function start(){

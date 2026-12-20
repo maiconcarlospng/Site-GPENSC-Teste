@@ -1,2 +1,1 @@
-Imagens das notícias. Escreva só o nome do arquivo na coluna "imagem" de data/noticias.csv.
-Sem imagem, o cartão aparece com fundo verde e a logo.
+Imagens das notícias. Indique o arquivo no campo "imagem" em data/noticias.yml ou pelo painel.

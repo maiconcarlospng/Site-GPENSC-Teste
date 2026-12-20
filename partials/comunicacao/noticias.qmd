@@ -8,6 +8,8 @@ cartao_noticia_busca <- function(n, i) {
   if (is.null(categoria)) categoria <- "Notícias"
   htmltools::tagAppendAttributes(cartao_noticia(n, i),
     "data-gp-index" = "1",
+    "data-gp-video" = if (secao_ativa("mostrar_videos") && tem(n$url) &&
+      sub("/+$", "", n$url[1]) %in% sub("/+$", "", videos$url)) "1" else NULL,
     "data-gp-categoria" = categoria,
     "data-gp-dia" = if (!is.na(n$data[1])) format(n$data[1], "%Y-%m-%d") else "",
     "data-gp-conteudo" = paste(c(valor_publico(n$titulo), valor_publico(n$resumo), valor_publico(n$conteudo)), collapse = " "))

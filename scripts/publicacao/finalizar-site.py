@@ -60,7 +60,7 @@ def metadata(doc, name, site_url, description, *, kind="website"):
 
 
 def switch_title(doc, title):
-    doc.find("head/title").text = title + " | GPENSC"
+    doc.find("head/title").text = re.sub(r"(?:\s*\|\s*GPENSC)+$", "", title, flags=re.I) + " | GPENSC"
 
 
 def rewrite_article_links(doc, routable):
@@ -156,6 +156,7 @@ def write_news_index(doc, directory):
             entries.append({
                 "title": compact(link.text_content()),
                 "href": link.get("href"),
+                **({"video": True} if card.attrib.pop("data-gp-video", "") == "1" else {}),
                 "category": card.get("data-gp-categoria", ""),
                 "date": card.get("data-gp-dia", ""),
                 "summary": compact(summaries[0].text_content()) if summaries else "",
@@ -207,9 +208,10 @@ def excludes_indexing(doc):
     return any("noindex" in value.lower() for value in doc.xpath('//meta[@name="robots"]/@content'))
 
 
-def publish_redirects(directory, site_url):
+def publish_redirects(directory, site_url, aliases=None):
     """Manter URLs antigas sem renderizar páginas duplicadas no Quarto."""
     routes = json.loads(Path(__file__).with_name("redirecionamentos.json").read_text(encoding="utf-8"))
+    routes.update(aliases or {})
     for name, route in routes.items():
         default = route["target"]
         anchors = route.get("anchors", {})
@@ -254,6 +256,12 @@ def build(directory, site_url, site_description):
     detail = parse(directory / "noticia.html")
     if detail.xpath('//script[@id="gp-legacy-news-redirect"]'):
         raise RuntimeError("Renderize novamente o Quarto antes de finalizar um diretório já processado.")
+    aliases = {}
+    for article in detail.find_class("noticia-detalhe-item"):
+        old = article.attrib.pop("data-id-legado", "")
+        new = article.get("id")
+        if old != new and ARTICLE_ID.fullmatch(old):
+            aliases.setdefault(old + ".html", {"target": new + ".html"})
     article_pages = list(split_articles(detail, site_url))
     article_names = {name for name, _, _ in article_pages}
     routable = {name.removesuffix(".html") for name in article_names}
@@ -263,6 +271,9 @@ def build(directory, site_url, site_description):
             continue
         doc = detail if path.name == "noticia.html" else parse(path)
         rewrite_article_links(doc, routable)
+        if path.name == "teses.html" and doc.find_class("gp-thesis-hero"):
+            for header in doc.xpath('//header[@id="title-block-header"][.//h1]'):
+                header.drop_tree()
         if path.name == "index.html":
             doc.get_element_by_id("quarto-content").set("role", "main")
         if path.name == "noticias.html":
@@ -280,7 +291,7 @@ def build(directory, site_url, site_description):
         rewrite_article_links(page, routable)
         write(directory / name, page)
         locations.append(canonical)
-    publish_redirects(directory, site_url)
+    publish_redirects(directory, site_url, {k: v for k, v in aliases.items() if k not in article_names})
     ET.register_namespace("", SITEMAP_NS)
     urlset = ET.Element(f"{{{SITEMAP_NS}}}urlset")
     for location in sorted(set(locations)):

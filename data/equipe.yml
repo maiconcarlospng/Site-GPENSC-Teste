@@ -11,7 +11,7 @@ itens:
     orcid: ""
     linhas_ids:
       - L11
-    projetos_ids: []
+    projetos_ids: [PR-CEP]
   - nome: Raquel de Deus Mendonça
     categoria: Líderes
     situacao_vinculo: Ativo
@@ -27,7 +27,7 @@ itens:
       - L3
       - L18
       - L19
-    projetos_ids: []
+    projetos_ids: [PR-HS, PR-ESANP]
   - nome: Adriana Lúcia Meireles
     categoria: Líderes
     situacao_vinculo: Ativo
@@ -45,7 +45,7 @@ itens:
       - L18
       - L19
       - L11
-    projetos_ids: []
+    projetos_ids: [PR-PADU]
   - nome: Camila Carvalho Menezes Salierno
     categoria: Líderes
     situacao_vinculo: Ativo

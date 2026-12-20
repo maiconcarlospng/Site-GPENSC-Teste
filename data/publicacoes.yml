@@ -1,1 +1,114 @@
-itens: []
+itens:
+- ano: '2025'
+  tipo: Artigo
+  autores: Bruna Carolina Rafael Barbosa; Luiz Antônio Alves de Menezes-Júnior; Laudicéia Ferreira Fróis; Mariana Cassemira Aparecida Vidigal; Waléria de Paula; Carolina Martins dos Santos Chagas; Elaine Leandro Machado; Luciana Neri Nobre; Eulilian Dias de Freitas; Fernanda de Carvalho Vidigal; Clareci Silva Cardoso; Luciana Saraiva da Silva; Adriana Lúcia Meireles
+  titulo: 'Replacing sedentary behavior with physical activity reduces symptoms of anxiety and depression: a study with young adults'
+  veiculo: BMC Public Health
+  doi: 10.1186/s12889-025-23523-4
+  url: https://doi.org/10.1186/s12889-025-23523-4
+  fonte_divulgacao: https://www.instagram.com/p/DPAFzNCkWD9/
+- ano: '2024'
+  tipo: Artigo
+  autores: Luiz Antônio Alves de Menezes-Júnior; Bruna Carolina Rafael Barbosa; Waléria de Paula; Aline Dayrell Ferreira; Clareci Silva Cardoso; Eulilian Dias de Freitas; Fernanda de Carvalho Vidigal; Livia Garcia Ferreira; Luciana Neri Nobre; Luciana Saraiva da Silva; Adriana Lúcia Meireles
+  titulo: 'Isotemporal substitution analysis of time between sedentary behavior, and physical activity on sleep quality in younger adults: a multicenter study'
+  veiculo: BMC Public Health
+  doi: 10.1186/s12889-024-19995-5
+  url: https://doi.org/10.1186/s12889-024-19995-5
+  fonte_divulgacao: https://www.instagram.com/p/DARjWq7PD-p/
+- ano: '2024'
+  tipo: Artigo
+  autores: Ana Cláudia Morito Neves; Luiz Antônio Alves de Menezes-Júnior; Raquel de Deus Mendonça; Adriana Lúcia Meireles; Júlia Cristina Cardoso Carraro
+  titulo: 'Anxiety Symptoms Influence Food Consumption Differently Depending on Nutritional Status During the COVID-19 Pandemic: A Longitudinal Study with University Students'
+  veiculo: Journal of the American Nutrition Association
+  doi: 10.1080/27697061.2024.2378085
+  url: https://doi.org/10.1080/27697061.2024.2378085
+  fonte_divulgacao: https://www.instagram.com/p/C_MJHj4uH5W/
+- ano: '2024'
+  tipo: Artigo
+  autores: Bruna Carolina Rafael Barbosa; Luiz Antônio Alves de Menezes-Júnior; Waléria de Paula; Carolina Martins dos Santos Chagas; Elaine Leandro Machado; Eulilian Dias de Freitas; Clareci Silva Cardoso; Fernanda de Carvalho Vidigal; Luciana Neri Nobre; Luciana Saraiva da Silva; Adriana Lúcia Meireles
+  titulo: 'Sedentary behavior is associated with the mental health of university students during the Covid-19 pandemic, and not practicing physical activity accentuates its adverse effects: cross-sectional study'
+  veiculo: BMC Public Health
+  doi: 10.1186/s12889-024-19345-5
+  url: https://doi.org/10.1186/s12889-024-19345-5
+  fonte_divulgacao: https://www.instagram.com/p/C-bPC4oOUFR/
+- ano: '2024'
+  tipo: Artigo
+  autores: Bruna Carolina Rafael Barbosa; Raquel de Deus Mendonça; Elaine Leandro Machado; Adriana Lúcia Meireles
+  titulo: 'Co-occurrence of obesogenic behaviors and their implications for mental health during the COVID-19 pandemic: a study with university students'
+  veiculo: BMC Public Health
+  doi: 10.1186/s12889-024-19031-6
+  url: https://doi.org/10.1186/s12889-024-19031-6
+  fonte_divulgacao: https://www.instagram.com/p/C9TIfU7OOwg/
+- ano: '2023'
+  tipo: Outro
+  autores: Luiz Antônio Alves de Menezes-Júnior; Samara Silva de Moura; Amanda Gonçalves Miranda; Amanda Cristina de Souza Andrade; George Luiz Lins Machado-Coelho; Adriana Lúcia Meireles
+  titulo: 'The mediating role of sun exposure on the association between sedentary behavior and sleep quality: A population-based cross-sectional study'
+  veiculo: Sleep Medicine
+  doi: 10.1016/j.sleep.2023.05.024
+  url: https://doi.org/10.1016/j.sleep.2023.05.024
+  fonte_divulgacao: https://www.instagram.com/p/CwQ0JRauCxP/
+- ano: '2023'
+  tipo: Artigo
+  autores: Luiz Antônio Alves de Menezes-Júnior; Thais da Silva Sabião; Samara Silva de Moura; Aline Priscila Batista; Mariana Carvalho de Menezes; Júlia Cristina Cardoso Carraro; Amanda Cristina de Souza Andrade; George Luiz Lins Machado-Coelho; Adriana Lúcia Meireles
+  titulo: 'Influence of sunlight on the association between 25-hydroxyvitamin D levels and sleep quality in Brazilian adults: A population-based study'
+  veiculo: Nutrition
+  doi: 10.1016/j.nut.2023.112008
+  url: https://doi.org/10.1016/j.nut.2023.112008
+  fonte_divulgacao: https://www.instagram.com/p/Cq6QOR3u8ST/
+- ano: '2022'
+  tipo: Artigo
+  autores: Waléria de Paula; João Marcos Pereira; Nathalia Sernizon Guimarães; Brian Godman; Renata Cristina Rezende Macedo do Nascimento; Adriana Lúcia Meireles
+  titulo: Key characteristics including sex, sexual orientation and internet use associated with worse mental health among university students in Brazil and implications
+  veiculo: Journal of Public Health
+  doi: 10.1093/pubmed/fdab406
+  url: https://doi.org/10.1093/pubmed/fdab406
+  fonte_divulgacao: https://www.instagram.com/p/CpgIrrcuZhT/
+- ano: '2023'
+  tipo: Artigo
+  autores: Bruna Carolina Rafael Barbosa; Magda do Carmo Parajára; Waléria de Paula; Elaine Leandro Machado; Adriana Lúcia Meireles
+  titulo: 'Age, skin color, self-rated health, and depression associated with co-occurrence of obesogenic behaviors in university students: a cross-sectional study'
+  veiculo: Sao Paulo Medical Journal
+  doi: 10.1590/1516-3180.2022.0301.r1.10102022
+  url: https://doi.org/10.1590/1516-3180.2022.0301.r1.10102022
+  fonte_divulgacao: https://www.instagram.com/p/Coso2ioOW0_/
+- ano: '2022'
+  tipo: Artigo
+  autores: Samara Silva Moura; Luiz Antônio Alves Menezes-Júnior; Ana Maria Sampaio Rocha; Luciano Garcia Lourenção; Júlia Cristina Cardoso Carraro; George Luiz Lins Machado-Coelho; Adriana Lúcia Meireles
+  titulo: 'COVID-Inconfidentes: how did COVID-19 and work from home influence the prevalence of leisure-time physical inactivity? An analysis of before and during the pandemic'
+  veiculo: BMC Public Health
+  doi: 10.1186/s12889-022-14145-1
+  url: https://doi.org/10.1186/s12889-022-14145-1
+  fonte_divulgacao: https://www.instagram.com/p/Ckty3V6OskC/
+- ano: '2022'
+  tipo: Artigo
+  autores: Thaís S. Sabião; Raquel D. Mendonça; Adriana L. Meireles; George L.L. Machado-Coelho; Júlia C.C. Carraro
+  titulo: 'Food insecurity and symptoms of anxiety and depression disorder during the COVID- 19 pandemic: COVID-Inconfidentes, a population-based survey'
+  veiculo: SSM - Population Health
+  doi: 10.1016/j.ssmph.2022.101156
+  url: https://doi.org/10.1016/j.ssmph.2022.101156
+  fonte_divulgacao: https://www.instagram.com/p/ChIhxPgOphS/
+- ano: '2022'
+  tipo: Artigo
+  autores: Irene Carolina Sousa Justiniano; Mariana Carvalho de Menezes; Larissa Loures Mendes; Milene Cristine Pessoa
+  titulo: 'Retail food environment in a Brazilian metropolis over the course of a decade: evidence of restricted availability of healthy foods'
+  veiculo: Public Health Nutrition
+  doi: 10.1017/s1368980022000787
+  url: https://doi.org/10.1017/s1368980022000787
+  fonte_divulgacao: https://www.instagram.com/p/CgNUt2puwn9/
+  resumo_publico: Ao longo de dez anos, pesquisadores acompanharam a distribuição dos estabelecimentos que vendem alimentos em Belo Horizonte. No período analisado, os estabelecimentos classificados como não saudáveis foram mais frequentes que os saudáveis, sobretudo nas áreas de menor renda.
+- ano: '2022'
+  tipo: Artigo
+  autores: Waléria de Paula; Wanessa Cecília de Oliveira; Adriana Lúcia Meireles; Renata Cristina Rezende Macedo do Nascimento; Glenda Nicioli da Silva
+  titulo: 'Effects and implications of the COVID-19 pandemic on medicine use by employees of a Brazilian public university: a cross-sectional study'
+  veiculo: Sao Paulo Medical Journal
+  doi: 10.1590/1516-3180.2021.0367.r1.23072021
+  url: https://doi.org/10.1590/1516-3180.2021.0367.r1.23072021
+  fonte_divulgacao: https://www.instagram.com/p/CfKavHsuZ1c/
+- ano: '2022'
+  tipo: Artigo
+  autores: Hillary Nascimento Coletro; Raquel de Deus Mendonça; Adriana Lúcia Meireles; George Luiz Lins Machado-Coelho; Mariana Carvalho de Menezes
+  titulo: 'Ultra-processed and fresh food consumption and symptoms of anxiety and depression during the COVID – 19 pandemic: COVID Inconfidentes'
+  veiculo: Clinical Nutrition ESPEN
+  doi: 10.1016/j.clnesp.2021.12.013
+  url: https://doi.org/10.1016/j.clnesp.2021.12.013
+  fonte_divulgacao: https://www.instagram.com/p/CehMgEpOlV7/

@@ -51,6 +51,7 @@ if (nrow(noticias_publicadas) == 0) {
 
       div(
         id = id_noticia(titulo, n$imagem),
+        `data-id-legado` = id_noticia(titulo, n$imagem, legado = TRUE),
         class = "noticia-detalhe-item",
         `data-gp-resumo` = valor_publico(n$resumo),
         style = "display: none;",

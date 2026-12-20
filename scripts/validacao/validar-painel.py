@@ -309,6 +309,8 @@ def warn_demo_content(yaml_paths) -> None:
         if not path.is_file() or "data" not in path.parts:
             continue
         for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            if line.lstrip().startswith("#"):
+                continue
             if any(marker.casefold() in line.casefold() for marker in markers):
                 print(
                     f"AVISO: possível conteúdo de demonstração em "

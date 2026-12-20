@@ -30,6 +30,7 @@ window.GPENSC_STATIC_MEDIA_REFERENCES = new Set([
   "img/ilustracoes/videos.svg",
   "img/logo_gpensc.png",
   "img/logo_nutricao.png",
+  "img/logo_nutricao-rodape.webp",
   "img/logo_ppgsn.png",
   "img/noticias/noticia_padrao.jpg",
   "img/tree-environment-mobile.svg",
