@@ -320,7 +320,7 @@ const SITE_PAGES={
   linhas:'linhas.html',projetos:'projetos.html',publicacoes:'publicacoes.html',defesas:'teses.html',
   metodos:'metodos.html',
   impactos:'ciencia-sociedade.html#impacto',materiais:'biblioteca.html#materiais',
-  videos:'multimidia.html#videos',livros:'biblioteca.html#livros',
+  videos:'noticias.html?videos=1',livros:'biblioteca.html#livros',
   noar:'multimidia.html#podcasts',noticias:'noticias.html',
   eventos:'agenda.html'
 };

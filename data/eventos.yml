@@ -1,4 +1,9 @@
 itens:
+  - data: "2026-11-30"
+    tipo: "Aula aberta"
+    titulo: "Fatores de confusão e interação em estudos epidemiológicos"
+    local: "Online"
+    url: "https://www.instagram.com/p/DgGWSowxbM5/"
   - data: "2026-10-16"
     tipo: "Curso"
     titulo: "Análise Espacial Introdutória"
