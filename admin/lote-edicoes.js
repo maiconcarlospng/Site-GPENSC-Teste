@@ -147,6 +147,7 @@
     }
     async function stageMedia(file,replacePath=null,existingSha=null){
       if(publishing)throw new Error('Publicação em andamento.');
+      if(state.authMode==='access-code'&&file?.size>8*1024*1024)throw new Error('No acesso por código, envie arquivos de até 8 MB ou use a conta GitHub.');
       if(!file||!file.size)throw new Error('Selecione um arquivo válido.');
       if(file.size>20*1024*1024)throw new Error('O arquivo deve ter até 20 MB.');
       const safe=file.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9._-]/g,'-');
@@ -390,7 +391,8 @@
     }
     async function submitSequential(progress){
       const changes=[...Object.entries(pending).map(([path,draft])=>({path,draft,kind:'yaml'})),...Object.values(assets).map(meta=>({path:meta.path,meta,kind:meta.action==='remover'?'remove':'media'}))];
-      let completed=0;
+      let completed=0,lastSha;
+      const sent=[];
       // Arquivos novos primeiro, cadastros depois e exclusões por último.
       const priority={media:0,yaml:1,remove:2};
       changes.sort((a,b)=>priority[a.kind]-priority[b.kind]);
@@ -408,11 +410,13 @@
           content:await toBase64(await dbGet(mediaKey(entry.meta.path,entry.meta))),branch,
           ...(entry.meta.sha?{sha:entry.meta.sha}:{})
         };
+        if(completed+1<changes.length)body.message='[GPENSC parcial] '+body.message;
         let saved;
         try{
           saved=await api('/repos/'+repo+'/contents/'+filePath(entry.path),{method:entry.kind==='remove'?'DELETE':'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
         }catch(error){
-          throw new Error('Envio interrompido após '+completed+' arquivo(s). Os demais permanecem na fila. Detalhes: '+(error.message||'falha no GitHub')+'.');
+          const remaining=changes.slice(completed).map(x=>x.path).join(', ');
+          throw new Error('Envio interrompido. Confirmados: '+(sent.join(', ')||'nenhum')+'. Na fila: '+remaining+'. Confira o histórico antes de tentar de novo. '+(error.message||'Falha no GitHub.'));
         }
         if(entry.kind==='yaml'){
           if(saved?.content?.sha)state.sha[entry.path]=saved.content.sha;
@@ -422,13 +426,22 @@
           const blobKey=mediaKey(entry.path);
           delete assets[entry.path];await dbDelete(blobKey).catch(()=>{});
         }
-        persist();completed++;updateUI();
+        lastSha=saved?.commit?.sha;sent.push(entry.path);persist();completed++;updateUI();
       }
-      return {message:'As '+completed+' alterações foram enviadas pelo acesso por código. A compilação do site será iniciada pelo GitHub Actions.'};
+      return {sha:lastSha,message:completed+(completed===1?' arquivo enviado.':' arquivos enviados.')+' Aguardando a publicação do site.'};
     }
     async function publish(progress=()=>{}){
       if(publishing)throw new Error('Já existe um envio em andamento.');
       if(!total())throw new Error('Não há alterações pendentes para publicar.');
+      for(const [path,draft] of Object.entries(pending)){
+        if(path.startsWith('data/configuracoes/')){
+          const {prazo_revisao_meses:months,revisado_em:date}=draft.content;
+          if(months!=null&&months!==''&&(!Number.isInteger(+months)||+months<1||+months>60))
+            throw new Error('Informe o intervalo de revisão entre 1 e 60 meses em '+draft.label+'.');
+          if(date&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date))
+            throw new Error('Confira a data de revisão em '+draft.label+'.');
+        }
+      }
       publishing=true;notice='';
       try{
         progress('Verificando conflitos e arquivos pendentes…');

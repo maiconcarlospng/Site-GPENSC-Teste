@@ -38,7 +38,7 @@ cartoes_projetos <- function(tipo_cartoes_projetos) {
   }
   auxiliar <- function(texto) span(class="gp-tabela-auxiliar",texto)
 
-  if (extensao || secao_ativa("mostrar_projetos")) {
+  if (secao_ativa(if (extensao) "mostrar_extensao" else "mostrar_projetos")) {
     div(class="pagina-projetos gp-listagem-tabela",
       if (nrow(selecionados) > 0) tagList(
         div(class="gp-tabela-introducao",

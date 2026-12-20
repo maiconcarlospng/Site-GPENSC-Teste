@@ -145,7 +145,26 @@ def paginator(category, current, count):
     return nav
 
 
-def write_news_index(doc, directory):
+def configure_page(doc, config):
+    """Use os campos do painel no rodapé comum antes de gerar páginas derivadas."""
+    for node in doc.xpath('//*[@id="gp-institutional-footer"]//div[@class="gp-footer-base"]/span'):
+        if config.get("copyright"):
+            node.text = config["copyright"]
+    for node in doc.find_class("gp-footer-logos"):
+        if config.get("titulo_vinculos"):
+            node.set("aria-label", config["titulo_vinculos"])
+    for node in doc.xpath('//*[@id="gp-institutional-footer"]//a[@data-gp-link]'):
+        key = node.attrib.pop("data-gp-link")
+        url = str(config.get(key) or "").strip()
+        if urlsplit(url).scheme in ("http", "https") and urlsplit(url).hostname:
+            node.set("href", url)
+    for node in doc.xpath('//*[@data-gp-text]'):
+        value = config.get(node.attrib.pop("data-gp-text"))
+        if value and str(value).strip():
+            node.text = str(value)
+
+
+def write_news_index(doc, directory, config, videos):
     """Índice leve e separado do HTML, sem imagens nem duplicar páginas públicas."""
     entries = []
     for card in doc.xpath('//*[@data-gp-index="1"]'):
@@ -156,7 +175,7 @@ def write_news_index(doc, directory):
             entries.append({
                 "title": compact(link.text_content()),
                 "href": link.get("href"),
-                **({"video": True} if card.attrib.pop("data-gp-video", "") == "1" else {}),
+                "source": card.attrib.pop("data-gp-source", "").strip().rstrip("/"),
                 "category": card.get("data-gp-categoria", ""),
                 "date": card.get("data-gp-dia", ""),
                 "summary": compact(summaries[0].text_content()) if summaries else "",
@@ -164,6 +183,19 @@ def write_news_index(doc, directory):
             })
         for key in ("data-gp-index", "data-gp-categoria", "data-gp-dia", "data-gp-conteudo"):
             card.attrib.pop(key, None)
+    by_url = {x.pop("source"): x for x in entries}
+    if config.get("mostrar_videos", True) and config.get("mostrar_noticias", True):
+        for video in videos:
+            url = str(video.get("url") or "").strip()
+            if not re.match(r"^https?://[^/\s]+", url) or not video.get("titulo"):
+                continue
+            item = by_url.get(url.rstrip("/"))
+            info = {"title": str(video["titulo"]), "summary": str(video.get("descricao") or ""),
+                    "date": str(video.get("data") or "")[:10], "image": str(video.get("imagem") or "")}
+            if item is None:
+                item = {**info, "href": url, "category": "Vídeos", "videoOnly": True}
+                entries.append(item)
+            item["video"] = info
     entries.sort(key=lambda x: x["date"], reverse=True)
     (directory / "indice-noticias.json").write_text(
         json.dumps(entries, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
@@ -252,10 +284,18 @@ def build(directory, site_url, site_description):
     if not site_url.endswith("/") or urlsplit(site_url).scheme != "https":
         raise ValueError("website.site-url deve ser o endereço HTTPS da raiz pública do site, com barra final.")
 
+    data = Path(__file__).resolve().parents[2] / "data"
+    config = {}
+    for path in sorted((data / "configuracoes").glob("*.yml")):
+        config.update(yaml.safe_load(path.read_text(encoding="utf-8")) or {})
+    videos = yaml.safe_load((data / "videos.yml").read_text(encoding="utf-8")).get("itens") or []
+    # Os registros editoriais não são recursos do site público.
+    (directory / "data" / "planejamento.yml").unlink(missing_ok=True)
     files = sorted(directory.glob("*.html"))
     detail = parse(directory / "noticia.html")
     if detail.xpath('//script[@id="gp-legacy-news-redirect"]'):
         raise RuntimeError("Renderize novamente o Quarto antes de finalizar um diretório já processado.")
+    configure_page(detail, config)
     aliases = {}
     for article in detail.find_class("noticia-detalhe-item"):
         old = article.attrib.pop("data-id-legado", "")
@@ -270,6 +310,7 @@ def build(directory, site_url, site_description):
         if path.name in article_names or NEWS_PAGE.fullmatch(path.name):
             continue
         doc = detail if path.name == "noticia.html" else parse(path)
+        configure_page(doc, config)
         rewrite_article_links(doc, routable)
         if path.name == "teses.html" and doc.find_class("gp-thesis-hero"):
             for header in doc.xpath('//header[@id="title-block-header"][.//h1]'):
@@ -277,7 +318,7 @@ def build(directory, site_url, site_description):
         if path.name == "index.html":
             doc.get_element_by_id("quarto-content").set("role", "main")
         if path.name == "noticias.html":
-            write_news_index(doc, directory)
+            write_news_index(doc, directory, config, videos)
             for name, page, canonical in split_news_list(doc, site_url):
                 write(directory / name, page)
                 locations.append(canonical)

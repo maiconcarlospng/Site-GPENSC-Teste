@@ -81,7 +81,7 @@ renderizar_defesas <- function(dados) {
 if (secao_ativa("mostrar_agenda")) {
   div(
     class = "pagina-agenda",
-    h2("Próximas atividades"),
+    h2(cfg$titulo_proximos_eventos),
     p("Reuniões do grupo, defesas, cursos abertos ao público e eventos ofertados pelo GPENSC."),
     if (nrow(eventos_futuros) > 0) {
       renderizar_eventos(eventos_futuros)
@@ -94,7 +94,7 @@ if (secao_ativa("mostrar_agenda")) {
           span(class = "agenda-sem-atividades-selo", "AGENDA ATUALIZADA"),
           h3("Nenhuma atividade programada no momento"),
           p("No momento, não há reuniões, cursos ou defesas com data confirmada. Quando uma nova atividade for publicada, ela aparecerá nesta página."),
-          if (nrow(eventos_passados) > 0) tags$a("Consultar atividades anteriores", href = "#atividades-anteriores", class = "agenda-sem-atividades-link")
+          if (nrow(eventos_passados) > 0) tags$a(cfg$botao_eventos_anteriores, href = "#atividades-anteriores", class = "agenda-sem-atividades-link")
         )
       )
     },
@@ -102,12 +102,12 @@ if (secao_ativa("mostrar_agenda")) {
       tagList(h2("Defesas e qualificações"), renderizar_defesas(defesas_futuras))
     },
     if (nrow(eventos_sem_data) > 0) {
-      tagList(h2("Atividades com data a confirmar"), renderizar_eventos(eventos_sem_data))
+      tagList(h2(cfg$titulo_eventos_sem_data), renderizar_eventos(eventos_sem_data))
     },
     if (nrow(eventos_passados) > 0) {
       tags$details(
         class = "eventos-anteriores", id = "atividades-anteriores",
-        tags$summary("Consultar atividades anteriores"),
+        tags$summary(cfg$botao_eventos_anteriores),
         renderizar_eventos(head(eventos_passados, 5)),
         if (nrow(eventos_passados) > 5) {
           p(tags$a("Consultar outros meses no calendário", href = "#agenda"))

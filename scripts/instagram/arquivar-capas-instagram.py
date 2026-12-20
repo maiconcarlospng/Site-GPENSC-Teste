@@ -16,6 +16,9 @@ import sys
 import urllib.parse
 import urllib.request
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from capas_yaml import capas, atualizar
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DESTINO = ROOT / "img" / "instagram"
 DADOS = (
@@ -29,8 +32,6 @@ DADOS = (
 )
 MAX_BYTES = 7 * 1024 * 1024
 SHORTCODE = re.compile(r"^https://www\.instagram\.com/p/([A-Za-z0-9_-]{7,30})/$")
-ATTR_URL = re.compile(r'^    (?:url|link): "(https://www\.instagram\.com/p/[^"]+)"\s*$', re.MULTILINE)
-ATTR_IMG = re.compile(r'^    imagem: "(https://[^"]+)"\s*$', re.MULTILINE)
 IMGS = (".jpg", ".png", ".webp")
 META_IMAGE = re.compile(r"""<meta\s+[^>]*?(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*?content=["']([^"']+)""", re.I)
 META_IMAGE_REVERSED = re.compile(r"""<meta\s+[^>]*?content=["']([^"']+)["'][^>]*?(?:property|name)=["'](?:og:image|twitter:image)["']""", re.I)
@@ -122,37 +123,20 @@ def baixar(entrada: tuple[str, str]) -> tuple[str, pathlib.Path | None, str]:
 
 
 def encontrar_registros(conteudo: str) -> list[tuple[str, str]]:
-    registros: list[tuple[str, str]] = []
-    for bloco in re.split(r"(?m)(?=^  - )", conteudo):
-        post = ATTR_URL.search(bloco)
-        imagem = ATTR_IMG.search(bloco)
-        if not post or not imagem:
-            continue
-        codigo = SHORTCODE.fullmatch(post.group(1))
-        if codigo and aceitar_url_imagem(imagem.group(1)):
-            registros.append((codigo.group(1), imagem.group(1)))
+    registros = []
+    for post, image in capas(conteudo):
+        codigo = SHORTCODE.fullmatch(post)
+        if codigo and aceitar_url_imagem(image.value):
+            registros.append((codigo[1], image.value))
     return registros
 
 
 def reescrever(conteudo: str, arquivos: dict[str, pathlib.Path]) -> tuple[str, int]:
-    totais = [0]
-
-    def trocar_bloco(match: re.Match[str]) -> str:
-        bloco = match.group(0)
-        post = ATTR_URL.search(bloco)
-        imagem = ATTR_IMG.search(bloco)
-        if not post or not imagem:
-            return bloco
-        codigo = SHORTCODE.fullmatch(post.group(1))
-        if not codigo or codigo.group(1) not in arquivos:
-            return bloco
-        path = arquivos[codigo.group(1)]
-        caminho = path.relative_to(ROOT).as_posix()
-        totais[0] += 1
-        return bloco[:imagem.start(1)] + caminho + bloco[imagem.end(1):]
-
-    result = re.sub(r"(?ms)^  - .*?(?=^  - |\Z)", trocar_bloco, conteudo)
-    return result, totais[0]
+    def resolver(post, imagem):
+        codigo = SHORTCODE.fullmatch(post)
+        if codigo and codigo[1] in arquivos and aceitar_url_imagem(imagem):
+            return arquivos[codigo[1]].relative_to(ROOT).as_posix()
+    return atualizar(conteudo, resolver)
 
 
 def main() -> int:

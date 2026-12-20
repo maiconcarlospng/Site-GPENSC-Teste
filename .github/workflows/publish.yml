@@ -24,6 +24,7 @@ on:
       - "scripts/publicacao/**"
       - "scripts/validacao/**"
       - "scripts/instagram/arquivar-capas-instagram.py"
+      - "scripts/instagram/capas_yaml.py"
       - "js/**"
       - "custom.scss"
       - "lupa.html"
@@ -84,6 +85,8 @@ jobs:
 
   build:
     name: Compilar site (Quarto + R)
+    # Publicar o lote por código só depois do último arquivo confirmado.
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, '[GPENSC parcial]')
     needs: [validate-panel]
     runs-on: ubuntu-latest
     steps:
@@ -185,13 +188,13 @@ jobs:
             fi
           fi
 
-      - name: Arquivar imagens das publicações importadas
-        if: steps.mode.outputs.fast != 'true'
-        run: python3 scripts/instagram/arquivar-capas-instagram.py
-
       - name: Instalar dependências para finalizar as páginas
         if: steps.mode.outputs.fast != 'true'
         run: python3 -m pip install lxml PyYAML
+
+      - name: Arquivar imagens das publicações importadas
+        if: steps.mode.outputs.fast != 'true'
+        run: python3 scripts/instagram/arquivar-capas-instagram.py
 
       - name: Recompilar o site e o painel sem reutilizar HTML antigo
         if: steps.mode.outputs.fast != 'true'

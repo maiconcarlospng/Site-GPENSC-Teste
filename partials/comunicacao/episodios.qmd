@@ -50,6 +50,8 @@ div(class = "pagina-podcasts",
   tags$section(class = "gp-episodios-secao", `aria-labelledby` = "podcast-ufop-titulo",
     h2(id = "podcast-ufop-titulo", "UFOP Cast"),
     p("Episódios da Rádio UFOP com participação confirmada de integrantes do GPENSC."),
+    if (tem(cfg$spotify) && grepl("^https://open[.]spotify[.]com/", cfg$spotify))
+      tags$a("Abrir UFOP Cast no Spotify", href=cfg$spotify, target="_blank", rel="noopener noreferrer"),
     lista_episodios("UFOP Cast")
   )
 )

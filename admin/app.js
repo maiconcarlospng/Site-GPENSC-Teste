@@ -178,7 +178,7 @@ async function initialize(){
     loadingSession=false;setLoginLoading(false);
   }
 }
-async function loadConfig(){const r=await api('/repos/'+REPO+'/contents/admin/config.yml?ref='+BRANCH);state.sha['admin/config.yml']=r.sha;const raw=decodeURIComponent(escape(atob(r.content.replace(/\n/g,''))));state.config=jsyaml.load(raw);for(const group of state.config.collections||[])for(const file of group.files||[])for(const f of file.fields||[])if(f.name==='itens'&&f.fields)f.fields=f.fields.filter(k=>!['atualizado_em','legenda_instagram','metodo_importacao'].includes(k.name));state.collections=(state.config.collections||[]).flatMap(group=>(group.files||[]).map(file=>({...file,groupName:group.label,group:group.name})))}
+async function loadConfig(){const r=await api('/repos/'+REPO+'/contents/admin/config.yml?ref='+BRANCH);state.sha['admin/config.yml']=r.sha;const raw=decodeURIComponent(escape(atob(r.content.replace(/\n/g,''))));state.config=jsyaml.load(raw);for(const group of state.config.collections||[])for(const file of group.files||[])for(const f of file.fields||[])if(f.name==='itens'&&f.fields)f.fields=f.fields.filter(k=>!['atualizado_em','legenda_instagram','metodo_importacao','rota','rota_anterior'].includes(k.name));state.collections=(state.config.collections||[]).flatMap(group=>(group.files||[]).map(file=>({...file,groupName:group.label,group:group.name})))}
 async function readFile(path){
   const r=await api('/repos/'+REPO+'/contents/'+path+'?ref='+BRANCH);
   let encoded=r.content;
@@ -581,6 +581,22 @@ async function compressPhoto(file){
 }
 function editorialTools(form,c){
  const tools=document.createElement('section');tools.className='gp-review-tools';
+ if(c.name==='planejamento'){
+   const warning=document.createElement('p');
+   warning.textContent='O planejamento não aparece nas páginas do site. Ao publicar, os dados ficam no repositório público. Não inclua informações confidenciais.';
+   tools.append(warning);
+ }
+ if(c.name==='videos'){
+   const note=document.createElement('p');
+   const news=state.contents['data/noticias.yml']?.itens||[];
+   const updateLink=()=>{
+     const url=form.elements.namedItem('url').value.trim().replace(/\/+$/,'');
+     const linked=url&&news.find(n=>String(n.url||'').trim().replace(/\/+$/,'')===url);
+     note.textContent=linked?'Notícia vinculada: '+linked.titulo:'O vídeo aparecerá na busca de vídeos com acesso direto ao link informado.';
+   };
+   form.elements.namedItem('url').addEventListener('input',updateLink);
+   updateLink();tools.append(note);
+ }
  const status=document.createElement('p');status.className='gp-review-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const actions=document.createElement('div');actions.className='gp-review-actions';
  const preview=document.createElement('article');
@@ -795,16 +811,41 @@ function renderHome(){
   renderRecentActivity();
   loadRecentActivity();
 }
+async function followPublication(sha){
+  const label=document.createElement('p');label.className='batch-notice';
+  label.setAttribute('role','status');
+  const link=document.createElement('a');link.href='https://github.com/'+REPO+'/actions/workflows/publish.yml';
+  link.textContent='Acompanhar publicação';link.target='_blank';link.rel='noopener';
+  const status=message=>label.replaceChildren(message+' ',link);
+  $('#page-content').prepend(label);
+  status('Alterações enviadas. Aguardando a publicação no site.');
+  for(let i=0;i<48&&label.isConnected;i++){
+    await new Promise(resolve=>setTimeout(resolve,15000));
+    if(!label.isConnected)return;
+    try{
+      const uri='/repos/'+REPO+'/actions/workflows/publish.yml/runs?event=push&head_sha='+encodeURIComponent(sha);
+      const runs=state.authMode==='github'?await api(uri):(await readJsonWithTimeout(API+uri,{})).data;
+      if(!runs?.workflow_runs)break;
+      const run=runs.workflow_runs.find(row=>row.head_sha===sha);
+      if(!run)continue;
+      if(run.status!=='completed'){status('Compilação em andamento.');continue}
+      status(run.conclusion==='success'?'Site publicado com sucesso.':'Publicação não confirmada. Confira a execução no GitHub.');
+      return;
+    }catch{break}
+  }
+  status('Envio registrado. Confira o estado da publicação no GitHub.');
+}
 function openPendingReview(){
   if(!canLeaveCurrentEditor())return false;closeMobileMenu();
   state.view='review';state.active=null;updateMobileTabs();renderNav();
   $('#page-crumb').textContent='Revisar e publicar';
   batch.renderReview($('#page-content'),{
     changed:()=>{renderNav();batch.updateUI()},
-    finished:async()=>{
+    finished:async(result)=>{
       try{await loadAll()}catch(error){toast('Alterações enviadas. Falha ao recarregar os dados: '+error.message,true);openPendingReview();return}
       state.activityLoaded=false;state.activity=[];state.activityError='';
       renderNav();renderHome();
+      if(result?.sha)followPublication(result.sha);
     }
   });
   batch.updateUI();
@@ -925,7 +966,7 @@ function openSettingsHub(){
 }
 function renderConfigControl(field,value,attribute='data-config-field'){
   const name=esc(field.name),label=esc(field.label||field.name),hint=field.hint?'<small>'+esc(field.hint)+'</small>':'';
-  const required=field.required?'required':'';
+  const required=field.required!==false?'required':'';
   let control='';
   if(field.widget==='boolean'){
     control='<label class="config-toggle"><input type="checkbox" '+attribute+'="'+name+'" '+(value?'checked':'')+'><span>'+(value?'Ativado':'Desativado')+'</span></label>';
@@ -935,11 +976,13 @@ function renderConfigControl(field,value,attribute='data-config-field'){
     const options=(field.options||[]).map(option=>'<option value="'+esc(option)+'" '+(String(option)===String(value??'')?'selected':'')+'>'+esc(option)+'</option>').join('');
     control='<select '+attribute+'="'+name+'" '+required+'><option value="">Selecione…</option>'+options+'</select>';
   }else{
-    const type=field.widget==='number'?'number':field.widget==='date'?'date':'text';
+    const type=field.widget==='number'?'number':['date','datetime'].includes(field.widget)?'date':'text';
+    if(type==='date'&&value instanceof Date)value=value.toISOString().slice(0,10);
+    const limits=type==='number'?['min','max'].filter(k=>Number.isFinite(field[k])).map(k=>' '+k+'="'+field[k]+'"').join(''):'';
     const pattern=Array.isArray(field.pattern)&&field.pattern[0]?' pattern="'+esc(field.pattern[0])+'"':'';
-    control='<input type="'+type+'" '+attribute+'="'+name+'" value="'+esc(value??'')+'" '+required+pattern+'>';
+    control='<input type="'+type+'" '+attribute+'="'+name+'" value="'+esc(value??'')+'" '+required+limits+pattern+'>';
   }
-  return '<div class="field'+(['text','markdown'].includes(field.widget)?' full':'')+'"><label>'+label+(field.required?' *':'')+'</label>'+control+hint+'</div>';
+  return '<div class="field'+(['text','markdown'].includes(field.widget)?' full':'')+'"><label>'+label+(field.required!==false?' *':'')+'</label>'+control+hint+'</div>';
 }
 function renderConfigListRow(field,item={}){
   const controls=(field.fields||[]).map(child=>renderConfigControl(child,item[child.name],'data-config-subfield')).join('');
@@ -968,6 +1011,11 @@ function openConfigCollection(index){
     '<div class="config-actions"><span>As alterações ficam guardadas neste dispositivo até a revisão e publicação.</span><button type="submit" class="primary-button" id="save-config">Adicionar à fila</button></div></form>';
   $('#back-to-summary').onclick=renderHome;
   const form=$('#config-form');
+  form.addEventListener('change',event=>{
+    form.dataset.dirty='true';
+    const input=event.target;
+    if(input.matches('.config-toggle input'))input.nextElementSibling.textContent=input.checked?'Ativado':'Desativado';
+  });
   form.addEventListener('input',()=>{form.dataset.dirty='true'});
   form.addEventListener('change',()=>{form.dataset.dirty='true'});
   form.addEventListener('click',event=>{
@@ -986,7 +1034,7 @@ function openConfigCollection(index){
 async function saveConfigCollection(event,index,fields){
   event.preventDefault();
   const form=event.currentTarget;
-  if(form.dataset.saving==='true')return;
+  if(form.dataset.saving==='true'||!form.reportValidity())return;
   const c=state.collections[index];
   const updated={...(state.contents[c.file]||{})};
   for(const field of fields){
@@ -1019,8 +1067,13 @@ async function saveConfigCollection(event,index,fields){
     const input=form.querySelector('[data-config-field="'+field.name+'"]');
     if(!input)continue;
     let value=field.widget==='boolean'?input.checked:input.value;
-    if(field.widget==='number'&&value!=='')value=Number(value);
-    if(field.required&&(value===''||value===null||value===undefined)){
+    if(field.widget==='number'&&value!==''){
+      value=Number(value);
+      if(!Number.isFinite(value)||value<field.min||value>field.max||(field.value_type==='int'&&!Number.isInteger(value))){
+        toast('Confira o intervalo de '+field.label,true);input.focus();return;
+      }
+    }
+    if(field.required!==false&&String(value??'').trim()===''){
       toast('Preencha o campo '+(field.label||field.name)+'.',true);
       input.focus();
       return;
@@ -1679,7 +1732,8 @@ const EDITOR_GUIDANCE={
  eventos:'Confira data, tipo, local e link. Eventos de ensino também aparecem na área de Ensino.',
  materiais:'Informe título, público, formato e link do material. Use fotos e arquivos autorizados.',
  parcerias:'Confira o nome, a sigla, o país e o site oficial da instituição.',
- planejamento:'Registre a pauta, o responsável, a data prevista e a situação. O planejamento é uma ferramenta de gestão.',
+ videos:'Use a URL da notícia relacionada ou o link direto do vídeo. A busca de vídeos usa o título, a descrição e a capa desta ficha.',
+ planejamento:'O repositório é público. Registre apenas pautas que possam ser divulgadas.',
  noar:'Confira título, episódio e endereço de acesso ao podcast.'
 };
 function contextualEditorHelp(c){return '<details class="gp-form-help field full"><summary>Como preencher este registro</summary><p>'+esc(EDITOR_GUIDANCE[c.name]||'Preencha os campos obrigatórios e confira as informações antes de adicionar à fila.')+'</p><p>Os campos com asterisco são obrigatórios. A edição só aparece no site depois da publicação.</p><a href="https://github.com/'+esc(REPO)+'/blob/'+esc(BRANCH)+'/docs/COMO-EDITAR.md" target="_blank" rel="noopener noreferrer">Manual de edição</a></details>'}
@@ -1835,6 +1889,9 @@ function renderField(f,value){
 }
 async function saveEntry(event,schema){event.preventDefault();const form=event.currentTarget;if(form.dataset.saving)return;const item={...state.editing.original};for(const f of schema){const el=form.elements.namedItem(f.name);if(!el)continue;let value=f.multiple?[...el.selectedOptions].map(o=>o.value):el.value;if(Array.isArray(f.pattern)&&value&&!new RegExp(f.pattern[0]).test(String(value))){toast(f.pattern[1]||'Confira '+f.label,true);el.focus();return}if(f.widget==='number'&&value!=='')value=Number(value);if(f.widget==='boolean')value=value==='true';if(['list','object'].includes(f.widget)){try{value=JSON.parse(value);if(f.widget==='list'?!Array.isArray(value):!value||typeof value!=='object'||Array.isArray(value))throw new Error('Tipo inválido')}catch(e){toast('O campo '+(f.label||f.name)+' precisa conter JSON válido.',true);return}}if((f.widget==='image'||f.widget==='file')&&f.required!==false&&!value&&!selectedPhotos(form.querySelector('[data-upload-for="'+f.name+'"]')).length){toast('Selecione um arquivo ou preencha '+f.label+'.',true);el.focus();return}if(value!==''||f.required||Object.prototype.hasOwnProperty.call(item,f.name))item[f.name]=value}const seen=new Map(),collection=state.collections[state.active];
  entryList(collection).forEach((r,i)=>{if(r&&i!==state.editing.index)reviewIssues(collection,r,seen,i)});
+ if(collection.name==='noticias'&&!item.rota){
+   Object.assign(item,newsRoutes(state.editing.index===null?null:state.editing.original));
+ }
  const alerts=reviewIssues(collection,item,seen,-1).filter(a=>/duplicata|Lattes|DOI/.test(a));
  if(alerts.length&&!confirm(alerts.join('\n')+'\nContinuar mesmo assim?'))return;
  form.dataset.saving='true';const saveButton=form.querySelector('[type=submit]');saveButton.disabled=true;saveButton.textContent='Preparando…';const unlock=()=>{delete form.dataset.saving;saveButton.disabled=false;saveButton.textContent='Adicionar à fila'};const uploads=form.querySelectorAll('[data-upload-for]');for(const input of uploads){const file=selectedPhotos(input)[0];if(!file)continue;try{const path=await uploadImage(file);item[input.dataset.uploadFor]=path}catch(e){unlock();toast(e.message,true);return}}const c=state.collections[state.active];const list=entryList(c).slice();if(state.editing.index===null)list.push(item);else list[state.editing.index]=item;try{await saveCollection(c,{...state.contents[c.file],[listKey(c)]:list});closeModal(true);openCollection(state.active);renderNav();toast('Registro adicionado à fila de revisão.')}catch(error){unlock();toast(error.message,true)}}
@@ -2025,7 +2082,29 @@ function openExcelImport(c,fields){
     }catch(error){delete modal.dataset.saving;fileInput.disabled=false;modeInput.disabled=false;button.textContent='Adicionar à fila';render();toast(error.message,true)}
   };
 }
+// Preserve o endereço publicado na primeira edição de um registro antigo.
+function newsRoutes(previous){
+  if(!previous)return {rota:'noticia-'+crypto.randomUUID()};
+  if(previous.rota)return {rota:previous.rota,...(previous.rota_anterior?{rota_anterior:previous.rota_anterior}:{})};
+  const archived=String(previous.imagem||'').match(/^\/?img\/instagram-acervo\/([A-Za-z0-9_-]+)\.webp$/);
+  if(archived)return {rota:'registro-'+archived[1]};
+  const ascii=String(previous.titulo||'').normalize('NFKD').replace(/[^\x00-\x7F]/g,'');
+  const slug=value=>'noticia-'+(value.replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,160)||'noticia');
+  return {rota:slug(ascii.toLowerCase()),rota_anterior:slug(ascii)};
+}
 async function saveCollection(c,content){
+ if(c.name==='noticias'&&Array.isArray(content.itens)){
+   const existing=new Map(entryList(c).map(x=>[excelIdentity(c,x),x]));
+   const used=new Set();
+   content={...content,itens:content.itens.map(item=>{
+     const old=existing.get(excelIdentity(c,item));
+     const routes=newsRoutes(item.rota?item:old);
+     if(used.has(routes.rota))throw new Error('Dois registros têm o mesmo endereço de notícia. Confira as duplicatas antes de publicar.');
+     used.add(routes.rota);
+     if(!item.rota&&old&&old.imagem===item.imagem&&old.titulo===item.titulo)return item;
+     return {...item,...routes};
+   })};
+ }
  if(!isConfigCollection(c)&&Array.isArray(content.itens)){
   const before=new Set(entryList(c).map(x=>JSON.stringify(x)));
   const now=new Date().toISOString();

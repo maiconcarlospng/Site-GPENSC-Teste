@@ -29,3 +29,25 @@ assert "GPENSC" in title and "14/12/2026" in title
 assert "publicação original" in summary
 assert category == "Institucional"
 print("Importação editorial: testes de extração aprovados.")
+
+# O painel grava URLs sem aspas e pode quebrar linhas longas em blocos YAML.
+import runpy
+import yaml
+archive = runpy.run_path(str(Path(__file__).resolve().parents[1] / "instagram" / "arquivar-capas-instagram.py"))
+post = "https://www.instagram.com/p/Abc12345678/"
+image = "https://media.cdninstagram.com/example.jpg"
+source = f"""itens:
+  - titulo: "Notícia com acento"
+    url: {post}
+    imagem: >-
+      {image}
+    resumo: Preservar este texto
+  - link: '{post}'
+    imagem: img/local.webp
+"""
+assert archive["encontrar_registros"](source) == [("Abc12345678", image)]
+result, count = archive["reescrever"](source, {"Abc12345678":archive["DESTINO"] / "teste.webp"})
+expected = yaml.safe_load(source)
+expected["itens"][0]["imagem"] = "img/instagram/teste.webp"
+assert count == 1 and yaml.safe_load(result) == expected
+print("Capas em YAML e preservação dos registros aprovadas.")

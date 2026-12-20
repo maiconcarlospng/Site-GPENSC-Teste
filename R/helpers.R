@@ -50,7 +50,7 @@ secao_ativa <- function(chave) {
 # COLUNAS: lista de campos de cada tabela. Tem que bater com os campos do
 # painel (admin/config.yml). Se você criar um campo novo lá, acrescente aqui.
 COLUNAS <- list(
-  noticias    = c("data", "categoria", "titulo", "resumo", "conteudo", "url", "imagem", "alt_imagem"),
+  noticias    = c("rota", "rota_anterior", "data", "categoria", "titulo", "resumo", "conteudo", "url", "imagem", "alt_imagem"),
   eventos     = c("data", "tipo", "titulo", "local", "url"),
   equipe      = c("nome", "categoria", "situacao_vinculo", "papel", "formacao", "email", "foto", "lattes", "orcid", "linhas_ids", "projetos_ids", "revisado_em"),
   linhas      = c("id", "nome", "descricao", "palavras_chave"),
@@ -153,6 +153,10 @@ sites       <- ler("sites")         # sites recomendados
 galeria     <- ler("galeria")       # acervo fotográfico da página Quem somos
 galeria_home <- ler("galeria_home")  # galeria própria da home, pronta para eventos
 
+if (!secao_ativa("mostrar_noticias")) noticias <- noticias[0, , drop = FALSE]
+if (!secao_ativa("mostrar_extensao")) {
+  projetos <- projetos[is.na(projetos$tipo) | tolower(projetos$tipo) != "extensão", , drop = FALSE]
+}
 # Cria a coluna "referencia" (texto da referência bibliográfica) automaticamente.
 pubs <- pubs |>
   mutate(referencia = paste0(autores, ". ", titulo, ". ", veiculo, ", ", ano, "."))
@@ -278,7 +282,7 @@ faixa_galeria <- function(exibir = c("ambos", "hero", "fotos")) {
         tags$a(
           href = "grupo.html#sobre",
           class = "btn hero-quem-somos",
-          "Quem somos"
+          cfg$botao_sobre
         )
       )
     )
@@ -410,7 +414,8 @@ card_pesq <- function(titulo, href, arquivo, classe, icone = NULL) {
 
 # ---------- NOTÍCIAS ----------
 # O link "LEIA MAIS" só aparece se a notícia tiver o campo Link preenchido.
-id_noticia <- function(titulo, imagem = NULL, legado = FALSE) {
+id_noticia <- function(titulo, imagem = NULL, rota = NULL, legado = FALSE) {
+  if (tem(rota) && grepl("^(noticia-[a-z0-9-]{1,160}|registro-[A-Za-z0-9_-]+)$", rota[1])) return(rota[1])
   if (tem(imagem) && grepl("^/?img/instagram-acervo/[A-Za-z0-9_-]+[.]webp$", imagem[1])) {
     return(paste0("registro-", tools::file_path_sans_ext(basename(imagem[1]))))
   }
@@ -420,7 +425,6 @@ id_noticia <- function(titulo, imagem = NULL, legado = FALSE) {
   valor_ascii <- iconv(valor, from = "", to = "ASCII//TRANSLIT")
   if (is.na(valor_ascii) || !nzchar(trimws(valor_ascii))) valor_ascii <- valor
 
-  # O formato anterior serve apenas para redirecionar links já divulgados.
   if (!legado) valor_ascii <- tolower(valor_ascii)
   slug <- gsub("[^a-z0-9]+", "-", valor_ascii)
   slug <- gsub("(^-+|-+$)", "", slug)
@@ -482,7 +486,7 @@ capa_noticia <- function(imagem, categoria, titulo, classe = "nt-img", fonte = N
 }
 
 cartao_noticia <- function(n, i) {
-  detalhe_href <- paste0("noticia.html#", id_noticia(n$titulo, n$imagem))
+  detalhe_href <- paste0("noticia.html#", id_noticia(n$titulo, n$imagem, n$rota))
   div(
     class = paste("nt reveal", cor_de(i)),
     capa_noticia(n$imagem, n$categoria, n$titulo, fonte = n$url, alt_imagem = n$alt_imagem),

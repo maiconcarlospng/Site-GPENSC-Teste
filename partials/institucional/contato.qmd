@@ -31,7 +31,9 @@ tagList(
       div(class = "contato-card-icone", tags$i(class = "bi bi-instagram", `aria-hidden` = "true")),
       h3(cfg$titulo_instagram),
       p(cfg$instagram_user),
-      tags$a(class = "btn btn-secondary", href = cfg$instagram, target = "_blank", rel = "noopener noreferrer", tags$i(class = "bi bi-instagram", `aria-hidden` = "true"), cfg$botao_instagram)
+      tags$a(class = "btn btn-secondary", href = cfg$instagram, target = "_blank", rel = "noopener noreferrer", tags$i(class = "bi bi-instagram", `aria-hidden` = "true"), cfg$botao_instagram),
+      if (tem(cfg$youtube) && grepl("^https?://", cfg$youtube))
+        tags$a(class="btn btn-secondary", href=cfg$youtube, target="_blank", rel="noopener noreferrer", "YouTube")
     ),
     div(
       class = "contato-card",

@@ -162,6 +162,8 @@ div(
   } else NULL,
 
   h2(id = "equipe", cfg$titulo_equipe),
+  if (tem(cfg$texto_aviso_equipe_titulo)) h3(cfg$texto_aviso_equipe_titulo),
+  if (tem(cfg$texto_aviso_equipe)) p(cfg$texto_aviso_equipe),
   if (nrow(integrantes) > 0) {
     ordem_categorias <- c("Líderes", "Pesquisadores", "Colaboradores")
     categorias <- ordem_categorias[ordem_categorias %in% integrantes$categoria_exibicao]
@@ -306,7 +308,7 @@ div(
 
   div(
     class = "sobre-cta",
-    p("Registro institucional do GPENSC no CNPq."),
+    p(cfg$texto_cta_sobre),
     tags$a(class = "btn btn-secondary", href = dgp_url, target = "_blank", rel = "noopener noreferrer",
            cfg$botao_dgp)
   ),
