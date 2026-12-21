@@ -259,3 +259,49 @@ html body #quarto-content .cartoes.gp-home-news:has(> .nt) {
     margin-top: 20px !important;
   }
 }
+
+/* Ações da página inicial. Cores herdadas da identidade do GPENSC. */
+#quarto-content :is(.gp-home-research-grid,.home-arvore-destaque,.gp-ag-programa){
+  --gp-acao:var(--gp-verde,#1f4d2b);
+  --gp-realce:#a6480e;
+  --gp-respiro:clamp(12px,1vw,16px);
+}
+html body #quarto-content .gp-home-research-grid a.gp-home-research-card{
+  min-height:48px!important;
+  gap:var(--gp-respiro)!important;
+  color:var(--gp-acao)!important;
+}
+html body #quarto-content .gp-home-research-card:is(:hover,:focus-visible) span,
+html body #quarto-content .gp-ag-programa>a:is(:hover,:focus-visible){
+  text-decoration:underline!important;
+  text-underline-offset:.24em;
+  text-decoration-thickness:2px!important;
+}
+html body #quarto-content :is(.gp-home-research-grid,.home-arvore-destaque,.gp-ag-programa) a:focus-visible{
+  outline:3px solid var(--gp-acao)!important;
+  outline-offset:4px!important;
+  box-shadow:0 0 0 4px white!important;
+}
+html body #quarto-content .home-arvore-destaque .home-arvore-texto p{
+  color:#415946!important;
+  line-height:1.55!important;
+  max-width:54ch;
+}
+html body #quarto-content .home-arvore-destaque .home-arvore-texto a.btn{
+  background:var(--gp-realce)!important;
+  color:white!important;
+  min-height:44px!important;
+}
+html body #quarto-content .home-arvore-destaque .home-arvore-texto a.btn:is(:hover,:focus-visible){
+  background:var(--gp-acao)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html body #quarto-content :is(.gp-home-research-grid,.home-arvore-destaque).reveal{opacity:1!important;}
+  html body #quarto-content :is(.gp-home-research-grid,.home-arvore-destaque,.gp-ag-programa),
+  html body #quarto-content :is(.gp-home-research-grid,.home-arvore-destaque,.gp-ag-programa) *{
+    animation:none!important;transition:none!important;transform:none!important;
+  }
+}
+#quarto-content .home-arvore-destaque > canvas.home-arvore-arte{
+  width:360px; max-width:100%; height:auto; aspect-ratio:4/3;
+}
