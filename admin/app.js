@@ -563,7 +563,7 @@ function editorialReport(){
   if(!list.children.length)list.textContent='Nenhuma pendência encontrada.'
  };
  box.ontoggle=()=>{if(box.open)draw()};box.querySelector('input').oninput=draw;
- $('#page-content .stats-grid')?.after(box)
+ $('#page-content .editorial-review')?.after(box)
 }
 async function compressPhoto(file){
  if(!file||file.size<300000||file.size>20*1024*1024||!['image/jpeg','image/png'].includes(file.type))return file;
@@ -735,7 +735,10 @@ function renderEditorialReview(){
   const pending=people.filter(profileReviewPending);
   const plans=state.collections.find(c=>c.name==='planejamento');
   const actions=plans?summaryRecords(plans).filter(p=>p.situacao!=='Publicado'):[];
-  return '<section class="editorial-review"><div><h2>Revisão de conteúdos</h2><p><strong>'+pending.length+'</strong> perfis sem revisão registrada nos últimos '+teamReviewMonths()+' meses'+(batch.count()?' (inclui rascunhos)':'')+'. <strong>'+actions.length+'</strong> '+(actions.length===1?'ação editorial':'ações editoriais')+' no planejamento com status diferente de Publicado.</p></div><div class="editorial-links"><button type="button" class="secondary-button" id="team-review-open">Revisar equipe</button><button type="button" class="secondary-button" id="editorial-review-open">Revisar conteúdos e prazos</button><button type="button" class="secondary-button" id="editorial-calendar-open">Calendário editorial</button><button class="secondary-button" data-editorial="materiais">Materiais educativos</button></div></section>';
+  const months=teamReviewMonths();
+  const profiles=!pending.length?'0 perfis sem revisão':pending.length===1?'1 perfil sem revisão':pending.length+' perfis sem revisão';
+  const planned=!actions.length?'0 ações em aberto':actions.length===1?'1 ação em aberto':actions.length+' ações em aberto';
+  return '<section class="editorial-review"><div><h2>Revisão de conteúdos</h2><p>'+profiles+' nos últimos '+months+' meses. '+planned+' no planejamento.'+(batch.count()?' Inclui rascunhos.':'')+'</p></div><div class="editorial-links"><button type="button" class="secondary-button" id="team-review-open">Revisar equipe</button><button type="button" class="secondary-button" id="editorial-review-open">Revisar conteúdos e prazos</button><button type="button" class="secondary-button" id="editorial-calendar-open">Calendário editorial</button><button class="secondary-button" data-editorial="materiais">Materiais educativos</button></div></section>';
 }
 function quickActionsMarkup(){
   const actions=[
@@ -744,15 +747,44 @@ function quickActionsMarkup(){
     ['eventos','Agenda','Atualizar próximas atividades'],
     ['projetos','Projetos','Pesquisa e extensão'],
     ['defesas','Teses e dissertações','Trabalhos vinculados às linhas'],
-    ['parcerias','Parcerias nacionais e internacionais','Instituições e mapa'],
+    ['parcerias','Parcerias','Instituições e mapa'],
     ['linhas','Linhas de pesquisa','Projetos e conhecimento'],
   ];
   return '<section class="admin-shortcuts" aria-label="Acesso rápido"><div class="dashboard-shortcut-heading"><h2>Acesso rápido</h2></div>'+
     '<div class="admin-shortcut-grid">'+actions.filter(([name])=>state.collections.some(c=>c.name===name)).map(([name,title,description])=>
       '<button type="button" class="admin-shortcut" data-quick="'+esc(name)+'">'+adminArt(name,'admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>'+esc(title)+'</strong><small>'+esc(description)+'</small></span></button>').join('')+
       '<button type="button" class="admin-tool-shortcut" id="admin-settings-open">'+adminArt('admin','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Configurações do site</strong><small>Identidade, páginas, contato e rodapé</small></span></button>'+
-      '<button type="button" class="admin-tool-shortcut" id="admin-media-open">'+adminArt('materiais','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Biblioteca de mídia</strong><small>Visualize e organize os arquivos publicados</small></span></button>'+
+      '<button type="button" class="admin-tool-shortcut" id="admin-media-open">'+adminArt('materiais','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Biblioteca de mídia</strong><small>Fotos e arquivos publicados</small></span></button>'+
       '</div></section>';
+}
+function dashboardActions(){
+  const choices=[['noticias','Notícia'],['eventos','Evento'],['equipe','Integrante'],['projetos','Projeto']];
+  const options=choices.filter(([key])=>state.collections.some(c=>c.name===key&&listField(c)));
+  return '<div class="gp-start">'+
+    '<form class="gp-find" role="search"><input type="search" aria-label="Buscar em todo o painel" placeholder="Buscar em todo o painel" autocomplete="off" id="gp-find-text">'+
+    '<button type="submit" id="global-search-open" aria-label="Busca global"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Buscar</span></button></form>'+
+    (options.length?'<button type="button" class="primary-button" id="gp-create" aria-expanded="false" aria-controls="gp-choices"><span aria-hidden="true">+</span> Novo registro</button>':'')+
+    '</div><div hidden id="gp-choices" role="group" aria-label="Escolha o tipo de registro">'+
+    options.map(([key,label])=>'<button type="button" class="secondary-button" data-create="'+key+'">'+adminArt(key,'gp-create-icon')+label+'</button>').join('')+'</div>';
+}
+function bindDashboardActions(){
+  $('.gp-find').onsubmit=event=>{
+    event.preventDefault();
+    openMaintenance('search',$('#gp-find-text').value.trim());
+  };
+  const trigger=$('#gp-create'), choices=$('#gp-choices');
+  if(!trigger)return;
+  trigger.onclick=()=>{
+    choices.hidden=!choices.hidden;
+    trigger.setAttribute('aria-expanded',String(!choices.hidden));
+  };
+  choices.onkeydown=event=>{
+    if(event.key==='Escape'){trigger.click();trigger.focus()}
+  };
+  choices.querySelectorAll('[data-create]').forEach(button=>button.onclick=()=>{
+    const index=state.collections.findIndex(c=>c.name===button.dataset.create);
+    if(index>=0 && openCollection(index)!==false)$('#new-item')?.click();
+  });
 }
 function renderHome(){
   if(!canLeaveCurrentEditor())return false;closeMobileMenu();
@@ -770,12 +802,12 @@ function renderHome(){
   ];
   const last=navigationPrefs().last;
   const recent=state.collections.find(c=>c.name===last.split(':')[0]);
-  const resume=recent?'<button type="button" id="resume-section" class="secondary-button">Continuar: '+esc(scopeTitle(last.split(':')[1])||NAV_LABELS[recent.name]||recent.label)+'</button>':'';
+  const resume=recent?'<button type="button" id="resume-section" class="secondary-button">Retomar · '+esc(scopeTitle(last.split(':')[1])||NAV_LABELS[recent.name]||recent.label)+'</button>':'';
   const firstName=String(state.user?.name||state.user?.login||'').trim().split(/\s+/)[0];
   const greeting=(state.authMode==='access-code'||!firstName)?'Bem-vindo ao painel':'Olá, '+firstName;
   $('#page-content').innerHTML=
-    '<div class="page-heading dashboard-intro"><div><h1>'+esc(greeting)+'</h1><p>O que você deseja atualizar? Os rascunhos ficam neste navegador até a publicação.</p></div><div class="collection-tools"><button type="button" class="secondary-button" id="global-search-open">Busca global</button><button class="secondary-button" id="refresh-button">Atualizar dados</button></div></div>'+
-    batch.banner()+renderEditorialReview()+quickActionsMarkup()+'<details class="panel-card gp-summary-counts"><summary>Resumo dos registros</summary><div class="stats-grid">'+stats.map(item=>'<article class="stat-card"><span>'+esc(item[0])+'</span><strong>'+item[1]+'</strong>'+(item[2]?'<small>'+esc(item[2])+'</small>':'')+'</article>').join('')+'</div></details>'+ (resume?'<div class="gp-resume-section">'+resume+'</div>':'')+'<section class="panel-card maintenance-home"><div><h2>Manutenção técnica</h2><p>Confira publicações, versões e cópias de segurança.</p></div><button type="button" class="secondary-button" id="maintenance-open">Abrir central</button></section>'+
+    '<div class="page-heading dashboard-intro"><div><h1>'+esc(greeting)+'</h1><p>Os rascunhos ficam neste navegador até você publicar.</p></div><div class="collection-tools"><button class="secondary-button" id="refresh-button" title="Atualizar dados">Atualizar dados</button></div></div>'+
+    batch.banner()+dashboardActions()+(resume?'<div class="gp-resume-section">'+resume+'</div>':'')+quickActionsMarkup()+renderEditorialReview()+'<details class="panel-card gp-summary-counts"><summary>Resumo dos registros</summary><div class="stats-grid">'+stats.map(item=>'<article class="stat-card"><span>'+esc(item[0])+'</span><strong>'+item[1]+'</strong>'+(item[2]?'<small>'+esc(item[2])+'</small>':'')+'</article>').join('')+'</div></details><section class="panel-card maintenance-home"><div><h2>Manutenção técnica</h2><p>Confira publicações, versões e cópias de segurança.</p></div><button type="button" class="secondary-button" id="maintenance-open">Abrir central</button></section>'+
     '<section class="dashboard-activity-card"><div class="dashboard-activity-heading"><div><h2>Adições recentes</h2></div><button type="button" class="secondary-button" id="refresh-activity">Atualizar histórico</button></div><div id="recent-activity" aria-live="polite"></div></section>';
   editorialReport();
   $('#team-review-open')?.addEventListener('click',openTeamReview);
@@ -785,7 +817,7 @@ function renderHome(){
    document.querySelectorAll('[data-quick]').forEach(button=>button.onclick=()=>{const index=state.collections.findIndex(c=>c.name===button.dataset.quick);if(index>=0)openCollection(index)});
   $('#maintenance-open')?.addEventListener('click',()=>openMaintenance('deploy'));
   $('#resume-section')?.addEventListener('click',()=>openRemembered(last));
-  $('#global-search-open')?.addEventListener('click',()=>openMaintenance('search'));
+  bindDashboardActions();
   $('#admin-settings-open')?.addEventListener('click',openSettingsHub);
   $('#admin-media-open')?.addEventListener('click',()=>openMediaLibrary());
   $('#page-content').querySelector('[data-batch-review]')?.addEventListener('click',openPendingReview);
@@ -923,13 +955,58 @@ function recordText(value){
   return esc(String(value)).replace(/\b(?:[A-Za-z]{2,10}-\d{1,4}|\d{4}-\d{2}-\d{2}|\d{2}\/\d{2}\/\d{4})\b/g,
     token=>'<span class="record-compact">'+token+'</span>');
 }
+function displayValue(field,value){
+  if(field.widget==='datetime'||field.widget==='date'||field.name==='data'){
+    const date=String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if(date)return date[3]+'/'+date[2]+'/'+date[1];
+  }
+  return String(value??'—');
+}
+function bindRecordSearch(items,columns){
+  const input=$('#record-search'), count=$('#search-count');
+  const category=$('.collection-heading .eyebrow');
+  if(category && category.textContent===$('.collection-heading h1')?.textContent)category.hidden=true;
+  const normalize=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+  const rows=items.map(()=>[]);
+  $('#page-content').querySelectorAll('[data-edit]').forEach(button=>{
+    const index=Number(button.dataset.edit), row=button.closest('tr,.record-card');
+    if(!row||!rows[index])return;
+    rows[index].push(row);
+    const label=titleOf(items[index])||'registro '+(index+1);
+    button.setAttribute('aria-label','Editar '+label);
+    row.querySelector('[data-delete]')?.setAttribute('aria-label','Excluir '+label);
+  });
+  const entries=items.map((item,i)=>({
+    elements:rows[i],visible:inCollectionScope(item,collectionScope),
+    text:normalize(JSON.stringify(item)+' '+columns.map(f=>displayValue(f,item[f.name])).join(' '))
+  }));
+  const empty=document.createElement('div');
+  empty.className='gp-no-match';
+  empty.innerHTML='<p>Nenhum registro corresponde à busca nesta seção.</p><button type="button" class="secondary-button">Limpar busca</button>';
+  empty.hidden=true;
+  input.closest('.collection-search').after(empty);
+  empty.querySelector('button').onclick=()=>{input.value='';filter();input.focus()};
+  function filter(){
+    const term=normalize(input.value);
+    let total=0;
+    entries.forEach(entry=>{
+      const match=entry.visible&&entry.text.includes(term);
+      if(match)total++;
+      entry.elements.forEach(el=>{el.hidden=!match});
+    });
+    empty.hidden=!(term && !total && entries.length);
+    count.textContent=term?(total===1?'1 registro encontrado':total+' registros encontrados'):'';
+  }
+  input.oninput=filter;
+  filter();
+}
 function recordCell(field,item){
-  const value=String(item[field.name]??'—');
+  const value=displayValue(field,item[field.name]);
   const compact=/^(?:\d{4}(?:-\d{2}-\d{2})?|\d{2}\/\d{2}\/\d{4}|[A-Z0-9_-]{1,10})$/i.test(value);
   const style=compact?'record-compact':/\S{25}/.test(value)?'record-long':'record-text';
   return '<td class="'+style+'">'+recordText(value)+'</td>';
 }
-function openCollection(index,scope){if(!canLeaveCurrentEditor())return false;closeMobileMenu();collectionScope=scope??(state.active===index?collectionScope:'');state.view='collection';state.active=index;updateMobileTabs();const c=state.collections[index];rememberCollection(c,collectionScope);if(isConfigCollection(c)){openConfigCollection(index);return}if(isGalleryCollection(c)){openGalleryCollection(index);return}renderNav();$('#page-crumb').textContent=scopeTitle(collectionScope)||c.label;const items=entryList(c);const visibleItems=items.filter(item=>inCollectionScope(item,collectionScope));const real=visibleItems.filter(item=>!isExampleRecord(item)).length;const examples=visibleItems.length-real;const fields=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const columns=fields.filter(f=>!['object','list'].includes(f.widget)).slice(0,3);const table=items.length?'<div class="table-wrap"><table class="data-table"><thead><tr>'+columns.map(f=>'<th>'+esc(f.label||f.name)+'</th>').join('')+'<th></th></tr></thead><tbody>'+items.map((item,i)=>'<tr>'+columns.map(f=>recordCell(f,item)).join('')+'<td><div class="row-actions"><button class="small-button" data-edit="'+i+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'">Excluir</button></div></td></tr>').join('')+'</tbody></table></div>':'<div class="panel-card empty-state">Nenhum registro cadastrado nesta seção. Você pode começar adicionando o primeiro.</div>';const mobile=items.length?'<div class="mobile-record-list">'+items.map((item,i)=>'<article class="record-card"><div class="record-card-heading"><strong>'+recordText(titleOf(item))+'</strong><span>'+(isExampleRecord(item)?'Exemplo para revisão':'Registro '+(i+1))+'</span></div><div class="record-card-meta">'+columns.filter(f=>f.name!=='titulo'&&f.name!=='nome').slice(0,2).map(f=>'<div><small>'+esc(f.label||f.name)+'</small><span>'+recordText(item[f.name]??'—')+'</span></div>').join('')+'</div><div class="record-card-actions"><button class="small-button" data-edit="'+i+'" aria-label="Editar '+esc(titleOf(item))+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'" aria-label="Excluir '+esc(titleOf(item))+'">Excluir</button></div></article>').join('')+'</div>':'';const canBatch=Array.isArray(fields)&&fields.length>0;$('#page-content').innerHTML='<div class="page-heading collection-heading"><div><span class="eyebrow">'+esc(collectionScope==='extensao'?'Extensão':collectionScope==='ensino'?'Ensino':siteArea(c))+'</span><h1>'+esc(scopeTitle(collectionScope)||c.label)+'</h1><p>'+real+' registros de conteúdo'+(examples?' · '+examples+' exemplos para revisão':'')+'.</p>'+(collectionScope?'<p>Esta lista usa o cadastro compartilhado. O Excel respeita a seção selecionada.</p>':c.name==='linhas'?'<p>Os vínculos são editados em Equipe, Projetos, Publicações e Teses. A Árvore do Conhecimento é atualizada a partir desses dados. <a href="../arvore.html" target="_blank" rel="noopener noreferrer">Ver árvore</a></p>':'')+'</div><div class="collection-tools">'+(canBatch?'<button class="secondary-button" id="export-xlsx">Exportar Excel</button><button class="secondary-button" id="import-xlsx">Importar planilha</button>':'')+(c.name==='planejamento'?'':'<a class="secondary-button collection-site-link" href="'+esc(sitePage(c))+'" target="_blank" rel="noopener noreferrer">Ver página no site</a>')+'<button class="primary-button" id="new-item">Adicionar registro</button></div></div>'+'<div class="collection-search"><label for="record-search">Buscar nesta seção</label><input id="record-search" type="search" placeholder="Título, nome ou conteúdo…"><p id="search-count" role="status"></p><div class="collection-sort-control"><label for="record-sort">Ordenar registros</label><select id="record-sort" aria-label="Ordenar registros desta seção"></select></div></div>'+table+mobile;if(c.name==='equipe'){const b=document.createElement('button');b.type='button';b.className='secondary-button';b.textContent='Revisar perfis em lote';b.onclick=openTeamReview;$('#page-content .collection-tools').prepend(b)}initializeCollectionSorting(c,items,fields);$('#record-search').oninput=event=>{const term=event.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let count=0;items.forEach((item,i)=>{const match=inCollectionScope(item,collectionScope)&&JSON.stringify(item).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(term);if(match)count++;$('#page-content').querySelectorAll('[data-edit="'+i+'"]').forEach(b=>{b.closest('tr,.record-card').hidden=!match})});$('#search-count').textContent=count+' registros encontrados'};if(collectionScope)$('#record-search').dispatchEvent(new Event('input'));$('#new-item').onclick=()=>editItem(null);if(canBatch){$('#export-xlsx').onclick=()=>exportExcel(c,fields);$('#import-xlsx').onclick=()=>openExcelImport(c,fields)}$('#page-content').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editItem(Number(b.dataset.edit)));$('#page-content').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteItem(Number(b.dataset.delete)))}
+function openCollection(index,scope){if(!canLeaveCurrentEditor())return false;closeMobileMenu();collectionScope=scope??(state.active===index?collectionScope:'');state.view='collection';state.active=index;updateMobileTabs();const c=state.collections[index];rememberCollection(c,collectionScope);if(isConfigCollection(c)){openConfigCollection(index);return}if(isGalleryCollection(c)){openGalleryCollection(index);return}renderNav();$('#page-crumb').textContent=scopeTitle(collectionScope)||c.label;const items=entryList(c);const visibleItems=items.filter(item=>inCollectionScope(item,collectionScope));const real=visibleItems.filter(item=>!isExampleRecord(item)).length;const examples=visibleItems.length-real;const fields=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const columns=fields.filter(f=>!['object','list'].includes(f.widget)).slice(0,3);const titleIndex=columns.findIndex(f=>['titulo','nome'].includes(f.name));if(titleIndex>0)columns.unshift(...columns.splice(titleIndex,1));const table=items.length?'<div class="table-wrap"><table class="data-table"><thead><tr>'+columns.map(f=>'<th>'+esc(f.label||f.name)+'</th>').join('')+'<th>Ações</th></tr></thead><tbody>'+items.map((item,i)=>'<tr>'+columns.map(f=>recordCell(f,item)).join('')+'<td><div class="row-actions"><button class="small-button" data-edit="'+i+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'">Excluir</button></div></td></tr>').join('')+'</tbody></table></div>':'<div class="panel-card empty-state">Nenhum registro cadastrado nesta seção. Você pode começar adicionando o primeiro.</div>';const mobile=items.length?'<div class="mobile-record-list">'+items.map((item,i)=>'<article class="record-card"><div class="record-card-heading"><strong>'+recordText(titleOf(item))+'</strong><span>'+(isExampleRecord(item)?'Exemplo para revisão':'Registro '+(i+1))+'</span></div><div class="record-card-meta">'+columns.filter(f=>f.name!=='titulo'&&f.name!=='nome').slice(0,2).map(f=>'<div><small>'+esc(f.label||f.name)+'</small><span>'+recordText(displayValue(f,item[f.name]))+'</span></div>').join('')+'</div><div class="record-card-actions"><button class="small-button" data-edit="'+i+'" aria-label="Editar '+esc(titleOf(item))+'">Editar</button><button class="small-button danger-button" data-delete="'+i+'" aria-label="Excluir '+esc(titleOf(item))+'">Excluir</button></div></article>').join('')+'</div>':'';const canBatch=Array.isArray(fields)&&fields.length>0;$('#page-content').innerHTML='<div class="page-heading collection-heading"><div><span class="eyebrow">'+esc(collectionScope==='extensao'?'Extensão':collectionScope==='ensino'?'Ensino':siteArea(c))+'</span><h1>'+esc(scopeTitle(collectionScope)||c.label)+'</h1><p>'+real+' registros de conteúdo'+(examples?' · '+examples+' exemplos para revisão':'')+'.</p>'+(collectionScope?'<p>Esta lista usa o cadastro compartilhado. O Excel respeita a seção selecionada.</p>':c.name==='linhas'?'<p>Os vínculos são editados em Equipe, Projetos, Publicações e Teses. A Árvore do Conhecimento é atualizada a partir desses dados. <a href="../arvore.html" target="_blank" rel="noopener noreferrer">Ver árvore</a></p>':'')+'</div><div class="collection-tools">'+(canBatch?'<button class="secondary-button" id="export-xlsx">Exportar Excel</button><button class="secondary-button" id="import-xlsx">Importar planilha</button>':'')+(c.name==='planejamento'?'':'<a class="secondary-button collection-site-link" href="'+esc(sitePage(c))+'" target="_blank" rel="noopener noreferrer">Ver página no site</a>')+'<button class="primary-button" id="new-item">Adicionar registro</button></div></div>'+'<div class="collection-search"><label for="record-search">Buscar nesta seção</label><input id="record-search" type="search" placeholder="Título, nome ou conteúdo…"><p id="search-count" role="status"></p><div class="collection-sort-control"><label for="record-sort">Ordenar registros</label><select id="record-sort" aria-label="Ordenar registros desta seção"></select></div></div>'+table+mobile;if(c.name==='equipe'){const b=document.createElement('button');b.type='button';b.className='secondary-button';b.textContent='Revisar perfis em lote';b.onclick=openTeamReview;$('#page-content .collection-tools').prepend(b)}initializeCollectionSorting(c,items,fields);bindRecordSearch(items,columns);$('#new-item').onclick=()=>editItem(null);if(canBatch){$('#export-xlsx').onclick=()=>exportExcel(c,fields);$('#import-xlsx').onclick=()=>openExcelImport(c,fields)}$('#page-content').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editItem(Number(b.dataset.edit)));$('#page-content').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteItem(Number(b.dataset.delete)))}
 
 
 function openMaintenance(tab='editorial',query=''){
@@ -937,6 +1014,10 @@ function openMaintenance(tab='editorial',query=''){
   state.view='maintenance';state.active=null;collectionScope='';state.maintenanceMode=TECH_TABS.includes(tab)?'technical':tab==='help'?'help':'editorial';updateMobileTabs();renderNav();
   $('#page-crumb').textContent=state.maintenanceMode==='technical'?'Manutenção técnica':state.maintenanceMode==='help'?'Ajuda e manuais':'Gestão editorial';
   window.GPENSCMaintenance.open({root:$('#page-content'),state,repo:REPO,branch:BRANCH,api,esc,toast,batch,entryList,summaryRecords,titleOf,openCollection,editItem,stage:saveCollection,review:openPendingReview,tab,query,mode:state.maintenanceMode,onPlan:()=>openRemembered('planejamento')});
+  if(tab==='search' && query)requestAnimationFrame(()=>{
+    const input=$('#maint-global');
+    if(input && input.value===query)$('#maintenance-panel')?.scrollIntoView({block:'start',behavior:'instant'});
+  });
 }
 function openSettingsHub(){
   if(!canLeaveCurrentEditor())return false;closeMobileMenu();
