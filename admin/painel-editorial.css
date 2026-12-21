@@ -99,3 +99,83 @@ html[data-admin-density="compact"] #app #workspace #page-content .admin-shortcut
 #app #workspace #page-content .gp-find #global-search-open svg{flex-shrink:0}
 #app #workspace #page-content .gp-find #global-search-open{border-radius:0 8px 8px 0}
 #app #login-view .login-identity canvas.login-logo{object-fit:contain}
+/* Visão geral e navegação, adaptadas do dashboard-01 do shadcn/ui. */
+#app #gp-sidebar-toggle{display:none}
+@media(min-width:1101px),(min-width:901px) and (hover:hover){
+ #app #workspace.gp-wide{grid-template-columns:minmax(0,1fr)!important}
+ #app #workspace.gp-wide #admin-sidebar{display:none!important}
+ #app #workspace .topbar-location #gp-sidebar-toggle{
+  display:grid;place-items:center;border:0;background:transparent;color:var(--muted);
+  width:38px;height:38px;flex:none;border-radius:6px;margin-right:4px
+ }
+ #app #workspace .topbar-location #gp-sidebar-toggle:hover{background:var(--wash)}
+}
+#app #page-content :is(.gp-report,.gp-summary-counts){scroll-margin-top:80px}
+#app #workspace #page-content :is(.gp-report,.gp-summary-counts):not([open]){display:none!important}
+#app #page-content #gp-metrics{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0;
+}
+#app #workspace #page-content #gp-metrics button{
+ min-width:0;min-height:112px;background:var(--paper);border:1px solid var(--edge);
+ border-radius:var(--corner);display:grid;align-content:center;gap:5px;
+ padding:16px 18px;text-align:left;color:var(--ink);font-weight:550;white-space:normal
+}
+#app #page-content #gp-metrics button span{display:flex;align-items:center;gap:7px;font-size:max(14px,.9rem);line-height:1.35}
+#app #page-content #gp-metrics .metric-icon{width:18px;height:18px;flex:none;color:var(--action)}
+#app #page-content #gp-metrics button strong{font-size:1.85rem;letter-spacing:-.03em;line-height:1.18;font-variant-numeric:tabular-nums}
+#app #page-content #gp-metrics button small{font-size:max(13px,.83rem);color:var(--muted);line-height:1.4}
+#app #workspace #page-content #gp-metrics button:hover{border-color:var(--action);background:var(--wash)}
+#app #workspace #page-content #gp-metrics #gp-total{background:#174b32;color:white;border-color:#174b32}
+#app #workspace #page-content #gp-metrics #gp-total :is(small,svg){color:#d4efdd}
+#app #workspace #page-content #gp-metrics #gp-total:hover{background:#103721}
+#app #page-content .gp-desk{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);align-items:start;gap:18px;margin:18px 0 32px}
+.desk-side{min-width:0;display:grid;gap:18px}
+#app #page-content .desk-card{
+ min-width:0;background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:var(--corner);padding:0 16px
+}
+#app #page-content .desk-card header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:57px;padding:10px 2px;border-bottom:1px solid var(--edge)}
+#app #workspace #page-content .desk-card header h2{font-size:max(16px,1.04rem);letter-spacing:-.015em;font-weight:680;color:var(--ink);margin:0}
+#app #page-content .desk-card header>span{font-size:max(.84rem,13px);color:var(--muted);padding-right:22px}
+#app #workspace #page-content :is(.desk-index,.desk-tools)>button{
+ display:flex;align-items:center;gap:12px;min-height:51px;width:100%;background:transparent;
+ padding:10px 2px;color:var(--ink);border:0;border-bottom:1px solid var(--edge);text-align:left;
+ line-height:1.4;font-size:max(14px,.93rem);font-weight:550;white-space:normal;overflow-wrap:anywhere
+}
+#app #workspace #page-content .desk-card>button:last-child{border-bottom:0}
+#app #workspace #page-content .desk-card>button:hover{background:var(--wash)}
+#app #page-content .desk-icon{flex:none;color:var(--action);width:19px;height:19px}
+.desk-total{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:650}
+.desk-arrow{font-size:21px;color:var(--muted);line-height:1}
+.desk-tools .desk-arrow{margin-left:auto}
+#app #workspace #page-content .desk-history #refresh-activity{background:none;border:0;padding:6px 0;color:var(--action);font-size:14px;font-weight:650}
+#app #workspace #page-content .desk-history #refresh-activity:hover{text-decoration:underline}
+#app #page-content .desk-history #recent-activity{max-height:320px;overflow:auto;overflow-wrap:anywhere}
+#app #page-content .desk-history .activity-empty{font-size:max(14px,.88rem);line-height:1.5;color:var(--muted);text-align:left;padding:15px 0}
+#app #page-content .gp-pager:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:10px 0 16px;font-size:14px;color:var(--ink)}
+.gp-pager label,.gp-pager div{display:flex;align-items:center;gap:6px}
+#app #page-content .gp-pager :is(select,button){margin:0;background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:7px;min-height:40px;padding:6px 10px;width:auto;min-width:42px}
+#app #page-content .gp-pager button{font-size:22px;line-height:1}
+.gp-pager button:disabled{opacity:.45;cursor:default}
+.gp-pager span{margin-left:auto;font-variant-numeric:tabular-nums}
+html[data-admin-density=compact] #app #workspace #page-content .gp-desk .desk-card>button{min-height:42px;padding-block:7px}
+@media(max-width:1100px){
+ #app #workspace #page-content #gp-metrics button{padding:12px;min-height:103px}
+ #app #page-content #gp-metrics{gap:9px}
+}
+@media(max-width:760px),(min-width:901px) and (max-width:990px){
+ #app #page-content .gp-desk{grid-template-columns:minmax(0,1fr);gap:14px}
+ #app #page-content #gp-metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+ #app #workspace #page-content #gp-metrics button{padding:12px;min-height:96px;gap:4px}
+ #app #page-content #gp-metrics button strong{font-size:1.5rem}
+ #app #page-content .desk-card{padding:0 12px}
+ #app #page-content .gp-pager :is(select,button){min-height:44px}
+}
+@media(max-width:490px){
+ #app #page-content .gp-pager label{width:100%;justify-content:space-between}
+ .gp-pager span{margin-left:0}
+}
+@media(max-width:370px){
+ #app #page-content #gp-metrics .metric-icon{display:none}
+}
+#app #workspace #page-content .gp-continue #resume-section{max-width:100%;overflow-wrap:anywhere;white-space:normal;min-height:40px}
+#app #workspace #page-content .gp-continue{margin:0 0 10px}
