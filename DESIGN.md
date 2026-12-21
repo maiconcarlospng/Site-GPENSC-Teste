@@ -47,3 +47,14 @@ A grade passa de quatro para duas colunas até 1099 px. Até 600 px, o ícone fi
 Confira os atalhos com Tab e Enter, verifique a leitura de Teses e dissertações na menor tela e teste a árvore com toque e mouse. Bloqueie o módulo Three.js no teste e confirme que Explorar conexões mantém o destino. Revise a ordem das folhas em `_quarto.yml`, especialmente `home-refinamentos.css` e `site-density.css`.
 
 Estrutura do guia adaptada de [Awesome Design MD](https://github.com/VoltAgent/awesome-design-md). As referências visuais e as medidas são do GPENSC.
+
+## Painel administrativo
+
+O painel prioriza a edição de conteúdo. A busca global e a criação de registros vêm antes dos atalhos. A fila de rascunhos continua em destaque quando há alterações. Pendências editoriais e totais ficam em seções independentes.
+
+- **Hierarquia** — mantenha uma ação principal verde por contexto. Na visão geral, Novo registro abre os quatro cadastros mais frequentes. Nos editores, o botão de confirmação adiciona o registro à fila.
+- **Cores** — use o fundo branco, o texto verde escuro `#172F23`, a cor de ação `#195838` e o contorno de foco `#AD4B09`. No modo escuro, o fundo dos componentes passa a `#1A2B21`, com texto `#F0F7EF` e foco `#FFD191`. Os valores ficam em `admin/painel-editorial.css`.
+- **Listas** — priorize o nome ou o título quando estiver nas colunas visíveis. Exiba datas simples no formato brasileiro e mantenha a gravação original. Filtrar e ordenar preserva a associação entre cada linha e seu registro.
+- **Telas menores** — use uma coluna para os atalhos e duas para as opções de criação. Mantenha controles de busca e criação com altura mínima de 44 px. Confira o teclado, o menu inferior e os temas de aparência.
+- **Marca** — o efeito de volume sobre a lupa se limita à entrada, depende da interação e usa o Three.js local. A imagem estática atende a dispositivos sem suporte e às preferências de movimento reduzido.
+- **Verificação** — teste a busca por nome sem acento e por data, a limpeza de resultados vazios, a abertura dos cadastros e a validação de campos obrigatórios. Use dados fictícios em ambiente isolado.

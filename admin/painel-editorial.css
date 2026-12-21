@@ -1,0 +1,101 @@
+/* Componentes editoriais do GPENSC. Os temas herdam as preferências locais. */
+#app {
+  --paper:#fff;--ink:#172f23;--muted:#455e50;--edge:#d4e0d8;
+  --wash:#edf5ee;--action:#195838;--focus:#ad4b09;--corner:9px;
+}
+html[data-admin-theme="dark"] #app {
+  --paper:#1a2b21;--ink:#f0f7ef;--muted:#c1d6c6;--edge:#476451;
+  --wash:#243d2d;--action:#a6e2b6;--focus:#ffd191;
+}
+html[data-admin-contrast="high"] #app{--edge:var(--ink);--muted:var(--ink)}
+#app #login-view.login-shell:not([hidden]){
+  background:#eaf1ea!important;
+  border-top:6px solid #215535;
+}
+html[data-admin-theme="dark"] #app #login-view.login-shell:not([hidden]){background:#102218!important}
+#app #login-view .login-card{box-shadow:0 8px 30px #142c2012!important;border-radius:12px!important}
+#app #login-view .login-description{max-width:none!important;width:auto!important}
+#app #login-view .login-identity .login-logo{flex:0 0 54px;width:54px!important;height:58px!important;max-width:54px!important}
+#app #workspace #admin-sidebar .mobile-nav-search label{font-size:13px!important;color:#fff!important}
+#app #workspace #admin-sidebar #mobile-collection-search{background:white!important;color:#173b22!important}
+#app #workspace #admin-sidebar #mobile-collection-search::placeholder{color:#53685c!important;opacity:1}
+#app #workspace #admin-sidebar #collection-nav .admin-nav-label{font-size:max(14px,.9rem)!important;line-height:1.35!important}
+#app #workspace #admin-sidebar #collection-nav :is(.gp-nav-link,.gp-nav-toggle,.summary-nav-item){min-height:39px}
+#app #workspace #page-content :is(button,a,input,summary,select,textarea):focus-visible,
+#app #login-view :is(a,button,input):focus-visible{
+  outline:3px solid var(--focus)!important;outline-offset:2px!important
+}
+#app #workspace #admin-sidebar :focus-visible{outline:2px solid #ffdc94!important;outline-offset:-2px!important}
+#app #workspace #page-content .dashboard-intro {margin:0 0 16px!important;align-items:center!important}
+#app #workspace #page-content .dashboard-intro p{font-size:max(.9rem,14px)!important;color:var(--muted)!important}
+.gp-start{display:flex;gap:14px;margin:0 0 16px;align-items:stretch}
+.gp-find{display:flex;flex:1;min-width:0;margin:0;border-radius:var(--corner);background:var(--paper);border:1px solid var(--edge)}
+#app #page-content .gp-find input{width:100%;min-width:0;flex:1;font-size:16px;min-height:46px;background:transparent;border:0;padding:0 14px;color:var(--ink)}
+#app #page-content .gp-find input::placeholder{color:var(--muted);opacity:1}
+#app #workspace #page-content .gp-find #global-search-open,
+#app #page-content #gp-create,#app #page-content [data-create]{
+ display:inline-flex!important;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:0 16px;font-size:max(14px,.9rem);font-weight:650
+}
+#app #workspace #page-content .gp-find #global-search-open{background:transparent;color:var(--action);border:none;border-left:1px solid var(--edge)}
+#app #page-content #gp-create{background:#195838!important;border:1px solid #195838;color:white!important;border-radius:var(--corner)}
+#app #page-content #gp-create:hover{background:#103e27!important}
+#gp-create span{font-size:1.4em;font-weight:400}
+#gp-choices:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:18px}
+#app #workspace #page-content .admin-shortcuts{margin:22px 0!important}
+#app #workspace #page-content .dashboard-shortcut-heading h2{background:none!important;font-size:1.08rem!important;color:var(--ink)!important}
+#app #workspace #page-content .dashboard-shortcut-heading::after{display:none!important}
+#app #workspace #page-content .admin-shortcut-grid{
+  border:1px solid var(--edge);border-radius:var(--corner);background:var(--paper);gap:0!important;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+}
+#app #workspace #page-content .admin-shortcut-grid button:is(.admin-shortcut,.admin-tool-shortcut){
+  min-width:0;padding:14px 16px!important;grid-template-columns:30px minmax(0,1fr)!important;
+  border-bottom:1px solid var(--edge)!important;text-align:left;min-height:78px!important;
+}
+#app #workspace #page-content .admin-shortcut-grid button:is(:hover,:focus-visible){background:var(--wash)!important}
+#app #workspace #page-content .admin-shortcut-copy strong{font-size:max(14px,.95rem)!important;line-height:1.35!important;color:var(--ink)!important}
+#app #workspace #page-content .admin-shortcut-copy small{font-size:max(13px,.84rem)!important;line-height:1.4!important;color:var(--muted)!important}
+#app #workspace #page-content .editorial-review{display:block!important;background:var(--wash)!important;padding:18px!important;margin-bottom:14px!important}
+#app #workspace #page-content .editorial-review p{max-width:none!important;color:var(--muted)!important;font-size:max(.9rem,14px)!important}
+#app #workspace #page-content .editorial-links{margin-top:12px;justify-content:flex-start!important}
+#app #workspace #page-content .gp-report summary,#app #workspace #page-content .gp-summary-counts summary{cursor:pointer;font-size:max(.95rem,14px);color:var(--ink);line-height:1.55}
+#app #workspace #page-content .gp-report[open] summary{margin-bottom:10px}
+#app #workspace #page-content .gp-report input{border:1px solid var(--edge);border-radius:6px;min-height:44px}
+#app #workspace #page-content .data-table tbody td{font-size:max(.9rem,14px)!important;line-height:1.5!important}
+#app #workspace #page-content .data-table tbody td:first-child{font-weight:600}
+#app #workspace #page-content .data-table tbody tr:is(:hover,:focus-within){background:var(--wash)!important}
+#app #workspace #page-content :is(tr,.record-card,.gp-no-match)[hidden]{display:none!important}
+#app #workspace #page-content .collection-search #search-count:not(:empty){display:block!important;grid-column:1/-1;grid-row:3;color:var(--muted);margin:2px 0 0;font-size:14px}
+.gp-no-match{padding:16px 0;display:flex;align-items:center;flex-wrap:wrap;gap:12px;color:var(--ink)}
+.gp-no-match p{margin:0}
+#app #page-content:has(.gp-no-match:not([hidden])) :is(.table-wrap,.mobile-record-list){display:none!important}
+html[data-admin-density="compact"] #app #workspace #page-content .admin-shortcut-grid button:is(.admin-shortcut,.admin-tool-shortcut){min-height:52px!important;padding:9px 12px!important}
+@media(max-width:1150px){
+ #app #workspace #page-content .admin-shortcut-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #gp-choices:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .gp-start{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ #app #workspace #page-content .dashboard-intro .collection-tools{width:auto!important}
+ #app #workspace #page-content .gp-find #global-search-open span{display:none}
+ #app #workspace #page-content .admin-shortcut-grid{grid-template-columns:1fr!important}
+ #app #workspace #page-content .admin-shortcut-grid button:is(.admin-shortcut,.admin-tool-shortcut){min-height:51px!important;padding:10px 12px!important}
+ #app #workspace #page-content .editorial-review{padding:14px!important}
+ #app #workspace #page-content .collection-search #search-count:not(:empty){grid-row:auto}
+ #app #workspace #page-content [data-create]{padding:6px;font-size:14px}
+}
+@media(max-width:700px){
+ #app #workspace #page-content .admin-shortcut-grid button:is(.admin-shortcut,.admin-tool-shortcut){grid-template-columns:26px minmax(0,1fr) 12px!important}
+ #app #workspace #page-content .dashboard-intro.page-heading{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:start!important}
+ #app #workspace #page-content .dashboard-intro .collection-tools #refresh-button{font-size:0!important;width:44px!important;min-width:44px!important;gap:0!important;padding:0!important}
+}
+#app #admin-preferences-dialog .pref-heading .pref-eyebrow{font-size:12px!important}
+#app #admin-preferences-dialog .pref-footer p{font-size:14px!important}
+#app #login-view .access-login{padding-top:10px}
+#app #workspace #page-content .dashboard-intro.page-heading{background:transparent!important}
+#app #maintenance-panel:has(#maint-global){scroll-margin-top:84px}
+#app #workspace #page-content .collection-heading .eyebrow[hidden]{display:none!important}
+#app #workspace #page-content .gp-find #global-search-open:hover{background:var(--wash)}
+#app #workspace #page-content .gp-find #global-search-open svg{flex-shrink:0}
+#app #workspace #page-content .gp-find #global-search-open{border-radius:0 8px 8px 0}
+#app #login-view .login-identity canvas.login-logo{object-fit:contain}
