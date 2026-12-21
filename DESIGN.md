@@ -58,3 +58,12 @@ O painel prioriza a edição de conteúdo. A busca global e a criação de regis
 - **Telas menores** — use uma coluna para os atalhos e duas para as opções de criação. Mantenha controles de busca e criação com altura mínima de 44 px. Confira o teclado, o menu inferior e os temas de aparência.
 - **Marca** — o efeito de volume sobre a lupa se limita à entrada, depende da interação e usa o Three.js local. A imagem estática atende a dispositivos sem suporte e às preferências de movimento reduzido.
 - **Verificação** — teste a busca por nome sem acento e por data, a limpeza de resultados vazios, a abertura dos cadastros e a validação de campos obrigatórios. Use dados fictícios em ambiente isolado.
+
+### Visão geral e listas
+
+Padrões de navegação adaptados de [shadcn/ui](https://ui.shadcn.com/blocks/dashboard), com implementação local em HTML, CSS e JavaScript. O painel não depende de um servidor MCP para funcionar.
+
+- Os quatro indicadores abrem o resumo, a conferência de registros com pendências, a revisão da equipe e o planejamento. Pendências conta registros sinalizados, mesmo quando um registro tem vários alertas.
+- Os totais de Conteúdos excluem exemplos. A visão geral inclui rascunhos locais quando há itens na fila.
+- No computador, o botão ao lado de GPENSC recolhe e reabre a barra lateral. O menu móvel permanece independente.
+- As listas com mais de 20 resultados oferecem 20, 50, 100 ou todos os registros. A ordenação e o filtro se aplicam à lista completa e voltam à primeira página. A paginação não altera os arquivos ou a exportação.

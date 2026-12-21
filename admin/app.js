@@ -562,8 +562,16 @@ function editorialReport(){
   }
   if(!list.children.length)list.textContent='Nenhuma pendência encontrada.'
  };
- box.ontoggle=()=>{if(box.open)draw()};box.querySelector('input').oninput=draw;
- $('#page-content .editorial-review')?.after(box)
+ box.ontoggle=()=>{if(box.open)draw();else issueButton.focus({preventScroll:true})};box.querySelector('input').oninput=draw;
+ const issueButton=$('#gp-issue-count');
+ issueButton.querySelector('strong').textContent=rows.length;
+ box.id='gp-report-panel';
+ $('#gp-metrics').after(box);
+ issueButton.onclick=()=>{
+   box.open=true;
+   box.querySelector('input').focus({preventScroll:true});
+   box.scrollIntoView({block:'start',behavior:'instant'});
+ };
 }
 async function compressPhoto(file){
  if(!file||file.size<300000||file.size>20*1024*1024||!['image/jpeg','image/png'].includes(file.type))return file;
@@ -729,33 +737,47 @@ function openTeamReview(){
   };
   draw();
 }
-function renderEditorialReview(){
-  const team=state.collections.find(c=>c.name==='equipe');
-  const people=team?summaryRecords(team):[];
-  const pending=people.filter(profileReviewPending);
-  const plans=state.collections.find(c=>c.name==='planejamento');
-  const actions=plans?summaryRecords(plans).filter(p=>p.situacao!=='Publicado'):[];
-  const months=teamReviewMonths();
-  const profiles=!pending.length?'0 perfis sem revisão':pending.length===1?'1 perfil sem revisão':pending.length+' perfis sem revisão';
-  const planned=!actions.length?'0 ações em aberto':actions.length===1?'1 ação em aberto':actions.length+' ações em aberto';
-  return '<section class="editorial-review"><div><h2>Revisão de conteúdos</h2><p>'+profiles+' nos últimos '+months+' meses. '+planned+' no planejamento.'+(batch.count()?' Inclui rascunhos.':'')+'</p></div><div class="editorial-links"><button type="button" class="secondary-button" id="team-review-open">Revisar equipe</button><button type="button" class="secondary-button" id="editorial-review-open">Revisar conteúdos e prazos</button><button type="button" class="secondary-button" id="editorial-calendar-open">Calendário editorial</button><button class="secondary-button" data-editorial="materiais">Materiais educativos</button></div></section>';
+function editorialOverview(total){
+  const records=name=>{
+    const section=state.collections.find(c=>c.name===name);
+    return section?summaryRecords(section):[];
+  };
+  const profiles=records('equipe').filter(profileReviewPending).length;
+  const actions=records('planejamento').filter(item=>item.situacao!=='Publicado').length;
+  const metric=(id,icon,label,value,note)=>'<button type="button" id="'+id+'">'+
+    '<span>'+adminArt(icon,'metric-icon')+label+'</span><strong>'+value+'</strong><small>'+note+'</small></button>';
+  return '<section id="gp-metrics" aria-label="Indicadores e revisão">'+
+    metric('gp-total','noticias','Registros',total,batch.count()?'Inclui rascunhos':'Ver resumo')+
+    metric('gp-issue-count','planejamento','Pendências','…','Conferir registros')+
+    metric('team-review-open','equipe','Perfis a revisar',profiles,'Prazo de '+teamReviewMonths()+' meses')+
+    metric('gp-plan','eventos','Ações em aberto',actions,'Ver planejamento')+'</section>';
 }
 function quickActionsMarkup(){
   const actions=[
-    ['noticias','Notícias','Preparar atualizações do grupo'],
-    ['equipe','Equipe','Integrantes e pesquisadores'],
-    ['eventos','Agenda','Atualizar próximas atividades'],
-    ['projetos','Projetos','Pesquisa e extensão'],
-    ['defesas','Teses e dissertações','Trabalhos vinculados às linhas'],
-    ['parcerias','Parcerias','Instituições e mapa'],
-    ['linhas','Linhas de pesquisa','Projetos e conhecimento'],
+    ['noticias','Notícias'],['equipe','Equipe'],['eventos','Agenda'],['projetos','Projetos'],
+    ['defesas','Teses e dissertações'],['parcerias','Parcerias'],['linhas','Linhas de pesquisa'],
+    ['materiais','Materiais educativos']
   ];
-  return '<section class="admin-shortcuts" aria-label="Acesso rápido"><div class="dashboard-shortcut-heading"><h2>Acesso rápido</h2></div>'+
-    '<div class="admin-shortcut-grid">'+actions.filter(([name])=>state.collections.some(c=>c.name===name)).map(([name,title,description])=>
-      '<button type="button" class="admin-shortcut" data-quick="'+esc(name)+'">'+adminArt(name,'admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>'+esc(title)+'</strong><small>'+esc(description)+'</small></span></button>').join('')+
-      '<button type="button" class="admin-tool-shortcut" id="admin-settings-open">'+adminArt('admin','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Configurações do site</strong><small>Identidade, páginas, contato e rodapé</small></span></button>'+
-      '<button type="button" class="admin-tool-shortcut" id="admin-media-open">'+adminArt('materiais','admin-shortcut-art')+'<span class="admin-shortcut-copy"><strong>Biblioteca de mídia</strong><small>Fotos e arquivos publicados</small></span></button>'+
-      '</div></section>';
+  const rows=actions.map(([key,title])=>{
+    const entry=state.collections.find(c=>c.name===key);
+    if(!entry)return '';
+    const count=summaryRecords(entry).length;
+    return '<button type="button" data-quick="'+key+'">'+adminArt(key,'desk-icon')+
+      '<span>'+title+'</span><span class="desk-total" aria-label="'+count+' registros">'+count+
+      '</span><span aria-hidden="true" class="desk-arrow">›</span></button>';
+  }).join('');
+  return '<section class="desk-card desk-index" aria-label="Acesso rápido"><header><h2>Conteúdos</h2><span>Registros</span></header>'+
+    rows+'</section>';
+}
+function editorialTools(){
+  const tool=(id,icon,label)=>'<button type="button" id="'+id+'">'+adminArt(icon,'desk-icon')+
+      '<span>'+label+'</span><span aria-hidden="true" class="desk-arrow">›</span></button>';
+  return '<section class="desk-card desk-tools"><header><h2>Ferramentas</h2></header>'+
+    tool('editorial-review-open','planejamento','Revisar conteúdos e prazos')+
+    tool('editorial-calendar-open','eventos','Calendário editorial')+
+    tool('admin-media-open','galeria','Biblioteca de mídia')+
+    tool('admin-settings-open','admin','Configurações do site')+
+    tool('maintenance-open','admin','Manutenção técnica')+'</section>';
 }
 function dashboardActions(){
   const choices=[['noticias','Notícia'],['eventos','Evento'],['equipe','Integrante'],['projetos','Projeto']];
@@ -806,10 +828,26 @@ function renderHome(){
   const firstName=String(state.user?.name||state.user?.login||'').trim().split(/\s+/)[0];
   const greeting=(state.authMode==='access-code'||!firstName)?'Bem-vindo ao painel':'Olá, '+firstName;
   $('#page-content').innerHTML=
-    '<div class="page-heading dashboard-intro"><div><h1>'+esc(greeting)+'</h1><p>Os rascunhos ficam neste navegador até você publicar.</p></div><div class="collection-tools"><button class="secondary-button" id="refresh-button" title="Atualizar dados">Atualizar dados</button></div></div>'+
-    batch.banner()+dashboardActions()+(resume?'<div class="gp-resume-section">'+resume+'</div>':'')+quickActionsMarkup()+renderEditorialReview()+'<details class="panel-card gp-summary-counts"><summary>Resumo dos registros</summary><div class="stats-grid">'+stats.map(item=>'<article class="stat-card"><span>'+esc(item[0])+'</span><strong>'+item[1]+'</strong>'+(item[2]?'<small>'+esc(item[2])+'</small>':'')+'</article>').join('')+'</div></details><section class="panel-card maintenance-home"><div><h2>Manutenção técnica</h2><p>Confira publicações, versões e cópias de segurança.</p></div><button type="button" class="secondary-button" id="maintenance-open">Abrir central</button></section>'+
-    '<section class="dashboard-activity-card"><div class="dashboard-activity-heading"><div><h2>Adições recentes</h2></div><button type="button" class="secondary-button" id="refresh-activity">Atualizar histórico</button></div><div id="recent-activity" aria-live="polite"></div></section>';
+    '<div class="page-heading dashboard-intro"><div><h1>'+esc(greeting)+'</h1><p>Os rascunhos ficam neste navegador até você publicar.</p></div><div class="collection-tools"><button class="secondary-button" id="refresh-button"  title="Atualizar dados">Atualizar dados</button></div></div>'+
+    batch.banner()+dashboardActions()+(resume?'<div class="gp-continue">'+resume+'</div>':'')+editorialOverview(stats[0][1])+
+    '<details class="panel-card gp-summary-counts"><summary>Resumo dos registros</summary><div class="stats-grid">'+
+      stats.map(item=>'<article class="stat-card"><span>'+esc(item[0])+'</span><strong>'+item[1]+'</strong>'+(item[2]?'<small>'+esc(item[2])+'</small>':'')+'</article>').join('')+
+    '</div></details><div class="gp-desk">'+quickActionsMarkup()+
+    '<div class="desk-side">'+editorialTools()+
+    '<section class="desk-card desk-history"><header><h2>Adições recentes</h2><button type="button" id="refresh-activity" title="Atualizar histórico">Atualizar</button></header>'+
+    '<div id="recent-activity" aria-live="polite"></div></section></div></div>';
   editorialReport();
+  $('.gp-summary-counts').ontoggle=event=>{if(!event.target.open)$('#gp-total').focus({preventScroll:true})};
+  $('#gp-total').onclick=()=>{
+    const panel=$('.gp-summary-counts');
+    panel.open=true;
+    panel.querySelector('summary').focus({preventScroll:true});
+    panel.scrollIntoView({block:'start',behavior:'instant'});
+  };
+  $('#gp-plan').onclick=()=>{
+    const index=state.collections.findIndex(c=>c.name==='planejamento');
+    if(index>=0)openCollection(index);else openMaintenance('calendar');
+  };
   $('#team-review-open')?.addEventListener('click',openTeamReview);
   $('#editorial-review-open')?.addEventListener('click',()=>openMaintenance('editorial'));
   $('#editorial-calendar-open')?.addEventListener('click',()=>openMaintenance('calendar'));
@@ -838,7 +876,7 @@ function renderHome(){
     const button=$('#refresh-activity');
     button.disabled=true;button.textContent='Consultando…';
     await loadRecentActivity(true);
-    button.disabled=false;button.textContent='Atualizar histórico';
+    button.disabled=false;button.textContent='Atualizar';
   };
   renderRecentActivity();
   loadRecentActivity();
@@ -986,18 +1024,39 @@ function bindRecordSearch(items,columns){
   empty.hidden=true;
   input.closest('.collection-search').after(empty);
   empty.querySelector('button').onclick=()=>{input.value='';filter();input.focus()};
-  function filter(){
+  const pager=document.createElement('nav');
+  pager.className='gp-pager';
+  pager.setAttribute('aria-label','Páginas de registros');
+  pager.innerHTML='<label>Por página <select aria-label="Registros por página"><option>20</option><option>50</option><option>100</option><option value="all">Todos</option></select></label>'+
+    '<span role="status"></span><div><button type="button" aria-label="Página anterior">‹</button><button type="button" aria-label="Próxima página">›</button></div>';
+  empty.after(pager);
+  const [prev,next]=pager.querySelectorAll('button');
+  const size=pager.querySelector('select');
+  let page=0;
+  function filter(reset=true){
+    if(reset)page=0;
     const term=normalize(input.value);
-    let total=0;
-    entries.forEach(entry=>{
-      const match=entry.visible&&entry.text.includes(term);
-      if(match)total++;
-      entry.elements.forEach(el=>{el.hidden=!match});
-    });
+    // A tabela é a fonte da ordem nas duas apresentações, inclusive no celular.
+    const ordered=Array.from(document.querySelectorAll('#page-content .data-table tbody [data-edit]'),
+      button=>entries[Number(button.dataset.edit)]);
+    const matches=ordered.filter(entry=>entry.visible&&entry.text.includes(term));
+    const total=matches.length;
+    const limit=size.value==='all'?Math.max(1,total):Number(size.value);
+    const first=page*limit;
+    const shown=new Set(matches.slice(first,first+limit));
+    entries.forEach(entry=>entry.elements.forEach(el=>{el.hidden=!shown.has(entry)}));
+    pager.hidden=total<=20;
+    prev.disabled=page===0;
+    next.disabled=first+limit>=total;
+    pager.querySelector('span').textContent=(first+1)+'–'+Math.min(first+limit,total)+' de '+total;
     empty.hidden=!(term && !total && entries.length);
     count.textContent=term?(total===1?'1 registro encontrado':total+' registros encontrados'):'';
   }
-  input.oninput=filter;
+  prev.onclick=()=>{page--;filter(false);if(prev.disabled)next.focus()};
+  next.onclick=()=>{page++;filter(false);if(next.disabled)prev.focus()};
+  size.onchange=()=>filter();
+  input.oninput=()=>filter();
+  $('#record-sort').addEventListener('change',()=>filter());
   filter();
 }
 function recordCell(field,item){
@@ -2249,6 +2308,15 @@ $('#retry-loading')?.addEventListener('click',()=>initialize());
 $('#access-code').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();loginWithCode()}});
 const mobileLayout=matchMedia('(max-width:900px), (hover:none) and (pointer:coarse) and (max-width:1100px)');
 let mobileMenuInvoker=null;
+const desktopToggle=$('#gp-sidebar-toggle');
+function setSidebar(collapsed){
+  $('#workspace').classList.toggle('gp-wide',collapsed);
+  desktopToggle.setAttribute('aria-expanded',String(!collapsed));
+  desktopToggle.title=collapsed?'Mostrar menu lateral':'Recolher menu lateral';
+  desktopToggle.setAttribute('aria-label',desktopToggle.title);
+}
+desktopToggle.onclick=()=>setSidebar(!$('#workspace').classList.contains('gp-wide'));
+mobileLayout.addEventListener('change',()=>setSidebar(false));
 function updateMobileTabs(){
   const menuOpen=$('.sidebar').classList.contains('mobile-open');
   ['#mobile-sections','#mobile-dock-menu'].forEach(id=>$(id)?.setAttribute('aria-expanded',String(menuOpen)));
