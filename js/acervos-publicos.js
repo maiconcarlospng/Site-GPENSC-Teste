@@ -224,7 +224,7 @@
     const groups=[
       ['Pesquisa',{linhas:'Linhas',projetos:'Projetos',publicacoes:'Publicações',teses:'Teses e dissertações',arvore:'Árvore do conhecimento'}],
       ['O GPENSC',{grupo:'Quem somos',historia:'História',parcerias:'Parcerias'}],
-      ['Divulgação científica',{biblioteca:'Biblioteca',multimidia:'Podcasts'}]
+      ['Divulgação científica',{conteudos:'Visão geral',biblioteca:'Biblioteca',multimidia:'Podcasts','ciencia-sociedade':'Ciência para a sociedade',resultados:'Resultados'}]
     ];
     const header=document.querySelector('main .gp-illustrated-lead, main .gp-thesis-hero') || document.getElementById('title-block-header');
     if(!header||page==='arvore.html')return;
@@ -241,15 +241,114 @@
       header.after(nav);
     }
   }
+  // Índice local de páginas públicas. Funciona sem serviços de pesquisa externos.
+  function pageFinder(current){
+    const nav=document.querySelector('#quarto-header .navbar-container');
+    if(!nav||!window.HTMLDialogElement||document.getElementById('gp-finder'))return;
+    const groups=[
+      ['O GPENSC',[
+        ['index','Página inicial','início home'],['grupo','Quem somos','equipe integrantes pesquisadores egressos'],
+        ['historia','Nossa história'],['parcerias','Parcerias nacionais e internacionais','colaboração mapa']]],
+      ['Pesquisa',[
+        ['pesquisa','Pesquisa'],['linhas','Linhas de pesquisa'],['projetos','Projetos de pesquisa'],
+        ['arvore','Árvore do conhecimento','conexões 3D vínculos'],['arvore.html#2d','Árvore em 2D','mapa conexões'],
+        ['publicacoes','Publicações','artigos periódicos'],['teses','Teses e dissertações','defesas mestrado doutorado']]],
+      ['Formação',[
+        ['extensao','Extensão'],['ensino','Ensino','aulas cursos workshops'],['metodos','Metodologias e portfólios']]],
+      ['Divulgação científica',[
+        ['conteudos','Divulgação científica'],['biblioteca','Biblioteca','livros cartilhas materiais educativos'],
+        ['multimidia','Podcasts','multimídia áudio'],['ciencia-sociedade','Ciência para a sociedade','impacto social'],
+        ['resultados','Resultados de pesquisas']]],
+      ['Informações',[
+        ['noticias','Notícias','instagram vídeos'],['agenda','Agenda','calendário eventos'],['contato','Contato','e-mail endereço']]]
+    ];
+    const trigger=make('button',null,'gp-find-trigger');
+    trigger.type='button';trigger.title='Encontrar página';
+    trigger.setAttribute('aria-label',trigger.title);
+    trigger.setAttribute('aria-haspopup','dialog');
+    trigger.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>';
+    nav.append(trigger);
+    const dialog=make('dialog');dialog.id='gp-finder';
+    const heading=make('div',null,'gp-find-head');
+    const label=make('label','Encontrar página');
+    label.id='gp-find-title';label.htmlFor='gp-find-input';
+    dialog.setAttribute('aria-labelledby',label.id);
+    const close=make('button','Fechar');close.type='button';
+    heading.append(label,close);
+    const field=make('input');field.type='search';field.id=label.htmlFor;
+    field.placeholder='Ex. equipe, artigos, agenda';field.autocomplete='off';
+    const status=make('p');status.setAttribute('role','status');
+    const results=make('div',null,'gp-find-results');
+    dialog.append(heading,field,status,results);
+    document.body.append(dialog);
+    function refresh(){
+      const words=norm(field.value).split(/\s+/).filter(Boolean);
+      const content=document.createDocumentFragment();
+      let count=0;
+      for(const [title,links] of groups){
+        const block=make('section');
+        block.append(make('h2',title));
+        for(const [slug,name,keywords=''] of links){
+          const key=norm([title,name,keywords,slug].join(' '));
+          if(!words.every(w=>key.includes(w)))continue;
+          const a=make('a',name);
+          a.href=slug.includes('#')?slug:slug+'.html';
+          if(current===slug+'.html'&&(slug!=='arvore'||location.hash!=='#2d')||slug==='arvore.html#2d'&&current==='arvore.html'&&location.hash==='#2d')a.setAttribute('aria-current','page');
+          block.append(a);count++;
+        }
+        if(block.childElementCount>1)content.append(block);
+      }
+      results.replaceChildren(content);results.scrollTop=0;
+      status.textContent=count?(count===1?'1 página':count+' opções'):'Nenhuma página encontrada. Tente outro termo.';
+    }
+    trigger.onclick=()=>{field.value='';refresh();dialog.showModal();field.focus()};
+    close.onclick=()=>dialog.close();
+    dialog.onclose=()=>trigger.focus({preventScroll:true});
+    field.oninput=refresh;
+    field.onkeydown=e=>{
+      if(e.isComposing)return;
+      if(e.key==='Escape'){e.preventDefault();dialog.close();return}
+      const first=results.querySelector('a');
+      if(e.key==='Enter'&&first){e.preventDefault();first.click()}
+      if(e.key==='ArrowDown'&&first){e.preventDefault();first.focus()}
+    };
+    results.onkeydown=e=>{
+      if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+      e.preventDefault();
+      const links=Array.from(results.querySelectorAll('a'));
+      const i=links.indexOf(e.target)+(e.key==='ArrowUp'?-1:1);
+      (i<0?field:links[i])?.focus();
+    };
+    results.onclick=e=>{
+      const a=e.target.closest('a');
+      if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;
+      dialog.close();
+      if(a.pathname.endsWith('/arvore.html')&&location.pathname===a.pathname){
+        if(!a.hash){
+          e.preventDefault();
+          if(location.hash)location.hash='';
+          else document.querySelector('.gp-mode[aria-label="Ver árvore 3D"]')?.click();
+          return;
+        }
+        e.preventDefault();
+        if(location.hash!=='#2d')location.hash='2d';
+        else document.querySelector('.gp-mode[aria-label="Ver mapa 2D"]')?.click();
+      }
+    };
+  }
   function start(){
     document.querySelectorAll('table.gp-tabela-dados').forEach(tableSearch);
-    if(document.querySelector('.home-arvore-destaque')) document.querySelectorAll('.nt-corpo > h4').forEach(h=>{
+    document.querySelectorAll('.nt-corpo > h4, .cartao-data + h4').forEach(h=>{
       h.setAttribute('aria-level','3');
     });
     const news=document.getElementById('gp-acervo-noticias');if(news)initNews(news);
     document.querySelectorAll('[data-gp-acervo]').forEach(init);
     const current=location.pathname.split('/').pop()||'index.html';
     sectionLinks(current);
+    pageFinder(current);
+    document.querySelectorAll('.contato-card h3, body:has(#resultados) .gp-resultado-card h3').forEach(h=>{
+      if(!document.querySelector('main h2'))h.setAttribute('aria-level','2');
+    });
     const aliases={ 'projetos.html':'linhas.html','teses.html':'linhas.html','publicacoes.html':'linhas.html','pesquisa.html':'linhas.html','noticia.html':'noticias.html','conteudos.html':'biblioteca.html','ciencia-sociedade.html':'biblioteca.html' };
     const target=aliases[current]||current;
     for(const a of document.querySelectorAll('#quarto-header .navbar a[href]')){

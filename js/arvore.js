@@ -451,6 +451,61 @@ for(const {index,center,angle,r,projectLabel} of leafLayout){
   }
 }
 
+// Na visão geral, identifica projetos pequenos sem cobrir folhas nem frutos.
+const projectKeys=document.createElement('div');
+projectKeys.className='gp-project-keys';
+map.append(projectKeys);
+const keyEntries=leafLayout.filter(l=>l.projectLabel).map(leaf=>{
+  const label=document.createElement('button'),stem=document.createElement('span');
+  const name=names[leaf.index];
+  label.type='button';
+  label.textContent=projectMapName(name).replace(/^PADu — .*/,'PADu')
+    .replace(/^Fortalecimento das ações de alimentação e nutrição .*/,'Alimentação e nutrição na APS')
+    .replace(/^Capacitação em Epidemiologia e Análise de Dados$/,'Capacitação em epidemiologia');
+  label.title=name;
+  label.setAttribute('aria-label',name);
+  label.onclick=()=>selectResult(leaf.index);
+  stem.setAttribute('aria-hidden','true');
+  projectKeys.append(stem,label);
+  return {leaf,label,stem};
+});
+function drawProjectKeys(){
+  projectKeys.hidden=use3D||!trunkOpen||root.classList.contains('gp49-zoom-details');
+  if(projectKeys.hidden)return;
+  const w=map.clientWidth,h=map.clientHeight,k=Math.min(w/camera.w,h/camera.h);
+  if(!w||!h)return;
+  const project=({center,r})=>({x:w/2+(center.x-camera.x-camera.w/2)*k,
+    y:h/2+(center.y-camera.y-camera.h/2)*k,r:r*k});
+  const leaves=leafLayout.map(project);
+  const boxes=[{x:0,y:0,w:Math.min(390,w),h:82},{x:w-90,y:h-225,w:90,h:225},{x:0,y:h-85,w:220,h:85}];
+  const sizes=keyEntries.map(({label})=>[label.offsetWidth,label.offsetHeight]);
+  keyEntries.forEach(({leaf,label,stem},i)=>{
+    const {x,y,r}=project(leaf),[width,height]=sizes[i];
+    const inside=x>=0&&x<=w&&y>=0&&y<=h;
+    label.style.visibility=stem.style.visibility=inside?'visible':'hidden';
+    if(!inside)return;
+    let best;
+    for(let ring=0;ring<22;ring++){
+      for(let j=0;j<16;j++){
+        const angle=Math.PI*j/8;
+        const u=clamp(x+Math.cos(angle)*(r+width/2+8+ring*12),width/2+4,w-width/2-4);
+        const v=clamp(y+Math.sin(angle)*(r+height/2+8+ring*12),height/2+4,h-height/2-4);
+        const left=u-width/2,top=v-height/2;
+        if(boxes.some(b=>left<b.x+b.w+4&&left+width+4>b.x&&top<b.y+b.h+4&&top+height+4>b.y))continue;
+        if(leaves.some(p=>Math.hypot(p.x-clamp(p.x,left,left+width),p.y-clamp(p.y,top,top+height))<p.r+5))continue;
+        const d=Math.hypot(u-x,v-y);
+        if(!best||d<best.d)best={u,v,d,left,top};
+      }
+      if(best)break;
+    }
+    if(!best){label.style.visibility=stem.style.visibility='hidden';return}
+    const {u,v,d,left,top}=best;
+    boxes.push({x:left,y:top,w:width,h:height});
+    label.style.left=left+'px';label.style.top=top+'px';
+    stem.style.left=x+'px';stem.style.top=y+'px';stem.style.width=d+'px';
+    stem.style.transform='rotate('+Math.atan2(v-y,u-x)+'rad)';
+  });
+}
 const instruction=document.createElement('div');
 instruction.className='gp49-step-hint';
 instruction.setAttribute('role','group');
@@ -499,6 +554,7 @@ instruction.append(helpToggle,helpBody);
 showHelp(false);
 map.parentElement.append(instruction);
 function updateProjectLabels(){
+  drawProjectKeys();
   // Só revelar texto que já cabe na folha e possui tamanho legível no zoom atual.
   const pixelsPerUnit=Math.min(map.clientWidth/camera.w,map.clientHeight/camera.h);
   for(const {group,projectLabel,r,font} of leafLayout){
@@ -754,6 +810,7 @@ map.parentElement.append(cue);
 const orbitHelp='Arraste para girar, use + e − ou dois dedos para o zoom. Desloque com dois dedos ou Shift e arraste. Selecione folhas e frutos para ver os vínculos.';
 function switchMode(on){
   use3D=on;
+  projectKeys.hidden=on;
   model.stage.hidden=!on;
   svg.style.setProperty('display',on?'none':'block','important');
   svg.setAttribute('aria-hidden',String(on));
@@ -794,6 +851,9 @@ import('./copa-3d.js?v=plano1').then(({createTree})=>{
   map.append(model.stage);
   root.querySelector('.gp49-tools').prepend(mode);
   mode.onclick=()=>switchMode(!use3D);
+  window.addEventListener('hashchange',()=>{
+    if(model.available)switchMode(location.hash.toLowerCase()!=='#2d');
+  });
   if(model.available)switchMode(location.hash.toLowerCase()!=='#2d');else fallback();
 }).catch(fallback);
 })();
