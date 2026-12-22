@@ -4165,3 +4165,88 @@ html[data-admin-density=compact] #app #workspace #page-content .gp-desk .desk-ca
 #app #workspace #page-content .gp-continue #resume-section{max-width:100%;overflow-wrap:anywhere;white-space:normal;min-height:40px}
 #app #workspace #page-content .gp-continue{margin:0 0 10px}
 
+/* Navegação, listas, formulários e gestão compartilham as preferências do painel. */
+#app #admin-sidebar #collection-nav .gp-nav-results:not([hidden]){display:grid;gap:3px}
+#app #admin-sidebar #collection-nav .gp-nav-results .gp-nav-link{
+ width:100%;text-align:left;justify-content:flex-start;padding:9px 12px;line-height:1.35;
+ min-height:44px;font-weight:600;font-size:.93rem;white-space:normal;overflow-wrap:anywhere
+}
+#app #admin-sidebar #collection-nav .gp-nav-results p{color:#fff;line-height:1.45;padding:6px 12px;margin:0}
+#app #admin-sidebar #collection-nav :is(.gp-nav-link,.gp-nav-toggle,.summary-nav-item){min-height:42px}
+#app #admin-sidebar #collection-nav .gp-nav-toggle[aria-expanded=true]{background:#ffffff13;border-radius:8px}
+#app #admin-sidebar #collection-nav .gp-nav-children{margin:2px 0 6px;padding-inline-start:9px!important}
+#app #admin-sidebar #collection-nav .gp-nav-caption{font-size:12px!important;letter-spacing:.065em}
+#app #workspace .topbar :is(button,a):focus-visible,
+#app :is(#page-content,#modal-root) :is(button,a,input,textarea,select,summary):focus-visible{
+ outline:3px solid var(--focus)!important;outline-offset:2px!important
+}
+#app #workspace #page-content :is(.page-heading,.maintenance-hero,.collection-heading) h1{
+ text-wrap:balance;line-height:1.2!important;overflow-wrap:anywhere
+}
+#app #workspace #page-content :is(.page-heading,.maintenance-hero,.settings-hub-copy,.empty-state,.record-card,.maintenance-panel) p{
+ line-height:1.55!important;text-wrap:pretty;overflow-wrap:anywhere
+}
+#app #workspace #page-content :is(.settings-hub-card,.maintenance-tab,.record-card,.media-card,.config-form .panel-card){
+ border-radius:12px!important;border-color:var(--edge)!important
+}
+#app #workspace #page-content .maintenance-tabs .maintenance-tab[aria-pressed=true]{
+ background:var(--wash)!important;border-color:var(--action)!important;box-shadow:inset 0 0 0 1px var(--action)!important
+}
+#app #workspace #page-content .maintenance-tabs .maintenance-tab[aria-pressed=true] :is(strong,small,.maintenance-tab-icon){
+ color:var(--ink)!important
+}
+#app #workspace #page-content .data-table tbody tr:is(:focus-within,:hover)>td,
+#app #workspace #page-content :is(.record-card,.settings-hub-card):focus-within{background:var(--wash)!important}
+#app #workspace #page-content .data-table :is(td,th){line-height:1.45;vertical-align:middle}
+#app #workspace #page-content .data-table thead th{font-size:max(13px,.86rem)!important;color:var(--muted)!important}
+#app :is(.modal-body,.config-fields) .gp-field-jump{
+ grid-column:1/-1;min-width:0;display:flex;align-items:center;gap:10px
+}
+#app :is(.modal-body,.config-fields) .gp-field-jump select,
+#app #entry-form .gp-links-filter input[type=search]{
+ min-width:0;max-width:100%;width:100%;border:1px solid var(--edge)!important;
+ padding:9px 12px!important;min-height:44px!important;background:var(--paper)!important;
+ color:var(--ink)!important;font:inherit;font-size:1rem;border-radius:9px
+}
+#app #entry-form .gp-links-filter{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+ gap:6px 10px;margin:12px 0 6px;min-width:0
+}
+#app #entry-form .gp-links-filter button{
+ border:1px solid var(--edge);border-radius:9px;min-height:44px;
+ background:var(--paper);color:var(--action);font:inherit;font-size:.9rem;font-weight:650;padding:7px 11px
+}
+#app #entry-form .gp-links-filter button[aria-pressed=true]{background:var(--action)!important;color:var(--paper)!important}
+#app #entry-form .gp-links-filter span{grid-column:1/-1;font-size:.9rem;font-weight:600;color:var(--muted);line-height:1.45}
+#app #entry-form .relation-options :is(label,div)[hidden]{display:none!important}
+#app #entry-form .relation-options label:has(:checked){color:var(--ink)!important;background:var(--wash)!important}
+#app #entry-form .relation-options label:focus-within{outline:2px solid var(--focus);outline-offset:-2px}
+#app #entry-form .relation-options label{line-height:1.45;min-height:48px}
+#app #entry-form .relation-options input[type=checkbox]{accent-color:var(--action)}
+#app :is(#entry-form,#config-form) .field{scroll-margin-block:85px}
+#app :is(#entry-form,#config-form) .field small{line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:900px){
+ #app #workspace #admin-sidebar #collection-nav :is(.gp-nav-link,.gp-nav-toggle,.summary-nav-item,.gp-nav-favorite){min-height:46px!important}
+ #app #workspace #admin-sidebar #collection-nav .gp-nav-row .gp-nav-favorite{width:44px!important;flex-basis:44px!important}
+ #app #workspace #page-content :is(input[type=search],select),#app #entry-form .gp-links-filter input[type=search],#app .gp-field-jump select{font-size:max(16px,1rem)!important}
+ #app #workspace #page-content .record-card :is([data-edit],[data-delete]){min-height:44px!important}
+}
+@media(max-width:520px){
+ #app #entry-form .gp-links-filter{grid-template-columns:minmax(0,1fr) auto}
+ #app #entry-form .gp-links-filter input{grid-column:1/-1}
+ #app #entry-form .gp-links-filter span{grid-column:1;grid-row:2}
+ #app #entry-form .gp-links-filter button{grid-column:2;grid-row:2}
+}
+#app :is(#entry-form .modal-body,#config-form .config-fields)>.field{align-content:start;align-self:start;min-width:0}
+#app #workspace #page-content .maintenance-controls :is(label,select,input,button){min-width:0!important;max-width:100%!important;box-sizing:border-box}
+#app #workspace #page-content .maintenance-controls{min-width:0;max-width:100%;flex-wrap:wrap}
+#app #workspace #page-content #maintenance-panel{scroll-margin-block-start:84px;min-width:0;overflow-wrap:anywhere}
+#app #entry-form .gp-review-tools .gp-review-actions{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+#app #entry-form .gp-review-tools .gp-review-actions button{white-space:normal;overflow-wrap:anywhere;min-height:44px}
+#app #entry-form .gp-review-tools .gp-review-status{line-height:1.5;text-wrap:pretty}
+/* O WebKit inclui o texto da opção mais longa na largura do rótulo. */
+#app #maintenance-panel .maintenance-controls label:has(#rh-record){
+ grid-template-columns:minmax(0,1fr);overflow:clip;overflow-clip-margin:6px
+}
+#app #maintenance-panel #rh-record{width:100%;text-overflow:ellipsis}
+
