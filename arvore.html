@@ -961,7 +961,7 @@ body:has(#gp49) #quarto-content,body:has(#gp49) main.content,body:has(#gp49) .pa
 #gp49 #gp49-map svg [data-gp-node-index] {cursor:pointer}
 #gp49 .gp49-hover-name {display:none!important} /* compatibilidade com caches antigos */
 @media(hover:hover) and (pointer:fine) {
-  #gp49 #gp49-map svg [data-gp-node-index]:is(:hover,:focus-visible) > rect {
+  #gp49 #gp49-map svg [data-gp-node-index]:is(:hover,:focus-visible) > path:first-of-type {
     stroke:#dcebd3;
     stroke-width:.018;
     filter:none!important;
@@ -1102,6 +1102,26 @@ html body:has(#gp49) #gp49 .gp49-step-hint{
 }
 
 
+/* Visão geral: nomes apenas nas linhas de pesquisa. */
+#gp49 #gp49-map svg .gp49-leaf-text,
+#gp49 #gp49-map svg .gp49-fruit-label {
+  text-rendering:optimizeLegibility;
+}
+#gp49 #gp49-map svg .gp49-line-label {
+  display:inline!important;
+}
+#gp49 #gp49-map svg .gp49-project-label,
+#gp49 #gp49-map svg .gp49-fruit-label {
+  display:none!important;
+}
+/* Projetos permanecem como folhas na visão geral, inclusive quando destacados.
+   O rótulo só aparece no zoom quando cabe na folha; o cartão mantém o nome integral. */
+#gp49.gp49-zoom-details #gp49-map svg .gp49-project-readable > .gp49-project-label,
+#gp49.gp49-zoom-details #gp49-map svg .gp49-fruit-label {
+  display:inline!important;
+}
+
+
 /* Foco das folhas: substitui o outline padrão aplicado a SVGs transformados,
    que no zoom aparecia como um círculo preto/branco/laranja desproporcional. */
 html body:has(#gp49) #gp49 #gp49-map svg :is(
@@ -1118,7 +1138,7 @@ html body:has(#gp49) #gp49 #gp49-map svg :is(
 }
 /* A navegação por teclado continua com indicação compacta na forma da folha. */
 html body:has(#gp49) #gp49 #gp49-map svg
-[data-gp-node-index]:focus-visible > rect {
+[data-gp-node-index]:focus-visible > path:first-of-type {
   stroke:#e3a052!important;
   stroke-width:.038!important;
   stroke-linejoin:round!important;
@@ -1141,7 +1161,7 @@ html body:has(#gp49) #gp49 #gp49-map svg
 /* Estado selecionado: apenas o contorno, sem círculo gigante nem outline do grupo SVG.
    vector-effect mantém o contorno com ~3px na tela em qualquer nível de zoom. */
 html body:has(#gp49) #gp49 #gp49-map svg
-g.gp49-selected[data-gp-node-index] > rect {
+g.gp49-selected[data-gp-node-index] > path:first-of-type {
   stroke:#eeb360!important;
   stroke-width:3px!important;
   stroke-opacity:1!important;
@@ -1215,7 +1235,7 @@ html body:has(#gp49) #gp49 #gp49-map svg :is(path[role="button"],text[role="butt
 #gp49 .gp49-step-hint .gp49-help-button{min-height:44px}
 #gp49 #gp49-detail .gp49-close{min-height:44px!important}
 </style>
-<script src="js/arvore.js?v=20261222-ramos" defer></script>
+<script src="js/arvore.js?v=20261222-espiral" defer></script>
 <style>
 #gp49 .gp49-step-hint:has(.gp49-help-body[hidden]){width:auto!important;padding:4px 7px!important;border-radius:8px!important;box-shadow:none!important}
 #gp49 .gp49-help-toggle{font:inherit;font-weight:700;color:#1f4d2b;border:0;background:transparent;padding:5px 8px;min-height:44px;text-align:left;cursor:pointer}
