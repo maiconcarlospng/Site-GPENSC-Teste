@@ -690,3 +690,26 @@ html body :is(.gp-section-links,.gp-table-search,#gp49-directory,.gp49-tools) :f
   html body #quarto-content main .gp-section-links a{flex:auto;padding:.45rem .5rem;font-size:max(14px,.92rem)}
   #quarto-content .gp-table-search input{flex-basis:100%;max-width:none}
 }
+
+/* Vista tridimensional da árvore do conhecimento */
+#gp49 .gp-canopy{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 46% 32%,#fffef5,#eff5e6 70%,#e2ead5)}
+#gp49 .gp-canopy button.gp-bough{
+  position:absolute;transform:translate(-50%,-50%);padding:6px 11px;
+  width:max-content;max-width:150px;min-height:34px;max-height:48px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;text-overflow:ellipsis;text-align:center;
+  background:#17442eef;color:white;border:1px solid #ffffffa6;border-radius:12px;
+  font:600 13px/17px system-ui,sans-serif;box-shadow:0 2px 10px #0f2e2250;cursor:pointer
+}
+#gp49 .gp-canopy button.gp-bough-project{background:#fff9e8;color:#3c4925}
+#gp49 .gp-canopy button.gp-bough:is(:hover,:focus-visible,[aria-pressed=true]){outline:3px solid #fbb052;outline-offset:2px}
+#gp49 .gp-canopy[hidden],#gp49 .gp-canopy button[hidden],#gp49 .gp-orbit[hidden]{display:none!important}
+#gp49 .gp-orbit{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;font:600 14px/1.4 system-ui;color:#335330;text-align:center}
+html body #gp49 .gp49-tools button.gp-mode{font:700 16px system-ui!important;background:#1f4d2b!important;color:white!important;border-radius:10px!important;padding:0!important}
+@media(max-width:760px){
+ #gp49 .gp-orbit{top:84px;bottom:auto;width:max-content;max-width:85%;font-size:13px}
+ #gp49 .gp-canopy button.gp-bough{font-size:12px;max-width:130px}
+}
+#gp49 .gp-canopy.gp-no-names .gp-bough{display:none!important}
+#gp49 .gp-orbit button{pointer-events:auto;min-height:40px;margin-left:.75rem;font:inherit;color:#1f4d2b;background:white;border:1px solid #c7d8c4;border-radius:9px;padding:0 .7rem;cursor:pointer}
+@media(min-width:761px) and (max-width:1000px){#gp49 .gp-orbit{left:57%}}

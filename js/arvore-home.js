@@ -29,6 +29,15 @@ if (original && !navigator.connection?.saveData) {
       } finally { loading = false; }
     } else if (scene) scene.draw(angle, tilt);
   }
+  // Mostra o modelo também em telas sem mouse, quando a ilustração entra na tela.
+  if ('IntersectionObserver' in window) {
+    const observer=new IntersectionObserver(entries=>{
+      if (!entries[0].isIntersecting) return;
+      observer.disconnect();
+      turn(-.55,.25);
+    });
+    observer.observe(panel);
+  }
   const controller = new AbortController();
   const opts = {signal:controller.signal};
   panel.addEventListener('pointermove', e => {
