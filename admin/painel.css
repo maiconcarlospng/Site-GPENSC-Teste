@@ -4250,3 +4250,25 @@ html[data-admin-density=compact] #app #workspace #page-content .gp-desk .desk-ca
 }
 #app #maintenance-panel #rh-record{width:100%;text-overflow:ellipsis}
 
+/* Diretório de ajustes e listas do painel */
+#app #workspace #page-content .settings-hub-card{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:12px!important;
+ text-align:left;align-items:center;padding:16px!important
+}
+#app #workspace #page-content .settings-hub-number{display:none!important}
+#app #workspace #page-content .settings-hub-copy{display:grid;gap:4px;min-width:0}
+#app #workspace #page-content :is(.settings-hub-card,.maintenance-tab,.record-card,.media-card,.config-form .panel-card){
+ border-radius:6px!important;box-shadow:none!important
+}
+#app #workspace #page-content :is(.settings-hub-card,.maintenance-tab,.record-card):hover{
+ background:var(--wash)!important;border-color:var(--action)!important
+}
+#app #entry-form .gp-form-help{
+ border:0!important;border-block:1px solid var(--edge)!important;
+ border-radius:0!important;padding:8px 0!important;line-height:1.55
+}
+#app #entry-form .gp-form-help summary{min-height:44px;padding-block:10px;box-sizing:border-box}
+#app #workspace #page-content :is(.settings-hub-card,.maintenance-tab):focus-visible{
+ outline:3px solid var(--action)!important;outline-offset:3px
+}
+

@@ -336,7 +336,48 @@
       }
     };
   }
+  function readingOrder(){
+    const skip=document.querySelector('body > #quarto-skip-link');
+    if(skip){
+      const nav=make('nav');
+      nav.setAttribute('aria-label','Atalho para o conteúdo');
+      skip.before(nav);
+      nav.append(skip);
+    }
+    document.querySelectorAll('.gp-acervo-categorias .gp-noticias-paginacao').forEach((nav,i)=>{
+      const title=nav.parentElement.querySelector('.gp-noticias-categoria-titulo')?.textContent.trim();
+      nav.setAttribute('aria-label','Páginas de notícias · '+(title||'Seção '+(i+1)));
+    });
+    document.querySelectorAll('.parcerias-logo-imagem').forEach(img=>{
+      const label=img.parentElement.querySelector('.gp-parceria-nome');
+      if(!label?.textContent.trim())return;
+      img.alt='';
+      const missing=()=>{img.hidden=true;img.style.setProperty('display','none','important')};
+      img.addEventListener('error',missing,{once:true});
+      if(img.complete&&!img.naturalWidth)missing();
+    });
+    // DataTables recria o cabeçalho de medição ao ordenar e filtrar.
+    function prepareTable(table){
+      const scroll=table.closest('.dataTables_scrollBody');
+      if(!scroll)return;
+      scroll.tabIndex=0;
+      scroll.setAttribute('role','region');
+      scroll.setAttribute('aria-label','Tabela com rolagem horizontal');
+      const headings=scroll.parentElement.querySelectorAll('.dataTables_scrollHead thead th');
+      table.querySelectorAll('thead th').forEach((th,i)=>{
+        const name=headings[i]?.textContent.trim();
+        if(!name||!th.querySelector('.dataTables_sizing')||th.querySelector(':scope > .visually-hidden'))return;
+        const label=make('span',name,'visually-hidden');
+        th.append(label);
+      });
+    }
+    document.querySelectorAll('.dataTables_scrollBody > table').forEach(prepareTable);
+    if(window.jQuery)window.jQuery(document).on('init.dt draw.dt column-sizing.dt',(_,settings)=>{
+      if(settings?.nTable)prepareTable(settings.nTable);
+    });
+  }
   function start(){
+    readingOrder();
     document.querySelectorAll('table.gp-tabela-dados').forEach(tableSearch);
     document.querySelectorAll('.nt-corpo > h4, .cartao-data + h4').forEach(h=>{
       h.setAttribute('aria-level','3');
