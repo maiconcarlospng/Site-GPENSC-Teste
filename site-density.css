@@ -713,3 +713,84 @@ html body #gp49 .gp49-tools button.gp-mode{font:700 16px system-ui!important;bac
 #gp49 .gp-canopy.gp-no-names .gp-bough{display:none!important}
 #gp49 .gp-orbit button{pointer-events:auto;min-height:40px;margin-left:.75rem;font:inherit;color:#1f4d2b;background:white;border:1px solid #c7d8c4;border-radius:9px;padding:0 .7rem;cursor:pointer}
 @media(min-width:761px) and (max-width:1000px){#gp49 .gp-orbit{left:57%}}
+
+/* Pesquisa de páginas e leitura dos acervos */
+html body #quarto-header .navbar-container > .gp-find-trigger{
+ display:grid!important;place-items:center;order:997;flex:0 0 42px;width:42px;height:42px;
+ padding:0;background:transparent;color:#1f4d2b;border:0;border-radius:9px;cursor:pointer
+}
+html body #quarto-header .navbar-container > .gp-find-trigger:hover{background:#eaf3e5}
+@media(max-width:1099.98px){
+ html body #quarto-header .navbar-container > .gp-find-trigger{
+  grid-column:2;grid-row:1;justify-self:end;align-self:center;z-index:3;width:40px;height:40px
+ }
+}
+@media(min-width:1100px) and (max-width:1260px){
+ html body #quarto-header .navbar.navbar-expand-lg .navbar-container.container-fluid{column-gap:6px!important}
+}
+html:has(#gp-finder[open]),body:has(#gp-finder[open]){overflow:hidden}
+#gp-finder{
+ color:#193a22;background:white;border:1px solid #d7e2d3;border-radius:18px;
+ width:min(540px,94vw);max-width:94vw;max-height:88dvh;margin:auto;
+ box-shadow:0 20px 65px #08231335;padding:0;overflow:hidden;text-align:left;
+}
+#gp-finder[open]{display:flex;flex-direction:column}
+#gp-finder::backdrop{background:#092a1c80}
+#gp-finder .gp-find-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 10px;gap:8px}
+#gp-finder label{font-size:clamp(18px,5vw,23px);font-weight:700;line-height:1.25;margin:0}
+#gp-finder button{border:0;border-radius:8px;color:var(--gp-forest);background:var(--gp-mist);font:600 14px/1.25 system-ui;min-height:44px;padding-inline:12px}
+#gp-finder input{border:1px solid #799377;border-radius:9px;padding:12px;font:400 16px/1.4 system-ui;color:#143519;background:white;margin:0 20px;flex:none}
+#gp-finder p{color:#49604e;font-size:14px;line-height:1.45;margin:8px 20px 12px}
+#gp-finder .gp-find-results{max-height:54dvh;overflow:auto;overscroll-behavior:contain;scroll-padding-block:8px}
+#gp-finder section{margin:0;padding:0 0 6px}
+#gp-finder h2{font:700 14px/1.4 system-ui;background:#edf4e9;color:var(--gp-forest);border:0;margin:0;padding:9px 20px}
+#gp-finder a{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:9px 20px;gap:8px;color:#203b27;font-size:16px;line-height:1.35;text-decoration:none;border-bottom:1px solid #eaf0e8}
+#gp-finder a::after{content:'→';color:#376245}
+#gp-finder a[aria-current]::after{content:'Atual';font-size:13px}
+#gp-finder :is(a,button):is(:hover,:focus-visible){background:#e3efdf;color:#143a20}
+#gp-finder :focus-visible,html body #quarto-header .gp-find-trigger:focus-visible{outline:3px solid #24643e;outline-offset:-3px}
+html body #quarto-content main.content :is(.gp-resultado-tipo,.ensino-evento-tipo,.gp-acervo-tipo,.cartao-data){
+ font-size:max(13px,.82rem)!important;line-height:1.45!important;letter-spacing:.03em!important;color:#76401c!important
+}
+html body #quarto-content main.content :is(.gp-acervo-card,.ensino-evento,.gp-resultado-card,.contato-card) h3{
+ line-height:1.35!important;text-wrap:pretty;overflow-wrap:anywhere
+}
+html body #quarto-content main.content :is(.gp-acervo-card,.ensino-evento,.gp-resultado-card,.contato-card) p{
+ line-height:1.58!important;text-wrap:pretty
+}
+html body #quarto-content main.content .gp-acervo-controles :is(input,select,button){
+ font-size:max(16px,1rem)!important;min-height:46px!important;border-radius:8px!important;min-width:0
+}
+html body #quarto-content main.content .gp-acervo-controles label>span{font-size:max(14px,.9rem);line-height:1.45}
+html body #quarto-content main.content :is(.gp-acervo-controles,.gp-acervo-paginacao,.gp-noticias-paginacao,.gp-local-nav) :focus-visible{
+ outline:3px solid #24643e!important;outline-offset:2px
+}
+html body #quarto-content main.content :is(.gp-acervo-card,.contato-card,.gp-resultado-card) a{ text-underline-offset:.2em }
+@media(max-width:650px){
+ #gp-finder{margin-top:4dvh;max-height:86dvh}
+ #gp-finder .gp-find-head{padding:10px 14px}
+ #gp-finder input,#gp-finder p{margin-inline:14px}
+ html body #quarto-content main.content :is(.gp-resultado-links,.gp-local-nav,.gp-acervo-card) a{display:inline-flex;align-items:center;min-height:44px}
+}
+#gp49 #gp49-map .gp-project-keys{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#gp49 #gp49-map .gp-project-keys[hidden]{display:none!important}
+#gp49 #gp49-map .gp-project-keys span{position:absolute;height:1px;transform-origin:left center;background:#698c54}
+#gp49 #gp49-map .gp-project-keys button{
+ position:absolute;z-index:1;pointer-events:auto;cursor:pointer;
+ width:max-content;max-width:min(158px,33vw);min-height:34px;
+ background:#fffff8;color:#234829;font:600 13px/1.22 system-ui;
+ text-wrap:balance;overflow-wrap:anywhere;padding:5px 8px;border-radius:9px;border:1px solid #96ae81
+}
+#gp49 #gp49-map .gp-project-keys button:is(:hover,:focus-visible){outline:2px solid #30643a;background:#eef6de}
+@media(max-width:600px){#gp49 #gp49-map .gp-project-keys button{font-size:12px;min-height:32px;padding:4px 6px}}
+html body #quarto-content .gp-ag-programa .gp-ag-eyebrow,
+html body #quarto-content .agenda-sem-atividades .agenda-sem-atividades-selo{
+ font-size:max(13px,.85rem)!important;line-height:1.45!important;color:#395d40!important;letter-spacing:.065em!important
+}
+html body #quarto-content .nt-cat{font-size:max(13px,.82rem)!important;line-height:1.4!important}
+html body #quarto-content .mapa-legenda{font-size:max(14px,.92rem)!important;line-height:1.55!important;color:#415946!important}
+html body #quarto-content #equipe-busca::placeholder,
+html body #quarto-content .gp-acervo-controles input::placeholder{color:#56675b!important;opacity:1}
+html body #quarto-content .gp-noticias-paginacao .gp-noticias-pagina-btn.is-current:is(:hover,:focus-visible){
+ color:white!important;background:#1f4d2b!important;border-color:#1f4d2b!important
+}
