@@ -109,38 +109,38 @@ const point = (p, angle, distance) => ({
   x: p.x + distance * Math.cos(angle),
   y: p.y + distance * Math.sin(angle)
 });
-function branch(start, first, second, end, scale) {
-  const coords = p => p.x + ' ' + p.y;
-  const d='M' + coords(start) + ' C' + [first, second, end].map(coords).join(' ');
-  if(scale<12)return el('path',{d,fill:'none',stroke:'#825a3d','stroke-width':scale*.55},limbs);
-  // As duas bordas e os veios seguem a mesma curva central.
-  const center=el('path',{d,fill:'none'},defs);
-  const length=center.getTotalLength();
-  const samples=Array.from({length:33},(_,i)=>{
-    const t=i/32,u=length*t,p=center.getPointAtLength(u);
-    const a=center.getPointAtLength(Math.max(0,u-1)),b=center.getPointAtLength(Math.min(length,u+1));
-    const normal=Math.atan2(b.y-a.y,b.x-a.x)+Math.PI/2;
-    return {p,normal,t};
-  });
-  center.remove();
-  function edge(offset){
-    return samples.map(({p,normal,t})=>{
-      const width=scale*(.20-.048*t);
-      return coords(point(p,normal,width*offset(t)));
+const coords=p=>p.x+' '+p.y;
+const curve=points=>'M'+coords(points[0])+' C'+points.slice(1).map(coords).join(' ');
+function branch(start,first,second,end,scale){
+  return el('path',{d:curve([start,first,second,end]),fill:'none',
+    stroke:'#825a3d','stroke-width':scale*.55,'stroke-linecap':'round'},limbs);
+}
+// Cada bifurcação compartilha a borda do ramo anterior e a curva interna
+// entre os dois filhos. As tangentes continuam na direção de crescimento.
+function fork(origin,angle,scale,base,nextAngle,nextScale,side,terminal,isTrunk){
+  const joint=isTrunk?{x:92,y:-217}:point(origin,angle,scale);
+  const outer=isTrunk
+    ? (side===1?{x:134,y:-200}:{x:50,y:-237})
+    : point(joint,angle+side*Math.PI/2,scale*.15);
+  const inner=point(point(joint,angle,.30*scale),angle-Math.PI/2,.07*scale);
+  const end=point(base,nextAngle,nextScale*(terminal?1.12:1));
+  const tip=sign=>point(end,nextAngle+sign*Math.PI/2,nextScale*(terminal?.104:.15));
+  const a=tip(side),b=tip(-side);
+  const outside=[outer,point(outer,angle,.36*scale),point(a,nextAngle,-.43*nextScale),a];
+  const inside=[inner,point(inner,angle+side*Math.PI/2,.16*scale),point(b,nextAngle,-.46*nextScale),b];
+  const d=curve(outside)+' L'+coords(b)+' C'+inside.slice(0,3).reverse().map(coords).join(' ')+' L'+coords(joint)+'Z';
+  const path=el('path',{d,fill:'url(#gp49-bark-tone)',stroke:'url(#gp49-bark-tone)',
+    'stroke-width':1.8,'stroke-linejoin':'round'},limbs);
+  // Os veios afinam até desaparecer nas forquilhas.
+  for(const [fraction,tone] of [[.14,side===1?'#432619':'#ffd898'],[.83,side===1?'#ffdc99':'#402117']]){
+    const grain=delta=>outside.map((p,i)=>{
+      const t=fraction+(i===1||i===2?delta:0);
+      return {x:p.x+(inside[i].x-p.x)*t,y:p.y+(inside[i].y-p.y)*t};
     });
+    const line=curve(grain(-.057))+' C'+grain(.057).slice(0,3).reverse().map(coords).join(' ')+'Z';
+    el('path',{d:line,fill:tone,opacity:.31,'data-gp-decoration':'true'},limbs);
   }
-  const left=edge(()=>1),right=edge(()=>-1).reverse();
-  const cap=r=>' A'+r+' '+r+' 0 0 0 ';
-  const outline='M'+left.join(' L')+cap(scale*.152)+right.join(' L')+cap(scale*.20)+left[0]+'Z';
-  const base=el('path',{d:outline,fill:'url(#gp49-bark-tone)',stroke:'url(#gp49-bark-tone)',
-    'stroke-width':scale*.028,'stroke-linejoin':'round'},limbs);
-  for(const [offset,width,tone] of [[-.68,.048,'#efbf7d'],[-.46,.012,'#ffe3a9'],[.51,.027,'#42241c'],[.82,.05,'#351d17']]){
-    const grain=edge(t=>offset+.065*Math.sin(t*7+offset*5));
-    const line=el('path',{d:'M'+grain.slice(5,29).join(' L'),stroke:tone,fill:'none',opacity:.28,
-      'stroke-width':scale*width,'stroke-linecap':'round'},limbs);
-    line.dataset.gpDecoration='true';
-  }
-  return base;
+  return path;
 }
 function projectMapName(name) {
   const acronym=name.match(/\(([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9-]{1,14})\)\s*$/)?.[1];
@@ -223,7 +223,8 @@ const forest=lines.map(o=>{
  return {index:o.i,children:children.map(p=>({index:p.i,children:[]}))};
 });
 projects.filter(p=>!linked.has(p.i)).forEach(p=>forest.push({index:p.i,children:[]}));
-function fruits(index,origin,angle,scale){
+function fruits(index,origin,angle,r){
+ const scale=r*.48;
  const raw=rows[index].dataset.fruits;
  if(!raw)return;
  let items;try{items=JSON.parse(raw);}catch{return;}
@@ -231,10 +232,34 @@ function fruits(index,origin,angle,scale){
  // Pequenos frutos clicáveis, distribuídos ao redor da extremidade do ramo.
  const unique=[...new Map(items.filter(x=>x&&x.nome).map(x=>[(x.tipo||'')+'|'+x.nome,x])).values()];
  const n=unique.length,radius=Math.max(3.3,scale*.26);
+ const leaf=leafVisuals.get(index);
+ const blade=leaf.querySelector('path');
+ const labels=Array.from(leaf.querySelectorAll('tspan'),line=>line.getBBox()).filter(box=>box.width);
+ function touchesLabel(a,d){
+   const x=Math.cos(a)*d/r,y=Math.sin(a)*d/r;
+   return labels.some(box=>Math.hypot(
+     Math.max(0,box.x-x,x-box.x-box.width),
+     Math.max(0,box.y-y,y-box.y-box.height)
+   )<1.22*radius/r);
+ }
+ // A folha é assimétrica. Medir o raio em coordenadas locais antes da rotação.
+ function edgeDistance(a){
+   const ray=svg.createSVGPoint();
+   let lo=0,hi=1.35;
+   for(let step=0;step<10;step++){
+     const mid=(lo+hi)/2;
+     ray.x=Math.cos(a-angle)*mid;
+     ray.y=Math.sin(a-angle)*mid;
+     if(blade.isPointInFill(ray))lo=mid;else hi=mid;
+   }
+   return lo*r;
+ }
  unique.forEach((item,j)=>{
   const count=Math.min(10,n-10*Math.floor(j/10));
   const a=angle+(j%10-(count-1)/2)*Math.min(.48,2.7/count);
-  const d=scale*(2.36+.23*(j%2)+.76*Math.floor(j/10));
+  let d=edgeDistance(a)+radius*(.32+.09*(j%2)+2.5*Math.floor(j/10));
+  // Afastar só o fruto que encosta no texto, mantendo os demais na borda.
+  for(let step=0;step<10&&touchesLabel(a,d);step++)d+=radius*.1;
   const p=point(origin,a,d),tone=item.tipo==='pessoa'?'gp49-fruit-person':
     item.tipo==='defesa'?'gp49-fruit-defense':'gp49-fruit-work';
   const fruitStem=branch(point(origin,angle,scale*.25),point(origin,angle,scale*.52),point(origin,a,d*.78),p,Math.max(1,scale*.115));
@@ -304,11 +329,8 @@ function growTree(items,origin,angle,scale){
   const nextAngle=angle+Math.PI*(main?.22:-.46);
   const nextScale=scale*ratio;
   const base=point(point(origin,angle,1.3*scale),angle+Math.PI/2,(main?1:-1)*.275*(scale-nextScale));
-  const start=point(base,angle,-.3*scale);
   const group=main?items.slice(0,larger):items.slice(larger);
-  const path=branch(start,main?start:point(base,angle,.1*scale),
-    main?point(base,angle,.15*scale):point(base,nextAngle,.9*nextScale),
-    point(base,nextAngle,nextScale),nextScale);
+  const path=fork(origin,angle,scale,base,nextAngle,nextScale,main?1:-1,group.length===1,items===forest);
   if(group.length>1){
     const joint=point(base,nextAngle,nextScale*.77);
     shoot(joint,nextAngle+(main?1.78:-1.23),Math.min(1.13,nextScale*.012));
@@ -323,15 +345,15 @@ const soil=el('radialGradient',{id:'gp49-ground'},defs);
 el('stop',{offset:0,'stop-color':'#536a32','stop-opacity':.32},soil);
 el('stop',{offset:1,'stop-color':'#536a32','stop-opacity':0},soil);
 el('ellipse',{cx:2,cy:14,rx:173,ry:32,fill:'url(#gp49-ground)'},undergrowth);
-const trunkPath=el('path',{d:'M-155 15 Q-61 5 -43 -60 C-15 -142 -2 -165 50 -237 L134 -200 C66 -122 50 -62 61 -28 Q73 4 144 14 Q71 12 29 2 L54 20 Q6 4 -48 20 L-25 4 Q-78 16 -155 15Z',
+const trunkPath=el('path',{d:'M-155 15 Q-61 5 -43 -60 C-15 -142 21 -165 50 -237 L134 -200 C101 -119 50 -62 61 -28 Q73 4 144 14 Q71 12 29 2 L54 20 Q6 4 -48 20 L-25 4 Q-78 16 -155 15Z',
  fill:'url(#gp49-bark-tone)'},limbs);
 for(const [d,stroke,width] of [
- ['M-101 10 C-12 -1 -54 -88 57 -218','#efba76',9],
- ['M-64 8 C-7 -12 -38 -85 64 -210','#ffda92',2],
- ['M114 11 Q28 6 53 -73 T122 -198','#382519',11],
+ ['M-101 10 C-12 -1 -54 -88 69 -259 C-35 -85 -1 4 -101 10Z','#efba76',0],
+ ['M-64 8 C-7 -12 -31 -85 70 -213 C-26 -85 -5 -10 -64 8Z','#ffda92',0],
+ ['M114 11 C-8 3 77 -114 134 -216 C93 -148 11 -2 114 11Z','#382519',0],
  ['M42 13 Q-11 -13 54 -143','#39251e',5],
  ['M-28 12 Q-3 -8 1 -57','#f1c68b',4]
-])el('path',{d,stroke,'stroke-width':width,fill:'none',opacity:.32,'data-gp-decoration':'true'},limbs);
+])el('path',{d,stroke,'stroke-width':width,fill:width?'none':stroke,opacity:.32,'data-gp-decoration':'true'},limbs);
 shoot({x:-45,y:3},-2.1,.75);
 shoot({x:55,y:5},-.53,.82);
 shoot({x:59,y:5},.06,.56);
@@ -421,7 +443,7 @@ for(const {index,center,angle,r,projectLabel} of leafLayout){
       fill:'none',stroke:'#785331','stroke-width':Math.max(4,r*.19)},limbs);
     stem.dataset.gpProjectParent=String(parent);
   }
-  fruits(index,center,angle,r*.48);
+  fruits(index,center,angle,r);
   if(!projectLabel){
     const base=point(center,angle,-r*.82);
     shoot(base,angle+1.38,r*.013);
