@@ -2,15 +2,24 @@
 import * as T from './vendor/three-160.module.min.js';
 
 export function createTree({map,forest,names,related,shortName,select,lost}) {
-  const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
-  const canvas=renderer.domElement;
-  canvas.style.cssText='display:block;touch-action:none;cursor:grab;width:100%;height:100%';
-  canvas.setAttribute('aria-hidden','true');
-  canvas.addEventListener('webglcontextlost',lost,{once:true});
+  const gl=document.createElement('canvas'),paper=document.createElement('canvas');
+  let renderer;
+  try {
+    renderer=new T.WebGLRenderer({canvas:gl,antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+  } catch {renderer=null}
+  let flat=!renderer;
   const stage=document.createElement('div');
   stage.className='gp-canopy';
-  stage.append(canvas);
+  for(const layer of [gl,paper]){
+    layer.style.cssText='display:block;touch-action:none;cursor:grab;width:100%;height:100%';
+    layer.setAttribute('aria-hidden','true');
+  }
+  gl.addEventListener('webglcontextlost',()=>{
+    renderer=null;
+    lost();
+  },{once:true});
+  stage.append(flat?paper:gl);
   const scene=new T.Scene(), tree=new T.Group(), camera=new T.PerspectiveCamera(34,1,.1,100);
   const v=(...xyz)=>new T.Vector3(...xyz);
   const sun=new T.DirectionalLight(0xffedd1,2.05);
@@ -18,10 +27,12 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
   scene.add(tree,sun,new T.HemisphereLight(0xfffdec,0xcadab2,1.65));
   const bark=new T.MeshStandardMaterial({color:0x88512d,roughness:1});
   const targets=[], buds=[], clusters=[], labels=[];
+  const limbs=[];
   let seed=87;
   const random=()=>((seed=seed*16807%2147483647)/2147483647);
   function limb(points,start,end){
     const curve=new T.CatmullRomCurve3(points);
+    limbs.push({curve,start,end});
     const geo=new T.TubeGeometry(curve,14,1,10,false);
     const pos=geo.attributes.position;
     for(let i=0;i<=14;i++){
@@ -117,8 +128,61 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
     return record.type==='pessoa'?0xff8b13:record.type==='defesa'?0xd94630:0xafca54;
   });
   let yaw=0,pitch=.13,scale=1,dx=0,dy=0,frame=0,active=-1;
-  let intro=matchMedia('(prefers-reduced-motion: reduce)').matches?0:performance.now();
+  let intro=flat||matchMedia('(prefers-reduced-motion: reduce)').matches?0:performance.now();
   const clamp=T.MathUtils.clamp;
+  // Projeção vetorial da mesma copa para aparelhos sem WebGL.
+  function paintPlan(w,h){
+    scene.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
+    const ctx=paper.getContext('2d');
+    ctx.setTransform(paper.width/w,0,0,paper.height/h,0,0);
+    ctx.clearRect(0,0,w,h);
+    const project=p=>{
+      const pos=p.clone().applyMatrix4(tree.matrixWorld);
+      const depth=pos.z,unit=h*scale/(2*(camera.position.z-depth)*Math.tan(17*Math.PI/180));
+      pos.project(camera);
+      return {x:(1+pos.x)*w/2,y:(1-pos.y)*h/2,depth,unit};
+    };
+    const foot=project(base);
+    ctx.drawImage(shadow,foot.x-foot.unit*4,foot.y-foot.unit*.6,foot.unit*8,foot.unit*1.2);
+    const parts=[];
+    for(const {curve,start,end} of limbs){
+      let a=project(curve.getPoint(0));
+      for(let i=1;i<=12;i++){
+        const b=project(curve.getPoint(i/12));
+        parts.push({a,b,depth:(a.depth+b.depth)/2,r:a.unit*T.MathUtils.lerp(start,end,(i-.5)/12)});
+        a=b;
+      }
+    }
+    const matrix=new T.Matrix4(),color=new T.Color();
+    for(const mesh of targets){
+      for(let i=0;i<mesh.count;i++){
+        mesh.getMatrixAt(i,matrix);
+        mesh.getColorAt(i,color);
+        const a=project(v().applyMatrix4(matrix));
+        if(mesh.geometry===blade){
+          const b=project(v(0,1,0).applyMatrix4(matrix));
+          parts.push({a,b,depth:(a.depth+b.depth)/2,fill:color.getStyle()});
+        }else parts.push({a,depth:a.depth,fill:color.getStyle()});
+      }
+    }
+    ctx.lineCap='round';
+    for(const {a,b,r,fill} of parts.sort((a,b)=>a.depth-b.depth)){
+      ctx.beginPath();
+      if(!b){
+        ctx.arc(a.x,a.y,.165*a.unit,0,2*Math.PI);
+      }else if(r){
+        ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+        ctx.strokeStyle='#815032';ctx.lineWidth=2*r;ctx.stroke();continue;
+      }else{
+        const x=(a.x+b.x)/2,y=(a.y+b.y)/2,u=(b.y-a.y)*.49,v=(a.x-b.x)*.49;
+        ctx.moveTo(a.x,a.y);
+        ctx.quadraticCurveTo(x+u,y+v,b.x,b.y);
+        ctx.quadraticCurveTo(x-u,y-v,a.x,a.y);
+      }
+      ctx.fillStyle=fill;ctx.fill();
+    }
+  }
   function render(){
     frame=0;
     const w=map.clientWidth,h=map.clientHeight;
@@ -131,11 +195,18 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
     camera.aspect=w/h;
     camera.position.z=1+Math.max(19,18/camera.aspect);
     camera.zoom=scale;
+    // Deslocamento no plano da imagem, sem paralaxe entre os galhos.
+    camera.setViewOffset(w,h,-dx,-dy,w,h);
     camera.updateProjectionMatrix();
     tree.rotation.set(pitch,yaw,0,'XYZ');
-    const unit=2*camera.position.z*Math.tan(17*Math.PI/180)/h/scale;
-    tree.position.set(dx*unit,-dy*unit,0);
-    renderer.render(scene,camera);
+    if(renderer){
+      renderer.render(scene,camera);
+      if(flat){
+        const ctx=paper.getContext('2d');
+        ctx.clearRect(0,0,paper.width,paper.height);
+        ctx.drawImage(gl,0,0);
+      }
+    }else paintPlan(w,h);
     const spots=[];
     for(const label of labels){
       const p=label.at.clone().applyMatrix4(tree.matrixWorld);
@@ -157,7 +228,11 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
   }
   function request(){if(!frame)frame=requestAnimationFrame(render)}
   function resize(){
-    renderer.setSize(map.clientWidth,map.clientHeight,false);
+    renderer?.setSize(map.clientWidth,map.clientHeight,false);
+    if(flat){
+      paper.width=renderer?gl.width:Math.round(map.clientWidth*Math.min(devicePixelRatio,2));
+      paper.height=renderer?gl.height:Math.round(map.clientHeight*Math.min(devicePixelRatio,2));
+    }
     request();
   }
   const observer=new ResizeObserver(resize);
@@ -166,47 +241,65 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
   let moved=false,start;
   const distance=()=>{const [a,b]=touch.values();return Math.hypot(a.x-b.x,a.y-b.y)};
   function zoom(f){intro=0;scale=clamp(scale*f,.65,5);request()}
-  canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-160,160)*.002))};
-  canvas.onpointerdown=e=>{
-    intro=0;
-    canvas.setPointerCapture(e.pointerId);
-    touch.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    canvas.style.cursor='grabbing';
-    moved=touch.size>1;start=[e.clientX,e.clientY];
-    map.focus({preventScroll:true});
-  };
-  canvas.onpointermove=e=>{
-    const prev=touch.get(e.pointerId);if(!prev)return;
-    const x=e.clientX,y=e.clientY;
-    const d=touch.size===2?distance():0;
-    touch.set(e.pointerId,{x,y});
-    if(d||e.shiftKey){
-      if(d)zoom(distance()/d);
-      dx+=(x-prev.x)/touch.size;dy+=(y-prev.y)/touch.size;
-    }else{
-      yaw+=(x-prev.x)*.009;pitch=clamp(pitch+(y-prev.y)*.006,-.45,.95);
-    }
-    if(Math.hypot(x-start[0],y-start[1])>5)moved=true;
-    request();
-  };
-  canvas.onlostpointercapture=canvas.onpointercancel=e=>{touch.delete(e.pointerId);canvas.style.cursor='grab'};
-  canvas.onpointerup=e=>{
-    touch.delete(e.pointerId);canvas.style.cursor='grab';
-    if(moved)return;
-    const rect=canvas.getBoundingClientRect(),ray=new T.Raycaster();
-    ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},camera);
-    const hit=ray.intersectObjects(targets,false)[0];
-    if(hit){
-      const {index,record}=hit.object.userData.records[hit.instanceId];
-      select(index,record);
-    }
-  };
+  for(const canvas of [gl,paper]){
+    canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-160,160)*.002))};
+    canvas.onpointerdown=e=>{
+      intro=0;
+      canvas.setPointerCapture(e.pointerId);
+      touch.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      canvas.style.cursor='grabbing';
+      moved=touch.size>1;start=[e.clientX,e.clientY];
+      map.focus({preventScroll:true});
+    };
+    canvas.onpointermove=e=>{
+      const prev=touch.get(e.pointerId);if(!prev)return;
+      const x=e.clientX,y=e.clientY;
+      const d=touch.size===2?distance():0;
+      touch.set(e.pointerId,{x,y});
+      if(flat||d||e.shiftKey){
+        if(d)zoom(distance()/d);
+        dx+=(x-prev.x)/touch.size;dy+=(y-prev.y)/touch.size;
+      }else{
+        yaw+=(x-prev.x)*.009;pitch=clamp(pitch+(y-prev.y)*.006,-.45,.95);
+      }
+      if(Math.hypot(x-start[0],y-start[1])>5)moved=true;
+      request();
+    };
+    canvas.onlostpointercapture=canvas.onpointercancel=e=>{touch.delete(e.pointerId);canvas.style.cursor='grab'};
+    canvas.onpointerup=e=>{
+      touch.delete(e.pointerId);canvas.style.cursor='grab';
+      if(moved)return;
+      const rect=canvas.getBoundingClientRect(),ray=new T.Raycaster();
+      ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},camera);
+      const hit=ray.intersectObjects(targets,false)[0];
+      if(hit){
+        const {index,record}=hit.object.userData.records[hit.instanceId];
+        select(index,record);
+      }
+    };
+  }
   return {stage,resize,zoom,
+    get available(){return Boolean(renderer)},
+    setFlat(on){
+      if(on)intro=0;
+      if(flat!==on){
+        touch.clear();
+        flat=on;
+        stage.firstElementChild.replaceWith(flat?paper:gl);
+      }
+      resize();
+    },
     reset(){intro=0;yaw=dx=dy=0;pitch=.13;scale=1;active=-1;request()},
     focus(index){
       const p=labels.find(l=>l.index===index).at;
+      if(flat){
+        active=index;
+        const label=labels.find(l=>l.index===index);
+        if(Number.isFinite(label.x)){dx+=map.clientWidth/2-label.x;dy+=map.clientHeight*.35-label.y;}
+        request();return;
+      }
       intro=0;active=index;yaw=-Math.atan2(p.x,p.z);pitch=.12;dx=dy=0;scale=1;request();
     },
-    turn(x,y){intro=0;yaw+=x;pitch=clamp(pitch+y,-.45,.95);request()}
+    turn(x,y){if(flat){dx-=x*300;dy-=y*400;request();return}intro=0;yaw+=x;pitch=clamp(pitch+y,-.45,.95);request()}
   };
 }
