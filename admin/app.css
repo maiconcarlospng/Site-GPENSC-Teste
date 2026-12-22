@@ -287,3 +287,11 @@
   #app .gp-review-tools { display:grid; grid-template-columns:1fr; }
   #app .gp-review-tools > .secondary-button { width:100%; }
 }
+
+#entry-form .relation-options{min-width:0;margin:0;padding:0;border:0}
+#entry-form .relation-options legend{font-weight:650;font-size:inherit;padding:0}
+#entry-form .relation-options>div{margin-top:8px;max-height:min(32dvh,280px);overflow:auto;border:1px solid #a9bfaf;border-radius:10px}
+#entry-form .relation-options label{display:flex!important;align-items:center;gap:12px;min-height:46px;margin:0;padding:8px 12px;cursor:pointer;overflow-wrap:anywhere;font-weight:500}
+#entry-form .relation-options label:has(:checked){background:#e6f3e8;color:#17442e}
+#entry-form .relation-options input[type=checkbox]{appearance:auto!important;flex:none;width:20px!important;height:20px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0;accent-color:#1f4d2b}
+#toast-root{pointer-events:none}
