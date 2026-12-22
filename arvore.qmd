@@ -709,7 +709,7 @@ html body:has(#gp49) #gp49 #gp49-map svg[aria-hidden="false"]{
 </style>
 ```
 
-<script src="js/arvore.js?v=20261222-botanica" defer></script>
+<script src="js/arvore.js?v=03270f7" defer></script>
 
 
 ```{=html}
