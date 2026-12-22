@@ -769,7 +769,7 @@ function quickActionsMarkup(){
   return '<section class="desk-card desk-index" aria-label="Acesso rápido"><header><h2>Conteúdos</h2><span>Registros</span></header>'+
     rows+'</section>';
 }
-function editorialTools(){
+function dashboardTools(){
   const tool=(id,icon,label)=>'<button type="button" id="'+id+'">'+adminArt(icon,'desk-icon')+
       '<span>'+label+'</span><span aria-hidden="true" class="desk-arrow">›</span></button>';
   return '<section class="desk-card desk-tools"><header><h2>Ferramentas</h2></header>'+
@@ -833,7 +833,7 @@ function renderHome(){
     '<details class="panel-card gp-summary-counts"><summary>Resumo dos registros</summary><div class="stats-grid">'+
       stats.map(item=>'<article class="stat-card"><span>'+esc(item[0])+'</span><strong>'+item[1]+'</strong>'+(item[2]?'<small>'+esc(item[2])+'</small>':'')+'</article>').join('')+
     '</div></details><div class="gp-desk">'+quickActionsMarkup()+
-    '<div class="desk-side">'+editorialTools()+
+    '<div class="desk-side">'+dashboardTools()+
     '<section class="desk-card desk-history"><header><h2>Adições recentes</h2><button type="button" id="refresh-activity" title="Atualizar histórico">Atualizar</button></header>'+
     '<div id="recent-activity" aria-live="polite"></div></section></div></div>';
   editorialReport();
@@ -1016,7 +1016,7 @@ function bindRecordSearch(items,columns){
   });
   const entries=items.map((item,i)=>({
     elements:rows[i],visible:inCollectionScope(item,collectionScope),
-    text:normalize(JSON.stringify(item)+' '+columns.map(f=>displayValue(f,item[f.name])).join(' '))
+    text:normalize(Object.values(item).map(v=>typeof v==='object'?JSON.stringify(v):v).join(' ')+' '+columns.map(f=>displayValue(f,item[f.name])).join(' '))
   }));
   const empty=document.createElement('div');
   empty.className='gp-no-match';
@@ -1039,7 +1039,8 @@ function bindRecordSearch(items,columns){
     // A tabela é a fonte da ordem nas duas apresentações, inclusive no celular.
     const ordered=Array.from(document.querySelectorAll('#page-content .data-table tbody [data-edit]'),
       button=>entries[Number(button.dataset.edit)]);
-    const matches=ordered.filter(entry=>entry.visible&&entry.text.includes(term));
+    const words=term.split(/\s+/).filter(Boolean);
+    const matches=ordered.filter(entry=>entry.visible&&words.every(word=>entry.text.includes(word)));
     const total=matches.length;
     const limit=size.value==='all'?Math.max(1,total):Number(size.value);
     const first=page*limit;
@@ -1073,6 +1074,20 @@ function openMaintenance(tab='editorial',query=''){
   state.view='maintenance';state.active=null;collectionScope='';state.maintenanceMode=TECH_TABS.includes(tab)?'technical':tab==='help'?'help':'editorial';updateMobileTabs();renderNav();
   $('#page-crumb').textContent=state.maintenanceMode==='technical'?'Manutenção técnica':state.maintenanceMode==='help'?'Ajuda e manuais':'Gestão editorial';
   window.GPENSCMaintenance.open({root:$('#page-content'),state,repo:REPO,branch:BRANCH,api,esc,toast,batch,entryList,summaryRecords,titleOf,openCollection,editItem,stage:saveCollection,review:openPendingReview,tab,query,mode:state.maintenanceMode,onPlan:()=>openRemembered('planejamento')});
+  const area=$('#maintenance-panel');
+  if(area){
+    area.tabIndex=-1;
+    const reveal=()=>{
+      if(!mobileLayout.matches||!area.isConnected)return;
+      area.scrollIntoView({block:'start',behavior:'instant'});
+      area.focus({preventScroll:true});
+    };
+    $('#page-content').querySelectorAll('[data-maint-tab],[data-maint-jump]').forEach(button=>{
+      button.setAttribute('aria-controls',area.id);
+      button.addEventListener('click',()=>requestAnimationFrame(reveal));
+    });
+    if(!['editorial','deploy','help'].includes(tab)&&!query)requestAnimationFrame(reveal);
+  }
   if(tab==='search' && query)requestAnimationFrame(()=>{
     const input=$('#maint-global');
     if(input && input.value===query)$('#maintenance-panel')?.scrollIntoView({block:'start',behavior:'instant'});
@@ -1146,11 +1161,12 @@ function openConfigCollection(index){
     return;
   }
   $('#page-content').innerHTML=
-    '<div class="page-heading collection-heading"><div><span class="eyebrow">CONFIGURAÇÕES DO SITE</span><h1>'+esc(c.label)+'</h1><p>Edite os textos e opções desta área. As alterações serão gravadas no arquivo correspondente do site.</p></div><button type="button" class="secondary-button" id="back-to-summary">Painel de resumo</button></div>'+
+    '<div class="page-heading collection-heading"><div><span class="eyebrow">CONFIGURAÇÕES DO SITE</span><h1>'+esc(c.label)+'</h1><p>Edite os textos e opções desta área. As alterações serão gravadas no arquivo correspondente do site.</p></div><button type="button" class="secondary-button" id="back-to-summary">Voltar às configurações</button></div>'+
     '<form id="config-form" class="config-form"><div class="panel-card"><div class="config-fields">'+fields.map(field=>renderConfigField(field,current[field.name]??field.default)).join('')+'</div></div>'+
     '<div class="config-actions"><span>As alterações ficam guardadas neste dispositivo até a revisão e publicação.</span><button type="submit" class="primary-button" id="save-config">Adicionar à fila</button></div></form>';
-  $('#back-to-summary').onclick=renderHome;
+  $('#back-to-summary').onclick=openSettingsHub;
   const form=$('#config-form');
+  setupFieldNavigation(form);
   form.addEventListener('change',event=>{
     form.dataset.dirty='true';
     const input=event.target;
@@ -1877,7 +1893,89 @@ const EDITOR_GUIDANCE={
  noar:'Confira título, episódio e endereço de acesso ao podcast.'
 };
 function contextualEditorHelp(c){return '<details class="gp-form-help field full"><summary>Como preencher este registro</summary><p>'+esc(EDITOR_GUIDANCE[c.name]||'Preencha os campos obrigatórios e confira as informações antes de adicionar à fila.')+'</p><p>Os campos com asterisco são obrigatórios. A edição só aparece no site depois da publicação.</p><a href="https://github.com/'+esc(REPO)+'/blob/'+esc(BRANCH)+'/docs/COMO-EDITAR.md" target="_blank" rel="noopener noreferrer">Manual de edição</a></details>'}
-function editItem(index){if(!canLeaveCurrentEditor())return;const c=state.collections[state.active];const schema=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const original=index===null?defaultItem(schema):structuredClone(entryList(c)[index]);if(index===null&&collectionScope==='extensao'&&c.name==='projetos')original.tipo='Extensão';if(index===null&&collectionScope==='ensino'&&c.name==='eventos')original.tipo='Workshop';state.editing={index,original};const fields=schema.map(f=>renderField(collectionScope==='ensino'&&c.name==='eventos'&&f.name==='tipo'?{...f,options:TEACHING_EVENT_TYPES,required:true}:collectionScope==='extensao'&&c.name==='projetos'&&f.name==='tipo'?{...f,options:['Extensão'],required:true}:f,original[f.name])).join('');$('#modal-root').innerHTML='<div class="modal-backdrop"><form class="modal" id="entry-form" role="dialog" aria-modal="true" aria-label="Editar conteúdo"><div class="modal-head"><h2>'+(index===null?'Novo registro':'Editar registro')+'</h2><button type="button" class="small-button" id="close-modal">Fechar</button></div><div class="modal-body">'+contextualEditorHelp(c)+fields+'</div><div class="gp-editor-discard" id="editor-discard" role="group" aria-labelledby="editor-discard-title" hidden><strong id="editor-discard-title">Descartar alterações não salvas?</strong><p>As mudanças neste formulário serão perdidas. O conteúdo publicado e os rascunhos já adicionados à fila não serão alterados.</p><div><button type="button" class="secondary-button" id="editor-continue">Continuar editando</button><button type="button" class="danger-button" id="editor-discard-confirm">Descartar alterações</button></div></div><div class="modal-foot"><span class="eyebrow">RASCUNHO LOCAL · AINDA NÃO PUBLICADO</span><div><button type="button" class="secondary-button" id="cancel-modal">Cancelar</button><button type="submit" class="primary-button" id="save-entry">Adicionar à fila</button></div></div></form></div>';$('#close-modal').onclick=$('#cancel-modal').onclick=()=>closeModal();$('#entry-form').onsubmit=e=>saveEntry(e,schema);const form=$('#entry-form');editorialTools(form,c);if(c.name==='parcerias')setupPartnerLocation(form);form.setAttribute('aria-modal',String(window.matchMedia('(max-width:1449px)').matches));form.dataset.dirty='false';form.dataset.initialFingerprint=editorFingerprint(form);form.addEventListener('input',()=>{form.dataset.dirty='true'});form.addEventListener('change',()=>{form.dataset.dirty='true'});$('#editor-continue').onclick=()=>{$('#editor-discard').hidden=true;$('#close-modal').focus({preventScroll:true})};$('#editor-discard-confirm').onclick=()=>{if(form.dataset.saving!=='true')closeModal(true)};document.body.classList.add('editor-open');form.querySelector('input,select,textarea,button')?.focus()}
+// Controles de navegação sem nome de campo: não fazem parte dos dados salvos.
+function setupFieldNavigation(form){
+  const body=form.querySelector('.modal-body,.config-fields');
+  if(!body)return;
+  const fields=[];
+  for(const field of body.querySelectorAll(':scope > .field')){
+    const label=field.querySelector('legend,label');
+    const control=field.querySelector('input:not([type=hidden]),textarea,select,button');
+    if(!label||!control||field.hidden)continue;
+    if(label.tagName==='LABEL'&&!label.htmlFor&&!label.contains(control)){
+      if(!control.id)control.id=form.id+'-control-'+fields.length;
+      label.htmlFor=control.id;
+    }
+    fields.push({field,control,label:label.textContent.trim()});
+  }
+  if(fields.length>=5){
+    const bar=document.createElement('div');
+    bar.className='gp-field-jump';
+    const picker=document.createElement('select');
+    picker.setAttribute('aria-label','Ir para um campo deste formulário');
+    picker.add(new Option('Ir para um campo…',''));
+    fields.forEach(({label},i)=>picker.add(new Option(label,String(i))));
+    picker.oninput=e=>e.stopPropagation();
+    picker.onchange=e=>{
+      e.stopPropagation();
+      const target=fields[picker.value];
+      if(!target)return;
+      picker.value='';
+      target.field.scrollIntoView({block:'center',behavior:'instant'});
+      target.control.focus({preventScroll:true});
+    };
+    bar.append(picker);
+    body.prepend(bar);
+  }
+  for(const group of form.querySelectorAll('.relation-options')){
+    const options=Array.from(group.querySelectorAll('input[type=checkbox]'));
+    if(!options.length)continue;
+    const list=group.querySelector('div');
+    const tools=document.createElement('section');
+    tools.className='gp-links-filter';
+    const count=document.createElement('span');
+    count.setAttribute('role','status');
+    const filter=document.createElement('input');
+    filter.type='search';
+    filter.placeholder='Filtrar por nome ou código';
+    filter.setAttribute('aria-label','Filtrar '+group.querySelector('legend').textContent);
+    const selected=document.createElement('button');
+    selected.type='button';
+    selected.textContent='Só marcados';
+    selected.setAttribute('aria-pressed','false');
+    const choices=options.map(box=>({box,row:box.closest('label'),key:normalizeHeader(box.closest('label').textContent+' '+box.value)}));
+    function refresh(){
+      const term=normalizeHeader(filter.value);
+      const only=selected.getAttribute('aria-pressed')==='true';
+      let total=0,visible=0;
+      for(const {box,row,key} of choices){
+        if(box.checked)total++;
+        row.hidden=(only&&!box.checked)||!key.includes(term);
+        if(!row.hidden)visible++;
+      }
+      count.textContent=total+' de '+choices.length+(total===1?' selecionado':' selecionados')+(!visible?' · Nenhuma opção neste filtro':'');
+      list.hidden=!visible;
+    }
+    filter.oninput=e=>{e.stopPropagation();refresh();list.scrollTop=0};
+    filter.onchange=e=>e.stopPropagation();
+    filter.onkeydown=e=>{
+      if(e.key==='Enter')e.preventDefault();
+      if(e.key==='Escape'&&filter.value){e.stopPropagation();e.preventDefault();filter.value='';refresh()}
+    };
+    selected.onclick=()=>{
+      selected.setAttribute('aria-pressed',String(selected.getAttribute('aria-pressed')!=='true'));
+      refresh();list.scrollTop=0;
+    };
+    list.addEventListener('change',e=>{
+      refresh();
+      if(e.target.closest('label')?.hidden)selected.focus({preventScroll:true});
+    });
+    tools.append(filter,selected,count);
+    list.before(tools);
+    refresh();
+  }
+}
+function editItem(index){if(!canLeaveCurrentEditor())return;const c=state.collections[state.active];const schema=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const original=index===null?defaultItem(schema):structuredClone(entryList(c)[index]);if(index===null&&collectionScope==='extensao'&&c.name==='projetos')original.tipo='Extensão';if(index===null&&collectionScope==='ensino'&&c.name==='eventos')original.tipo='Workshop';state.editing={index,original};const fields=schema.map(f=>renderField(collectionScope==='ensino'&&c.name==='eventos'&&f.name==='tipo'?{...f,options:TEACHING_EVENT_TYPES,required:true}:collectionScope==='extensao'&&c.name==='projetos'&&f.name==='tipo'?{...f,options:['Extensão'],required:true}:f,original[f.name])).join('');$('#modal-root').innerHTML='<div class="modal-backdrop"><form class="modal" id="entry-form" role="dialog" aria-modal="true" aria-label="Editar conteúdo"><div class="modal-head"><h2>'+(index===null?'Novo registro':'Editar registro')+'</h2><button type="button" class="small-button" id="close-modal">Fechar</button></div><div class="modal-body">'+contextualEditorHelp(c)+fields+'</div><div class="gp-editor-discard" id="editor-discard" role="group" aria-labelledby="editor-discard-title" hidden><strong id="editor-discard-title">Descartar alterações não salvas?</strong><p>As mudanças neste formulário serão perdidas. O conteúdo publicado e os rascunhos já adicionados à fila não serão alterados.</p><div><button type="button" class="secondary-button" id="editor-continue">Continuar editando</button><button type="button" class="danger-button" id="editor-discard-confirm">Descartar alterações</button></div></div><div class="modal-foot"><span class="eyebrow">RASCUNHO LOCAL · AINDA NÃO PUBLICADO</span><div><button type="button" class="secondary-button" id="cancel-modal">Cancelar</button><button type="submit" class="primary-button" id="save-entry">Adicionar à fila</button></div></div></form></div>';$('#close-modal').onclick=$('#cancel-modal').onclick=()=>closeModal();$('#entry-form').onsubmit=e=>saveEntry(e,schema);const form=$('#entry-form');editorialTools(form,c);setupFieldNavigation(form);if(c.name==='parcerias')setupPartnerLocation(form);form.setAttribute('aria-modal',String(window.matchMedia('(max-width:1449px)').matches));form.dataset.dirty='false';form.dataset.initialFingerprint=editorFingerprint(form);form.addEventListener('input',()=>{form.dataset.dirty='true'});form.addEventListener('change',()=>{form.dataset.dirty='true'});$('#editor-continue').onclick=()=>{$('#editor-discard').hidden=true;$('#close-modal').focus({preventScroll:true})};$('#editor-discard-confirm').onclick=()=>{if(form.dataset.saving!=='true')closeModal(true)};document.body.classList.add('editor-open');form.querySelector('input,select,textarea,button')?.focus()}
 function setupPartnerLocation(form) {
   const latitude = form.elements.namedItem('latitude');
   const longitude = form.elements.namedItem('longitude');
@@ -2374,9 +2472,50 @@ $('#mobile-collection-search').addEventListener('input',event=>{
   });
   nav.querySelectorAll('.summary-nav-item').forEach(b=>b.hidden=!!term&&!normalize(b.textContent).includes(term));
   nav.querySelectorAll('.gp-nav-caption').forEach(el=>el.hidden=!!term);
+  // A busca do menu inclui destinos que normalmente ficam dentro de outra aba.
+  let results=nav.querySelector('.gp-nav-results');
+  if(!results){
+    results=document.createElement('div');
+    results.className='gp-nav-results';
+    nav.append(results);
+  }
+  results.replaceChildren();
+  results.hidden=!term;
+  if(!term)return;
+  const matches=label=>normalize(label).includes(term);
+  const add=(label,open)=>{
+    const button=document.createElement('button');
+    button.type='button';button.className='gp-nav-link';button.textContent=label;
+    button.onclick=open;results.append(button);
+  };
+  state.collections.forEach((c,index)=>{
+    if(isConfigCollection(c)&&matches(c.label))add(c.label,()=>openCollection(index,''));
+    if(c.name==='planejamento'&&matches('Planejamento semestral'))add('Planejamento semestral',()=>openCollection(index,''));
+  });
+  for(const [tab,label] of Object.entries({
+    quality:'Pendências',calendar:'Calendário editorial',links:'Links externos',
+    recordhistory:'Histórico por registro',search:'Busca global',deploy:'Publicações do site',
+    history:'Histórico e versões',backup:'Backup',access:'Acessos GitHub'
+  }))if(matches(label))add(label,()=>openMaintenance(tab));
+  if(!results.childElementCount&&!nav.querySelector('.gp-nav-row:not([hidden]),.summary-nav-item:not([hidden])')){
+    const empty=document.createElement('p');
+    empty.setAttribute('role','status');
+    empty.textContent='Nenhuma seção encontrada.';
+    results.append(empty);
+    add('Buscar nos registros',launchGlobalSearch);
+  }
+  nav.scrollTop=0;
 });
 function launchGlobalSearch(){const q=$('#mobile-collection-search').value.trim();openMaintenance('search',q)}
-$('#mobile-collection-search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();launchGlobalSearch()}});
+$('#mobile-collection-search').addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&event.target.value){
+    event.preventDefault();event.stopPropagation();event.target.value='';event.target.dispatchEvent(new Event('input'));
+  }else if(event.key==='Enter'){
+    event.preventDefault();
+    const matches=[...document.querySelectorAll('#collection-nav :is([data-index],.summary-nav-item,.gp-nav-results button)')].filter(b=>b.getClientRects().length);
+    if(event.target.value.trim()&&matches.length===1)matches[0].click();else launchGlobalSearch();
+  }
+});
 $('#nav-global-search')?.addEventListener('click',launchGlobalSearch);
 $('#top-global-search')?.addEventListener('click',()=>openMaintenance('search'));
 function toggleMobileMenu(event){
