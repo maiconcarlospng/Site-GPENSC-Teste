@@ -1,11 +1,9 @@
 name: Gerar manuais PDF
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/gerar-manuais.yml'
-      - 'scripts/documentacao/gerar-pdfs.cjs'
+concurrency:
+  group: manuais-pdf
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -49,6 +47,7 @@ jobs:
           path: pdf-preview/
           retention-days: 14
   registrar:
+    if: github.ref == 'refs/heads/main'
     needs: gerar
     runs-on: ubuntu-latest
     permissions:
