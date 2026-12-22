@@ -2013,6 +2013,20 @@ function renderField(f,value){
     const selected=f.multiple?(Array.isArray(value)?value:String(value||'').split(/[|,;]/).map(x=>x.trim()).filter(Boolean)):[String(value??'')];
     const known=options.map(o=>String(typeof o==='object'?o.value:o));
     selected.filter(v=>v&&!known.includes(String(v))).forEach(v=>options=[...options,{value:v,label:v+' (valor existente)'}]);
+    if(f.widget==='relation'&&f.multiple){
+      const checked=new Set(selected.map(v=>String(v).trim()));
+      const choices=new Map();
+      for(const option of options){
+        const key=String(option.value??'').trim();
+        if(key&&!choices.has(key))choices.set(key,option.label||key);
+      }
+      const boxes=Array.from(choices,([key,title])=>
+        '<label><input type="checkbox" name="'+name+'" value="'+esc(key)+'"'+
+        (checked.has(key)?' checked':'')+'><span>'+esc(title)+'</span></label>').join('');
+      return '<div class="field full"><fieldset class="relation-options" id="'+id+'"><legend>'+label+
+        '</legend><small>'+esc(f.hint||'Marque todas as opções aplicáveis.')+'</small><div>'+
+        (boxes||'Nenhuma opção cadastrada.')+'</div></fieldset></div>';
+    }
     input='<select id="'+id+'" name="'+name+'"'+required+(f.multiple?' multiple size="6"':'')+'>'+(!f.multiple?'<option value="">Selecione…</option>':'')+options.map(o=>{const v=typeof o==='object'?o.value:o,l=typeof o==='object'?o.label:o;return '<option value="'+esc(v)+'" '+(selected.map(String).includes(String(v))?'selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select>';
   }else if(['text','markdown','list','object'].includes(f.widget)){
     const v=['list','object'].includes(f.widget)?JSON.stringify(value??(f.widget==='list'?[]:{}),null,2):value??'';
@@ -2027,7 +2041,14 @@ function renderField(f,value){
   }
   return '<div class="field'+full+'"><label for="'+id+'">'+label+(f.required!==false?' *':'')+'</label>'+input+(f.hint?'<small>'+esc(f.hint)+'</small>':'')+'</div>';
 }
-async function saveEntry(event,schema){event.preventDefault();const form=event.currentTarget;if(form.dataset.saving)return;const item={...state.editing.original};for(const f of schema){const el=form.elements.namedItem(f.name);if(!el)continue;let value=f.multiple?[...el.selectedOptions].map(o=>o.value):el.value;if(Array.isArray(f.pattern)&&value&&!new RegExp(f.pattern[0]).test(String(value))){toast(f.pattern[1]||'Confira '+f.label,true);el.focus();return}if(f.widget==='number'&&value!=='')value=Number(value);if(f.widget==='boolean')value=value==='true';if(['list','object'].includes(f.widget)){try{value=JSON.parse(value);if(f.widget==='list'?!Array.isArray(value):!value||typeof value!=='object'||Array.isArray(value))throw new Error('Tipo inválido')}catch(e){toast('O campo '+(f.label||f.name)+' precisa conter JSON válido.',true);return}}if((f.widget==='image'||f.widget==='file')&&f.required!==false&&!value&&!selectedPhotos(form.querySelector('[data-upload-for="'+f.name+'"]')).length){toast('Selecione um arquivo ou preencha '+f.label+'.',true);el.focus();return}if(value!==''||f.required||Object.prototype.hasOwnProperty.call(item,f.name))item[f.name]=value}const seen=new Map(),collection=state.collections[state.active];
+async function saveEntry(event,schema){event.preventDefault();const form=event.currentTarget;if(form.dataset.saving)return;const item={...state.editing.original};
+const values=new FormData(form);
+for(const f of schema){
+  if(f.widget==='relation'&&f.multiple){
+    item[f.name]=values.getAll(f.name);
+    continue;
+  }
+  const el=form.elements.namedItem(f.name);if(!el)continue;let value=f.multiple?[...el.selectedOptions].map(o=>o.value):el.value;if(Array.isArray(f.pattern)&&value&&!new RegExp(f.pattern[0]).test(String(value))){toast(f.pattern[1]||'Confira '+f.label,true);el.focus();return}if(f.widget==='number'&&value!=='')value=Number(value);if(f.widget==='boolean')value=value==='true';if(['list','object'].includes(f.widget)){try{value=JSON.parse(value);if(f.widget==='list'?!Array.isArray(value):!value||typeof value!=='object'||Array.isArray(value))throw new Error('Tipo inválido')}catch(e){toast('O campo '+(f.label||f.name)+' precisa conter JSON válido.',true);return}}if((f.widget==='image'||f.widget==='file')&&f.required!==false&&!value&&!selectedPhotos(form.querySelector('[data-upload-for="'+f.name+'"]')).length){toast('Selecione um arquivo ou preencha '+f.label+'.',true);el.focus();return}if(value!==''||f.required||Object.prototype.hasOwnProperty.call(item,f.name))item[f.name]=value}const seen=new Map(),collection=state.collections[state.active];
  entryList(collection).forEach((r,i)=>{if(r&&i!==state.editing.index)reviewIssues(collection,r,seen,i)});
  if(collection.name==='noticias'&&!item.rota){
    Object.assign(item,newsRoutes(state.editing.index===null?null:state.editing.original));

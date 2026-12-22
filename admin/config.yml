@@ -244,7 +244,7 @@ collections:
                   multiple: true
                   dropdown_threshold: 1
                   required: false
-                  hint: "Para selecionar mais de uma linha, mantenha Ctrl pressionado e clique nas opções. Para selecionar um intervalo, use Shift. Para retirar uma opção, mantenha Ctrl e clique nela novamente."
+                  hint: "Marque as linhas de pesquisa do integrante. Desmarque para remover um vínculo."
                 - label: "Projetos vinculados"
                   name: "projetos_ids"
                   widget: "relation"
@@ -256,7 +256,7 @@ collections:
                   multiple: true
                   dropdown_threshold: 1
                   required: false
-                  hint: "Para selecionar mais de um projeto, mantenha Ctrl pressionado e clique nas opções. Para selecionar um intervalo, use Shift. Para retirar uma opção, mantenha Ctrl e clique nela novamente."
+                  hint: "Marque todos os projetos do integrante. Desmarque para remover um vínculo."
   - name: "midia_parcerias"
     label: "04 · Mídia, galeria e parcerias"
     files:
