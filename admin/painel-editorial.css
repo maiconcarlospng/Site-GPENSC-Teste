@@ -286,3 +286,19 @@ html[data-admin-density=compact] #app #workspace #page-content .gp-desk .desk-ca
 #app #workspace #page-content :is(.settings-hub-card,.maintenance-tab):focus-visible{
  outline:3px solid var(--action)!important;outline-offset:3px
 }
+
+/* Rótulos secundários, instruções e mensagens de listas vazias */
+html #app #workspace #page-content :is(.record-card-heading>span,.record-card-meta small,.gallery-sort-bar>p,.panel-card>div:first-child>p,.config-actions>span,.panel-card){
+ color:var(--muted)!important
+}
+html #app #workspace #page-content :is(.batch-summary-bar span,#media-status,#media-current-path,.settings-hub-copy small,.field>small,#media-select-status),
+html #app #entry-form :is(.field,.relation-options)>small{color:var(--muted)!important}
+html #app :is(.relation-options>small,.field>small,.record-card-meta small,.config-actions>span,.batch-summary-bar span){
+ font-size:max(13px,.82rem)!important;line-height:1.5!important
+}
+html[data-admin-theme="dark"] #app #workspace #page-content :is(.config-actions,.config-list-field,.config-toggle,#media-current-path){
+ background:var(--paper)!important;border-color:var(--edge)!important
+}
+html[data-admin-theme="dark"] #app #workspace #page-content :is(.gallery-add-card h2,#media-breadcrumb button,#media-breadcrumb [aria-current],.media-select-page span,.media-view-switch button:not([aria-pressed=true])){
+ color:var(--ink)!important
+}
