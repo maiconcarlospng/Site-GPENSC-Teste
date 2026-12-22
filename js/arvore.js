@@ -370,7 +370,7 @@ function resetTree(){
  if(panel)panel.hidden=true;
  rows.forEach(r=>r.querySelector('button')?.setAttribute('aria-pressed','false'));
  helpText.textContent=use3D?orbitHelp:defaultHelp;
- if(use3D)model.reset();else fit();
+ if(model)model.reset();else fit();
 }
 fitButton.addEventListener('click',resetTree);
 const key=document.createElement('details');
@@ -448,7 +448,7 @@ function revealBranch(index){
 }
 function openNode(index,moveCamera=false){
   // A seleção abre detalhes, nunca recolhe ramos já desenhados.
-  if(use3D){model.focus(index);show(index);return;}
+  if(model){model.focus(index);show(index);return;}
   revealBranch(index);
   setSelectedNode(leafVisuals.get(index));
   show(index);
@@ -494,7 +494,7 @@ function fit(){
  overviewWidth=camera.w;
  paint();
 }
-function zoom(f,pt){if(use3D){model.zoom(1/f);return;}const w=clamp(camera.w*f,90,3500),scale=w/camera.w,h=camera.h*scale;const a=pt||{x:camera.x+camera.w/2,y:camera.y+camera.h/2};animate({x:a.x-(a.x-camera.x)*scale,y:a.y-(a.y-camera.y)*scale,w,h});}
+function zoom(f,pt){if(model){model.zoom(1/f);return;}const w=clamp(camera.w*f,90,3500),scale=w/camera.w,h=camera.h*scale;const a=pt||{x:camera.x+camera.w/2,y:camera.y+camera.h/2};animate({x:a.x-(a.x-camera.x)*scale,y:a.y-(a.y-camera.y)*scale,w,h});}
 const world=(x,y)=>{const p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(svg.getScreenCTM().inverse());};
 svg.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-180,180)*.0018),world(e.clientX,e.clientY));},{passive:false});
 const pointers=new Map();let gesture=null;
@@ -597,7 +597,7 @@ map.addEventListener('keydown',e=>{
  else if(e.key==='-')zoom(1.3);
  else if(e.key==='Home')resetTree();
  else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
-   if(use3D){
+   if(model){
      e.preventDefault();
      model.turn(e.key==='ArrowLeft'?-.22:e.key==='ArrowRight'?.22:0,e.key==='ArrowUp'?-.13:e.key==='ArrowDown'?.13:0);
      return;
@@ -640,29 +640,31 @@ mode.type='button';
 mode.className='gp-mode';
 const cue=document.createElement('div');
 cue.className='gp-orbit';
-cue.textContent='3D · Arraste para girar';
+const hint=document.createElement('span');
+cue.append(hint);
 cue.hidden=true;
 map.parentElement.append(cue);
 const orbitHelp='Arraste para girar, use + e − ou dois dedos para o zoom. Desloque com dois dedos ou Shift e arraste. Selecione folhas e frutos para ver os vínculos.';
 function switchMode(on){
   use3D=on;
-  model.stage.hidden=!on;
-  svg.style.setProperty('display',on?'none':'block','important');
-  svg.setAttribute('aria-hidden',String(on));
-  cue.hidden=!on;
+  model.setFlat(!on);
+  svg.style.setProperty('display','none','important');
+  svg.setAttribute('aria-hidden','true');
+  cue.hidden=false;
+  hint.textContent=on?'3D · Arraste para girar':'2D · Arraste para mover';
   mode.textContent=on?'2D':'3D';
   mode.title=on?'Ver mapa 2D':'Ver árvore 3D';
   mode.setAttribute('aria-label',mode.title);
   helpText.textContent=on?orbitHelp:defaultHelp;
-  if(on)model.resize();else fit();
+  if(!model.available)mode.remove();
 }
 function fallback(){
-  if(model)switchMode(false);
+  if(model){switchMode(false);return;}
   mode.remove();
   cue.hidden=false;
   cue.textContent='Mapa 2D · 3D indisponível neste navegador';
 }
-import('./copa-3d.js').then(({createTree})=>{
+import('./copa-3d.js?v=plano1').then(({createTree})=>{
   model=createTree({map,forest,names,related,shortName:projectMapName,lost:fallback,
     select(index,record){
       listOpen=false;filterDirectory();
@@ -686,6 +688,6 @@ import('./copa-3d.js').then(({createTree})=>{
   map.append(model.stage);
   root.querySelector('.gp49-tools').prepend(mode);
   mode.onclick=()=>switchMode(!use3D);
-  switchMode(true);
+  switchMode(model.available);
 }).catch(fallback);
 })();
