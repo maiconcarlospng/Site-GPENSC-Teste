@@ -824,7 +824,7 @@ html body #quarto-content main.content :is(.contato-card,.gp-resultado-card,.ens
 }
 html body #quarto-content main.content .historia-item{padding:1rem!important}
 html body #quarto-content main.content .dataTables_scrollBody:focus-visible{outline:3px solid #165a36;outline-offset:2px}
-html body #gp-institutional-footer :is(p,.gp-footer-affiliation){line-height:1.55!important}
+html body footer.footer #gp-institutional-footer .gp-footer-identity > p{line-height:1.55!important}
 html body #quarto-content main .parcerias-logo-link:has(.parcerias-logo-imagem[hidden]) .gp-parceria-nome{
  text-decoration:underline;text-underline-offset:.22em;font-weight:650;
 }
