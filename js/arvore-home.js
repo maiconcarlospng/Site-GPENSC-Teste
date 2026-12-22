@@ -3,14 +3,15 @@ const original = document.querySelector('.home-arvore-destaque img.home-arvore-a
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 if (original && !navigator.connection?.saveData) {
   const panel = original.parentElement;
-  let loading = false, scene, angle = 0;
+  let loading = false, scene, angle = 0, tilt = 0;
   function restore() {
     if (!scene) return;
     scene.canvas.replaceWith(original);
     scene.dispose();
     scene = null;
   }
-  async function turn(x) {
+  async function turn(x, y = 0) {
+    tilt = Math.max(-1, Math.min(1, y));
     if (motion.matches) return;
     angle = Math.max(-1, Math.min(1, x));
     if (!scene && !loading) {
@@ -19,21 +20,21 @@ if (original && !navigator.connection?.saveData) {
         const THREE = await import('./vendor/three-160.module.min.js');
         if (motion.matches || !original.isConnected) return;
         scene = buildTree(THREE);
-        scene.draw(angle);
+        scene.draw(angle, tilt);
         original.replaceWith(scene.canvas);
         scene.canvas.addEventListener('webglcontextlost', restore, {once:true});
       } catch {
         restore();
         controller.abort();
       } finally { loading = false; }
-    } else if (scene) scene.draw(angle);
+    } else if (scene) scene.draw(angle, tilt);
   }
   const controller = new AbortController();
   const opts = {signal:controller.signal};
   panel.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
     const box = panel.getBoundingClientRect();
-    turn(2 * (e.clientX - box.left) / box.width - 1);
+    turn(2 * (e.clientX - box.left) / box.width - 1, 2 * (e.clientY - box.top) / box.height - 1);
   }, opts);
   panel.addEventListener('pointerleave', e => {
     if (e.pointerType === 'mouse' && (loading || scene)) turn(0);
@@ -97,6 +98,11 @@ function buildTree(T) {
     geo.setIndex(indices);
     geo.computeVertexNormals();
     mesh(geo,c);
+    // A nervura segue a superfície curva, inclusive nas folhas inclinadas.
+    branch(Array.from({length:9},(_,i)=>{
+      const t=i/10;
+      return [x+t*dx,y+t*dy,z+9*Math.sin(Math.PI*t)+t*dx*.12+.25];
+    }),.68,0x71954b);
   }
   const foliage=[
     [[111,91,54,37,-6],[111,91,162,36,-8],[261,66,304,3,-5],[260,64,210,7,-6],[79,147,2,110,4],[81,148,141,94,5]],
@@ -105,16 +111,20 @@ function buildTree(T) {
   ];
   foliage.forEach((row,i)=>row.forEach(args=>leaf(...args,[0x93b96b,0xc4dc89,0x5f9a3e][i])));
   for(const [x,y,r] of [[119,113,10],[223,94,10],[262,144,8],[85,161,9]])
+  {
+    branch([[x+3,y-15,4],[x-2,y-12,20],[x,y,29]],1.5,0x637f37);
     mesh(new T.SphereGeometry(r,24,16),0xdf761e).position.copy(point(x,y,29));
-  let frame=0, target=0;
+  }
+  let frame=0, target=0, pitch=0;
   function render() {
     frame=0;
     tree.rotation.y+=(target-tree.rotation.y)*.18;
+    tree.rotation.x+=(pitch-tree.rotation.x)*.18;
     renderer.render(world,camera);
-    if(Math.abs(target-tree.rotation.y)>.002) frame=requestAnimationFrame(render);
+    if(Math.abs(pitch-tree.rotation.x)>.002 || Math.abs(target-tree.rotation.y)>.002) frame=requestAnimationFrame(render);
   }
   return {canvas,
-    draw(value) { target=value*.43; if(!frame) render(); },
+    draw(value, vertical) { pitch=vertical*.16; target=value*.43; if(!frame) render(); },
     dispose() {
       cancelAnimationFrame(frame);
       tree.children.forEach(m=>{m.geometry.dispose();m.material.dispose();});
