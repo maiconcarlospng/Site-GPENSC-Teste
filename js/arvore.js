@@ -4,6 +4,7 @@
 const root=document.getElementById('gp49');if(!root)return;
 const map=root.querySelector('#gp49-map'),rows=[...root.querySelectorAll('.gp49-line')];if(!map||!rows.length)return;
 const names=rows.map(r=>r.querySelector('.gp49-line-name')?.textContent.trim()||'Registro');
+let model,use3D=false;
 const NS='http://www.w3.org/2000/svg',W=1200,H=900;
 const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 1200 900');svg.setAttribute('role','group');svg.setAttribute('aria-label','Árvore fractal interativa do conhecimento GPENSC');svg.style.cssText='width:100%;height:100%;display:block;touch-action:none;background:#fbfcf8';map.replaceChildren(svg);
 const el=(tag,attrs={},parent=svg)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e;};
@@ -368,8 +369,8 @@ function resetTree(){
  const panel=root.querySelector('#gp49-detail');
  if(panel)panel.hidden=true;
  rows.forEach(r=>r.querySelector('button')?.setAttribute('aria-pressed','false'));
- helpText.textContent=defaultHelp;
- fit();
+ helpText.textContent=use3D?orbitHelp:defaultHelp;
+ if(use3D)model.reset();else fit();
 }
 fitButton.addEventListener('click',resetTree);
 const key=document.createElement('details');
@@ -447,6 +448,7 @@ function revealBranch(index){
 }
 function openNode(index,moveCamera=false){
   // A seleção abre detalhes, nunca recolhe ramos já desenhados.
+  if(use3D){model.focus(index);show(index);return;}
   revealBranch(index);
   setSelectedNode(leafVisuals.get(index));
   show(index);
@@ -492,7 +494,7 @@ function fit(){
  overviewWidth=camera.w;
  paint();
 }
-function zoom(f,pt){const w=clamp(camera.w*f,90,3500),scale=w/camera.w,h=camera.h*scale;const a=pt||{x:camera.x+camera.w/2,y:camera.y+camera.h/2};animate({x:a.x-(a.x-camera.x)*scale,y:a.y-(a.y-camera.y)*scale,w,h});}
+function zoom(f,pt){if(use3D){model.zoom(1/f);return;}const w=clamp(camera.w*f,90,3500),scale=w/camera.w,h=camera.h*scale;const a=pt||{x:camera.x+camera.w/2,y:camera.y+camera.h/2};animate({x:a.x-(a.x-camera.x)*scale,y:a.y-(a.y-camera.y)*scale,w,h});}
 const world=(x,y)=>{const p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(svg.getScreenCTM().inverse());};
 svg.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-180,180)*.0018),world(e.clientX,e.clientY));},{passive:false});
 const pointers=new Map();let gesture=null;
@@ -526,7 +528,7 @@ search.setAttribute('aria-label','Buscar por tema, pessoa ou produção');
 const related=rows.map(row=>{
   try {
     return JSON.parse(row.dataset.fruits || '[]').filter(f=>f.nome)
-      .map(f=>({name:f.nome,key:normalize(f.nome)}));
+      .map(f=>({type:f.tipo,name:f.nome,key:normalize(f.nome)}));
   } catch { return []; }
 });
 let scope='';
@@ -595,6 +597,11 @@ map.addEventListener('keydown',e=>{
  else if(e.key==='-')zoom(1.3);
  else if(e.key==='Home')resetTree();
  else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+   if(use3D){
+     e.preventDefault();
+     model.turn(e.key==='ArrowLeft'?-.22:e.key==='ArrowRight'?.22:0,e.key==='ArrowUp'?-.13:e.key==='ArrowDown'?.13:0);
+     return;
+   }
    zoomAnimation++;
    if(e.key==='ArrowLeft')camera.x-=camera.w*.1;
    if(e.key==='ArrowRight')camera.x+=camera.w*.1;
@@ -628,4 +635,57 @@ function focusTrunk(){
 }
 // Inicialização integral num único quadro: os mesmos elementos já estão montados.
 refreshVisibility();root.classList.add('gp49-ready');fit();
+const mode=document.createElement('button');
+mode.type='button';
+mode.className='gp-mode';
+const cue=document.createElement('div');
+cue.className='gp-orbit';
+cue.textContent='3D · Arraste para girar';
+cue.hidden=true;
+map.parentElement.append(cue);
+const orbitHelp='Arraste para girar, use + e − ou dois dedos para o zoom. Desloque com dois dedos ou Shift e arraste. Selecione folhas e frutos para ver os vínculos.';
+function switchMode(on){
+  use3D=on;
+  model.stage.hidden=!on;
+  svg.style.setProperty('display',on?'none':'block','important');
+  svg.setAttribute('aria-hidden',String(on));
+  cue.hidden=!on;
+  mode.textContent=on?'2D':'3D';
+  mode.title=on?'Ver mapa 2D':'Ver árvore 3D';
+  mode.setAttribute('aria-label',mode.title);
+  helpText.textContent=on?orbitHelp:defaultHelp;
+  if(on)model.resize();else fit();
+}
+function fallback(){
+  if(model)switchMode(false);
+  mode.remove();
+  cue.hidden=false;
+  cue.textContent='Mapa 2D · 3D indisponível neste navegador';
+}
+import('./copa-3d.js').then(({createTree})=>{
+  model=createTree({map,forest,names,related,shortName:projectMapName,lost:fallback,
+    select(index,record){
+      listOpen=false;filterDirectory();
+      if(record){
+        model.focus(index);
+        show(index,{title:record.name,kind:record.type==='pessoa'?'Integrante':record.type==='defesa'?'Tese, dissertação ou defesa':'Produção científica'});
+      }else openNode(index);
+      root.querySelector('#gp49-detail .gp49-close')?.focus({preventScroll:true});
+    }
+  });
+  const captions=document.createElement('button');
+  captions.type='button';
+  captions.textContent='Ocultar nomes';
+  captions.setAttribute('aria-pressed','true');
+  captions.onclick=()=>{
+    const hidden=model.stage.classList.toggle('gp-no-names');
+    captions.textContent=hidden?'Mostrar nomes':'Ocultar nomes';
+    captions.setAttribute('aria-pressed',String(!hidden));
+  };
+  cue.append(captions);
+  map.append(model.stage);
+  root.querySelector('.gp49-tools').prepend(mode);
+  mode.onclick=()=>switchMode(!use3D);
+  switchMode(true);
+}).catch(fallback);
 })();

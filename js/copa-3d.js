@@ -1,0 +1,212 @@
+// Cena gerada a partir da mesma hierarquia e dos mesmos vínculos da lista.
+import * as T from './vendor/three-160.module.min.js';
+
+export function createTree({map,forest,names,related,shortName,select,lost}) {
+  const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+  const canvas=renderer.domElement;
+  canvas.style.cssText='display:block;touch-action:none;cursor:grab;width:100%;height:100%';
+  canvas.setAttribute('aria-hidden','true');
+  canvas.addEventListener('webglcontextlost',lost,{once:true});
+  const stage=document.createElement('div');
+  stage.className='gp-canopy';
+  stage.append(canvas);
+  const scene=new T.Scene(), tree=new T.Group(), camera=new T.PerspectiveCamera(34,1,.1,100);
+  const v=(...xyz)=>new T.Vector3(...xyz);
+  const sun=new T.DirectionalLight(0xffedd1,2.05);
+  sun.position.set(-6,9,5);
+  scene.add(tree,sun,new T.HemisphereLight(0xfffdec,0xcadab2,1.65));
+  const bark=new T.MeshStandardMaterial({color:0x88512d,roughness:1});
+  const targets=[], buds=[], clusters=[], labels=[];
+  let seed=87;
+  const random=()=>((seed=seed*16807%2147483647)/2147483647);
+  function limb(points,start,end){
+    const curve=new T.CatmullRomCurve3(points);
+    const geo=new T.TubeGeometry(curve,14,1,10,false);
+    const pos=geo.attributes.position;
+    for(let i=0;i<=14;i++){
+      const mid=curve.getPointAt(i/14);
+      for(let j=0;j<=10;j++){
+        const k=i*11+j;
+        const p=v().fromBufferAttribute(pos,k).sub(mid)
+          .multiplyScalar(T.MathUtils.lerp(start,end,i/14)*(1+.05*Math.sin(j*Math.PI*.8))).add(mid);
+        pos.setXYZ(k,p.x,p.y,p.z);
+      }
+    }
+    geo.computeVertexNormals();
+    tree.add(new T.Mesh(geo,bark));
+    return curve;
+  }
+  const base=v(0,-4,0);
+  const trunk=limb([base,v(.22,-2.45,.05),v(-.12,-.7,0),v(.15,1.3,.1),v(0,3.2,0)],.52,.08);
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    const radial=(r,y)=>v(Math.cos(a)*r,y,Math.sin(a)*r);
+    limb([v(.13,-3.2,0),radial(.67,-3.86),radial(1.65+random(),-4.12)],.32,.025);
+  }
+  const shadow=document.createElement('canvas');
+  shadow.width=shadow.height=128;
+  const ctx=shadow.getContext('2d'), fade=ctx.createRadialGradient(64,64,0,64,64,64);
+  fade.addColorStop(0,'#38552299');fade.addColorStop(1,'#38552200');
+  ctx.fillStyle=fade;ctx.fillRect(0,0,128,128);
+  const ground=new T.Mesh(new T.PlaneGeometry(10,8),new T.MeshBasicMaterial({
+    map:new T.CanvasTexture(shadow),transparent:true,depthWrite:false,side:T.DoubleSide
+  }));
+  ground.rotation.x=-Math.PI/2;ground.position.y=-4.14;tree.add(ground);
+  function crown(item,at,a,size){
+    const index=item.index;
+    const tag=document.createElement('button');
+    tag.type='button';tag.title=names[index];tag.setAttribute('aria-label',names[index]);
+    tag.textContent=shortName(names[index]);
+    tag.className=!item.project?'gp-bough':'gp-bough gp-bough-project';
+    tag.onclick=()=>select(index);
+    stage.append(tag);
+    labels.push({at,index,tag});
+    for(let j=0;j<9;j++){
+      const b=j*2.4+a;
+      const end=at.clone().addScaledVector(v(Math.cos(b)*(.45+random()*.55),random()*1.35-.38,Math.sin(b)*.89),size);
+      limb([at,at.clone().lerp(end,.56).add(v(0,-.1,0)),end],size*.071,.012);
+      clusters.push({index,end,size});
+    }
+    related[index].forEach((record,j,all)=>{
+      const b=a+2*Math.PI*j/all.length;
+      const p=at.clone().addScaledVector(v(Math.cos(b)*.95,-.53+random()*.27,Math.sin(b)*.95),size);
+      limb([at,p.clone().lerp(at,.3).add(v(0,.35,0)),p],.034,.012);
+      buds.push({index,p,record});
+    });
+    item.children.forEach((child,j)=>{
+      const b=a+(j%2?-.94:.94);
+      const p=at.clone().add(v(Math.cos(b)*1.34,1.12+j*.4,Math.sin(b)*1.34));
+      limb([at,at.clone().lerp(p,.55).add(v(0,-.3,0)),p],.13,.05);
+      crown({...child,project:true},p,b,.67);
+    });
+  }
+  forest.forEach((item,i)=>{
+    const a=i*2.4+.25,t=i/Math.max(1,forest.length-1);
+    const r=3.75-2.9*t*t;
+    const origin=trunk.getPointAt(.23+t*.65);
+    const end=v(r*Math.cos(a),-.35+t*3.85,r*Math.sin(a));
+    limb([origin,origin.clone().lerp(end,.35).add(v(.15,.35,.08)),end.clone().lerp(origin,.32).add(v(0,-.32,0)),end],.285-.14*t,.07);
+    crown(item,end,a,1);
+  });
+  // Folhas dobradas ao longo da nervura central.
+  const blade=new T.PlaneGeometry(1,1,2,8), coords=blade.attributes.position;
+  for(let i=0;i<coords.count;i++){
+    const t=coords.getY(i)+.5,x=coords.getX(i);
+    coords.setXYZ(i,x*.58*Math.sin(Math.PI*t),t,.18*Math.sin(t*Math.PI)-.22*Math.abs(x));
+  }
+  blade.computeVertexNormals();
+  const obj=new T.Object3D();
+  function instances(geometry,records,pose){
+    if(!records.length)return;
+    const mesh=new T.InstancedMesh(geometry,new T.MeshStandardMaterial({side:T.DoubleSide}),records.length);
+    records.forEach((rec,i)=>{
+      const color=pose(rec,i);
+      obj.updateMatrix();mesh.setMatrixAt(i,obj.matrix);mesh.setColorAt(i,new T.Color(color));
+    });
+    mesh.userData.records=records;tree.add(mesh);targets.push(mesh);
+  }
+  instances(blade,clusters.flatMap(c=>Array(10).fill(c)),({end,size},i)=>{
+    obj.position.copy(end);
+    obj.rotation.set(random()*1.8-.9,random()*Math.PI*2,(i%10)*.49-2.2,'YXZ');
+    obj.scale.setScalar(size*(.58+.53*random()));
+    return [0x32653a,0x558934,0x85ab3e,0x477e42,0x97b84a][i%5];
+  });
+  instances(new T.SphereGeometry(.165,16,12),buds,({p,record})=>{
+    obj.position.copy(p);obj.scale.setScalar(1);obj.rotation.set(0,0,0);
+    return record.type==='pessoa'?0xff8b13:record.type==='defesa'?0xd94630:0xafca54;
+  });
+  let yaw=0,pitch=.13,scale=1,dx=0,dy=0,frame=0,active=-1;
+  let intro=matchMedia('(prefers-reduced-motion: reduce)').matches?0:performance.now();
+  const clamp=T.MathUtils.clamp;
+  function render(){
+    frame=0;
+    const w=map.clientWidth,h=map.clientHeight;
+    if(!w||!h||stage.hidden)return;
+    if(intro){
+      const remaining=Math.max(0,1-(performance.now()-intro)/1700);
+      yaw=-.84*remaining*remaining;
+      if(remaining)request();else intro=0;
+    }
+    camera.aspect=w/h;
+    camera.position.z=1+Math.max(19,18/camera.aspect);
+    camera.zoom=scale;
+    camera.updateProjectionMatrix();
+    tree.rotation.set(pitch,yaw,0,'XYZ');
+    const unit=2*camera.position.z*Math.tan(17*Math.PI/180)/h/scale;
+    tree.position.set(dx*unit,-dy*unit,0);
+    renderer.render(scene,camera);
+    const spots=[];
+    for(const label of labels){
+      const p=label.at.clone().applyMatrix4(tree.matrixWorld);
+      label.depth=p.z;
+      p.project(camera);
+      label.x=(1+p.x)*w/2;label.y=(1-p.y)*h/2;
+    }
+    labels.sort((a,b)=>(b.index===active)-(a.index===active)||b.depth-a.depth);
+    for(const {tag,x,y,index,depth} of labels){
+      const left=clamp(x,78,w-78);
+      const visible=x>0&&x<w&&y>24&&y<h-28&&(index===active||depth>-.8)
+        &&!spots.some(s=>Math.abs(s.x-left)<(w<600?132:155)&&Math.abs(s.y-y)<50);
+      tag.hidden=!visible;
+      if(!visible)continue;
+      spots.push({x:left,y});
+      tag.style.left=left+'px';tag.style.top=y+'px';
+      tag.setAttribute('aria-pressed',String(index===active));
+    }
+  }
+  function request(){if(!frame)frame=requestAnimationFrame(render)}
+  function resize(){
+    renderer.setSize(map.clientWidth,map.clientHeight,false);
+    request();
+  }
+  const observer=new ResizeObserver(resize);
+  observer.observe(map);
+  const touch=new Map();
+  let moved=false,start;
+  const distance=()=>{const [a,b]=touch.values();return Math.hypot(a.x-b.x,a.y-b.y)};
+  function zoom(f){intro=0;scale=clamp(scale*f,.65,5);request()}
+  canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-160,160)*.002))};
+  canvas.onpointerdown=e=>{
+    intro=0;
+    canvas.setPointerCapture(e.pointerId);
+    touch.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    canvas.style.cursor='grabbing';
+    moved=touch.size>1;start=[e.clientX,e.clientY];
+    map.focus({preventScroll:true});
+  };
+  canvas.onpointermove=e=>{
+    const prev=touch.get(e.pointerId);if(!prev)return;
+    const x=e.clientX,y=e.clientY;
+    const d=touch.size===2?distance():0;
+    touch.set(e.pointerId,{x,y});
+    if(d||e.shiftKey){
+      if(d)zoom(distance()/d);
+      dx+=(x-prev.x)/touch.size;dy+=(y-prev.y)/touch.size;
+    }else{
+      yaw+=(x-prev.x)*.009;pitch=clamp(pitch+(y-prev.y)*.006,-.45,.95);
+    }
+    if(Math.hypot(x-start[0],y-start[1])>5)moved=true;
+    request();
+  };
+  canvas.onlostpointercapture=canvas.onpointercancel=e=>{touch.delete(e.pointerId);canvas.style.cursor='grab'};
+  canvas.onpointerup=e=>{
+    touch.delete(e.pointerId);canvas.style.cursor='grab';
+    if(moved)return;
+    const rect=canvas.getBoundingClientRect(),ray=new T.Raycaster();
+    ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},camera);
+    const hit=ray.intersectObjects(targets,false)[0];
+    if(hit){
+      const {index,record}=hit.object.userData.records[hit.instanceId];
+      select(index,record);
+    }
+  };
+  return {stage,resize,zoom,
+    reset(){intro=0;yaw=dx=dy=0;pitch=.13;scale=1;active=-1;request()},
+    focus(index){
+      const p=labels.find(l=>l.index===index).at;
+      intro=0;active=index;yaw=-Math.atan2(p.x,p.z);pitch=.12;dx=dy=0;scale=1;request();
+    },
+    turn(x,y){intro=0;yaw+=x;pitch=clamp(pitch+y,-.45,.95);request()}
+  };
+}
