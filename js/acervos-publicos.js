@@ -184,10 +184,72 @@
       search.value='';category.value='';year.value='';refresh();search.focus();});
     controls.hidden=false;render();
   }
+  function tableSearch(table) {
+    const rows=Array.from(table.querySelectorAll('tbody tr'));
+    if(rows.length<2)return;
+    const index=rows.map(row=>norm(Array.from(row.cells,c=>c.textContent).join(' ')));
+    const bar=make('div',null,'gp-table-search');
+    const field=make('input');
+    field.type='search';
+    field.placeholder='Tema, título ou nome';
+    field.setAttribute('aria-label','Filtrar tabela por tema, título ou nome');
+    const count=make('span');
+    count.setAttribute('role','status');
+    const clear=make('button','Limpar');
+    clear.type='button';
+    bar.append(field,clear,count);
+    (table.closest('.gp-tabela-rolagem')||table).before(bar);
+    function filter(){
+      const words=norm(field.value).split(/\s+/).filter(Boolean);
+      let total=0;
+      rows.forEach((row,i)=>{
+        row.hidden=!words.every(word=>index[i].includes(word));
+        if(!row.hidden)total++;
+      });
+      count.textContent=total?total+' de '+rows.length:'Nenhum resultado';
+      clear.disabled=!field.value;
+    }
+    field.addEventListener('input',filter);
+    clear.addEventListener('click',()=>{field.value='';filter();field.focus()});
+    window.addEventListener('hashchange',()=>{
+      const target=table.querySelector(':target');
+      if(!target?.closest('tr[hidden]'))return;
+      field.value='';
+      filter();
+      target.scrollIntoView();
+    });
+    filter();
+  }
+  function sectionLinks(page){
+    const groups=[
+      ['Pesquisa',{linhas:'Linhas',projetos:'Projetos',publicacoes:'Publicações',teses:'Teses e dissertações',arvore:'Árvore do conhecimento'}],
+      ['O GPENSC',{grupo:'Quem somos',historia:'História',parcerias:'Parcerias'}],
+      ['Divulgação científica',{biblioteca:'Biblioteca',multimidia:'Podcasts'}]
+    ];
+    const header=document.querySelector('main .gp-illustrated-lead, main .gp-thesis-hero') || document.getElementById('title-block-header');
+    if(!header||page==='arvore.html')return;
+    for(const [title,links] of groups){
+      if(!Object.hasOwn(links,page.replace(/\.html$/,'')))continue;
+      const nav=make('nav',null,'gp-section-links');
+      nav.setAttribute('aria-label',title);
+      for(const [key,name] of Object.entries(links)){
+        const a=make('a',name);
+        a.href=key+'.html';
+        if(page===key+'.html')a.setAttribute('aria-current','page');
+        nav.append(a);
+      }
+      header.after(nav);
+    }
+  }
   function start(){
+    document.querySelectorAll('table.gp-tabela-dados').forEach(tableSearch);
+    if(document.querySelector('.home-arvore-destaque')) document.querySelectorAll('.nt-corpo > h4').forEach(h=>{
+      h.setAttribute('aria-level','3');
+    });
     const news=document.getElementById('gp-acervo-noticias');if(news)initNews(news);
     document.querySelectorAll('[data-gp-acervo]').forEach(init);
     const current=location.pathname.split('/').pop()||'index.html';
+    sectionLinks(current);
     const aliases={ 'projetos.html':'linhas.html','teses.html':'linhas.html','publicacoes.html':'linhas.html','pesquisa.html':'linhas.html','noticia.html':'noticias.html','conteudos.html':'biblioteca.html','ciencia-sociedade.html':'biblioteca.html' };
     const target=aliases[current]||current;
     for(const a of document.querySelectorAll('#quarto-header .navbar a[href]')){

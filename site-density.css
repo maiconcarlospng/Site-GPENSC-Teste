@@ -637,3 +637,56 @@ html body #quarto-content .galeria--faixa > .gp-galeria-navegacao .gp-galeria-in
 #quarto-content .gp-ag-history-link{display:inline-flex;min-height:44px;align-items:center;font-weight:700;color:#1f4d2b;text-decoration:underline;text-underline-offset:.2em}
 #quarto-content #contato{scroll-margin-top:7rem}
 #quarto-header .dropdown-item.gp-nav-atual{font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+
+/* Navegação entre acervos e pesquisa nas tabelas públicas */
+:root{--gp-forest:#1f4d2b;--gp-mist:#f2f6ef;--gp-edge:#c7d8c4}
+html body #quarto-content main .gp-section-links{
+  display:flex;flex-wrap:wrap;gap:.25rem .5rem;align-items:center;
+  margin:0 0 1.4rem;padding:0 0 .65rem;border-bottom:1px solid var(--gp-edge)
+}
+html body #quarto-content main .gp-section-links a,
+html body #quarto-content main .gp-table-search button{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  background:var(--gp-mist);border:0;border-radius:8px;padding:.5rem .9rem;
+  font-weight:600;font-size:.95rem;line-height:1.3;color:var(--gp-forest)!important;text-decoration:none!important
+}
+html body #quarto-content main .gp-section-links a:hover,
+html body #quarto-content main .gp-table-search button:enabled:hover{background:#e2efde}
+html body #quarto-content main .gp-section-links a[aria-current]{
+  color:white!important;background:var(--gp-forest)
+}
+#quarto-content .gp-table-search{
+  display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin:1rem 0;color:#415946
+}
+#quarto-content .gp-table-search input{
+  flex:1 1 14rem;min-width:0;max-width:32rem;padding:.65rem .9rem;border-radius:8px;
+  font-size:max(16px,1rem);line-height:1.4;background:white;border:1px solid #859d83;color:#193923
+}
+#quarto-content .gp-table-search button:disabled{opacity:.65}
+#quarto-content .gp-table-search span{margin-left:auto;font-size:.95rem;font-variant-numeric:tabular-nums}
+html body #quarto-content main.content table.gp-tabela-dados:has(td[data-label]) tbody tr[hidden]{display:none!important}
+html body #quarto-content main.content table.gp-tabela-dados tbody tr{scroll-margin-top:6rem}
+html body #quarto-content main.content table.gp-tabela-dados td .gp-tabela-auxiliar{font-size:max(14px,.875rem)!important;color:#506354!important}
+html body #quarto-content main.content table.gp-tabela-dados tbody tr:focus-within>td{background:#edf5e9!important}
+html body #quarto-content main.content .nt-cat{font-size:max(13px,.8125rem)!important;letter-spacing:.025em!important;line-height:1.45!important}
+html body #quarto-content main.content .nt-corpo .nt-titulo-link{line-height:1.32!important;text-wrap:pretty}
+html body #quarto-content main.content .nt-corpo .nt-resumo{line-height:1.6!important;color:#415946!important}
+html body #quarto-header #navbarCollapse .dropdown-menu .dropdown-item:is(:hover,:focus-visible){
+  background:var(--gp-mist)!important;color:var(--gp-forest)!important
+}
+html body :is(.gp-section-links,.gp-table-search,#gp49-directory,.gp49-tools) :focus-visible{
+  outline:3px solid var(--gp-forest)!important;outline-offset:2px;box-shadow:0 0 0 2px white
+}
+#gp49 #gp49-directory .gp49-scopes:not([hidden]){display:flex;gap:4px;margin:.6rem 0}
+#gp49 #gp49-directory .gp49-scopes button{
+  flex:1;min-height:44px;background:var(--gp-mist);color:var(--gp-forest);
+  border:0;border-radius:7px;font-size:.9rem;font-weight:600
+}
+#gp49 #gp49-directory .gp49-scopes button[aria-pressed=true]{background:var(--gp-forest);color:white}
+#gp49 #gp49-lines .gp49-match{display:block;color:#456142;font-size:max(14px,.875rem);line-height:1.4;font-weight:400;margin-top:.25rem;overflow-wrap:anywhere}
+#gp49 .gp49-tools #gp49-home{display:grid;place-items:center;padding:0!important}
+@media(max-width:600px){
+  html body #quarto-content main .gp-section-links{gap:.35rem}
+  html body #quarto-content main .gp-section-links a{flex:auto;padding:.45rem .5rem;font-size:max(14px,.92rem)}
+  #quarto-content .gp-table-search input{flex-basis:100%;max-width:none}
+}

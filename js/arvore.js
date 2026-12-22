@@ -499,7 +499,14 @@ const pointers=new Map();let gesture=null;
 svg.addEventListener('pointerdown',e=>{if(e.target.closest('[role=button]'))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});svg.setPointerCapture(e.pointerId);gesture={camera:{...camera},points:[...pointers.values()]};});
 svg.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const ps=[...pointers.values()];if(ps.length===1&&gesture){zoomAnimation++;const s=camera.w/map.clientWidth;camera.x=gesture.camera.x-(ps[0].x-gesture.points[0].x)*s;camera.y=gesture.camera.y-(ps[0].y-gesture.points[0].y)*s;paint();}else if(ps.length===2){const d=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y),old=gesture.points.length===2?Math.hypot(gesture.points[0].x-gesture.points[1].x,gesture.points[0].y-gesture.points[1].y):d;zoomAnimation++;const w=clamp(gesture.camera.w*old/d,90,3500),h=w*map.clientHeight/Math.max(1,map.clientWidth);camera.w=w;camera.h=h;camera.x=gesture.camera.x+(gesture.camera.w-w)/2;camera.y=gesture.camera.y+(gesture.camera.h-h)/2;paint();}});
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(ev,e=>{pointers.delete(e.pointerId);gesture=null;});
-root.querySelector('#gp49-home')?.addEventListener('click',resetTree);
+const home=document.createElement('button');
+home.type='button';
+home.id='gp49-home';
+home.title='Reenquadrar árvore';
+home.setAttribute('aria-label',home.title);
+home.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="3"/></svg>';
+home.addEventListener('click',resetTree);
+root.querySelector('.gp49-tools').append(home);
 root.querySelector('#gp49-in')?.addEventListener('click',()=>zoom(.72));
 root.querySelector('#gp49-out')?.addEventListener('click',()=>zoom(1.38));
 const directory=root.querySelector('#gp49-directory');
@@ -514,15 +521,48 @@ search.after(toggle);
 map.parentElement.appendChild(directory);
 const normalize=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
 const normalizedNames=names.map(normalize);
+search.placeholder='Tema, pessoa ou produção';
+search.setAttribute('aria-label','Buscar por tema, pessoa ou produção');
+const related=rows.map(row=>{
+  try {
+    return JSON.parse(row.dataset.fruits || '[]').filter(f=>f.nome)
+      .map(f=>({name:f.nome,key:normalize(f.nome)}));
+  } catch { return []; }
+});
+let scope='';
+const filters=document.createElement('div');
+filters.className='gp49-scopes';
+filters.setAttribute('role','group');
+filters.setAttribute('aria-label','Filtrar resultados por tipo');
+for(const [value,label] of [['','Todos'],['linha','Linhas'],['projeto','Projetos']]){
+  const button=document.createElement('button');
+  button.type='button';
+  button.value=value;
+  button.textContent=label;
+  button.addEventListener('click',()=>{scope=value;filterDirectory()});
+  filters.append(button);
+}
+list.before(filters,status);
 let listOpen=false;
 let matches=[];
 function filterDirectory(){
   const term=normalize(search.value);
   matches=[];
   rows.forEach((row,i)=>{
-    row.hidden=!normalizedNames[i].includes(term);
+    row.querySelector('.gp49-match')?.remove();
+    const direct=normalizedNames[i].includes(term);
+    const hit=direct?null:related[i].find(item=>item.key.includes(term));
+    row.hidden=Boolean((scope && row.dataset.branchType!==scope)||(!direct&&!hit));
+    if(hit&&!row.hidden){
+      const hint=document.createElement('small');
+      hint.className='gp49-match';
+      hint.textContent=hit.name;
+      row.querySelector('.gp49-line-name').append(hint);
+    }
     if(!row.hidden)matches.push(i);
   });
+  filters.hidden=!listOpen;
+  for(const button of filters.children)button.setAttribute('aria-pressed',String(button.value===scope));
   list.hidden=!listOpen||!matches.length;
   toggle.setAttribute('aria-expanded',String(listOpen));
   toggle.textContent=listOpen?'Fechar lista':'Ver lista';
