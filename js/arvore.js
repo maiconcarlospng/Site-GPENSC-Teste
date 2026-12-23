@@ -164,8 +164,8 @@ function limb(from,to,start,end,bend=.34){
  el('circle',{cx:from.x,cy:from.y,r:start,fill:bark,"pointer-events":"none"},limbs);
 }
 const portrait=map.clientWidth<map.clientHeight;
-const spread=portrait ? .66 : 1;
-const gap=portrait?194:178;
+const spread=portrait ? .79 : 1;
+const gap=portrait?149:178;
 function drawLeaf(parent,x,y,rotation,len,color){
    const blade=el('g',{transform:`translate(${x} ${y}) rotate(${rotation}) scale(${len})`},parent);
    el('path',{d:'M0 0 Q.46 -.47 1 0 Q.47 .47 0 0',fill:color},blade);
@@ -175,9 +175,9 @@ function drawLeaf(parent,x,y,rotation,len,color){
 function topSprigs(tip){
  const sprigs=el('g',{'aria-hidden':'true','pointer-events':'none'},limbs);
  for(const side of [-1,1]){
-  const base=tip.y+(side<0?234:170)*(portrait?1.57:1);
+  const base=tip.y+(side<0?234:170)*(portrait?1.12:1);
   const span=side<0?78:87;
-  const rise=portrait?165:113;
+  const rise=portrait?128:113;
   const x=t=>5+side*span*t*t,y=t=>base-rise*t;
   el('path',{d:`M5 ${base} Q5 ${base-rise/2} ${x(1)} ${y(1)}`,stroke:bark,'stroke-width':6,fill:'none'},sprigs);
   for(let j=0;j<7;j++){
@@ -268,19 +268,22 @@ function crown(index,p,project){
 }
 // Um lugar para cada linha, preservando os vínculos de cada ramo.
 const pairs=Math.ceil(forest.length/2);
+// Em modo retrato, abrir a copa nas laterais e aproximar os níveis sem deformar as folhas.
+const mobile=[[296,338],[203,493],[338,644],[182,794],[179,940],[145,1045]];
 const desktop=[[496,382],[171,465],[517,599],[181,680],[271,855],[160,882]];
 forest.forEach((item,i)=>{
  const row=Math.floor(i/2),side=i%2?1:-1,t=row/Math.max(1,pairs-1);
  const single=row===pairs-1&&forest.length%2;
  const reach=(row%2?312:398)*(1-.21*t*t);
- const [x,y]=!portrait&&pairs<=desktop.length?desktop[row]:[spread*reach,338+gap*row-(single?58:0)];
+ const layout=portrait?mobile:desktop;
+ const [x,y]=pairs<=layout.length?layout[row]:[spread*reach,338+gap*row-(single?58:0)];
  const stretch=!portrait&&map.clientHeight<440?Math.min(1.56,map.clientWidth/550):1;
- const p={x:single?0:side*x*stretch*(portrait&&row===4 ? .73 : 1),y:-y+(single?0:side*19)};
+ const p={x:single?0:side*x*stretch,y:-y+(single?0:side*19)};
  // Bifurcações comuns unem os galhos laterais ao tronco.
- const lower={x:side*(portrait?102:193)*stretch,y:-272+side*12};
- const upper={x:side*(portrait?54:110)*stretch,y:(portrait?-770:-532)+side*16};
+ const lower={x:side*(portrait?130:193)*stretch,y:-272+side*12};
+ const upper={x:side*(portrait?85:110)*stretch,y:(portrait?-608:-532)+side*16};
  if(row===0&&!single)limb({x:6,y:-155+side*10},lower,32,19,.24);
- if(row===3&&!single)limb({x:portrait?7:-4,y:(portrait?-570:-340)+side*12},upper,portrait?14:20,12,.19);
+ if(row===3&&!single)limb({x:portrait?7:-4,y:(portrait?-420:-340)+side*12},upper,portrait?18:20,12,.19);
  if(single){
    if(p.y< -760){
      limb({x:4,y:-696},p,8,4);
@@ -294,7 +297,7 @@ forest.forEach((item,i)=>{
  else limb({x:5,y:-590},p,12,4);
  crown(item.index,p,rows[item.index].dataset.branchType==='projeto');
  item.children.forEach((child,j)=>{
-   const q={x:p.x+side*(portrait?115:row===3?218:153+j*100),y:p.y-(portrait?99:row===3?56:78)-j*gap};
+   const q={x:p.x+side*(portrait?123:row===3?218:153+j*100),y:p.y-(portrait?(row===4?35:83):row===3?56:78)-j*gap};
    limb(p,q,13,4);
    crown(child.index,q,true);
  });
