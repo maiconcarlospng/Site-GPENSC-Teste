@@ -142,7 +142,7 @@ const colors=['#32653a','#558934','#85ab3e','#477e42','#97b84a'];
 const bark='#88512d';
 let seed=87;
 const random=()=>((seed=seed*16807%2147483647)/2147483647);
-const trunkPath=el('path',{d:'M-52 4 C-31 -100 -16 -132 -34 -269 S10 -486 -11 -788 L3 -788 C44 -522 13 -376 30 -260 S70 -104 46 4 Z',fill:bark,tabindex:0,role:'button','aria-label':'Reenquadrar a árvore',cursor:'pointer'},limbs);
+const trunkPath=el('path',{d:'M-52 4 C-31 -100 -16 -132 -34 -269 S10 -486 -5 -760 L6 -760 C44 -522 13 -376 30 -260 S70 -104 46 4 Z',fill:bark,tabindex:0,role:'button','aria-label':'Reenquadrar a árvore',cursor:'pointer'},limbs);
 const trunkLabel=el('text',{x:9,y:-72,'text-anchor':'middle','font-size':19,fill:'#fff8e8','font-weight':700,cursor:'pointer'},limbs);
 trunkLabel.textContent='GPENSC';
 const shade=el('radialGradient',{id:'gp-ground'},defs);
@@ -154,22 +154,23 @@ for(const side of [-1,1]){
   el('path',{d:`M10 -108 Q${side*42} -3 ${end} ${y} Q${end*.4} ${y-4} 8 0Z`,fill:bark},undergrowth);
  }
 }
-function limb(from,to,start,end){
+function limb(from,to,start,end,bend=.34){
  const dx=to.x-from.x,dy=to.y-from.y;
- const sx=Math.sign(dx);
- const d=`M${from.x} ${from.y} c${dx*.36+sx*26} ${dy*.59} ${dx*.75} ${dy*.39} ${dx} ${dy}`;
+
+ const d=`M${from.x} ${from.y} c${dx*bend} ${dy*.54} ${dx*.73} ${dy*.59} ${dx} ${dy}`;
  const guide=el('path',{d,fill:'none',stroke:bark,'stroke-width':2*end},limbs);
  const len=guide.getTotalLength(),left=[],right=[];
  for(let i=0;i<=24;i++){
   const t=i/24,a=guide.getPointAtLength(t*len),b=guide.getPointAtLength(t*len+(i===24?-1:1));
   const angle=Math.atan2(b.y-a.y,b.x-a.x)+(i===24?-1:1)*Math.PI/2;
-  const radius=start+(end-start)*t;
+  const radius=end+(start-end)*(1-t)**1.35;
   left.push(coords(point(a,angle,radius)));
   right.unshift(coords(point(a,angle,-radius)));
  }
  guide.setAttribute('d','M'+left.concat(right).join(' L')+'Z');
  guide.setAttribute('fill',bark);
  guide.removeAttribute('stroke');
+ el('circle',{cx:from.x,cy:from.y,r:start,fill:bark,"pointer-events":"none"},limbs);
 }
 const portrait=map.clientWidth<map.clientHeight;
 const spread=portrait ? .66 : 1;
@@ -236,19 +237,30 @@ function crown(index,p,project){
 }
 // Um lugar para cada linha, preservando os vínculos de cada ramo.
 const pairs=Math.ceil(forest.length/2);
-const desktop=[[536,362],[192,469],[595,633],[228,717],[367,900],[160,977]];
+const desktop=[[496,382],[171,465],[517,599],[181,680],[271,855],[160,882]];
 forest.forEach((item,i)=>{
  const row=Math.floor(i/2),side=i%2?1:-1,t=row/Math.max(1,pairs-1);
  const single=row===pairs-1&&forest.length%2;
- const reach=(row%2?322:410)*(1-.21*t*t);
- const [x,y]=!portrait&&pairs<=desktop.length?desktop[row]:[spread*reach,338+gap*row];
+ const reach=(row%2?312:398)*(1-.21*t*t);
+ const [x,y]=!portrait&&pairs<=desktop.length?desktop[row]:[spread*reach,338+gap*row-(single?58:0)];
  const stretch=!portrait&&map.clientHeight<440?Math.min(1.56,map.clientWidth/550):1;
- const p={x:single?0:side*x*stretch,y:-y+(single?0:side*19)};
- const from={x:6,y:-123-486*t};
- limb(from,p,29-15*t,6);
+ const p={x:single?0:side*x*stretch*(portrait&&row===4 ? .73 : 1),y:-y+(single?0:side*19)};
+ // Bifurcações comuns unem os galhos laterais ao tronco.
+ const lower={x:side*(portrait?102:193)*stretch,y:-272+side*12};
+ const upper={x:side*(portrait?54:110)*stretch,y:(portrait?-770:-532)+side*16};
+ if(row===0&&!single)limb({x:6,y:-155+side*10},lower,32,19,.24);
+ if(row===3&&!single)limb({x:portrait?7:-4,y:(portrait?-570:-340)+side*12},upper,portrait?14:20,12,.19);
+ if(single){
+   if(p.y< -760)limb({x:4,y:-696},p,8,4);
+ }
+ else if(row===0)limb(lower,p,19,5,.38);
+ else if(row===1)limb(portrait?lower:{x:0,y:-190},p,portrait?16:24,6,.24);
+ else if(row===2)limb(portrait?{x:-3,y:-326}:lower,p,16,5,.15);
+ else if(row<=4)limb(upper,p,row===3?13:10,4,row===3 ? .32 : .12);
+ else limb({x:5,y:-590},p,12,4);
  crown(item.index,p,rows[item.index].dataset.branchType==='projeto');
  item.children.forEach((child,j)=>{
-   const q={x:p.x+side*(portrait?145:row===3?232:189+j*100),y:p.y-(portrait?109:row===3?56:85)-j*gap};
+   const q={x:p.x+side*(portrait?115:row===3?218:153+j*100),y:p.y-(portrait?99:row===3?56:78)-j*gap};
    limb(p,q,13,4);
    crown(child.index,q,true);
  });
