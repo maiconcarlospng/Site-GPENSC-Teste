@@ -1,4 +1,4 @@
-/* GPENSC — visualizador fractal original com geometria recursiva em espiral.
+/* GPENSC — visualizador 2D com copa vertical.
    Dados preservados do Quarto/CMS; sem dependências do código OneZoom. */
 (()=>{'use strict';
 const root=document.getElementById('gp49');if(!root)return;
@@ -6,15 +6,13 @@ const map=root.querySelector('#gp49-map'),rows=[...root.querySelectorAll('.gp49-
 const names=rows.map(r=>r.querySelector('.gp49-line-name')?.textContent.trim()||'Registro');
 let model,use3D=false;
 const NS='http://www.w3.org/2000/svg',W=1200,H=900;
-const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 1200 900');svg.setAttribute('role','group');svg.setAttribute('aria-label','Árvore fractal interativa do conhecimento GPENSC');svg.style.cssText='width:100%;height:100%;display:block;touch-action:none;background:#fbfcf8';map.replaceChildren(svg);
+const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 1200 900');svg.setAttribute('role','group');svg.setAttribute('aria-label','Árvore interativa do conhecimento GPENSC');svg.style.cssText='width:100%;height:100%;display:block;touch-action:none;background:#fbfcf8';map.replaceChildren(svg);
 const el=(tag,attrs={},parent=svg)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e;};
 const defs=el('defs');
 const linear=(id,stops,attrs={})=>{
  const gradient=el('linearGradient',{id,x1:'0%',y1:'0%',x2:'100%',y2:'70%',...attrs},defs);
- stops.forEach(([offset,color])=>el('stop',{offset,'stop-color':color},gradient));
+ stops.forEach(([offset,color,opacity=1])=>el('stop',{offset,'stop-color':color,'stop-opacity':opacity},gradient));
 };
-linear('gp49-bark-tone',[['0%','#62402c'],['47%','#885737'],['100%','#603b2b']],
- {gradientUnits:'userSpaceOnUse',x1:'-150',y1:'-680',x2:'650',y2:'110'});
 linear('gp49-leaf-tone',[['0%','#163e32'],['53%','#23613d'],['100%','#6c9b41']]);
 linear('gp49-leaf-alt',[['0%','#123f37'],['56%','#27664e'],['100%','#77a552']]);
 linear('gp49-project-tone',[['0%','#345e2a'],['55%','#62923d'],['100%','#b7cf54']]);
@@ -104,7 +102,7 @@ function setSelectedNode(node){
  }
 }
 function clearSelectedNode(){setSelectedNode(null);updateProjectLabels();}
-// Metadados visuais: permitem evitar colisões sem mudar o desenho de growTree.
+// Posições das folhas e dimensões para cálculo de colisões.
 const leafLayout=[];
 const openedLines=new Set(),openedFruits=new Set();
 let trunkOpen=true;
@@ -148,7 +146,7 @@ function show(i, options={}){
  if(guideText)guideText.textContent='Selecionado: '+(options.title||names[i])+'. Consulte os vínculos no cartão.';
  rows.forEach((r,j)=>r.querySelector('button')?.setAttribute('aria-pressed',String(i===j)));
 }
-// World-space form of OneZoom's spiral projection (OZtree, spiral_pre_calc.js).
+
 const point = (p, angle, distance) => ({
   x: p.x + distance * Math.cos(angle),
   y: p.y + distance * Math.sin(angle)
@@ -159,41 +157,13 @@ function branch(start,first,second,end,scale){
   return el('path',{d:curve([start,first,second,end]),fill:'none',
     stroke:'#825a3d','stroke-width':scale*.55,'stroke-linecap':'round'},limbs);
 }
-// Cada bifurcação compartilha a borda do ramo anterior e a curva interna
-// entre os dois filhos. As tangentes continuam na direção de crescimento.
-function fork(origin,angle,scale,base,nextAngle,nextScale,side,terminal,isTrunk){
-  const joint=isTrunk?{x:92,y:-217}:point(origin,angle,scale);
-  const outer=isTrunk
-    ? (side===1?{x:134,y:-200}:{x:50,y:-237})
-    : point(joint,angle+side*Math.PI/2,scale*.15);
-  const inner=point(point(joint,angle,(.30+.11*rise)*scale),angle-Math.PI/2,.025*scale);
-  const end=point(base,nextAngle,nextScale*(terminal?1.12:1));
-  const tip=sign=>point(end,nextAngle+sign*Math.PI/2,nextScale*(terminal?.104:.15));
-  const a=tip(side),b=tip(-side);
-  const outside=[outer,point(outer,angle,(.31+.20*rise)*scale),point(a,nextAngle,-(.43+.1*rise)*nextScale),a];
-  const inside=[inner,point(inner,angle+side*Math.PI/2,.20*scale),point(b,nextAngle,-(.46+.1*rise)*nextScale),b];
-  const d=curve(outside)+' L'+coords(b)+' C'+inside.slice(0,3).reverse().map(coords).join(' ')+' L'+coords(joint)+'Z';
-  const path=el('path',{d,fill:'url(#gp49-bark-tone)',stroke:'url(#gp49-bark-tone)',
-    'stroke-width':1.8,'stroke-linejoin':'round'},limbs);
-  // Os veios afinam até desaparecer nas forquilhas.
-  for(const [fraction,tone] of [[.14,side===1?'#432619':'#ffd898'],[.83,side===1?'#ffdc99':'#402117']]){
-    const grain=delta=>outside.map((p,i)=>{
-      const t=fraction+(i===1||i===2?delta:0);
-      return {x:p.x+(inside[i].x-p.x)*t,y:p.y+(inside[i].y-p.y)*t};
-    });
-    const line=curve(grain(-.057))+' C'+grain(.057).slice(0,3).reverse().map(coords).join(' ')+'Z';
-    el('path',{d:line,fill:tone,opacity:.31,'data-gp-decoration':'true'},limbs);
-  }
-  return path;
-}
 function projectMapName(name) {
   const acronym=name.match(/\(([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9-]{1,14})\)\s*$/)?.[1];
   if(acronym&&/[A-Z]{2}/.test(acronym))return acronym;
   const prefix=name.match(/^([A-ZÀ-Ÿ][A-ZÀ-Ÿ0-9-]{1,11})\s+[—–-]\s+/)?.[1];
   return prefix||name;
 }
-function leaf(origin, angle, scale, index) {
-  const p = point(origin, angle, scale*1.9), r = Math.max(rows[index].dataset.branchType==='projeto'?25:76,scale*1.22);
+function leaf(p,angle,r,index){
   tips[index] = p;
   const g = el('g',{transform:'translate('+p.x+' '+p.y+') scale('+r+')',
     role:'button',tabindex:0,'aria-label':names[index], 'aria-expanded':'false'},nodes);
@@ -249,13 +219,13 @@ function leaf(origin, angle, scale, index) {
     'stroke-width':'.023',class:'gp49-leaf-text '+(rows[index].dataset.branchType==='linha'?'gp49-line-label':'gp49-project-label')},g);
   lines.forEach((line,i)=>el('tspan',{x:0,
     y:(i-(lines.length-1)/2)*font*1.18,'dominant-baseline':'middle'},title).textContent=line);
-  leafLayout.push({index,anchor:point(origin,angle,scale*1.10),center:{...p},scale,angle,r,group:g,font,projectLabel:isProject?title:null});
+  leafLayout.push({index,center:{...p},angle,r,group:g,font,projectLabel:isProject?title:null});
   const select=()=>openNode(index,map.clientWidth<768);
   g.addEventListener('click',select);
   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});
 }
 // Hierarquia editorial: linhas -> projetos associados -> frutos cadastrados.
-// A geometria espiral, os controles e a apresentação das folhas são preservados.
+
 const lines=rows.map((r,i)=>({r,i})).filter(o=>o.r.dataset.branchType==='linha');
 const projects=rows.map((r,i)=>({r,i})).filter(o=>o.r.dataset.branchType==='projeto');
 const branchOwners=new WeakMap();
@@ -347,91 +317,103 @@ function fruits(index,origin,angle,r){
   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});
  });
 }
-// Ajustar a distância entre bifurcações sem deformar folhas, texto ou frutos.
+// Copa vertical. As coordenadas são apenas escolhas visuais. Os vínculos
+// continuam vindo das linhas e dos projetos cadastrados pelo painel.
 sizeViewport();
-const aspectRatio=map.clientWidth/Math.max(1,map.clientHeight);
-const spread=clamp((aspectRatio-1.35)*.54,-.32,.42);
-const rise=clamp((1-aspectRatio)*1.25,0,.6);
-function growTree(items,origin,angle,scale){
- if(!items.length)return;
- if(items.length===1){
-  const item=items[0];
-  leaf(origin,angle,scale,item.index);
 
-  if(item.children.length){
-   const base=point(origin,angle,scale*2.3);
-   const childAngle=angle+.12,childScale=Math.max(24,scale*.44);
-   const beforeChildPaths=limbs.children.length;
-   if(item.children.length>1)branch(point(origin,angle,scale*.95),point(origin,angle,scale*1.18),
-     point(base,childAngle,childScale*.35),point(base,childAngle,childScale),childScale);
-   growTree(item.children,base,childAngle,childScale);
-   // Os caminhos existentes para os projetos mantêm os vínculos com a linha.
-   [...limbs.children].slice(beforeChildPaths).forEach(path=>{
-     if(!path.dataset.gpFruitOwner)path.dataset.gpProjectParent=String(item.index);
-   });
-  }
-  return;
- }
- const larger=Math.ceil(items.length/2);
- for(const main of [true,false]){
-  const ratio=main?1/1.33:1/1.87;
-  // Limitar a curva de retorno à esquerda para não voltar ao tronco.
-  const turn=angle < -2.5 ? -.30 : -.46;
-  const nextAngle=angle+Math.PI*(main ? .22 : turn);
-  const nextScale=scale*ratio;
-  const base=point(point(origin,angle,1.3*scale),angle+Math.PI/2,(main?1:-1)*.275*(scale-nextScale));
-  const joint=point(origin,angle,scale);
-  const end=point(base,nextAngle,nextScale);
-  base.x+=(end.x-joint.x)*spread;
-  base.y+=(end.y-joint.y)*rise;
-  const group=main?items.slice(0,larger):items.slice(larger);
-  const path=fork(origin,angle,scale,base,nextAngle,nextScale,main?1:-1,group.length===1,items===forest);
-  if(group.length>1){
-    const joint=point(base,nextAngle,nextScale*.77);
-    shoot(joint,nextAngle+(main?1.78:-1.23),Math.min(1.13,nextScale*.012));
-    shoot(joint,nextAngle+(main?2.46:-1.95),Math.min(.9,nextScale*.009));
-  }
-  branchOwners.set(path,group.map(item=>item.index));
-  growTree(group,base,nextAngle,nextScale);
- }
-}
-const origin={x:0,y:0},heading=-Math.PI*.38,scale=230;
+const portrait=map.clientWidth<map.clientHeight;
+const stepX=portrait?196:clamp(210*map.clientWidth/Math.max(1,map.clientHeight),245,310);
+const stepY=portrait?265:207;
 const soil=el('radialGradient',{id:'gp49-ground'},defs);
-el('stop',{offset:0,'stop-color':'#536a32','stop-opacity':.32},soil);
+el('stop',{offset:0,'stop-color':'#536a32','stop-opacity':.48},soil);
 el('stop',{offset:1,'stop-color':'#536a32','stop-opacity':0},soil);
-el('ellipse',{cx:2,cy:14,rx:173,ry:32,fill:'url(#gp49-ground)'},undergrowth);
-const trunkPath=el('path',{d:'M-155 15 Q-61 5 -43 -60 C-15 -142 21 -165 50 -237 L134 -200 C101 -119 50 -62 61 -28 Q73 4 144 14 Q71 12 29 2 L54 20 Q6 4 -48 20 L-25 4 Q-78 16 -155 15Z',
- fill:'url(#gp49-bark-tone)'},limbs);
-for(const [d,stroke,width] of [
- ['M-101 10 C-12 -1 -54 -88 69 -259 C-35 -85 -1 4 -101 10Z','#efba76',0],
- ['M-64 8 C-7 -12 -31 -85 70 -213 C-26 -85 -5 -10 -64 8Z','#ffda92',0],
- ['M114 11 C-8 3 77 -114 134 -216 C93 -148 11 -2 114 11Z','#382519',0],
- ['M42 13 Q-11 -13 54 -143','#39251e',5],
- ['M-28 12 Q-3 -8 1 -57','#f1c68b',4]
-])el('path',{d,stroke,'stroke-width':width,fill:width?'none':stroke,opacity:.32,'data-gp-decoration':'true'},limbs);
-shoot({x:-45,y:3},-2.1,.75);
-shoot({x:55,y:5},-.53,.82);
-shoot({x:59,y:5},.06,.56);
-
+el('ellipse',{cx:0,cy:10,rx:316,ry:37,fill:'url(#gp49-ground)'},undergrowth);
+linear('gp49-wood',[['0%','#633923'],['26%','#ad713a'],['49%','#88522b'],['76%','#754325'],['100%','#512d21']],{x2:'100%',y2:'0%'});
+linear("gp49-fade",[[0,"#87512c"],[.68,"#87512c"],[1,"#87512c",0]],{x2:0,y2:"100%"});
+const trunkPath=el('path',{d:'M-261 17 Q-222 -1 -162 -5 C-61 -18 -83 -116 -101 -216 Q-21 -287 97 -214 C76 -130 48 -19 162 -7 Q227 -4 256 18 Q137 5 99 4 Q135 10 151 24 Q78 10 44 9 L75 32 Q0 5 -69 33 L-47 10 Q-89 10 -164 24 L-110 3 Q-178 5 -261 17Z',fill:'url(#gp49-wood)'},limbs);
+function grain(d,fill){
+  el('path',{d,fill,opacity:.4,'data-gp-decoration':'true'},limbs);
+}
+grain('M-195 8 C-29 -9 -89 -108 -73 -204 C-54 -111 -27 -4 -195 8Z M-60 26 Q-13 -14 -38 -121 Q-31 -11 -60 26Z','#ffce77');
+grain('M204 9 C39 -18 57 -101 71 -191 C39 -82 32 -5 204 9Z M68 27 Q21 -1 38 -122 Q1 4 68 27Z M-118 13 Q-27 -8 -56 -113 Q-38 -13 -118 13Z','#412016');
+for(const side of [-1,1]){
+  for(let i=0;i<4;i++)shoot({x:side*(90+40*i),y:4},side===1?-.75:.75-Math.PI,.77-.09*i);
+}
+el('path',{d:'M-100 -214 Q-21 -287 97 -214 L75 -116 L-78 -116Z',fill:'url(#gp49-fade)','data-gp-decoration':'true'},limbs);
 trunkPath.setAttribute('role','button');
 trunkPath.setAttribute('tabindex','0');
 trunkPath.setAttribute('aria-label','GPENSC: reenquadrar a árvore inteira');
 trunkPath.setAttribute('aria-expanded','false');
 trunkPath.style.cursor='pointer';
-growTree(forest,origin,heading,scale);
+
+// A base larga dos galhos se funde ao tronco. A ponta segue a folha
+// mesmo depois da separação de folhas próximas.
+function bough(to,index,thin=false){
+  const side=Math.sign(to.x)||1;
+  const reach=Math.min(1,Math.abs(to.x)/(stepX*1.5));
+  const x=side*(10+reach*29),y=-154-54*(1-reach);
+  const width=thin?9:33;
+  const edge=k=>[
+    {x:x+width*k,y},
+    {x:x+width*k+to.x*.055,y:y-114+k*side*width*.44},
+    {x:to.x*(reach>.7?.67:.45)+k*width*.45,y:to.y+65+k*side*width*.39},
+    {x:to.x+k*3,y:to.y}
+  ];
+  const ribbon=(a,b,taper=false)=>{
+    const left=edge(a),right=edge(b);
+    if(taper)right[0]=left[0];
+    return curve(left)+' L'+coords(right[3])+' C'+right.slice(0,3).reverse().map(coords).join(' ')+'Z';
+  };
+  const path=el('path',{d:ribbon(-1,1),fill:'#87512c'},limbs);
+  branchOwners.set(path,[index]);
+  grain(ribbon(-.74,-.38,true),'#edb164');
+  grain(ribbon(.61,.92,true),'#49251b');
+}
+const order=portrait ? ['L19','L6','L12','L18','L2','L3','L17','L16','L11','L1'] : ['L19','L6','L12','L18','L2','L1','L17','L16','L11','L3'];
+const rank=item=>order.indexOf(rows[item.index].dataset.lineId);
+const canopy=forest.filter(item=>rows[item.index].dataset.branchType==='linha')
+ .sort((a,b)=>(rank(a)<0?Infinity:rank(a))-(rank(b)<0?Infinity:rank(b)));
+const independent=forest.filter(item=>rows[item.index].dataset.branchType==='projeto');
+const tiers=Math.max(1,Math.round(Math.sqrt(canopy.length)));
+let cursor=0;
+for(let level=0;level<tiers;level++){
+  const count=Math.floor((canopy.length-cursor)/(tiers-level));
+  for(let slot=0;slot<count;slot++){
+    const item=canopy[cursor++];
+    const fraction=count===1?0:2*slot/(count-1)-1;
+    const side=fraction<0?-1:1;
+    const x=fraction*stepX*Math.max((count-1)/2,[1.32,1.64,1.33][level]||1.48);
+    const y=-376-level*stepY+Math.abs(fraction)*(level===0?26:level===1?15:130);
+    const center={x,y};
+    const angle=side<0?-Math.PI+.46:-.46;
+    const radius=portrait?89:104;
+    leaf(center,angle,radius,item.index);
+    item.children.forEach((child,j)=>{
+      const lift=portrait ? ([-1.15,.15,.41][level]??.4) : .21;
+      const direction=Math.abs(fraction)<.6 ? -Math.PI/2 : (side<0?-Math.PI+lift:-lift);
+      const a=direction+(j-(item.children.length-1)/2)*.67;
+      const tip=point(center,a,radius+65);
+      leaf(tip,a,30,child.index);
+    });
+  }
+}
+independent.forEach((item,i)=>{
+  const side=i%2?-1:1;
+  leaf({x:portrait?-side*stepX*.51:side*(stepX*1.72+100),y:-350-stepY*((portrait?2.75:1.68)+Math.floor(i/2)*.65)},portrait?-Math.PI/2-side*.28:(side<0?-2.7:-.44),32,item.index);
+});
 // Linhas, projetos e frutos começam abertos: nada é revelado por etapas.
 for(const {i} of lines)openedLines.add(i);
 for(let i=0;i<rows.length;i++)openedFruits.add(i);
 // Identidade do grupo acompanha a orientação natural do tronco.
-const trunkLabel=el('text',{'x':scale*.48*Math.cos(heading)-15*Math.sin(heading),'y':scale*.48*Math.sin(heading)+15*Math.cos(heading),'transform':'rotate('+(heading*180/Math.PI)+' '+(scale*.48*Math.cos(heading))+' '+(scale*.48*Math.sin(heading))+')','text-anchor':'middle','font-size':'26','font-weight':'750','letter-spacing':'2','fill':'#fff8e8','stroke':'#463b2e','stroke-width':'3','paint-order':'stroke','pointer-events':'auto','role':'button','tabindex':'0','aria-label':'GPENSC: abrir ou fechar os galhos','aria-expanded':'false'},nodes);
+grain('M-85 -192 C-70 -128 -69 -44 -146 -18 Q-61 -45 -85 -192 M64 -175 C55 -67 72 -34 102 -16 Q44 -45 64 -175','#f7c579');
+const trunkLabel=el('text',{x:0,y:-98,'text-anchor':'middle','font-size':'26','font-weight':'750','letter-spacing':'2','fill':'#fff8e8','stroke':'#463b2e','stroke-width':'3','paint-order':'stroke','pointer-events':'auto','role':'button','tabindex':'0','aria-label':'GPENSC: abrir ou fechar os galhos','aria-expanded':'false'},nodes);
 trunkLabel.textContent='GPENSC';
 trunkLabel.setAttribute('aria-label','GPENSC: reenquadrar a árvore inteira');
 trunkLabel.style.cursor='pointer';
 
-const projectParent=new Map(),singleProjects=new Set();
+const projectParent=new Map();
 for(const part of forest){
   for(const child of part.children)projectParent.set(child.index,part.index);
-  if(part.children.length===1)singleProjects.add(part.children[0].index);
 }
 function separateLeafArtwork(){
  const projection=(leaf,ux,uy)=>{
@@ -470,31 +452,18 @@ function separateLeafArtwork(){
    if(!collisions)break;
  }
  for(const leaf of leafLayout){
-   const p=leaf.anchor,to=leaf.center;
-   const distance=Math.hypot(to.x-p.x,to.y-p.y);
-   if(distance<.75)continue;
+   const to=leaf.center;
    leaf.group.setAttribute('transform',
      'translate('+to.x+' '+to.y+') scale('+leaf.r+')');
    tips[leaf.index]=to;
-   if(singleProjects.has(leaf.index))continue;
-   // A ligação começa dentro do ramo e acompanha o deslocamento final da folha.
-   const control=point(p,leaf.angle,leaf.scale*.36);
-   const connector=el('path',{
-     d:'M'+coords(p)+' Q'+coords(control)+' '+coords(to),
-     fill:'none',stroke:'url(#gp49-bark-tone)',
-     'stroke-width':Math.max(1.7,Math.min(7,leaf.scale*.17)),
-     'stroke-linecap':'round','pointer-events':'none'
-   },limbs);
-   branchOwners.set(connector,[leaf.index]);
-   const parent=projectParent.get(leaf.index);
-   if(parent!==undefined)connector.dataset.gpProjectParent=String(parent);
+   if(!projectParent.has(leaf.index))bough(to,leaf.index,!!leaf.projectLabel);
  }
 }
 separateLeafArtwork();
 // Os frutos são posicionados depois da separação das folhas, no mesmo referencial.
 for(const {index,center,angle,r,projectLabel} of leafLayout){
   const parent=projectParent.get(index);
-  if(singleProjects.has(index)){
+  if(parent!==undefined){
     const from=tips[parent];
     const stem=el('path',{d:'M'+from.x+' '+from.y+' Q'+(center.x*.55+from.x*.45+10)+' '+(center.y*.55+from.y*.45)+' '+center.x+' '+center.y,
       fill:'none',stroke:'#785331','stroke-width':Math.max(4,r*.19)},limbs);
@@ -502,9 +471,11 @@ for(const {index,center,angle,r,projectLabel} of leafLayout){
   }
   fruits(index,center,angle,r);
   if(!projectLabel){
-    const base=point(center,angle,-r*.82);
-    shoot(base,angle+1.38,r*.013);
-    shoot(base,angle-.98,r*.0135);
+    for(let j=0;j<12;j++){
+      const a=j*Math.PI*2/12+index*.49;
+      const base=point(center,a,r*.58);
+      shoot(base,a+.16,(.99+.24*Math.sin(index*4+j*1.7))*r/100);
+    }
   }
 }
 
@@ -561,20 +532,39 @@ function drawProjectKeys(){
     }
     return false;
   };
-  const entries=w<600 ? [...keyEntries].sort((a,b)=>Math.abs(project(b.leaf).x-w/2)-Math.abs(project(a.leaf).x-w/2)) : keyEntries;
-  if(w<350)entries.sort((a,b)=>a.leaf.center.y-b.leaf.center.y);
+  const entries=[...keyEntries].sort((a,b)=>{
+    const dy=a.leaf.center.y-b.leaf.center.y;
+    return w<600&&Math.min(project(a.leaf).y,project(b.leaf).y)>h*.42 ? -dy : dy;
+  });
+
   const sizes=entries.map(({label})=>[label.offsetWidth,label.offsetHeight]);
+  const upper=entries.filter(e=>project(e.leaf).y<h*.4).sort((a,b)=>a.leaf.center.x-b.leaf.center.x);
   entries.forEach(({leaf,label,stem},i)=>{
     const {x,y,r}=project(leaf),[width,height]=sizes[i];
     const inside=x>=0&&x<=w&&y>=0&&y<=h;
     label.style.visibility=stem.style.visibility=inside?'visible':'hidden';
     if(!inside)return;
     let best;
+    // Em telas estreitas, distribuir os quatro nomes superiores em dois pares.
+    if(w<600&&h>w&&upper.length===4&&camera.w===overviewWidth){
+      const pos=upper.findIndex(e=>e.leaf===leaf);
+      if(pos>=0){
+        const outer=pos===0||pos===3;
+        const left=outer?(pos<2?6:w-width-6):(pos<2?w/2-width-4:w/2+4);
+        const top=outer?Math.max(137,y-r-height-14):Math.max(88,Math.min(y-r-height-10,project(upper[0].leaf).y-108));
+        const u=left+width/2,v=top+height/2;
+        if(top+height<y-r&& !boxes.some(b=>left<b.x+b.w+3&&left+width+3>b.x&&top<b.y+b.h+3&&top+height+3>b.y)){
+          best={u,v,d:Math.hypot(u-x,v-y),left,top,score:-1};
+        }
+      }
+    }
     for(let ring=0;ring<22;ring++){
       for(let j=0;j<16;j++){
         const angle=Math.PI*j/8;
         let u=clamp(x+Math.cos(angle)*(r+width/2+8+ring*12),width/2+4,w-width/2-4);
-        const v=clamp(y+Math.sin(angle)*(r+height/2+8+ring*12),height/2+4,h-height/2-4);
+        let v=clamp(y+Math.sin(angle)*(r+height/2+8+ring*12),height/2+4,h-height/2-4);
+        if(w>=600&&y<height+2*r+18&&y>height+r+6&&j===12)v=height/2+5;
+        if(w<600&&y<h*.4&&j===12)u=clamp(x+Math.sign(x-w/2)*width/2,width/2+4,w-width/2-4);
         if(w<600&&v+height/2>h-209)u=Math.min(u,w-77-width/2);
         const left=u-width/2,top=v-height/2;
         if(boxes.some(b=>left<b.x+b.w+4&&left+width+4>b.x&&top<b.y+b.h+4&&top+height+4>b.y))continue;
@@ -591,7 +581,7 @@ function drawProjectKeys(){
         const edge=Math.hypot(x-clamp(x,left,left+width),y-clamp(y,top,top+height));
         const blocked=boxes.some(b=>cuts({x,y,dx,dy},b))||
           stems.some(a=>cuts(a,{x:left,y:top,w:width,h:height}));
-        const inward=w<600&&x<w*.25&&y<h*.46&&dy>0;
+        const inward=w<600&&y<h*.47&&dy>0;
         const score=(inward?180:0)+edge+.35*(d-alignment)+(crosses?120:0)+(blocked?240:0);
         if(!best||score<best.score)best={u,v,d,left,top,score};
       }
@@ -750,8 +740,8 @@ function fit(){
  const minX=Math.min(...points.map(p=>p.x)),minY=Math.min(...points.map(p=>p.y));
  const maxX=Math.max(...points.map(p=>p.x)),maxY=Math.max(...points.map(p=>p.y));
  const aspect=map.clientWidth/Math.max(1,map.clientHeight);
- const compact=map.clientWidth<350&&aspect<1;
- const width=(maxX-minX)*1.09,height=(maxY-minY)*(compact?Math.max(1.21,map.clientHeight/Math.max(240,map.clientHeight-300)):1.21);
+ const compact=map.clientWidth<600&&aspect<1;
+ const width=(maxX-minX)*(portrait?1.13:1.09),height=(maxY-minY)*(compact?Math.max(1.21,map.clientHeight/Math.max(240,map.clientHeight-303)):1.21);
  camera.w=Math.max(width,height*aspect,120);
  camera.h=camera.w/aspect;
  camera.x=(minX+maxX-camera.w)/2;
@@ -894,7 +884,7 @@ function focusTrunk(){
  const aspect=map.clientWidth/Math.max(1,map.clientHeight);
  const w=map.clientWidth<768?Math.max(410,aspect*650):Math.max(620,aspect*500);
  const h=w/aspect;
- const center=point(origin,heading,scale*.48);
+ const center={x:0,y:-110};
  camera.x=center.x-w*.5;camera.y=center.y-h*.5;camera.w=w;camera.h=h;
  paint();
 }
