@@ -14,7 +14,7 @@ Checklist editorial baseado nas sugestões do encontro de 19/10 e no estado do r
 - [x] Agenda de atividades e defesas, com estados vazios reais.
 - [x] Diretório de integrantes, com categorias e campos de Lattes, ORCID, fotos e revisão periódica configurável.
 - [x] Parcerias com mapa condicionado a coordenadas cadastradas.
-- [x] Seções de divulgação, podcasts, materiais educativos, metodologias e impacto social.
+- [x] Seções de divulgação, podcasts, materiais educativos e impacto social.
 - [x] Área Ciência para a sociedade, ligada às publicações e ao painel, sem sínteses inventadas.
 - [x] Estrutura de tradução automática PT / EN / ES (tradução humana ainda depende de revisão).
 - [x] Painel próprio com esquema de coleções, editor Sveltia alternativo e planejamento editorial semestral.
@@ -31,7 +31,7 @@ Checklist editorial baseado nas sugestões do encontro de 19/10 e no estado do r
 - [ ] **Bibliometria:** levantar citações reais com fonte, método e data de consulta antes de adicionar gráficos de citação.
 - [ ] **Nossa história:** substituir marcos provisórios por eventos, datas e fotografias confirmados.
 - [ ] **Impacto social:** registrar intervenções, resultados, parceiros, fontes e limites em `data/impactos.yml`.
-- [ ] **Materiais educativos e metodologias:** incluir arquivos, links e sínteses reais em `data/materiais.yml` e `data/metodos.yml`.
+- [ ] **Materiais educativos:** incluir arquivos, links e sínteses reais em `data/materiais.yml`.
 - [ ] **Notícias e agenda:** publicar apenas acontecimentos com fonte e data confirmadas; listas vazias são preferíveis a conteúdo genérico.
 - [ ] **Legendas da galeria:** descrever fotografias autorizadas e conferir enquadramento, identificação e contexto.
 - [ ] **Edição/tradução:** revisar manualmente a exibição em inglês e espanhol, sobretudo títulos, termos científicos e nomes próprios.

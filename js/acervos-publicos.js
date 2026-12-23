@@ -254,7 +254,7 @@
         ['arvore','Árvore do conhecimento','conexões 3D vínculos'],['arvore.html#2d','Árvore em 2D','mapa conexões'],
         ['publicacoes','Publicações','artigos periódicos'],['teses','Teses e dissertações','defesas mestrado doutorado']]],
       ['Formação',[
-        ['extensao','Extensão'],['ensino','Ensino','aulas cursos workshops'],['metodos','Metodologias e portfólios']]],
+        ['extensao','Extensão'],['ensino','Ensino','aulas cursos workshops']]],
       ['Divulgação científica',[
         ['conteudos','Divulgação científica'],['biblioteca','Biblioteca','livros cartilhas materiais educativos'],
         ['multimidia','Podcasts','multimídia áudio'],['ciencia-sociedade','Ciência para a sociedade','impacto social'],

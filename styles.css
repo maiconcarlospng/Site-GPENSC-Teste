@@ -13831,7 +13831,6 @@ body{background:var(--g34-paper)!important;color:#273d2c;font-family:Inter,"Sego
 #quarto-content .gp-section-illustration:has(img[src$="/historia.svg"]){--art-bg:linear-gradient(110deg,#fbefdf,#eef5e8);--art-accent:#c88334;--art-ink:#694e2d}
 #quarto-content .gp-section-illustration:has(img[src$="/pesquisa.svg"]){--art-bg:linear-gradient(110deg,#e8f3ec,#eef9f4);--art-accent:#387e5c;--art-ink:#275543}
 #quarto-content .gp-section-illustration:has(img[src$="/linhas.svg"]){--art-bg:linear-gradient(110deg,#f1f7e8,#e9f4ec);--art-accent:#739b41;--art-ink:#3c6139}
-#quarto-content .gp-section-illustration:has(img[src$="/metodos.svg"]){--art-bg:linear-gradient(110deg,#e7f2ec,#f5f7e7);--art-accent:#408974;--art-ink:#305d50}
 #quarto-content .gp-section-illustration:has(img[src$="/projetos.svg"]){--art-bg:linear-gradient(110deg,#faefde,#f2f7e8);--art-accent:#ca7f31;--art-ink:#73502d}
 #quarto-content .gp-section-illustration:has(img[src$="/teses.svg"]){--art-bg:linear-gradient(110deg,#f3f3e9,#fcf2e5);--art-accent:#ac8c40;--art-ink:#5c5737}
 #quarto-content .gp-section-illustration:has(img[src$="/publicacoes.svg"]){--art-bg:linear-gradient(110deg,#e8f3e9,#f8f2e9);--art-accent:#4c8367;--art-ink:#365b48}
@@ -14167,7 +14166,6 @@ body #quarto-content .gp-section-illustration img{
 }
 /* Coleções e serviços não precisam de ícone decorativo onde o conteúdo cumpre essa função. */
 body #quarto-content .gp-section-illustration:is(
-  :has(img[src$="/metodos.svg"]),
   :has(img[src$="/materiais.svg"]),
   :has(img[src$="/livros.svg"]),
   :has(img[src$="/podcasts.svg"]),
@@ -14177,7 +14175,6 @@ body #quarto-content .gp-section-illustration:is(
   :has(img[src$="/publicacoes.svg"])
 ){grid-template-columns:minmax(0,1fr)!important}
 body #quarto-content .gp-section-illustration:is(
-  :has(img[src$="/metodos.svg"]),
   :has(img[src$="/materiais.svg"]),
   :has(img[src$="/livros.svg"]),
   :has(img[src$="/podcasts.svg"]),

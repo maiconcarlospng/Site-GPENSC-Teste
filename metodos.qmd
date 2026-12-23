@@ -1,8 +1,0 @@
----
-title: "Metodologias e portfólios"
----
-
-```{r}
-source("R/helpers.R")
-renderizar_acervo("metodos", "Metodologias em atualização")
-```

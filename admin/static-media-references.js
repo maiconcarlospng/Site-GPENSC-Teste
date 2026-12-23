@@ -18,7 +18,6 @@ window.GPENSC_STATIC_MEDIA_REFERENCES = new Set([
   "img/ilustracoes/linhas.svg",
   "img/ilustracoes/livros.svg",
   "img/ilustracoes/materiais.svg",
-  "img/ilustracoes/metodos.svg",
   "img/ilustracoes/noticias.svg",
   "img/ilustracoes/parcerias.svg",
   "img/ilustracoes/pesquisa.svg",

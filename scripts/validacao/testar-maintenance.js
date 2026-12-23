@@ -53,7 +53,7 @@ const app=fs.readFileSync(path.join(__dirname,'../../admin/app.js'),'utf8');
 const html=fs.readFileSync(path.join(__dirname,'../../admin/app.html'),'utf8');
 const start=app.indexOf('const NAV_GROUPS='),end=app.indexOf('function contentAreaBars',start);
 assert.ok(start>=0&&end>start,'Modelo de navegação encontrado');
-const names=['noticias','equipe','galeria','linhas','projetos','publicacoes','defesas','metodos','materiais','livros','noar','videos','impactos','eventos','galeria_home','linha_tempo','parcerias','planejamento','cfg_identidade','outra_colecao'];
+const names=['noticias','equipe','galeria','linhas','projetos','publicacoes','defesas','materiais','livros','noar','videos','impactos','eventos','galeria_home','linha_tempo','parcerias','planejamento','cfg_identidade','outra_colecao'];
 const button={};
 const nav={scrollTop:0,contains:()=>false,querySelector:()=>button,querySelectorAll:()=>[],innerHTML:''};
 const stored=new Map();
