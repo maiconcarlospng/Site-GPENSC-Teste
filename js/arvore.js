@@ -33,6 +33,7 @@ function setSelectedNode(node){
  }
 }
 function clearSelectedNode(){
+  foldProjects();
   setSelectedNode(null);
 
   updateProjectLabels();
@@ -63,11 +64,11 @@ function show(i, options={}){
  kind.textContent=options.kind||(row.dataset.branchType==='projeto'?'Projeto':'Linha de pesquisa');
  const title=document.createElement('h2');title.textContent=options.title||names[i];
  heading.append(kind,title);
- const returnFocus=document.activeElement;
+ const returnFocus=expansion?leafVisuals.get(expansion.index):document.activeElement;
  const close=document.createElement('button');
  close.type='button';close.textContent='Fechar';close.className='gp49-close';
  close.setAttribute('aria-label','Fechar detalhes da árvore');
- close.onclick=()=>{panel.hidden=true;clearSelectedNode();rows.forEach(r=>r.querySelector('button')?.setAttribute('aria-pressed','false'));(returnFocus?.closest('#gp49')?returnFocus:root.querySelector('#gp49-search'))?.focus({preventScroll:true});};
+ close.onclick=()=>{const restore=!!expansion;panel.hidden=true;clearSelectedNode();if(restore)fit();rows.forEach(r=>r.querySelector('button')?.setAttribute('aria-pressed','false'));(returnFocus?.closest('#gp49')?returnFocus:root.querySelector('#gp49-search'))?.focus({preventScroll:true});};
  header.append(heading,close);
  const content=document.createElement('div');content.className='gp49-detail-content';
  const body=row.querySelector('.gp49-line-body')?.cloneNode(true);
@@ -259,6 +260,7 @@ function crown(index,p,project){
   el('path',{d:'M0 -9 Q1 -17 12 -14 Q8 -7 0 -9',fill:'#386437'},art);
   el('title',{},fruit).textContent=entry.name;
   const open=()=>{
+    foldProjects();
     setSelectedNode(fruit);
     show(index,{title:entry.name,kind:entry.type==='pessoa'?'Integrante':entry.type==='defesa'?'Tese, dissertação ou defesa':'Produção científica'});
   };
@@ -302,6 +304,9 @@ forest.forEach((item,i)=>{
    crown(child.index,q,true);
  });
 });
+for(const item of forest){
+ if(item.children.length)leafVisuals.get(item.index).setAttribute('aria-expanded','false');
+}
 const instruction=document.createElement('div');
 instruction.className='gp49-step-hint';
 instruction.setAttribute('role','group');
@@ -312,8 +317,8 @@ helpHeading.textContent='Explore a árvore';
 const helpText=document.createElement('span');
 helpText.className='gp49-step-text';
 const defaultHelp=matchMedia('(pointer:coarse)').matches
- ? 'Arraste para navegar, use + e − para aproximar e toque nos ramos para ver os detalhes.'
- : 'Arraste para navegar, use a roda do mouse para aproximar e clique nos ramos para ver os detalhes.';
+ ? 'Toque em uma linha para abrir os projetos vinculados. Use + e − para aproximar ou afastar.'
+ : 'Clique em uma linha para abrir os projetos vinculados. Arraste para navegar e use a roda do mouse para ajustar o zoom.';
 helpText.textContent=defaultHelp;
 const fitButton=document.createElement('button');
 fitButton.type='button';
@@ -352,22 +357,112 @@ helpToggle.addEventListener('click',()=>showHelp(helpBody.hidden));
 instruction.append(helpToggle,helpBody);
 showHelp(false);
 map.parentElement.append(instruction);
+// Estender a linha escolhida e revelar apenas os projetos vinculados no painel.
+let expansion=null;
+function foldProjects(){
+ if(!expansion)return;
+ const {index,layer,frame}=expansion;
+ cancelAnimationFrame(frame);
+ layer.remove();
+ leafVisuals.get(index).setAttribute('aria-expanded','false');
+ for(const leaf of leafLayout){
+  leaf.group.style.removeProperty('opacity');
+  leaf.tag.tabIndex=-1;
+  leaf.tag.style.removeProperty('opacity');
+ }
+ berries.style.removeProperty('opacity');
+ limbs.style.removeProperty('opacity');
+ plane.classList.toggle('gp-no-names',captions2D.getAttribute('aria-pressed')==='false');
+ control2D.hidden=use3D;
+ expansion=null;
+}
+function growProjects(item){
+ const index=item.index,origin=tips[index],side=origin.x<0?-1:1;
+ const layer=el('g',{'aria-hidden':'true','pointer-events':'none'});
+ const state=expansion={index,layer,ends:new Map(),frame:0,progress:0};
+ leafVisuals.get(index).setAttribute('aria-expanded','true');
+ plane.classList.remove('gp-no-names');
+ control2D.hidden=true;
+ for(const leaf of leafLayout)leaf.group.style.opacity=leaf.index===index?'1':'.28';
+ berries.style.opacity='.32';
+ limbs.style.opacity='.42';
+ const branches=item.children.map(({index:child},j)=>{
+  const dx=side*(270+22*(j%2)),dy=item.children.length===1?-129:122*(j-(item.children.length-1)/2);
+  const end={x:origin.x+dx,y:origin.y+dy};
+  state.ends.set(child,end);
+  const path=el('path',{d:`M${coords(origin)} c${dx*.44} 0 ${dx*.55} ${dy} ${dx} ${dy}`,
+   fill:'none',stroke:bark,'stroke-width':12,'stroke-linecap':'round'},layer);
+  const length=path.getTotalLength();
+  path.setAttribute('stroke-dasharray',length+' '+length);
+  const foliage=el('g',{'pointer-events':'auto',cursor:'pointer'},layer);
+  foliage.addEventListener('click',()=>openNode(child));
+  for(let k=0;k<18;k++){
+   const a=k*2.4;
+   const x=Math.cos(a)*(32+12*Math.sin(3*k)),y=Math.sin(a)*18;
+   el("path",{d:`M0 0 L${x} ${y}`,stroke:bark,"stroke-width":3},foliage);
+   drawLeaf(foliage,x,y,a*180/Math.PI+26*Math.sin(k*4),39+12*Math.cos(k),colors[k%5]);
+  }
+  const bud=el('g',{},layer);
+  const mid=path.getPointAtLength(length*.57);
+  drawLeaf(bud,0,0,side<0?-108:-72,45,colors[2]);
+  drawLeaf(bud,0,0,side<0?155:25,38,colors[1]);
+  return {path,length,foliage,bud,mid,end};
+ });
+ const start=performance.now(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function grow(now){
+  if(expansion!==state)return;
+  const t=state.progress=reduced?1:clamp((now-start-90)/540,0,1);
+  for(const {path,length,foliage,bud,mid,end} of branches){
+   path.setAttribute('stroke-dashoffset',length*(1-Math.min(1,t*1.4)));
+   bud.setAttribute('transform','translate('+coords(mid)+') scale('+clamp((t-.39)*4,0,1)+')');
+   foliage.setAttribute('transform','translate('+coords(end)+') scale('+clamp((t-.64)/.36,0,1)+')');
+  }
+  updateProjectLabels();
+  if(t<1)state.frame=requestAnimationFrame(grow);
+ }
+ grow(start);
+ frameProjects();
+}
+function frameProjects(){
+ const w=map.clientWidth,h=map.clientHeight,panel=root.querySelector('#gp49-detail');
+ const mobile=w<768;
+ const width=mobile?w:Math.max(290,w-panel.offsetWidth-42);
+ const bottom=mobile?h-panel.offsetHeight-20:h-74;
+ const top=mobile?84:86;
+ const origin=tips[expansion.index],ends=[...expansion.ends.values()];
+ const xs=[origin.x,...ends.map(p=>p.x)],ys=[origin.y,...ends.map(p=>p.y)];
+ const left=Math.min(...xs),right=Math.max(...xs),high=Math.min(...ys),low=Math.max(...ys);
+ const scale=Math.min(1.22,Math.max(146,width-154)/(right-left),Math.max(100,bottom-top-62)/(low-high));
+ animate({x:(left+right)/2-width/(2*scale),y:(high+low)/2-(top+bottom)/(2*scale),w:w/scale,h:h/scale});
+}
+
 function updateProjectLabels(){
  const scale=map.clientWidth/camera.w,spots=[];
  const active=document.activeElement;
  const priority=({group,project})=>group===hovered?4:group===active?3:group===selectedNode?2:project?0:1;
  const entries=[...leafLayout].sort((a,b)=>priority(b)-priority(a));
- for(const {tag,center,group,project} of entries){
+ for(const {tag,center:base,group,project,index} of entries){
+  let center=base;
+  if(expansion){
+   const end=expansion.ends.get(index);
+   if(!end&&index!==expansion.index){tag.hidden=true;continue;}
+   if(end){
+    if(expansion.progress<.72){tag.hidden=true;continue;}
+    center=end;
+    tag.tabIndex=0;
+    tag.style.opacity=clamp((expansion.progress-.72)/.28,0,1);
+   }
+  }
   const x=(center.x-camera.x)*scale,y=(center.y-camera.y)*scale;
   const w=portrait?119:map.clientHeight<440?110:124;
   const edge=map.clientWidth/2;
-  const aligned=portrait&&camera.w===overviewWidth&&!project
+  const aligned=!expansion&&portrait&&camera.w===overviewWidth&&!project
     ?(center.x<0?Math.min(x,edge-w/2-6):Math.max(x,edge+w/2+6)):x;
   const left=clamp(aligned,w/2+3,map.clientWidth-w/2-3);
-  const visible=(!project||group===hovered||scale>0.75||active===group||group===selectedNode)&&x>0&&x<map.clientWidth&&y>23&&y<map.clientHeight-22&&
+  const visible=(expansion||!project||group===hovered||scale>0.75||active===group||group===selectedNode)&&x>0&&x<map.clientWidth&&y>23&&y<map.clientHeight-22&&
    !spots.some(s=>Math.abs(left-s.x)<w+3&&Math.abs(y-s.y)<40);
   tag.hidden=!visible;
-  tag.style.pointerEvents=group===hovered?'none':'auto';
+  tag.style.pointerEvents=!expansion&&group===hovered?'none':'auto';
   if(!visible)continue;
   tag.style.left=left+'px';
   tag.style.top=y+'px';
@@ -377,10 +472,19 @@ function updateProjectLabels(){
 }
 function openTrunk(){resetTree();}
 function openNode(index,moveCamera=false){
-  // A seleção abre detalhes, nunca recolhe ramos já desenhados.
+  // Manter a ligação com a linha enquanto o visitante lê o projeto.
   if(use3D){model.focus(index);show(index);return;}
+  if(expansion?.ends.has(index)){
+    setSelectedNode(leafVisuals.get(index));
+    show(index);
+    frameProjects();
+    return;
+  }
+  foldProjects();
+  const item=forest.find(o=>o.index===index);
   setSelectedNode(leafVisuals.get(index));
   show(index);
+  if(item?.children.length){growProjects(item);return;}
   if(moveCamera&&tips[index]){
     const leaf=leafLayout.find(l=>l.index===index);
     focus(tips[index],Math.max(130,leaf.r*(map.clientWidth<768?3.4:6)));
@@ -523,6 +627,7 @@ function sizeViewport(){
 window.addEventListener('resize',()=>{
   sizeViewport();
   if(use3D)return;
+  if(expansion){frameProjects();return;}
   const inOverview=!root.classList.contains('gp49-zoom-details');
   if(inOverview){fit();return;}
   const h=camera.w*map.clientHeight/Math.max(1,map.clientWidth);
@@ -558,6 +663,7 @@ cue.hidden=true;
 map.parentElement.append(cue);
 const orbitHelp='Arraste para girar, use + e − ou dois dedos para o zoom. Desloque com dois dedos ou Shift e arraste. Selecione folhas e frutos para ver os vínculos.';
 function switchMode(on){
+  foldProjects();
   use3D=on;
   key.innerHTML=on?legend3D:legend2D;
   plane.hidden=on;
