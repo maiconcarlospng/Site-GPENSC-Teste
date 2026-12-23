@@ -30,17 +30,6 @@ svg.style.position='relative';
 const undergrowth=el('g',{'aria-hidden':'true','pointer-events':'none'});
 const limbs=el('g'),nodes=el('g');
 // Pequenos brotos decorativos compartilham um desenho, sem alvos de clique.
-const sprig=el('g',{id:'gp49-sprig'},defs);
-el('path',{d:'M0 0 Q45 -6 95 -35',fill:'none',stroke:'#708746','stroke-width':2.6},sprig);
-for(const [x,y,a,k,color] of [[19,-4,-78,.83,'#6d9939'],[29,-6,23,.69,'#467638'],[44,-12,-60,.71,'#95b74b'],[64,-20,12,.64,'#629145'],[77,-26,-29,.91,'#80aa3c']]){
- const blade=el('g',{transform:'translate('+x+' '+y+') rotate('+a+') scale('+k+')'},sprig);
- el('path',{d:'M0 0Q13 -27 54 0Q17 22 0 0',fill:color},blade);
- el('path',{d:'M0 0Q15 -4 54 0Q17 22 0 0',fill:'#234e33',opacity:.3},blade);
-}
-function shoot(at,angle,size){
- const g=el('g',{transform:'translate('+at.x+' '+at.y+') rotate('+angle*180/Math.PI+') scale('+size+')'},undergrowth);
- el('use',{href:'#gp49-sprig',class:'gp49-sway',style:'animation-delay:-'+Math.abs(at.x%6)+'s'},g);
-}
 let zoomAnimation=0;
 const tips=[];
 // O nome completo fica no título SVG, no aria-label e no cartão de detalhes.
@@ -128,19 +117,13 @@ function leaf(p,angle,r,index){
   g.dataset.gpNodeIndex=String(index);
   g.style.cursor='pointer';
   leafVisuals.set(index,g);
-  const rotation='rotate('+(angle*180/Math.PI)+')';
-  const tone=rows[index].dataset.branchType==='projeto'?'gp49-project-tone':
-    index%2?'gp49-leaf-alt':'gp49-leaf-tone';
-  const outline='M-1 0 C-.70 -.96 .38 -1.04 1.21 -.07 C.48 .91 -.49 1.14 -1 0Z';
-  el('path',{d:outline,transform:rotation,fill:'url(#'+tone+')'},g);
-  const veins=el('g',{transform:rotation,'pointer-events':'none','aria-hidden':'true'},g);
-  el('path',{d:'M-1 0 Q-.2 -.16 1.21 -.07 C.48 .91 -.49 1.14 -1 0',fill:'#082e23',opacity:.09},veins);
-  el('path',{d:'M-1 0 Q-.15 -.17 1.13 -.07',stroke:'#e7ef9e',fill:'none','stroke-width':.021,opacity:.13},veins);
-  el('title',{},g).textContent=names[index];
-  // Texto sempre horizontal, calculado conforme a inclinação e a área da folha.
-  const normalized=((angle+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
-  const span=1.66/Math.sqrt(Math.cos(normalized)**2+(Math.sin(normalized)/.75)**2);
   const isProject=rows[index].dataset.branchType==='projeto';
+  const span=1.73;
+  const outline='M0 -.77 C-.58 -1.04 -1 -.61 -1 -.1 C-1 .44 -.6 1.06 -.16 .85 Q0 .78 .17 .85 C.69 1.05 1 .39 1 -.1 C1 -.7 .54 -1.02 0 -.77Z';
+  el('path',{d:outline,fill:isProject?'#d86b22':index%2?'#25563a':'#1f4d32'},g);
+  el('path',{d:'M-.04 -.76 Q-.045 -1 -.21 -1.13 L-.1 -1.19 Q.06 -1 .03 -.76Z',fill:'#39483a'},g);
+  el('path',{d:'M.04 -.91 Q.12 -1.26 .55 -1.19 Q.42 -.85 .04 -.91Z',fill:'#61893b'},g);
+  el('title',{},g).textContent=names[index];
   const maxChars=isProject?16:14;
   const displayName=isProject?projectMapName(names[index]):names[index];
   const words=displayName.trim().split(/\s+/);
@@ -207,14 +190,14 @@ function fruits(index,origin,angle,r){
      Math.max(0,box.y-y,y-box.y-box.height)
    )<1.22*radius/r);
  }
- // A folha é assimétrica. Medir o raio em coordenadas locais antes da rotação.
+ // Medir a borda da maçã nas coordenadas locais.
  function edgeDistance(a){
    const ray=svg.createSVGPoint();
    let lo=0,hi=1.35;
    for(let step=0;step<10;step++){
      const mid=(lo+hi)/2;
-     ray.x=Math.cos(a-angle)*mid;
-     ray.y=Math.sin(a-angle)*mid;
+     ray.x=Math.cos(a)*mid;
+     ray.y=Math.sin(a)*mid;
      if(blade.isPointInFill(ray))lo=mid;else hi=mid;
    }
    return lo*r;
@@ -275,44 +258,32 @@ sizeViewport();
 const portrait=map.clientWidth<map.clientHeight;
 const stepX=portrait?196:clamp(210*map.clientWidth/Math.max(1,map.clientHeight),245,310);
 const stepY=portrait?265:207;
-const soil=el('radialGradient',{id:'gp49-ground'},defs);
-el('stop',{offset:0,'stop-color':'#536a32','stop-opacity':.48},soil);
-el('stop',{offset:1,'stop-color':'#536a32','stop-opacity':0},soil);
-el('ellipse',{cx:0,cy:10,rx:316,ry:37,fill:'url(#gp49-ground)'},undergrowth);
-linear('gp49-wood',[['0%','#633923'],['26%','#ad713a'],['49%','#88522b'],['76%','#754325'],['100%','#512d21']],{x2:'100%',y2:'0%'});
-linear("gp49-fade",[[0,"#805033"],[.68,"#805033"],[1,"#805033",0]],{x2:0,y2:"100%"});
-const trunkPath=el('path',{d:'M-261 17 Q-222 -1 -162 -5 C-58 -18 -65 -104 -63 -161 Q-12 -200 63 -161 C63 -108 48 -19 162 -7 Q227 -4 256 18 Q137 5 99 4 Q135 10 151 24 Q78 10 44 9 L75 32 Q0 5 -69 33 L-47 10 Q-89 10 -164 24 L-110 3 Q-178 5 -261 17Z',fill:'url(#gp49-wood)'},limbs);
-function grain(d,fill){
-  el('path',{d,fill,opacity:.4,'data-gp-decoration':'true'},limbs);
-}
-grain('M-195 8 C-29 -9 -89 -108 -48 -179 C-54 -111 -27 -4 -195 8Z M-60 26 Q-13 -14 -38 -121 Q-31 -11 -60 26Z','#ffce77');
-grain('M204 9 C39 -18 57 -101 50 -176 C39 -82 32 -5 204 9Z M68 27 Q21 -1 38 -122 Q1 4 68 27Z M-118 13 Q-27 -8 -56 -113 Q-38 -13 -118 13Z','#412016');
-for(const side of [-1,1]){
-  shoot({x:side*107,y:0},side===1?-.48:.48-Math.PI,.64);
-}
-el('path',{d:'M-63 -161 Q-12 -200 63 -161 L62 -100 L-63 -100Z',fill:'url(#gp49-fade)','data-gp-decoration':'true'},limbs);
+// Silhueta contínua. O eixo central se afina da raiz ao topo.
+const bark='#39483a';
+const trunkPath=el('path',{fill:bark,d:
+ 'M-204 12 C-97 1 -81 7 -67 -97 C-53 -219 -34 -368 -26 -502 Q-11 -633 -77 -717 Q-36 -688 -11 -631 Q-7 -722 42 -814 C0 -686 25 -623 19 -531 C11 -436 41 -246 62 -105 C76 -10 103 -2 199 12 Q108 4 74 13 C28 26 9 2 -27 12 Q-64 23 -95 12 Q-135 4 -204 12Z'},limbs);
 trunkPath.setAttribute('role','button');
 trunkPath.setAttribute('tabindex','0');
 trunkPath.setAttribute('aria-label','GPENSC: reenquadrar a árvore inteira');
 trunkPath.setAttribute('aria-expanded','false');
 trunkPath.style.cursor='pointer';
-
-// Uma curva central define cada galho. A largura diminui em direção à ponta.
+const branchPoints=[];
 function limb(a,b,c,d,start,end,owner){
-  const edges=[[],[],[],[]];
+  const edges=[[],[]];
   for(let i=0;i<=32;i++){
     const t=i/32,u=1-t;
     const at=k=>u**3*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t**3*d[k];
     const tangent=k=>u*u*(b[k]-a[k])+2*u*t*(c[k]-b[k])+t*t*(d[k]-c[k]);
     const angle=Math.atan2(tangent('y'),tangent('x'))+Math.PI/2;
     const p={x:at('x'),y:at('y')},width=end+(start-end)*u**1.45;
-    [-1,1,-.61,-.61+.29*Math.sin(Math.PI*t)].forEach((s,j)=>edges[j].push(coords(point(p,angle,width*s))));
+    if(i%4===0)branchPoints.push({...p,r:width});
+    [-1,1].forEach((s,j)=>edges[j].push(coords(point(p,angle,width*s))));
   }
   const strip=j=>'M'+edges[j].join(' L')+' L'+edges[j+1].reverse().join(' L')+'Z';
-  const branch=el('path',{d:strip(0),fill:'#805033'},limbs);
+  const branch=el('path',{d:strip(0),fill:bark},limbs);
   branchOwners.set(branch,[owner]);
-  for(const [p,r] of [[a,start],[d,end]])el('circle',{cx:p.x,cy:p.y,r,fill:'#805033','data-gp-decoration':'true'},limbs);
-  grain(strip(2),'#cf9153');
+  for(const [p,r] of [[a,start],[d,end]])el('circle',{cx:p.x,cy:p.y,r,fill:bark,'data-gp-decoration':'true'},limbs);
+
 }
 // Os lados da copa têm bifurcações comuns e alturas ligeiramente diferentes.
 const joint=(side,level)=>({
@@ -321,18 +292,11 @@ const joint=(side,level)=>({
 });
 function scaffold(){
   for(const side of [-1,1]){
-    const foot={x:side*30,y:-158},low=joint(side,0),mid=joint(side,1),high=joint(side,2);
+    const foot={x:side*9,y:-211},low=joint(side,0),mid=joint(side,1),high=joint(side,2);
     const owner=canopy[side<0?0:2]?.index;
-    const bud={x:side*stepX*.73,y:mid.y-45};
-    limb(mid,{x:mid.x-side*12,y:mid.y-22},{x:bud.x+side*12,y:bud.y+34},bud,6,2,owner);
-    shoot(bud,side===1?-2.25:-.96,portrait ? .66 : .91);
-    // Pequenas folhas acentuam as bifurcações, longe dos nomes.
-    for(const [p,angle,k] of [[mid,-1.32,1.16],[mid,-.78,.87],[low,-1.92,.94],[high,-.63,1.08],[high,-.21,.81]]){
-      shoot(p,side===1?angle:-Math.PI-angle,k*(portrait ? .72 : 1));
-    }
-    limb(foot,{x:foot.x,y:-258},{x:low.x*.62,y:low.y+48},low,34,18,owner);
-    limb(low,{x:low.x*1.41,y:low.y-46},{x:mid.x*.77,y:mid.y+74},mid,18,11,owner);
-    limb({x:0,y:-192},{x:-side*21,y:-349},{x:high.x*1.18,y:high.y+167},high,32,12,owner);
+    limb(foot,{x:foot.x,y:-286},{x:low.x*.62,y:low.y+18},low,33,16,owner);
+    limb(low,{x:low.x*1.39,y:low.y-37},{x:mid.x*.82,y:mid.y+60},mid,16,11,owner);
+    limb({x:0,y:-211},{x:-side*21,y:-349},{x:high.x*1.18,y:high.y+167},high,28,12,owner);
   }
 }
 function bough(to,index,thin){
@@ -360,18 +324,18 @@ for(let level=0;level<tiers;level++){
     const item=canopy[cursor++];
     const fraction=count===1?0:2*slot/(count-1)-1;
     const side=fraction<0?-1:1;
-    const x=fraction*stepX*Math.max((count-1)/2,[1.32,1.64,1.33][level]||1.48);
-    const y=-385-level*stepY+Math.abs(fraction)*(level===0?42:level===1?15:126)+side*(level===1?16:-8);
+    const x=fraction*stepX*Math.max((count-1)/2,[1.22,1.64,1.33][level]||1.48);
+    const y=-385-level*stepY-(level===2&&!portrait?64:0)+Math.abs(fraction)*(level===0?42:level===1?24:portrait?126:196)+side*(level===1?16:-8);
     const center={x:x+(fraction===0?(level===0?-.16:.16)*stepX:0),y};
     const tilt=[.24,.32,.38][level%3]+.085*Math.sin(slot*3.8+level);
     const angle=side<0?-Math.PI+tilt:-tilt;
-    const radius=(portrait?73:82)*(names[item.index].length>34?1.08:1);
+    const radius=(portrait?71:80)*(names[item.index].length>34?1.08:1);
     leaf(center,angle,radius,item.index);
     item.children.forEach((child,j)=>{
       const lift=portrait ? ([-1.15,.15,.41][level]??.4) : .21;
       const direction=Math.abs(fraction)<.6 ? -Math.PI/2 : (side<0?-Math.PI+lift:-lift);
       const a=direction+(j-(item.children.length-1)/2)*.67;
-      const tip=point(center,a,radius+54);
+      const tip=point(center,a,radius+65);
       leaf(tip,a,25,child.index);
     });
   }
@@ -383,9 +347,6 @@ independent.forEach((item,i)=>{
 // Linhas, projetos e frutos começam abertos: nada é revelado por etapas.
 for(const {i} of lines)openedLines.add(i);
 for(let i=0;i<rows.length;i++)openedFruits.add(i);
-// Identidade do grupo acompanha a orientação natural do tronco.
-grain('M-43 -21 C-16 -111 -43 -196 -75 -234 C-29 -189 -8 -122 -43 -21Z M43 -35 Q22 -154 67 -215 Q10 -167 43 -35Z','#d78f4c');
-grain('M-49 -154 C-49 -128 -52 -44 -110 -18 Q-42 -45 -49 -154 M49 -154 C45 -67 64 -34 102 -16 Q40 -45 49 -154','#f7c579');
 const trunkLabel=el('text',{x:0,y:-98,'text-anchor':'middle','font-size':'23','font-weight':'750','letter-spacing':'2','fill':'#fff8e8','stroke':'#463b2e','stroke-width':'3','paint-order':'stroke','pointer-events':'auto','role':'button','tabindex':'0','aria-label':'GPENSC: abrir ou fechar os galhos','aria-expanded':'false'},nodes);
 trunkLabel.textContent='GPENSC';
 trunkLabel.setAttribute('aria-label','GPENSC: reenquadrar a árvore inteira');
@@ -447,21 +408,54 @@ for(const {index,center,angle,r,projectLabel} of leafLayout){
   if(parent!==undefined){
     const from=tips[parent];
     const stem=el('path',{d:'M'+from.x+' '+from.y+' Q'+(center.x*.55+from.x*.45+10)+' '+(center.y*.55+from.y*.45)+' '+center.x+' '+center.y,
-      fill:'none',stroke:'#785331','stroke-width':Math.max(4,r*.19)},limbs);
+      fill:'none',stroke:bark,'stroke-width':Math.max(4,r*.19)},limbs);
     stem.dataset.gpProjectParent=String(parent);
   }
   fruits(index,center,angle,r);
-  if(!projectLabel){
-    const base=point(center,angle,-r*.87);
-    // Brotos nas extremidades das folhas, com intervalos livres entre os grupos.
-    const tilt=center.x<0?-1:1;
-    shoot(point(center,-Math.PI/2,r*.46),-1.56+tilt*.29,r*.011);
-    shoot(base,angle+tilt*.85,r*.012);
-    shoot(base,angle+1.65,r*.011);
-    shoot(base,angle-1.68,r*.010);
+}
+// Grupos de folhas com nervura em negativo, sem sobrepor áreas interativas.
+function foliage(){
+  const occupied=leafLayout.map(({center,r})=>({...center,r:r*1.10+5}));
+  occupied.push(...branchPoints);
+  const palette=['#285636','#4d7e42','#337047','#648939'];
+  const extent=stepX*2.15;
+  const top=stepY*2+608;
+  const free=(p,r)=>occupied.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>q.r+r);
+  function blade(base,angle,len){
+    const p=point(base,angle,len*.52);
+    if(p.y> -206||p.y< -top||Math.abs(p.x)>extent||!free(p,len*.46))return;
+    occupied.push({...p,r:len*.48});
+    el('path',{d:'M0 .035 Q.31 -.058 .76 0 Q.4 -.01 0 -.045 C-.03 -.44 .41 -.42 1 0 C.52 .42 .04 .46 0 .035Z',
+      transform:'translate('+coords(base)+') rotate('+angle*180/Math.PI+') scale('+len+')',
+      fill:palette[occupied.length%palette.length]},undergrowth);
+    return true;
+  }
+  const scale=portrait ? .83 : 1;
+  const sprout=(p,a,len)=>{
+    const tip=point(p,a,len*.58);
+    if(!blade(tip,a-.16,len*.67))return;
+    const control=point(p,a+.25,len*.35);
+    el('path',{d:'M'+coords(p)+' Q'+coords(control)+' '+coords(tip),stroke:bark,'stroke-width':2.7,fill:'none'},undergrowth);
+
+    blade(control,a+1.17,len*.59);
+  };
+  for(const [i,p] of branchPoints.entries()){
+    if(i%3!==1||p.y>-286||p.r<6)continue;
+    const side=p.x<0?-1:1;
+    for(const t of [-1.28,.88,1.72,-.32]){
+      sprout(p,-Math.PI/2+side*t+.25*Math.sin(i),scale*94);
+    }
+  }
+  for(const {center,r,projectLabel,index} of leafLayout){
+    if(projectLabel)continue;
+    const side=center.x<0?-1:1;
+    for(const tilt of [-1.31,.86,-.25,1.85,-2.25,.32,2.54]){
+      const angle=-Math.PI/2+side*tilt+Math.sin(index*2+tilt)*.26;
+      sprout(point(center,angle,r*.91),angle,scale*(68+12*Math.cos(index+tilt)));
+    }
   }
 }
-
+foliage();
 // Na visão geral, identifica projetos pequenos sem cobrir folhas nem frutos.
 const projectKeys=document.createElement('div');
 projectKeys.className='gp-project-keys';
@@ -591,8 +585,8 @@ helpHeading.textContent='Explore a árvore';
 const helpText=document.createElement('span');
 helpText.className='gp49-step-text';
 const defaultHelp=matchMedia('(pointer:coarse)').matches
- ? 'Arraste para navegar, use + e − para aproximar e toque nas folhas para ver vínculos.'
- : 'Arraste para navegar, use a roda do mouse para aproximar e clique nas folhas para ver vínculos.';
+ ? 'Arraste para navegar, use + e − para aproximar e toque nas maçãs para ver vínculos.'
+ : 'Arraste para navegar, use a roda do mouse para aproximar e clique nas maçãs para ver vínculos.';
 helpText.textContent=defaultHelp;
 const fitButton=document.createElement('button');
 fitButton.type='button';
@@ -610,7 +604,10 @@ function resetTree(){
 fitButton.addEventListener('click',resetTree);
 const key=document.createElement('details');
 key.className='gp-tree-key';
-key.innerHTML='<summary>Legenda</summary><div><span style="color:#34643b">⬤</span> Linha de pesquisa<br><span style="color:#82965a">⬤</span> Projeto (folha menor)<br><span style="color:#cc5510">●</span> Integrante · <span style="color:#b93832">●</span> Defesa · <span style="color:#4e803f">●</span> Produção</div>';
+const legend3D='<summary>Legenda</summary><div><span style="color:#34643b">⬤</span> Linha de pesquisa<br><span style="color:#82965a">⬤</span> Projeto (folha menor)<br><span style="color:#cc5510">●</span> Integrante · <span style="color:#b93832">●</span> Defesa · <span style="color:#4e803f">●</span> Produção</div>';
+const legend2D=legend3D.replace('#34643b','#25563a').replace('#82965a','#d86b22')
+ .replace('Projeto (folha menor)','Projeto (maçã menor)');
+key.innerHTML=legend2D;
 const helpToggle=document.createElement('button');
 helpToggle.type='button';
 helpToggle.className='gp49-help-toggle';
@@ -886,6 +883,7 @@ map.parentElement.append(cue);
 const orbitHelp='Arraste para girar, use + e − ou dois dedos para o zoom. Desloque com dois dedos ou Shift e arraste. Selecione folhas e frutos para ver os vínculos.';
 function switchMode(on){
   use3D=on;
+  key.innerHTML=on?legend3D:legend2D;
   projectKeys.hidden=on;
   model.stage.hidden=!on;
   svg.style.setProperty('display',on?'none':'block','important');
