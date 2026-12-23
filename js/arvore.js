@@ -6,7 +6,7 @@ const map=root.querySelector('#gp49-map'),rows=[...root.querySelectorAll('.gp49-
 const names=rows.map(r=>r.querySelector('.gp49-line-name')?.textContent.trim()||'Registro');
 let model,use3D=false;
 const NS='http://www.w3.org/2000/svg',W=1200,H=900;
-const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 1200 900');svg.setAttribute('role','group');svg.setAttribute('aria-label','Árvore interativa do conhecimento GPENSC');svg.style.cssText='width:100%;height:100%;display:block;touch-action:none;background:#fbfcf8';map.replaceChildren(svg);
+const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 1200 900');svg.setAttribute('role','group');svg.setAttribute('aria-label','Árvore interativa do conhecimento GPENSC');svg.style.cssText='width:100%;height:100%;display:block;touch-action:none;background:#fafbf8';map.replaceChildren(svg);
 const el=(tag,attrs={},parent=svg)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e;};
 const defs=el('defs');
 const linear=(id,stops,attrs={})=>{
@@ -26,8 +26,6 @@ for(const [id,bright,dark] of [
  if(id==='gp49-fruit-person')el('stop',{offset:'58%','stop-color':'#f68b16'},gradient);
  el('stop',{offset:'100%','stop-color':dark},gradient);
 }
-// O mesmo fundo neutro de .gp-canopy (3D), sobre o cenário antigo da página.
-svg.style.setProperty('background','radial-gradient(ellipse at 46% 32%,#fffef5,#eff5e6 70%,#e2ead5)','important');
 svg.style.position='relative';
 const undergrowth=el('g',{'aria-hidden':'true','pointer-events':'none'});
 const limbs=el('g'),nodes=el('g');
@@ -133,10 +131,10 @@ function leaf(p,angle,r,index){
   const rotation='rotate('+(angle*180/Math.PI)+')';
   const tone=rows[index].dataset.branchType==='projeto'?'gp49-project-tone':
     index%2?'gp49-leaf-alt':'gp49-leaf-tone';
-  const outline='M-1 0 C-.9 -.98 .27 -1.23 1.21 -.07 C.56 .94 -.57 1.27 -1 0Z';
+  const outline='M-1 0 C-.70 -.96 .38 -1.04 1.21 -.07 C.48 .91 -.49 1.14 -1 0Z';
   el('path',{d:outline,transform:rotation,fill:'url(#'+tone+')'},g);
   const veins=el('g',{transform:rotation,'pointer-events':'none','aria-hidden':'true'},g);
-  el('path',{d:'M-1 0 Q-.2 -.16 1.21 -.07 C.56 .94 -.57 1.27 -1 0',fill:'#082e23',opacity:.09},veins);
+  el('path',{d:'M-1 0 Q-.2 -.16 1.21 -.07 C.48 .91 -.49 1.14 -1 0',fill:'#082e23',opacity:.09},veins);
   el('path',{d:'M-1 0 Q-.15 -.17 1.13 -.07',stroke:'#e7ef9e',fill:'none','stroke-width':.021,opacity:.13},veins);
   el('title',{},g).textContent=names[index];
   // Texto sempre horizontal, calculado conforme a inclinação e a área da folha.
@@ -164,7 +162,7 @@ function leaf(p,angle,r,index){
     });
   }
   const longest=Math.max(...lines.map(line=>line.length),1);
-  const font=Math.min(isProject ? .32 : .223,span/(longest*.50+.45),1.05/(lines.length*1.18));
+  const font=Math.min(isProject ? .32 : .25,span/(longest*.50+.45),1.04/(lines.length*1.18));
   const title=el('text',{'text-anchor':'middle','font-size':font,
     'font-weight':'650','font-family':'Inter, Arial, sans-serif',
     fill:'#fffef7','pointer-events':'none','dominant-baseline':'middle',
@@ -198,7 +196,7 @@ function fruits(index,origin,angle,r){
  if(!Array.isArray(items)||!items.length)return;
  // Pequenos frutos clicáveis, distribuídos ao redor da extremidade do ramo.
  const unique=[...new Map(items.filter(x=>x&&x.nome).map(x=>[(x.tipo||'')+'|'+x.nome,x])).values()];
- const n=unique.length,radius=Math.max(3.3,scale*.223);
+ const n=unique.length,radius=Math.max(3.3,scale*.258);
  const leaf=leafVisuals.get(index);
  const blade=leaf.querySelector('path');
  const labels=Array.from(leaf.querySelectorAll('tspan'),line=>line.getBBox()).filter(box=>box.width);
@@ -235,7 +233,7 @@ function fruits(index,origin,angle,r){
   g.dataset.gpFruitOwner=String(index);
   g.style.cursor='pointer';
   // O círculo externo é o único alvo de seleção. Amplia o toque sem cobrir o desenho.
-  el('circle',{cx:p.x,cy:p.y,r:radius*1.46,fill:'transparent',stroke:'none'},g);
+  el('circle',{cx:p.x,cy:p.y,r:radius*1.54,fill:'transparent',stroke:'none'},g);
   const art=el('g',{transform:'translate('+p.x+' '+p.y+') scale('+radius+') rotate('+(j%2?16:-14)+')',
     'pointer-events':'none','aria-hidden':'true'},g);
   el('path',{d:'M0 -.7 Q-.12 -1.18 .08 -1.52',fill:'none',stroke:'#62482d','stroke-width':.17,'stroke-linecap':'round'},art);
@@ -283,16 +281,16 @@ el('stop',{offset:1,'stop-color':'#536a32','stop-opacity':0},soil);
 el('ellipse',{cx:0,cy:10,rx:316,ry:37,fill:'url(#gp49-ground)'},undergrowth);
 linear('gp49-wood',[['0%','#633923'],['26%','#ad713a'],['49%','#88522b'],['76%','#754325'],['100%','#512d21']],{x2:'100%',y2:'0%'});
 linear("gp49-fade",[[0,"#805033"],[.68,"#805033"],[1,"#805033",0]],{x2:0,y2:"100%"});
-const trunkPath=el('path',{d:'M-261 17 Q-222 -1 -162 -5 C-58 -18 -82 -118 -75 -200 Q-21 -232 75 -200 C75 -130 48 -19 162 -7 Q227 -4 256 18 Q137 5 99 4 Q135 10 151 24 Q78 10 44 9 L75 32 Q0 5 -69 33 L-47 10 Q-89 10 -164 24 L-110 3 Q-178 5 -261 17Z',fill:'url(#gp49-wood)'},limbs);
+const trunkPath=el('path',{d:'M-261 17 Q-222 -1 -162 -5 C-58 -18 -65 -104 -63 -161 Q-12 -200 63 -161 C63 -108 48 -19 162 -7 Q227 -4 256 18 Q137 5 99 4 Q135 10 151 24 Q78 10 44 9 L75 32 Q0 5 -69 33 L-47 10 Q-89 10 -164 24 L-110 3 Q-178 5 -261 17Z',fill:'url(#gp49-wood)'},limbs);
 function grain(d,fill){
   el('path',{d,fill,opacity:.4,'data-gp-decoration':'true'},limbs);
 }
-grain('M-195 8 C-29 -9 -89 -108 -73 -204 C-54 -111 -27 -4 -195 8Z M-60 26 Q-13 -14 -38 -121 Q-31 -11 -60 26Z','#ffce77');
-grain('M204 9 C39 -18 57 -101 71 -191 C39 -82 32 -5 204 9Z M68 27 Q21 -1 38 -122 Q1 4 68 27Z M-118 13 Q-27 -8 -56 -113 Q-38 -13 -118 13Z','#412016');
+grain('M-195 8 C-29 -9 -89 -108 -48 -179 C-54 -111 -27 -4 -195 8Z M-60 26 Q-13 -14 -38 -121 Q-31 -11 -60 26Z','#ffce77');
+grain('M204 9 C39 -18 57 -101 50 -176 C39 -82 32 -5 204 9Z M68 27 Q21 -1 38 -122 Q1 4 68 27Z M-118 13 Q-27 -8 -56 -113 Q-38 -13 -118 13Z','#412016');
 for(const side of [-1,1]){
   shoot({x:side*107,y:0},side===1?-.48:.48-Math.PI,.64);
 }
-el('path',{d:'M-75 -200 Q-21 -232 75 -200 L69 -116 L-72 -116Z',fill:'url(#gp49-fade)','data-gp-decoration':'true'},limbs);
+el('path',{d:'M-63 -161 Q-12 -200 63 -161 L62 -100 L-63 -100Z',fill:'url(#gp49-fade)','data-gp-decoration':'true'},limbs);
 trunkPath.setAttribute('role','button');
 trunkPath.setAttribute('tabindex','0');
 trunkPath.setAttribute('aria-label','GPENSC: reenquadrar a árvore inteira');
@@ -325,13 +323,16 @@ function scaffold(){
   for(const side of [-1,1]){
     const foot={x:side*30,y:-158},low=joint(side,0),mid=joint(side,1),high=joint(side,2);
     const owner=canopy[side<0?0:2]?.index;
+    const bud={x:side*stepX*.73,y:mid.y-45};
+    limb(mid,{x:mid.x-side*12,y:mid.y-22},{x:bud.x+side*12,y:bud.y+34},bud,6,2,owner);
+    shoot(bud,side===1?-2.25:-.96,portrait ? .66 : .91);
     // Pequenas folhas acentuam as bifurcações, longe dos nomes.
     for(const [p,angle,k] of [[mid,-1.32,1.16],[mid,-.78,.87],[low,-1.92,.94],[high,-.63,1.08],[high,-.21,.81]]){
       shoot(p,side===1?angle:-Math.PI-angle,k*(portrait ? .72 : 1));
     }
-    limb(foot,{x:foot.x,y:-258},{x:low.x*.62,y:low.y+48},low,39,21,owner);
-    limb(low,{x:low.x*1.41,y:low.y-46},{x:mid.x*.77,y:mid.y+74},mid,21,13,owner);
-    limb({x:0,y:-192},{x:-side*21,y:-349},{x:high.x*1.18,y:high.y+167},high,38,14,owner);
+    limb(foot,{x:foot.x,y:-258},{x:low.x*.62,y:low.y+48},low,34,18,owner);
+    limb(low,{x:low.x*1.41,y:low.y-46},{x:mid.x*.77,y:mid.y+74},mid,18,11,owner);
+    limb({x:0,y:-192},{x:-side*21,y:-349},{x:high.x*1.18,y:high.y+167},high,32,12,owner);
   }
 }
 function bough(to,index,thin){
@@ -362,30 +363,30 @@ for(let level=0;level<tiers;level++){
     const x=fraction*stepX*Math.max((count-1)/2,[1.32,1.64,1.33][level]||1.48);
     const y=-385-level*stepY+Math.abs(fraction)*(level===0?42:level===1?15:126)+side*(level===1?16:-8);
     const center={x:x+(fraction===0?(level===0?-.16:.16)*stepX:0),y};
-    const tilt=[.32,.39,.52][level%3]+.085*Math.sin(slot*3.8+level);
+    const tilt=[.24,.32,.38][level%3]+.085*Math.sin(slot*3.8+level);
     const angle=side<0?-Math.PI+tilt:-tilt;
-    const radius=(portrait?88:104)*(names[item.index].length>34?1.08:1);
+    const radius=(portrait?73:82)*(names[item.index].length>34?1.08:1);
     leaf(center,angle,radius,item.index);
     item.children.forEach((child,j)=>{
       const lift=portrait ? ([-1.15,.15,.41][level]??.4) : .21;
       const direction=Math.abs(fraction)<.6 ? -Math.PI/2 : (side<0?-Math.PI+lift:-lift);
       const a=direction+(j-(item.children.length-1)/2)*.67;
-      const tip=point(center,a,radius+65);
-      leaf(tip,a,30,child.index);
+      const tip=point(center,a,radius+54);
+      leaf(tip,a,25,child.index);
     });
   }
 }
 independent.forEach((item,i)=>{
   const side=i%2?-1:1;
-  leaf({x:portrait?-side*stepX*.51:side*(stepX*1.72+100),y:-350-stepY*((portrait?2.56:1.68)+Math.floor(i/2)*.65)},portrait?-Math.PI/2-side*.28:(side<0?-2.7:-.44),32,item.index);
+  leaf({x:portrait?-side*stepX*.51:side*(stepX*1.72+100),y:-350-stepY*((portrait?2.56:1.68)+Math.floor(i/2)*.65)},portrait?-Math.PI/2-side*.28:(side<0?-2.7:-.44),26,item.index);
 });
 // Linhas, projetos e frutos começam abertos: nada é revelado por etapas.
 for(const {i} of lines)openedLines.add(i);
 for(let i=0;i<rows.length;i++)openedFruits.add(i);
 // Identidade do grupo acompanha a orientação natural do tronco.
-grain('M-43 -21 C-16 -111 -60 -218 -128 -266 C-40 -221 -8 -122 -43 -21Z M43 -35 Q22 -154 92 -243 Q10 -167 43 -35Z','#d78f4c');
-grain('M-85 -192 C-70 -128 -69 -44 -146 -18 Q-61 -45 -85 -192 M64 -175 C55 -67 72 -34 102 -16 Q44 -45 64 -175','#f7c579');
-const trunkLabel=el('text',{x:0,y:-98,'text-anchor':'middle','font-size':'26','font-weight':'750','letter-spacing':'2','fill':'#fff8e8','stroke':'#463b2e','stroke-width':'3','paint-order':'stroke','pointer-events':'auto','role':'button','tabindex':'0','aria-label':'GPENSC: abrir ou fechar os galhos','aria-expanded':'false'},nodes);
+grain('M-43 -21 C-16 -111 -43 -196 -75 -234 C-29 -189 -8 -122 -43 -21Z M43 -35 Q22 -154 67 -215 Q10 -167 43 -35Z','#d78f4c');
+grain('M-49 -154 C-49 -128 -52 -44 -110 -18 Q-42 -45 -49 -154 M49 -154 C45 -67 64 -34 102 -16 Q40 -45 49 -154','#f7c579');
+const trunkLabel=el('text',{x:0,y:-98,'text-anchor':'middle','font-size':'23','font-weight':'750','letter-spacing':'2','fill':'#fff8e8','stroke':'#463b2e','stroke-width':'3','paint-order':'stroke','pointer-events':'auto','role':'button','tabindex':'0','aria-label':'GPENSC: abrir ou fechar os galhos','aria-expanded':'false'},nodes);
 trunkLabel.textContent='GPENSC';
 trunkLabel.setAttribute('aria-label','GPENSC: reenquadrar a árvore inteira');
 trunkLabel.style.cursor='pointer';
@@ -454,10 +455,10 @@ for(const {index,center,angle,r,projectLabel} of leafLayout){
     const base=point(center,angle,-r*.87);
     // Brotos nas extremidades das folhas, com intervalos livres entre os grupos.
     const tilt=center.x<0?-1:1;
-    shoot(point(center,-Math.PI/2,r*.46),-1.56+tilt*.29,r*.0082);
-    if(Math.abs(center.x)>stepX)shoot(base,angle+tilt*.74,r*.010);
-    shoot(base,angle+1.65,r*.009);
-    shoot(base,angle-1.68,r*.008);
+    shoot(point(center,-Math.PI/2,r*.46),-1.56+tilt*.29,r*.011);
+    shoot(base,angle+tilt*.85,r*.012);
+    shoot(base,angle+1.65,r*.011);
+    shoot(base,angle-1.68,r*.010);
   }
 }
 
@@ -565,7 +566,7 @@ function drawProjectKeys(){
         const edge=Math.hypot(x-clamp(x,left,left+width),y-clamp(y,top,top+height));
         const blocked=boxes.some(b=>cuts({x,y,dx,dy},b))||
           stems.some(a=>cuts(a,{x:left,y:top,w:width,h:height}));
-        const inward=w<600&&y<h*.47&&dy>0;
+        const inward=w<600&&y<h*.4&&dy>0;
         const score=(inward?180:0)+edge+.35*(d-alignment)+(crosses?120:0)+(blocked?240:0);
         if(!best||score<best.score)best={u,v,d,left,top,score};
       }
