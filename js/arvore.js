@@ -9,13 +9,6 @@ const NS='http://www.w3.org/2000/svg',W=1200,H=900;
 const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 1200 900');svg.setAttribute('role','group');svg.setAttribute('aria-label','Árvore interativa do conhecimento GPENSC');svg.style.cssText='width:100%;height:100%;display:block;touch-action:none;background:#fafbf8';map.replaceChildren(svg);
 const el=(tag,attrs={},parent=svg)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e;};
 const defs=el('defs');
-const linear=(id,stops,attrs={})=>{
- const gradient=el('linearGradient',{id,x1:'0%',y1:'0%',x2:'100%',y2:'70%',...attrs},defs);
- stops.forEach(([offset,color,opacity=1])=>el('stop',{offset,'stop-color':color,'stop-opacity':opacity},gradient));
-};
-linear('gp49-leaf-tone',[['0%','#163e32'],['53%','#23613d'],['100%','#6c9b41']]);
-linear('gp49-leaf-alt',[['0%','#123f37'],['56%','#27664e'],['100%','#77a552']]);
-linear('gp49-project-tone',[['0%','#345e2a'],['55%','#62923d'],['100%','#b7cf54']]);
 for(const [id,bright,dark] of [
  ['gp49-fruit-person','#ffdf72','#c8420e'],
  ['gp49-fruit-defense','#ed8c77','#b93832'],
@@ -28,13 +21,13 @@ for(const [id,bright,dark] of [
 }
 svg.style.position='relative';
 const undergrowth=el('g',{'aria-hidden':'true','pointer-events':'none'});
-const limbs=el('g'),nodes=el('g');
-// Pequenos brotos decorativos compartilham um desenho, sem alvos de clique.
+const limbs=el('g');
+
 let zoomAnimation=0;
 const tips=[];
 // O nome completo fica no título SVG, no aria-label e no cartão de detalhes.
 const leafVisuals=new Map();
-// Apenas um item destacado por vez. Sem bolhas, sombras ou overlays externos.
+// Apenas um item destacado por vez.
 let selectedNode=null;
 function setSelectedNode(node){
  if(selectedNode===node)return;
@@ -50,14 +43,12 @@ function setSelectedNode(node){
 }
 function clearSelectedNode(){
   setSelectedNode(null);
-  openedFruits.clear();
-  refreshVisibility();
+
   updateProjectLabels();
 }
 // Posições das folhas e dimensões para cálculo de colisões.
 const leafLayout=[];
-const openedLines=new Set(),openedFruits=new Set();
-let trunkOpen=true;
+
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const camera={x:0,y:0,w:W,h:H};
 // Na visão geral, somente as linhas de pesquisa têm nomes visíveis.
@@ -104,11 +95,6 @@ const point = (p, angle, distance) => ({
   y: p.y + distance * Math.sin(angle)
 });
 const coords=p=>p.x+' '+p.y;
-const curve=points=>'M'+coords(points[0])+' C'+points.slice(1).map(coords).join(' ');
-function branch(start,first,second,end,scale){
-  return el('path',{d:curve([start,first,second,end]),fill:'none',
-    stroke:'#825a3d','stroke-width':scale*.55,'stroke-linecap':'round'},limbs);
-}
 function projectMapName(name) {
   const acronym=name.match(/\(([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9-]{1,14})\)\s*$/)?.[1];
   if(acronym&&/[A-Z]{2}/.test(acronym))return acronym;
@@ -122,54 +108,6 @@ const shortTopics=new Map([
   ['Nutrição no contexto de emergências ambientais e sanitárias','Nutrição em emergências'],
   ['Comportamento Alimentar','Comportamento alimentar']
 ]);
-function leaf(p,angle,r,index){
-  tips[index] = p;
-  const g = el('g',{transform:'translate('+p.x+' '+p.y+') scale('+r+')',
-    role:'button',tabindex:0,'aria-label':names[index], 'aria-expanded':'false'},nodes);
-  g.dataset.gpNodeIndex=String(index);
-  g.style.cursor='pointer';
-  leafVisuals.set(index,g);
-  const isProject=rows[index].dataset.branchType==='projeto';
-  const span=1.69;
-  const outline='M0 -.77 C-.58 -1.04 -1 -.61 -1 -.1 C-1 .44 -.6 1.06 -.16 .85 Q0 .78 .17 .85 C.69 1.05 1 .39 1 -.1 C1 -.7 .54 -1.02 0 -.77Z';
-  el('path',{d:outline,fill:isProject?'#c66a32':'#24553a'},g);
-  el('path',{d:'M-.04 -.76 Q-.045 -1 -.21 -1.13 L-.1 -1.19 Q.06 -1 .03 -.76Z',fill:'#39483a'},g);
-  el('path',{d:'M.04 -.91 Q.12 -1.26 .55 -1.19 Q.42 -.85 .04 -.91Z',fill:'#61805a'},g);
-  if(isProject)el('circle',{r:1.45,fill:'transparent'},g);
-  const maxChars=isProject?16:14;
-  const displayName=isProject?projectMapName(names[index]):(shortTopics.get(names[index])||names[index]);
-  const words=displayName.trim().split(/\s+/);
-  const lines=[''];
-  for(const word of words){
-    const last=lines.length-1;
-    if(lines[last] && lines[last].length+1+word.length>maxChars)lines.push(word);
-    else lines[last]+=(lines[last]?' ':'')+word;
-  }
-  if(!isProject&&lines.length>4){
-    lines.length=4;
-    lines[3]=lines[3].replace(/ (de|em|e|da|do)$/i,'')+'…';
-  }
-  if(isProject){
-    const extraLines=lines.length>2;
-    lines.length=Math.min(lines.length,2);
-    lines.forEach((line,i)=>{
-      if(line.length>maxChars||(extraLines&&i===1))lines[i]=line.slice(0,maxChars-1).trimEnd()+'…';
-    });
-  }
-  const longest=Math.max(...lines.map(line=>line.length),1);
-  const font=Math.min(isProject ? .32 : .28,span/(longest*.50+.45),1.04/(lines.length*1.18));
-  const title=el('text',{'text-anchor':'middle','font-size':font,
-    'font-weight':'650','font-family':'Inter, Arial, sans-serif',
-    fill:'#fffef7','pointer-events':'none','dominant-baseline':'middle',
-    'paint-order':'stroke',stroke:'#244b31','stroke-opacity':'.62',
-    'stroke-width':'.009',class:'gp49-leaf-text '+(rows[index].dataset.branchType==='linha'?'gp49-line-label':'gp49-project-label')},g);
-  lines.forEach((line,i)=>el('tspan',{x:0,
-    y:(i-(lines.length-1)/2)*font*1.18,'dominant-baseline':'middle'},title).textContent=line);
-  leafLayout.push({index,center:{...p},angle,r,group:g,font,projectLabel:isProject?title:null});
-  const select=()=>openNode(index,map.clientWidth<768);
-  g.addEventListener('click',select);
-  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});
-}
 // Hierarquia editorial: linhas -> projetos associados -> frutos cadastrados.
 
 const lines=rows.map((r,i)=>({r,i})).filter(o=>o.r.dataset.branchType==='linha');
@@ -183,314 +121,138 @@ const forest=lines.map(o=>{
  return {index:o.i,children:children.map(p=>({index:p.i,children:[]}))};
 });
 projects.filter(p=>!linked.has(p.i)).forEach(p=>forest.push({index:p.i,children:[]}));
-function fruits(index,origin,angle,r){
- const scale=r*.48;
- const raw=rows[index].dataset.fruits;
- if(!raw)return;
- let items;try{items=JSON.parse(raw);}catch{return;}
- if(!Array.isArray(items)||!items.length)return;
- // Pequenos frutos clicáveis, distribuídos ao redor da extremidade do ramo.
- const unique=[...new Map(items.filter(x=>x&&x.nome).map(x=>[(x.tipo||'')+'|'+x.nome,x])).values()];
- const n=unique.length,radius=Math.max(3.3,scale*.258);
- const leaf=leafVisuals.get(index);
- const blade=leaf.querySelector('path');
- const labels=Array.from(leaf.querySelectorAll('tspan'),line=>line.getBBox()).filter(box=>box.width);
- function touchesLabel(a,d){
-   const x=Math.cos(a)*d/r,y=Math.sin(a)*d/r;
-   return labels.some(box=>Math.hypot(
-     Math.max(0,box.x-x,x-box.x-box.width),
-     Math.max(0,box.y-y,y-box.y-box.height)
-   )<1.22*radius/r);
+const normalize=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
+const normalizedNames=names.map(normalize);
+const related=rows.map(row=>{
+  try {
+    return JSON.parse(row.dataset.fruits || '[]').filter(f=>f.nome)
+      .map(f=>({type:f.tipo,name:f.nome,key:normalize(f.nome)}));
+  } catch { return []; }
+});
+// A mesma linguagem da copa WebGL, com os ramos de trás abertos lateralmente.
+const plane=document.createElement('div');
+plane.className='gp-canopy gp-plane';
+plane.style.cssText='top:0;right:0;bottom:0;left:0';
+map.append(plane);
+plane.append(svg);
+svg.style.setProperty('background','transparent','important');
+let hovered=null;
+const leaves=el('g'),berries=el('g');
+const colors=['#32653a','#558934','#85ab3e','#477e42','#97b84a'];
+const bark='#88512d';
+let seed=87;
+const random=()=>((seed=seed*16807%2147483647)/2147483647);
+const trunkPath=el('path',{d:'M-52 4 C-31 -100 -16 -132 -34 -269 S10 -486 -11 -788 L3 -788 C44 -522 13 -376 30 -260 S70 -104 46 4 Z',fill:bark,tabindex:0,role:'button','aria-label':'Reenquadrar a árvore',cursor:'pointer'},limbs);
+const trunkLabel=el('text',{x:9,y:-72,'text-anchor':'middle','font-size':19,fill:'#fff8e8','font-weight':700,cursor:'pointer'},limbs);
+trunkLabel.textContent='GPENSC';
+const shade=el('radialGradient',{id:'gp-ground'},defs);
+for(const [offset,opacity] of [[0,.32],[1,0]])el('stop',{offset,'stop-color':'#385522','stop-opacity':opacity},shade);
+el('ellipse',{cx:0,cy:9,rx:325,ry:36,fill:'url(#gp-ground)'},undergrowth);
+for(const side of [-1,1]){
+ for(let i=0;i<4;i++){
+  const end=side*(226-i*58+random()*16),y=5+i*6;
+  el('path',{d:`M10 -108 Q${side*42} -3 ${end} ${y} Q${end*.4} ${y-4} 8 0Z`,fill:bark},undergrowth);
  }
- // Medir a borda da maçã nas coordenadas locais.
- function edgeDistance(a){
-   const ray=svg.createSVGPoint();
-   let lo=0,hi=1.35;
-   for(let step=0;step<10;step++){
-     const mid=(lo+hi)/2;
-     ray.x=Math.cos(a)*mid;
-     ray.y=Math.sin(a)*mid;
-     if(blade.isPointInFill(ray))lo=mid;else hi=mid;
-   }
-   return lo*r;
+}
+function limb(from,to,start,end){
+ const dx=to.x-from.x,dy=to.y-from.y;
+ const sx=Math.sign(dx);
+ const d=`M${from.x} ${from.y} c${dx*.36+sx*26} ${dy*.59} ${dx*.75} ${dy*.39} ${dx} ${dy}`;
+ const guide=el('path',{d,fill:'none',stroke:bark,'stroke-width':2*end},limbs);
+ const len=guide.getTotalLength(),left=[],right=[];
+ for(let i=0;i<=24;i++){
+  const t=i/24,a=guide.getPointAtLength(t*len),b=guide.getPointAtLength(t*len+(i===24?-1:1));
+  const angle=Math.atan2(b.y-a.y,b.x-a.x)+(i===24?-1:1)*Math.PI/2;
+  const radius=start+(end-start)*t;
+  left.push(coords(point(a,angle,radius)));
+  right.unshift(coords(point(a,angle,-radius)));
  }
- unique.forEach((item,j)=>{
-  const count=Math.min(10,n-10*Math.floor(j/10));
-  const a=angle+(j%10-(count-1)/2)*Math.min(.48,2.7/count);
-  let d=edgeDistance(a)+radius*(.23+.07*(j%2)+2.5*Math.floor(j/10));
-  // Afastar só o fruto que encosta no texto, mantendo os demais na borda.
-  for(let step=0;step<10&&touchesLabel(a,d);step++)d+=radius*.1;
-  const p=point(origin,a,d),tone=item.tipo==='pessoa'?'gp49-fruit-person':
-    item.tipo==='defesa'?'gp49-fruit-defense':'gp49-fruit-work';
-  const fruitStem=branch(point(origin,angle,scale*.25),point(origin,angle,scale*.52),point(origin,a,d*.78),p,Math.max(1,scale*.115));
-  fruitStem.dataset.gpFruitOwner=String(index);
-  const g=el('g',{role:'button',tabindex:0,'aria-label':item.tipo+': '+item.nome},nodes);
-  g.dataset.gpFruitOwner=String(index);
-  g.style.cursor='pointer';
-  // O círculo externo é o único alvo de seleção. Amplia o toque sem cobrir o desenho.
-  el('circle',{cx:p.x,cy:p.y,r:radius*1.54,fill:'transparent',stroke:'none'},g);
-  const art=el('g',{transform:'translate('+p.x+' '+p.y+') scale('+radius+') rotate('+(j%2?16:-14)+')',
-    'pointer-events':'none','aria-hidden':'true'},g);
-  el('path',{d:'M0 -.7 Q-.12 -1.18 .08 -1.52',fill:'none',stroke:'#62482d','stroke-width':.17,'stroke-linecap':'round'},art);
-  el('path',{d:'M0 -1.05 Q.22 -1.86 1.04 -1.54 Q.86 -.89 0 -1.05Z',
-    fill:'#548338',stroke:'#f8f8e6','stroke-width':.075},art);
-  el('path',{d:'M0 -.85 C.64 -1.12 1.12 -.49 .98 .2 C.86 .83 .4 1.05 0 1 C-.55 1.06 -1 .56 -1 -.05 C-1 -.65 -.57 -1.09 0 -.85Z',
-    fill:'url(#'+tone+')',stroke:'#fff7de','stroke-width':.115},art);
-  el('path',{d:'M-.63 -.18 Q-.58 -.49 -.3 -.55',fill:'none',stroke:'#fff2c9',
-    'stroke-width':.16,'stroke-linecap':'round',opacity:.85},art);
-  if(item.tipo!=='pessoa'){
-   // Rótulos de produções e defesas aparecem ao aproximar a árvore.
-   const font=Math.max(5,Math.min(13,scale*.28));
-   const side=Math.cos(a)>=0?1:-1;
-   const labelX=p.x+side*(radius+font*.45);
-   const label=el('text',{x:labelX,y:p.y,'text-anchor':side>0?'start':'end',
-     'dominant-baseline':'middle','font-size':font,'font-weight':'650',
-     'font-family':'Inter, Arial, sans-serif',fill:'#214c31',stroke:'#fbfcf8',
-     'stroke-width':font*.23,'stroke-linejoin':'round','paint-order':'stroke',
-     'pointer-events':'none',class:'gp49-fruit-label'},g);
-   const labelLines=[''];
-   for(const word of item.nome.trim().split(/\s+/)){
-     const last=labelLines.length-1;
-     if(labelLines[last]&&labelLines[last].length+word.length+1>32)labelLines.push(word);
-     else labelLines[last]+=(labelLines[last]?' ':'')+word;
-   }
-   labelLines.forEach((line,i)=>el('tspan',{x:labelX,
-     y:p.y+(i-(labelLines.length-1)/2)*font*1.14},label).textContent=line);
+ guide.setAttribute('d','M'+left.concat(right).join(' L')+'Z');
+ guide.setAttribute('fill',bark);
+ guide.removeAttribute('stroke');
+}
+const portrait=map.clientWidth<map.clientHeight;
+const spread=portrait ? .66 : 1;
+const gap=portrait?194:178;
+function crown(index,p,project){
+ const size=(project ? .68 : 1)*(portrait ? .99 : 1.12);
+ const g=el('g',{'data-gp-node-index':index,tabindex:0,role:'button','aria-label':names[index],transform:'translate('+coords(p)+')'},leaves);
+ tips[index]=p;
+ leafVisuals.set(index,g);
+ el('path',{d:'M-90 0a90 52 0 1 0 180 0a90 52 0 1 0 -180 0',fill:'transparent',transform:'scale('+size+')'},g);
+ const cluster=el('g',{transform:'scale('+size+')'},g);
+ for(let j=0;j<9;j++){
+  const a=j*2.4+.25;
+  const x=Math.cos(a)*(72+random()*41),y=Math.sin(a)*57-24+random()*17;
+  el('path',{d:`M0 9 Q${x*.68} ${y*.38+10} ${x} ${y}`,fill:'none',stroke:bark,'stroke-width':4},cluster);
+  for(let i=0;i<8;i++){
+   const rotation=i*45+random()*28;
+   const len=36+random()*41;
+   const color=colors[Math.floor(random()*colors.length)];
+   const blade=el('g',{transform:`translate(${x} ${y}) rotate(${rotation}) scale(${len})`},cluster);
+   el('path',{d:'M0 0 Q.46 -.47 1 0 Q.47 .47 0 0',fill:color},blade);
+   el('path',{d:'M0 0 Q.46 -.47 1 0 Q.52 -.06 0 0',fill:'#173f21',opacity:.23},blade);
   }
-  el('title',{},g).textContent=item.nome;
-  const select=()=>{setSelectedNode(g);show(index,{title:item.nome,kind:item.tipo==='pessoa'?'Integrante':item.tipo==='defesa'?'Tese, dissertação ou defesa':'Produção científica'});};
-  g.addEventListener('click',select);
-  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});
+ }
+ const tag=document.createElement('button');
+ tag.style.cssText='font-size:'+(portrait||map.clientHeight<440?11:12)+'px;line-height:14px;padding:4px 7px;min-height:28px;max-width:'+(portrait?119:map.clientHeight<440?110:124)+'px;border-radius:9px;box-shadow:0 1px 4px #1532292b';
+ tag.type='button';
+ tag.className='gp-bough'+(project?' gp-bough-project':'');
+ tag.title=names[index];
+ tag.textContent=project?(projectMapName(names[index]).replace(/^PADu — .*/,'PADu').replace(/^Fortalecimento das ações de alimentação e nutrição .*/,'Alimentação na APS').replace(/^Capacitação em Epidemiologia e Análise de Dados$/,'Capacitação em epidemiologia')):(shortTopics.get(names[index])||names[index]);
+ tag.setAttribute('aria-label',names[index]);
+ tag.tabIndex=-1;
+
+ plane.append(tag);
+ leafLayout.push({index,group:g,tag,project,center:p,r:110*size});
+ const select=()=>openNode(index,map.clientWidth<768);
+ tag.onclick=select;
+ g.addEventListener('click',select);
+ g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});
+ g.addEventListener('pointerenter',e=>{
+   if(project&&e.pointerType==='mouse'){hovered=g;updateProjectLabels();}
+ });
+ g.addEventListener('pointerleave',()=>{if(hovered===g){hovered=null;updateProjectLabels();}});
+ g.addEventListener('focus',()=>updateProjectLabels());
+ g.addEventListener('blur',()=>updateProjectLabels());
+ el('title',{},g).textContent=names[index];
+ const records=related[index];
+ records.forEach((entry,j)=>{
+  const t=(j+.5)/records.length-.5;
+  const x=p.x+size*t*213,y=p.y+size*(76-68*t*t+random()*15);
+  const fruit=el('g',{'data-gp-fruit-owner':index,transform:`translate(${x} ${y})`,tabindex:0,role:'button',cursor:'pointer','aria-label':entry.name},berries);
+  el('path',{d:'M-6 -33 Q0 -28 0 0',stroke:bark,'stroke-width':2,fill:'none'},fruit);
+  el('circle',{r:16,fill:'transparent'},fruit);
+  const tone=entry.type==='pessoa'?'person':entry.type==='defesa'?'defense':'work';
+  el('circle',{r:12,fill:'url(#gp49-fruit-'+tone+')'},fruit);
+  el('title',{},fruit).textContent=entry.name;
+  const open=()=>{
+    setSelectedNode(fruit);
+    show(index,{title:entry.name,kind:entry.type==='pessoa'?'Integrante':entry.type==='defesa'?'Tese, dissertação ou defesa':'Produção científica'});
+  };
+  fruit.onclick=open;
+  fruit.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};
  });
 }
-// Copa vertical. As coordenadas são apenas escolhas visuais. Os vínculos
-// continuam vindo das linhas e dos projetos cadastrados pelo painel.
-sizeViewport();
-
-const portrait=map.clientWidth<map.clientHeight;
-const stepX=portrait?192:clamp(210*map.clientWidth/Math.max(1,map.clientHeight),245,310);
-const stepY=portrait?279:213;
-// Silhueta contínua. O eixo central se afina da raiz ao topo.
-const bark='#39483a';
-const trunkPath=el('path',{fill:bark,d:
- 'M-204 12 C-97 1 -81 7 -67 -97 C-53 -219 -34 -368 -26 -502 Q-11 -633 -77 -717 Q-36 -688 -11 -631 Q-7 -722 42 -814 C0 -686 25 -623 19 -531 C11 -436 41 -246 62 -105 C76 -10 103 -2 199 12 Q108 4 74 13 C28 26 9 2 -27 12 Q-64 23 -95 12 Q-135 4 -204 12Z'},limbs);
-trunkPath.setAttribute('role','button');
-trunkPath.setAttribute('tabindex','0');
-trunkPath.setAttribute('aria-label','GPENSC: reenquadrar a árvore inteira');
-trunkPath.setAttribute('aria-expanded','false');
-trunkPath.style.cursor='pointer';
-const branchPoints=[];
-function limb(a,b,c,d,start,end){
-  const edges=[[],[]];
-  for(let i=0;i<=32;i++){
-    const t=i/32,u=1-t;
-    const at=k=>u**3*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t**3*d[k];
-    const tangent=k=>u*u*(b[k]-a[k])+2*u*t*(c[k]-b[k])+t*t*(d[k]-c[k]);
-    const angle=Math.atan2(tangent('y'),tangent('x'))+Math.PI/2;
-    const p={x:at('x'),y:at('y')},width=end+(start-end)*u**1.45;
-    if(i%4===0)branchPoints.push({...p,r:width});
-    [-1,1].forEach((s,j)=>edges[j].push(coords(point(p,angle,width*s))));
-  }
-  const strip=j=>'M'+edges[j].join(' L')+' L'+edges[j+1].reverse().join(' L')+'Z';
-  el('path',{d:strip(0),fill:bark},limbs);
-
-  for(const [p,r] of [[a,start],[d,end]])el('circle',{cx:p.x,cy:p.y,r,fill:bark,'data-gp-decoration':'true'},limbs);
-
-}
-// Os lados da copa têm bifurcações comuns e alturas ligeiramente diferentes.
-const joint=(side,level)=>({
-  x:side*stepX*(level===0 ? .67 : level===1 ? .96 : .38),
-  y:-317-level*stepY*.82+side*(level===1?23:-11)
+// Um lugar para cada linha, preservando os vínculos de cada ramo.
+const pairs=Math.ceil(forest.length/2);
+const desktop=[[536,362],[192,469],[595,633],[228,717],[367,900],[160,977]];
+forest.forEach((item,i)=>{
+ const row=Math.floor(i/2),side=i%2?1:-1,t=row/Math.max(1,pairs-1);
+ const single=row===pairs-1&&forest.length%2;
+ const reach=(row%2?322:410)*(1-.21*t*t);
+ const [x,y]=!portrait&&pairs<=desktop.length?desktop[row]:[spread*reach,338+gap*row];
+ const stretch=!portrait&&map.clientHeight<440?Math.min(1.56,map.clientWidth/550):1;
+ const p={x:single?0:side*x*stretch,y:-y+(single?0:side*19)};
+ const from={x:6,y:-123-486*t};
+ limb(from,p,29-15*t,6);
+ crown(item.index,p,rows[item.index].dataset.branchType==='projeto');
+ item.children.forEach((child,j)=>{
+   const q={x:p.x+side*(portrait?145:row===3?232:189+j*100),y:p.y-(portrait?109:row===3?56:85)-j*gap};
+   limb(p,q,13,4);
+   crown(child.index,q,true);
+ });
 });
-function scaffold(){
-  for(const side of [-1,1]){
-    const foot={x:side*9,y:-211},low=joint(side,0),mid=joint(side,1),high=joint(side,2);
-
-    limb(foot,{x:foot.x,y:-286},{x:low.x*.62,y:low.y+18},low,33,16);
-    limb(low,{x:low.x*1.39,y:low.y-37},{x:mid.x*.82,y:mid.y+60},mid,16,11);
-    limb({x:0,y:-211},{x:-side*21,y:-349},{x:high.x*1.18,y:high.y+167},high,28,12);
-  }
-}
-function bough(to,thin){
-  const side=to.x<0?-1:1;
-  const level=clamp(Math.round((-to.y-365)/stepY),0,2);
-  const inner=Math.abs(to.x)<stepX*.78;
-  const a=inner&&level===0?{x:0,y:-222}:joint(side,inner?2:level===0?0:1);
-  if(inner&&level===1){a.x=0;a.y=-264;}
-  const dx=to.x-a.x,dy=to.y-a.y;
-  const bend=inner?side*20:side*Math.min(56,Math.abs(dy)*.25);
-  const b={x:a.x+dx*.22+bend,y:a.y+dy*.30-14};
-  const c={x:to.x-dx*.19-side*24,y:to.y+Math.min(104,Math.abs(dy)*.44+12)};
-  limb(a,b,c,to,thin?6:level===0?16:12,3);
-}
-const order=portrait ? ['L19','L6','L12','L18','L2','L3','L17','L16','L11','L1'] : ['L19','L6','L12','L18','L2','L1','L17','L16','L11','L3'];
-const rank=item=>order.indexOf(rows[item.index].dataset.lineId);
-const canopy=forest.filter(item=>rows[item.index].dataset.branchType==='linha')
- .sort((a,b)=>(rank(a)<0?Infinity:rank(a))-(rank(b)<0?Infinity:rank(b)));
-const independent=forest.filter(item=>rows[item.index].dataset.branchType==='projeto');
-const tiers=Math.max(1,Math.round(Math.sqrt(canopy.length)));
-let cursor=0;
-for(let level=0;level<tiers;level++){
-  const count=Math.floor((canopy.length-cursor)/(tiers-level));
-  for(let slot=0;slot<count;slot++){
-    const item=canopy[cursor++];
-    const fraction=count===1?0:2*slot/(count-1)-1;
-    const side=fraction<0?-1:1;
-    const x=fraction*stepX*Math.max((count-1)/2,[1.22,1.64,1.33][level]||1.48);
-    const y=-385-level*stepY-(level===2&&!portrait?64:0)+Math.abs(fraction)*(level===0?42:level===1?24:portrait?126:196)+side*(level===1?16:-8);
-    const center={x:x+(fraction===0?(level===0?-.29:.23)*stepX:0),y};
-    const tilt=[.24,.32,.38][level%3]+.085*Math.sin(slot*3.8+level);
-    const angle=side<0?-Math.PI+tilt:-tilt;
-    const radius=(portrait?81:88)*(names[item.index].length>34?1.08:1);
-    leaf(center,angle,radius,item.index);
-    item.children.forEach((child,j)=>{
-      const lift=portrait ? ([-1.15,.15,.41][level]??.4) : .21;
-      const direction=Math.abs(fraction)<.6 ? -Math.PI/2 : (side<0?-Math.PI+lift:-lift);
-      const a=direction+(j-(item.children.length-1)/2)*.67;
-      const tip=point(center,a,radius+65);
-      leaf(tip,a,30,child.index);
-    });
-  }
-}
-independent.forEach((item,i)=>{
-  const side=i%2?-1:1;
-  leaf({x:portrait?-side*stepX*.51:side*(stepX*1.72+100),y:-350-stepY*((portrait?2.56:1.68)+Math.floor(i/2)*.65)},portrait?-Math.PI/2-side*.28:(side<0?-2.7:-.44),30,item.index);
-});
-// Na visão geral ficam apenas as linhas e os projetos.
-for(const {i} of lines)openedLines.add(i);
-
-const trunkLabel=el('text',{x:0,y:-98,'text-anchor':'middle','font-size':'23','font-weight':'750','letter-spacing':'2','fill':'#fff8e8','stroke':'#463b2e','stroke-width':'3','paint-order':'stroke','pointer-events':'auto','role':'button','tabindex':'0','aria-label':'GPENSC: abrir ou fechar os galhos','aria-expanded':'false'},nodes);
-trunkLabel.textContent='GPENSC';
-trunkLabel.setAttribute('aria-label','GPENSC: reenquadrar a árvore inteira');
-trunkLabel.style.cursor='pointer';
-
-const projectParent=new Map();
-for(const part of forest){
-  for(const child of part.children)projectParent.set(child.index,part.index);
-}
-function separateLeafArtwork(){
- const projection=(leaf,ux,uy)=>{
-   const parallel=ux*Math.cos(leaf.angle)+uy*Math.sin(leaf.angle);
-   const perpendicular=-ux*Math.sin(leaf.angle)+uy*Math.cos(leaf.angle);
-   return Math.hypot(leaf.r*1.10*parallel,leaf.r*.87*perpendicular);
- };
- for(let pass=0;pass<26;pass++){
-   let collisions=0;
-   for(let i=0;i<leafLayout.length;i++){
-     const a=leafLayout[i];
-     for(let j=i+1;j<leafLayout.length;j++){
-       const b=leafLayout[j];
-       let dx=b.center.x-a.center.x,dy=b.center.y-a.center.y;
-       let distance=Math.hypot(dx,dy);
-       if(distance<.001){
-         const angle=(i*1.618+j*.73)*Math.PI;
-         dx=Math.cos(angle);dy=Math.sin(angle);distance=1;
-       }
-       const ux=dx/distance,uy=dy/distance;
-       const gap=8+.155*(a.r+b.r);
-       const required=projection(a,ux,uy)+projection(b,ux,uy)+gap;
-       const overlap=required-distance;
-       if(overlap<=.35)continue;
-       collisions++;
-       // As folhas menores cedem mais; folhas maiores preservam seu lugar.
-       const wa=1/Math.pow(Math.max(a.r,4),1.7);
-       const wb=1/Math.pow(Math.max(b.r,4),1.7);
-       const push=overlap*.82;
-       a.center.x-=ux*push*wa/(wa+wb);
-       a.center.y-=uy*push*wa/(wa+wb);
-       b.center.x+=ux*push*wb/(wa+wb);
-       b.center.y+=uy*push*wb/(wa+wb);
-     }
-   }
-   if(!collisions)break;
- }
- for(const leaf of leafLayout){
-   const to=leaf.center;
-   leaf.group.setAttribute('transform',
-     'translate('+to.x+' '+to.y+') scale('+leaf.r+')');
-   tips[leaf.index]=to;
-   if(!projectParent.has(leaf.index))bough(to,!!leaf.projectLabel);
- }
-}
-scaffold();
-separateLeafArtwork();
-// Os frutos são posicionados depois da separação das folhas, no mesmo referencial.
-for(const {index,center,angle,r,projectLabel} of leafLayout){
-  const parent=projectParent.get(index);
-  if(parent!==undefined){
-    const from=tips[parent];
-    const stem=el('path',{d:'M'+from.x+' '+from.y+' Q'+(center.x*.55+from.x*.45+10)+' '+(center.y*.55+from.y*.45)+' '+center.x+' '+center.y,
-      fill:'none',stroke:bark,'stroke-width':Math.max(4,r*.19)},limbs);
-    stem.dataset.gpProjectParent=String(parent);
-  }
-  fruits(index,center,angle,r);
-}
-// Grupos de folhas com nervura em negativo, sem sobrepor áreas interativas.
-function foliage(){
-  const occupied=leafLayout.map(({center,r})=>({...center,r:r*1.10+5}));
-  occupied.push(...branchPoints);
-  const palette=['#527650','#739067'];
-  const extent=stepX*2.15;
-  const top=stepY*2+608;
-  const free=(p,r)=>occupied.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>q.r+r);
-  function blade(base,angle,len){
-    const p=point(base,angle,len*.52);
-    if(p.y> -206||p.y< -top||Math.abs(p.x)>extent||!free(p,len*.46))return;
-    occupied.push({...p,r:len*.48});
-    el('path',{d:'M0 .035 Q.31 -.058 .76 0 Q.4 -.01 0 -.045 C-.03 -.44 .41 -.42 1 0 C.52 .42 .04 .46 0 .035Z',
-      transform:'translate('+coords(base)+') rotate('+angle*180/Math.PI+') scale('+len+')',
-      fill:palette[occupied.length%palette.length]},undergrowth);
-    return true;
-  }
-  const scale=portrait ? .83 : 1;
-  const sprout=(p,a,len)=>{
-    const tip=point(p,a,len*.58);
-    if(!blade(tip,a-.16,len*.67))return;
-    const control=point(p,a+.25,len*.35);
-    el('path',{d:'M'+coords(p)+' Q'+coords(control)+' '+coords(tip),stroke:bark,'stroke-width':2.7,fill:'none'},undergrowth);
-
-
-  };
-  for(const [i,p] of branchPoints.entries()){
-    if(i%4!==1||p.y>-286||p.r<6)continue;
-    const side=p.x<0?-1:1;
-    for(const t of [-1.28,.88]){
-      sprout(p,-Math.PI/2+side*t+.25*Math.sin(i),scale*82);
-    }
-  }
-  for(const {center,r,projectLabel,index} of leafLayout){
-    if(projectLabel)continue;
-    const side=center.x<0?-1:1;
-    for(const tilt of [-1.31,1.85,-.52]){
-      const angle=-Math.PI/2+side*tilt+Math.sin(index*2+tilt)*.26;
-      sprout(point(center,angle,r*.91),angle,scale*(68+12*Math.cos(index+tilt)));
-    }
-  }
-}
-foliage();
-// Exibir um único nome completo por vez, inclusive durante a navegação por teclado.
-const tooltip=document.createElement('div');
-tooltip.hidden=true;
-tooltip.setAttribute('aria-hidden','true');
-tooltip.style.cssText='position:absolute;z-index:2;pointer-events:none;padding:6px 10px;background:#fff;color:#204b32;font:600 13px/1.35 var(--gp-fonte,Arial,sans-serif);max-width:min(240px,70vw);text-align:center;border:1px solid #dbe5d9;border-radius:6px;overflow-wrap:anywhere';
-map.append(tooltip);
-function previewName(group,index){
-  if(use3D||group===selectedNode)return;
-  tooltip.textContent=names[index];
-  tooltip.hidden=false;
-  const bounds=map.getBoundingClientRect(),box=group.querySelector('path').getBoundingClientRect();
-  const x=box.left-bounds.left+(box.width-tooltip.offsetWidth)/2;
-  const y=box.top-bounds.top-tooltip.offsetHeight-7;
-  tooltip.style.left=clamp(x,4,map.clientWidth-tooltip.offsetWidth-4)+'px';
-  tooltip.style.top=(y<4?box.bottom-bounds.top+7:y)+'px';
-}
-for(const {group,index} of leafLayout){
-  group.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')previewName(group,index);});
-  group.addEventListener('focus',()=>previewName(group,index));
-  for(const event of ['pointerleave','blur','pointerdown']){
-    group.addEventListener(event,()=>{tooltip.hidden=true;});
-  }
-}
 const instruction=document.createElement('div');
 instruction.className='gp49-step-hint';
 instruction.setAttribute('role','group');
@@ -501,8 +263,8 @@ helpHeading.textContent='Explore a árvore';
 const helpText=document.createElement('span');
 helpText.className='gp49-step-text';
 const defaultHelp=matchMedia('(pointer:coarse)').matches
- ? 'Arraste para navegar, use + e − para aproximar e toque nas maçãs para ver os detalhes.'
- : 'Arraste para navegar, use a roda do mouse para aproximar e clique nas maçãs para ver os detalhes.';
+ ? 'Arraste para navegar, use + e − para aproximar e toque nos ramos para ver os detalhes.'
+ : 'Arraste para navegar, use a roda do mouse para aproximar e clique nos ramos para ver os detalhes.';
 helpText.textContent=defaultHelp;
 const fitButton=document.createElement('button');
 fitButton.type='button';
@@ -521,8 +283,7 @@ fitButton.addEventListener('click',resetTree);
 const key=document.createElement('details');
 key.className='gp-tree-key';
 const legend3D='<summary>Legenda</summary><div><span style="color:#34643b">⬤</span> Linha de pesquisa<br><span style="color:#82965a">⬤</span> Projeto (folha menor)<br><span style="color:#cc5510">●</span> Integrante · <span style="color:#b93832">●</span> Defesa · <span style="color:#4e803f">●</span> Produção</div>';
-const legend2D=legend3D.replace('#34643b','#25563a').replace('#82965a','#c66a32')
- .replace('Projeto (folha menor)','Projeto (maçã menor)');
+const legend2D=legend3D.replace('Projeto (folha menor)','Projeto (ramo menor)').replace('#82965a','#768744');
 key.innerHTML=legend2D;
 const helpToggle=document.createElement('button');
 helpToggle.type='button';
@@ -542,65 +303,32 @@ instruction.append(helpToggle,helpBody);
 showHelp(false);
 map.parentElement.append(instruction);
 function updateProjectLabels(){
-  tooltip.hidden=true;
-  // Só revelar texto que já cabe na folha e possui tamanho legível no zoom atual.
-  const pixelsPerUnit=Math.min(map.clientWidth/camera.w,map.clientHeight/camera.h);
-  for(const {group,projectLabel,r,font} of leafLayout){
-    if(!projectLabel)continue;
-    group.classList.toggle('gp49-project-readable',r*font*pixelsPerUnit>=9);
-  }
+ const scale=map.clientWidth/camera.w,spots=[];
+ const active=document.activeElement;
+ const priority=({group,project})=>group===hovered?4:group===active?3:group===selectedNode?2:project?0:1;
+ const entries=[...leafLayout].sort((a,b)=>priority(b)-priority(a));
+ for(const {tag,center,group,project} of entries){
+  const x=(center.x-camera.x)*scale,y=(center.y-camera.y)*scale;
+  const w=portrait?119:map.clientHeight<440?110:124;
+  const edge=map.clientWidth/2;
+  const aligned=portrait&&camera.w===overviewWidth&&!project
+    ?(center.x<0?Math.min(x,edge-w/2-6):Math.max(x,edge+w/2+6)):x;
+  const left=clamp(aligned,w/2+3,map.clientWidth-w/2-3);
+  const visible=(!project||group===hovered||scale>0.75||active===group||group===selectedNode)&&x>0&&x<map.clientWidth&&y>23&&y<map.clientHeight-22&&
+   !spots.some(s=>Math.abs(left-s.x)<w+3&&Math.abs(y-s.y)<40);
+  tag.hidden=!visible;
+  tag.style.pointerEvents=group===hovered?'none':'auto';
+  if(!visible)continue;
+  tag.style.left=left+'px';
+  tag.style.top=y+'px';
+  tag.setAttribute('aria-pressed',String(group===selectedNode));
+  spots.push({x:left,y});
+ }
 }
-function branchVisible(index){
-  return trunkOpen&&(!projectParent.has(index)||openedLines.has(projectParent.get(index)));
-}
-function refreshVisibility(){
-  for(const path of limbs.children){
-    let visible=path===trunkPath;
-    if(!visible&&trunkOpen){
-      const owner=path.dataset.gpFruitOwner;
-      const parent=path.dataset.gpProjectParent;
-      visible=owner!==undefined?(openedFruits.has(Number(owner))&&branchVisible(Number(owner))):
-        parent!==undefined?openedLines.has(Number(parent)):true;
-    }
-    path.style.visibility=visible?'visible':'hidden';
-    path.style.pointerEvents=path.dataset.gpDecoration==='true'?'none':(visible?'auto':'none');
-  }
-  for(const child of nodes.children){
-    let visible=child===trunkLabel;
-    if(!visible&&trunkOpen){
-      const owner=child.dataset.gpFruitOwner;
-      const branchIndex=child.dataset.gpNodeIndex;
-      visible=owner!==undefined?(openedFruits.has(Number(owner))&&branchVisible(Number(owner))):
-        branchIndex!==undefined?branchVisible(Number(branchIndex)):true;
-    }
-    child.style.visibility=visible?'visible':'hidden';
-    child.style.pointerEvents=visible?'auto':'none';
-  }
-  const expanded=String(trunkOpen);
-  trunkPath.setAttribute('aria-expanded',expanded);
-  trunkLabel.setAttribute('aria-expanded',expanded);
-  for(const [i,g] of leafVisuals){
-    g.setAttribute('aria-expanded',String(openedFruits.has(i)||openedLines.has(i)));
-  }
-  if(!use3D&&root.querySelector("#gp49-detail")?.hidden)helpText.textContent=defaultHelp;
-}
-function openTrunk(){
-  // O tronco reenquadra a visualização sem esconder partes da árvore.
-  resetTree();
-  refreshVisibility();
-}
-function revealBranch(index){
-  trunkOpen=true;
-  const parent=projectParent.get(index);
-  if(parent!==undefined)openedLines.add(parent);
-  refreshVisibility();
-}
+function openTrunk(){resetTree();}
 function openNode(index,moveCamera=false){
   // A seleção abre detalhes, nunca recolhe ramos já desenhados.
   if(use3D){model.focus(index);show(index);return;}
-  openedFruits.clear();
-  openedFruits.add(index);
-  revealBranch(index);
   setSelectedNode(leafVisuals.get(index));
   show(index);
   if(moveCamera&&tips[index]){
@@ -617,35 +345,16 @@ for(const target of [trunkPath,trunkLabel]){
 function fit(){
  zoomAnimation++;
  root.classList.remove('gp49-zoom-details');
- // Elementos ocultos ainda participam de getBBox() do grupo. Medir apenas
- // ramos visíveis, convertendo as caixas locais ao sistema de coordenadas do SVG.
  if(!map.clientWidth||!map.clientHeight)return;
- const matrix=svg.getScreenCTM();
- if(!matrix)return;
- const inverse=matrix.inverse();
- const points=[];
- for(const layer of [limbs,nodes]){
-   for(const child of layer.children){
-     if(child.style.visibility==='hidden'||child.style.display==='none')continue;
-     const target=child.dataset.gpFruitOwner!==undefined ? child.querySelector('circle')||child : child;
-     const box=target.getBBox(),ctm=child.getScreenCTM();
-     if(!ctm||(!box.width&&!box.height))continue;
-     const m=inverse.multiply(ctm);
-     for(const [x,y] of [[box.x,box.y],[box.x+box.width,box.y],[box.x,box.y+box.height],[box.x+box.width,box.y+box.height]]){
-       const p=svg.createSVGPoint();p.x=x;p.y=y;points.push(p.matrixTransform(m));
-     }
-   }
- }
- if(!points.length)return;
- const minX=Math.min(...points.map(p=>p.x)),minY=Math.min(...points.map(p=>p.y));
- const maxX=Math.max(...points.map(p=>p.x)),maxY=Math.max(...points.map(p=>p.y));
+ const bounds=svg.getBBox();
+ const minX=bounds.x,minY=bounds.y,maxX=minX+bounds.width,maxY=minY+bounds.height;
  const aspect=map.clientWidth/Math.max(1,map.clientHeight);
  const compact=map.clientWidth<600&&aspect<1;
- const width=(maxX-minX)*(portrait?1.045:1.08),height=(maxY-minY)*(compact?Math.max(1.17,map.clientHeight/Math.max(250,map.clientHeight-234)):1.14);
+ const width=(maxX-minX)*(portrait?1.045:1.08),height=(maxY-minY)*(compact?Math.max(1.17,map.clientHeight/Math.max(250,map.clientHeight-234)):1.24);
  camera.w=Math.max(width,height*aspect,120);
  camera.h=camera.w/aspect;
  camera.x=(minX+maxX-camera.w)/2;
- camera.y=(minY+maxY-camera.h)/2;
+ camera.y=(minY+maxY-camera.h)/2+(!portrait?camera.h*.036:-camera.h*.019);
  overviewWidth=camera.w;
  paint();
 }
@@ -668,6 +377,7 @@ root.querySelector('#gp49-in')?.addEventListener('click',()=>zoom(.72));
 root.querySelector('#gp49-out')?.addEventListener('click',()=>zoom(1.38));
 const directory=root.querySelector('#gp49-directory');
 const search=directory.querySelector('#gp49-search');
+search.placeholder="Tema, pessoa ou produção";search.setAttribute("aria-label","Buscar por tema, pessoa ou produção");
 const list=directory.querySelector('#gp49-lines');
 const status=directory.querySelector('#gp49-empty');
 const toggle=document.createElement('button');
@@ -676,16 +386,6 @@ toggle.setAttribute('aria-controls',list.id);
 toggle.textContent='Ver lista';
 search.after(toggle);
 map.parentElement.appendChild(directory);
-const normalize=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
-const normalizedNames=names.map(normalize);
-search.placeholder='Tema, pessoa ou produção';
-search.setAttribute('aria-label','Buscar por tema, pessoa ou produção');
-const related=rows.map(row=>{
-  try {
-    return JSON.parse(row.dataset.fruits || '[]').filter(f=>f.nome)
-      .map(f=>({type:f.tipo,name:f.nome,key:normalize(f.nome)}));
-  } catch { return []; }
-});
 let scope='';
 const filters=document.createElement('div');
 filters.className='gp49-scopes';
@@ -780,16 +480,24 @@ window.addEventListener('resize',()=>{
   camera.h=h;
   paint();
 },{passive:true});
-function focusTrunk(){
- const aspect=map.clientWidth/Math.max(1,map.clientHeight);
- const w=map.clientWidth<768?Math.max(410,aspect*650):Math.max(620,aspect*500);
- const h=w/aspect;
- const center={x:0,y:-110};
- camera.x=center.x-w*.5;camera.y=center.y-h*.5;camera.w=w;camera.h=h;
- paint();
-}
 // Inicialização integral num único quadro: os mesmos elementos já estão montados.
-refreshVisibility();root.classList.add('gp49-ready');fit();
+root.classList.add('gp49-ready');fit();
+const captions2D=document.createElement('button');
+captions2D.type='button';
+captions2D.textContent='Ocultar nomes';
+captions2D.setAttribute('aria-pressed','true');
+captions2D.onclick=()=>{
+ const hidden=plane.classList.toggle('gp-no-names');
+ captions2D.textContent=hidden?'Mostrar nomes':'Ocultar nomes';
+ captions2D.setAttribute('aria-pressed',String(!hidden));
+};
+const control2D=document.createElement('div');
+control2D.className='gp-orbit';
+control2D.append(captions2D);
+if(map.clientHeight<440&&map.clientWidth>=760){
+ control2D.style.cssText='top:12px;bottom:auto;left:auto;right:16px;transform:none';
+}
+map.parentElement.append(control2D);
 const mode=document.createElement('button');
 mode.type='button';
 mode.className='gp-mode';
@@ -802,7 +510,8 @@ const orbitHelp='Arraste para girar, use + e − ou dois dedos para o zoom. Desl
 function switchMode(on){
   use3D=on;
   key.innerHTML=on?legend3D:legend2D;
-  tooltip.hidden=true;
+  plane.hidden=on;
+  control2D.hidden=on;
   model.stage.hidden=!on;
   svg.style.setProperty('display',on?'none':'block','important');
   svg.setAttribute('aria-hidden',String(on));
@@ -816,8 +525,7 @@ function switchMode(on){
 function fallback(){
   if(model)switchMode(false);
   mode.remove();
-  cue.hidden=false;
-  cue.textContent='Mapa 2D · 3D indisponível neste navegador';
+  cue.hidden=true;
 }
 import('./copa-3d.js?v=plano1').then(({createTree})=>{
   model=createTree({map,forest,names,related,shortName:projectMapName,lost:fallback,
