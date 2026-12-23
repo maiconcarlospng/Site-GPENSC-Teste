@@ -317,8 +317,8 @@ helpHeading.textContent='Explore a árvore';
 const helpText=document.createElement('span');
 helpText.className='gp49-step-text';
 const defaultHelp=matchMedia('(pointer:coarse)').matches
- ? 'Toque em uma linha para abrir os projetos vinculados. Use + e − para aproximar ou afastar.'
- : 'Clique em uma linha para abrir os projetos vinculados. Arraste para navegar e use a roda do mouse para ajustar o zoom.';
+ ? 'Toque na linha para ver os projetos e no projeto para ver os integrantes. Use + e − para aproximar ou afastar.'
+ : 'Clique na linha para ver os projetos e no projeto para ver os integrantes. Arraste para navegar e use a roda do mouse para ajustar o zoom.';
 helpText.textContent=defaultHelp;
 const fitButton=document.createElement('button');
 fitButton.type='button';
@@ -364,6 +364,7 @@ function foldProjects(){
  const {index,layer,frame}=expansion;
  cancelAnimationFrame(frame);
  layer.remove();
+ for(const person of expansion.people)person.tag.remove();
  leafVisuals.get(index).setAttribute('aria-expanded','false');
  for(const leaf of leafLayout){
   leaf.group.style.removeProperty('opacity');
@@ -376,26 +377,56 @@ function foldProjects(){
  control2D.hidden=use3D;
  expansion=null;
 }
-function growProjects(item){
- const index=item.index,origin=tips[index],side=origin.x<0?-1:1;
+// Usar somente os integrantes do próprio projeto, com os links publicados pelo painel.
+function projectMembers(index){
+ const fields=rows[index].querySelectorAll('.gp49-fruits-pessoas .gp49-fruit-name');
+ return Array.from(fields,field=>({name:field.textContent.trim(),link:field.querySelector('a[href]')}))
+   .filter(person=>person.name);
+}
+function growProjects(item,origin=tips[item.index],parent=null){
+ const index=item.index,side=origin.x<0?-1:1;
  const layer=el('g',{'aria-hidden':'true','pointer-events':'none'});
- const state=expansion={index,layer,ends:new Map(),frame:0,progress:0};
+ const state=expansion={index,layer,origin,people:[],ends:new Map(),frame:0,progress:0};
  leafVisuals.get(index).setAttribute('aria-expanded','true');
  plane.classList.remove('gp-no-names');
  control2D.hidden=true;
  for(const leaf of leafLayout)leaf.group.style.opacity=leaf.index===index?'1':'.28';
  berries.style.opacity='.32';
  limbs.style.opacity='.42';
- const branches=item.children.map(({index:child},j)=>{
+ // Conservar o galho de origem durante a transição de projeto para equipe.
+ if(parent!==null){
+  const base=tips[parent],dx=origin.x-base.x,dy=origin.y-base.y;
+  el('path',{d:`M${coords(base)} c${dx*.44} 0 ${dx*.55} ${dy} ${dx} ${dy}`,
+    fill:'none',stroke:bark,'stroke-width':12,'stroke-linecap':'round'},layer);
+  for(let k=0;k<10;k++)drawLeaf(layer,origin.x,origin.y,k*36,52+13*Math.sin(k),colors[k%5]);
+ }
+ const branches=item.children.map(({index:child,person},j)=>{
   const dx=side*(270+22*(j%2)),dy=item.children.length===1?-129:122*(j-(item.children.length-1)/2);
   const end={x:origin.x+dx,y:origin.y+dy};
   state.ends.set(child,end);
+  let select=()=>openNode(child);
+  if(person){
+   const tag=document.createElement('button');
+   tag.type='button';
+   tag.className='gp-bough gp-member';
+   tag.textContent=person.name;
+   tag.title=person.name;
+   tag.setAttribute('aria-label',(person.link?'Abrir perfil de ':'Integrante: ')+person.name);
+   tag.style.cssText='font:600 12px/15px system-ui;max-width:139px;max-height:none;padding:6px 8px;border-radius:10px;background:#fffaf0;color:#28492c;border:1px solid #c4d2b1;-webkit-line-clamp:3';
+   select=()=>{
+    if(person.link)person.link.click();
+    else show(index,{title:person.name,kind:'Integrante'});
+   };
+   tag.onclick=select;
+   plane.append(tag);
+   state.people.push({tag,center:end,index:child});
+  }
   const path=el('path',{d:`M${coords(origin)} c${dx*.44} 0 ${dx*.55} ${dy} ${dx} ${dy}`,
    fill:'none',stroke:bark,'stroke-width':12,'stroke-linecap':'round'},layer);
   const length=path.getTotalLength();
   path.setAttribute('stroke-dasharray',length+' '+length);
   const foliage=el('g',{'pointer-events':'auto',cursor:'pointer'},layer);
-  foliage.addEventListener('click',()=>openNode(child));
+  foliage.addEventListener('click',select);
   for(let k=0;k<18;k++){
    const a=k*2.4;
    const x=Math.cos(a)*(32+12*Math.sin(3*k)),y=Math.sin(a)*18;
@@ -429,7 +460,7 @@ function frameProjects(){
  const width=mobile?w:Math.max(290,w-panel.offsetWidth-42);
  const bottom=mobile?h-panel.offsetHeight-20:h-74;
  const top=mobile?84:86;
- const origin=tips[expansion.index],ends=[...expansion.ends.values()];
+ const origin=expansion.origin,ends=[...expansion.ends.values()];
  const xs=[origin.x,...ends.map(p=>p.x)],ys=[origin.y,...ends.map(p=>p.y)];
  const left=Math.min(...xs),right=Math.max(...xs),high=Math.min(...ys),low=Math.max(...ys);
  const scale=Math.min(1.22,Math.max(146,width-154)/(right-left),Math.max(100,bottom-top-62)/(low-high));
@@ -441,11 +472,13 @@ function updateProjectLabels(){
  const active=document.activeElement;
  const priority=({group,project})=>group===hovered?4:group===active?3:group===selectedNode?2:project?0:1;
  const entries=[...leafLayout].sort((a,b)=>priority(b)-priority(a));
+ if(expansion)entries.push(...expansion.people);
  for(const {tag,center:base,group,project,index} of entries){
   let center=base;
   if(expansion){
    const end=expansion.ends.get(index);
    if(!end&&index!==expansion.index){tag.hidden=true;continue;}
+   if(index===expansion.index)center=expansion.origin;
    if(end){
     if(expansion.progress<.72){tag.hidden=true;continue;}
     center=end;
@@ -454,7 +487,7 @@ function updateProjectLabels(){
    }
   }
   const x=(center.x-camera.x)*scale,y=(center.y-camera.y)*scale;
-  const w=portrait?119:map.clientHeight<440?110:124;
+  const w=!group?139:portrait?119:map.clientHeight<440?110:124;
   const edge=map.clientWidth/2;
   const aligned=!expansion&&portrait&&camera.w===overviewWidth&&!project
     ?(center.x<0?Math.min(x,edge-w/2-6):Math.max(x,edge+w/2+6)):x;
@@ -466,7 +499,7 @@ function updateProjectLabels(){
   if(!visible)continue;
   tag.style.left=left+'px';
   tag.style.top=y+'px';
-  tag.setAttribute('aria-pressed',String(group===selectedNode));
+  if(group)tag.setAttribute('aria-pressed',String(group===selectedNode));
   spots.push({x:left,y});
  }
 }
@@ -474,6 +507,27 @@ function openTrunk(){resetTree();}
 function openNode(index,moveCamera=false){
   // Manter a ligação com a linha enquanto o visitante lê o projeto.
   if(use3D){model.focus(index);show(index);return;}
+  if(rows[index].dataset.branchType==='projeto'){
+    const members=projectMembers(index);
+    if(members.length){
+      const origin=expansion?.ends.get(index)||tips[index];
+      const parent=expansion?.ends.has(index)?expansion.index:null;
+      foldProjects();
+      setSelectedNode(leafVisuals.get(index));
+      show(index);
+      if(parent!==null){
+        const back=document.createElement('button');
+        back.type='button';
+        back.className='gp49-close gp-back-line';
+        back.textContent='Voltar à linha';
+        back.onclick=()=>{openNode(parent);root.querySelector('#gp49-detail .gp49-close')?.focus({preventScroll:true});};
+        root.querySelector('#gp49-detail .gp49-detail-content').prepend(back);
+      }
+      const children=members.map((person,j)=>({index:'member-'+j,person}));
+      growProjects({index,children},origin,parent);
+      return;
+    }
+  }
   if(expansion?.ends.has(index)){
     setSelectedNode(leafVisuals.get(index));
     show(index);
