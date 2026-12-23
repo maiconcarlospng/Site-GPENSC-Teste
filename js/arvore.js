@@ -68,13 +68,14 @@ function show(i, options={}){
  const close=document.createElement('button');
  close.type='button';close.textContent='Fechar';close.className='gp49-close';
  close.setAttribute('aria-label','Fechar detalhes da árvore');
- close.onclick=()=>{const restore=!!expansion;panel.hidden=true;clearSelectedNode();if(restore)fit();rows.forEach(r=>r.querySelector('button')?.setAttribute('aria-pressed','false'));(returnFocus?.closest('#gp49')?returnFocus:root.querySelector('#gp49-search'))?.focus({preventScroll:true});};
+ close.onclick=()=>{const restore=!!expansion;panel.hidden=true;if(use3D){model.reset();cue.hidden=false}clearSelectedNode();if(restore)fit();rows.forEach(r=>r.querySelector('button')?.setAttribute('aria-pressed','false'));(returnFocus?.closest('#gp49')?returnFocus:root.querySelector('#gp49-search'))?.focus({preventScroll:true});};
  header.append(heading,close);
  const content=document.createElement('div');content.className='gp49-detail-content';
  const body=row.querySelector('.gp49-line-body')?.cloneNode(true);
  if(body)content.append(body);
  panel.replaceChildren(header,content);
  panel.hidden=false;
+ if(use3D)cue.hidden=true;
  panel.scrollTop=0;
  updateProjectLabels();
  const guideText=root.querySelector('.gp49-step-hint .gp49-step-text');
@@ -114,7 +115,11 @@ const forest=lines.map(o=>{
 });
 projects.filter(p=>!linked.has(p.i)).forEach(p=>forest.push({index:p.i,project:true,children:[]}));
 const normalize=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
-const normalizedNames=names.map(normalize);
+function treeName(name,index){
+ if(rows[index].dataset.branchType!=='projeto')return shortTopics.get(name)||name;
+ return rows[index].dataset.shortName?.trim()||projectMapName(name).replace(/^PADu — .*/,'PADu').replace(/^Fortalecimento das ações de alimentação e nutrição .*/,'Alimentação na APS').replace(/^Capacitação em Epidemiologia e Análise de Dados$/,'Capacitação em epidemiologia');
+}
+const normalizedNames=names.map((name,i)=>normalize(name+' '+treeName(name,i)));
 const related=rows.map(row=>{
   try {
     return JSON.parse(row.dataset.fruits || '[]').filter(f=>f.nome)
@@ -228,7 +233,7 @@ function crown(index,p,project){
  tag.type='button';
  tag.className='gp-bough'+(project?' gp-bough-project':'');
  tag.title=names[index];
- tag.textContent=project?(projectMapName(names[index]).replace(/^PADu — .*/,'PADu').replace(/^Fortalecimento das ações de alimentação e nutrição .*/,'Alimentação na APS').replace(/^Capacitação em Epidemiologia e Análise de Dados$/,'Capacitação em epidemiologia')):(shortTopics.get(names[index])||names[index]);
+ tag.textContent=treeName(names[index],index);
  tag.setAttribute('aria-label',names[index]);
  tag.tabIndex=-1;
 
@@ -389,7 +394,7 @@ function resetTree(){
  if(panel)panel.hidden=true;
  rows.forEach(r=>r.querySelector('button')?.setAttribute('aria-pressed','false'));
  helpText.textContent=use3D?orbitHelp:defaultHelp;
- if(use3D)model.reset();else fit();
+ if(use3D){model.reset();cue.hidden=false}else fit();
 }
 fitButton.addEventListener('click',resetTree);
 const key=document.createElement('details');
@@ -836,17 +841,18 @@ cue.className='gp-orbit';
 cue.textContent='3D · Arraste para girar';
 cue.hidden=true;
 map.parentElement.append(cue);
-const orbitHelp='Arraste para girar, use + e − ou dois dedos para o zoom. Desloque com dois dedos ou Shift e arraste. Selecione folhas e frutos para ver os vínculos.';
+const orbitHelp='Arraste para girar, use + e − ou dois dedos para o zoom. Desloque com dois dedos ou Shift e arraste. Selecione uma linha para abrir os galhos dos projetos. Toque no projeto para ver a equipe no painel.';
 function switchMode(on){
   foldProjects();
   use3D=on;
   key.innerHTML=on?legend3D:legend2D;
   plane.hidden=on;
   control2D.hidden=on;
+  if(!on)model.reset();
   model.stage.hidden=!on;
   svg.style.setProperty('display',on?'none':'block','important');
   svg.setAttribute('aria-hidden',String(on));
-  cue.hidden=!on;
+  cue.hidden=!on||!root.querySelector('#gp49-detail')?.hidden;
   mode.textContent=on?'2D':'3D';
   mode.title=on?'Ver mapa 2D':'Ver árvore 3D';
   mode.setAttribute('aria-label',mode.title);
@@ -858,8 +864,8 @@ function fallback(){
   mode.remove();
   cue.hidden=true;
 }
-import('./copa-3d.js?v=5e674d5').then(({createTree})=>{
-  model=createTree({map,forest,names,related,shortName:projectMapName,lost:fallback,
+import('./copa-3d.js?v=fbdd995').then(({createTree})=>{
+  model=createTree({map,forest,names,related,shortName:treeName,lost:fallback,
     select(index,record){
       listOpen=false;filterDirectory();
       if(record){
@@ -875,6 +881,7 @@ import('./copa-3d.js?v=5e674d5').then(({createTree})=>{
   captions.setAttribute('aria-pressed','true');
   captions.onclick=()=>{
     const hidden=model.stage.classList.toggle('gp-no-names');
+    if(!hidden)model.resize();
     captions.textContent=hidden?'Mostrar nomes':'Ocultar nomes';
     captions.setAttribute('aria-pressed',String(!hidden));
   };
