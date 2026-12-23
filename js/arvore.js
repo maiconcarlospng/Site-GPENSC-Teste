@@ -122,12 +122,12 @@ function fork(origin,angle,scale,base,nextAngle,nextScale,side,terminal,isTrunk)
   const outer=isTrunk
     ? (side===1?{x:134,y:-200}:{x:50,y:-237})
     : point(joint,angle+side*Math.PI/2,scale*.15);
-  const inner=point(point(joint,angle,.30*scale),angle-Math.PI/2,.07*scale);
+  const inner=point(point(joint,angle,.30*scale),angle-Math.PI/2,.025*scale);
   const end=point(base,nextAngle,nextScale*(terminal?1.12:1));
   const tip=sign=>point(end,nextAngle+sign*Math.PI/2,nextScale*(terminal?.104:.15));
   const a=tip(side),b=tip(-side);
-  const outside=[outer,point(outer,angle,.36*scale),point(a,nextAngle,-.43*nextScale),a];
-  const inside=[inner,point(inner,angle+side*Math.PI/2,.16*scale),point(b,nextAngle,-.46*nextScale),b];
+  const outside=[outer,point(outer,angle,.31*scale),point(a,nextAngle,-.43*nextScale),a];
+  const inside=[inner,point(inner,angle+side*Math.PI/2,.20*scale),point(b,nextAngle,-.46*nextScale),b];
   const d=curve(outside)+' L'+coords(b)+' C'+inside.slice(0,3).reverse().map(coords).join(' ')+' L'+coords(joint)+'Z';
   const path=el('path',{d,fill:'url(#gp49-bark-tone)',stroke:'url(#gp49-bark-tone)',
     'stroke-width':1.8,'stroke-linejoin':'round'},limbs);
@@ -149,7 +149,7 @@ function projectMapName(name) {
   return prefix||name;
 }
 function leaf(origin, angle, scale, index) {
-  const p = point(origin, angle, scale*1.9), r = Math.max(rows[index].dataset.branchType==='projeto'?24:58,scale*1.22);
+  const p = point(origin, angle, scale*1.9), r = Math.max(rows[index].dataset.branchType==='projeto'?25:65,scale*1.22);
   tips[index] = p;
   const g = el('g',{transform:'translate('+p.x+' '+p.y+') scale('+r+')',
     role:'button',tabindex:0,'aria-label':names[index], 'aria-expanded':'false'},nodes);
@@ -197,7 +197,7 @@ function leaf(origin, angle, scale, index) {
     });
   }
   const longest=Math.max(...lines.map(line=>line.length),1);
-  const font=Math.min(.37,span/(longest*.535+.65),.94/(lines.length*1.22));
+  const font=Math.min(.37,span/(longest*.51+.53),1.03/(lines.length*1.22));
   const title=el('text',{'text-anchor':'middle','font-size':font,
     'font-weight':'720','font-family':'system-ui,sans-serif',
     fill:'#fffef7','pointer-events':'none','dominant-baseline':'middle',
@@ -257,7 +257,7 @@ function fruits(index,origin,angle,r){
  unique.forEach((item,j)=>{
   const count=Math.min(10,n-10*Math.floor(j/10));
   const a=angle+(j%10-(count-1)/2)*Math.min(.48,2.7/count);
-  let d=edgeDistance(a)+radius*(.32+.09*(j%2)+2.5*Math.floor(j/10));
+  let d=edgeDistance(a)+radius*(.23+.07*(j%2)+2.5*Math.floor(j/10));
   // Afastar só o fruto que encosta no texto, mantendo os demais na borda.
   for(let step=0;step<10&&touchesLabel(a,d);step++)d+=radius*.1;
   const p=point(origin,a,d),tone=item.tipo==='pessoa'?'gp49-fruit-person':
@@ -311,7 +311,7 @@ function growTree(items,origin,angle,scale){
 
   if(item.children.length){
    const base=point(origin,angle,scale*2.3);
-   const childAngle=angle+.64,childScale=Math.max(24,scale*.47);
+   const childAngle=angle+.12,childScale=Math.max(24,scale*.44);
    const beforeChildPaths=limbs.children.length;
    if(item.children.length>1)branch(point(origin,angle,scale*.95),point(origin,angle,scale*1.18),
      point(base,childAngle,childScale*.35),point(base,childAngle,childScale),childScale);
@@ -325,8 +325,10 @@ function growTree(items,origin,angle,scale){
  }
  const larger=Math.ceil(items.length/2);
  for(const main of [true,false]){
-  const ratio=main?1/1.33:1/2.09;
-  const nextAngle=angle+Math.PI*(main?.22:-.46);
+  const ratio=main?1/1.33:1/1.87;
+  // Limitar a curva de retorno à esquerda para não voltar ao tronco.
+  const turn=angle < -2.5 ? -.30 : -.46;
+  const nextAngle=angle+Math.PI*(main ? .22 : turn);
   const nextScale=scale*ratio;
   const base=point(point(origin,angle,1.3*scale),angle+Math.PI/2,(main?1:-1)*.275*(scale-nextScale));
   const group=main?items.slice(0,larger):items.slice(larger);
@@ -469,6 +471,16 @@ const keyEntries=leafLayout.filter(l=>l.projectLabel).map(leaf=>{
   projectKeys.append(stem,label);
   return {leaf,label,stem};
 });
+// Amostrar uma vez em coordenadas da árvore, sem medir caminhos durante o zoom.
+const wood=[];
+for(const path of limbs.children){
+  if(path!==trunkPath&&!branchOwners.has(path))continue;
+  const length=path.getTotalLength();
+  const steps=Math.ceil(length/22);
+  for(let i=0;i<steps;i++){
+    wood.push({center:path.getPointAtLength(i*length/steps),r:12});
+  }
+}
 function drawProjectKeys(){
   projectKeys.hidden=use3D||!trunkOpen||root.classList.contains('gp49-zoom-details');
   if(projectKeys.hidden)return;
@@ -477,9 +489,22 @@ function drawProjectKeys(){
   const project=({center,r})=>({x:w/2+(center.x-camera.x-camera.w/2)*k,
     y:h/2+(center.y-camera.y-camera.h/2)*k,r:r*k});
   const leaves=leafLayout.map(project);
+  const bark=wood.map(project);
+  const obstacles=leaves.concat(bark);
   const boxes=[{x:0,y:0,w:Math.min(390,w),h:82},{x:w-90,y:h-225,w:90,h:225},{x:0,y:h-85,w:220,h:85}];
-  const sizes=keyEntries.map(({label})=>[label.offsetWidth,label.offsetHeight]);
-  keyEntries.forEach(({leaf,label,stem},i)=>{
+  const stems=[];
+  // Amostrar os segmentos para evitar que um nome corte a ligação de outro.
+  const cuts=(a,b)=>{
+    const steps=Math.ceil(Math.hypot(a.dx,a.dy)/6);
+    for(let n=1;n<steps;n++){
+      const x=a.x+a.dx*n/steps,y=a.y+a.dy*n/steps;
+      if(x>b.x-2&&x<b.x+b.w+2&&y>b.y-2&&y<b.y+b.h+2)return true;
+    }
+    return false;
+  };
+  const entries=w<600 ? [...keyEntries].sort((a,b)=>Math.abs(project(b.leaf).x-w/2)-Math.abs(project(a.leaf).x-w/2)) : keyEntries;
+  const sizes=entries.map(({label})=>[label.offsetWidth,label.offsetHeight]);
+  entries.forEach(({leaf,label,stem},i)=>{
     const {x,y,r}=project(leaf),[width,height]=sizes[i];
     const inside=x>=0&&x<=w&&y>=0&&y<=h;
     label.style.visibility=stem.style.visibility=inside?'visible':'hidden';
@@ -492,14 +517,28 @@ function drawProjectKeys(){
         const v=clamp(y+Math.sin(angle)*(r+height/2+8+ring*12),height/2+4,h-height/2-4);
         const left=u-width/2,top=v-height/2;
         if(boxes.some(b=>left<b.x+b.w+4&&left+width+4>b.x&&top<b.y+b.h+4&&top+height+4>b.y))continue;
-        if(leaves.some(p=>Math.hypot(p.x-clamp(p.x,left,left+width),p.y-clamp(p.y,top,top+height))<p.r+5))continue;
+        if(obstacles.some(p=>Math.hypot(p.x-clamp(p.x,left,left+width),p.y-clamp(p.y,top,top+height))<p.r+5))continue;
         const d=Math.hypot(u-x,v-y);
-        if(!best||d<best.d)best={u,v,d,left,top};
+        // Preferir a continuação do pecíolo e evitar cruzar outras folhas.
+        const dx=u-x,dy=v-y;
+        const alignment=dx*Math.cos(leaf.angle)+dy*Math.sin(leaf.angle);
+        const crosses=obstacles.some(p=>{
+          if(Math.abs(p.x-x)>Math.abs(dx)+p.r+2||Math.abs(p.y-y)>Math.abs(dy)+p.r+2)return false;
+          const t=clamp(((p.x-x)*dx+(p.y-y)*dy)/(d*d||1),0,1);
+          return t>0&&Math.hypot(p.x-x-t*dx,p.y-y-t*dy)<p.r+2;
+        });
+        const edge=Math.hypot(x-clamp(x,left,left+width),y-clamp(y,top,top+height));
+        const blocked=boxes.some(b=>cuts({x,y,dx,dy},b))||
+          stems.some(a=>cuts(a,{x:left,y:top,w:width,h:height}));
+        const inward=w<600&&x<w*.25&&y<h*.46&&dy>0;
+        const score=(inward?180:0)+edge+.35*(d-alignment)+(crosses?120:0)+(blocked?240:0);
+        if(!best||score<best.score)best={u,v,d,left,top,score};
       }
-      if(best)break;
+      if(best&&best.score<120)break;
     }
     if(!best){label.style.visibility=stem.style.visibility='hidden';return}
     const {u,v,d,left,top}=best;
+    stems.push({x,y,dx:u-x,dy:v-y});
     boxes.push({x:left,y:top,w:width,h:height});
     label.style.left=left+'px';label.style.top=top+'px';
     stem.style.left=x+'px';stem.style.top=y+'px';stem.style.width=d+'px';
@@ -637,7 +676,8 @@ function fit(){
  for(const layer of [limbs,nodes]){
    for(const child of layer.children){
      if(child.style.visibility==='hidden'||child.style.display==='none')continue;
-     const box=child.getBBox(),ctm=child.getScreenCTM();
+     const target=child.dataset.gpFruitOwner!==undefined ? child.querySelector('circle')||child : child;
+     const box=target.getBBox(),ctm=child.getScreenCTM();
      if(!ctm||(!box.width&&!box.height))continue;
      const m=inverse.multiply(ctm);
      for(const [x,y] of [[box.x,box.y],[box.x+box.width,box.y],[box.x,box.y+box.height],[box.x+box.width,box.y+box.height]]){
@@ -649,7 +689,7 @@ function fit(){
  const minX=Math.min(...points.map(p=>p.x)),minY=Math.min(...points.map(p=>p.y));
  const maxX=Math.max(...points.map(p=>p.x)),maxY=Math.max(...points.map(p=>p.y));
  const aspect=map.clientWidth/Math.max(1,map.clientHeight);
- const width=(maxX-minX)*1.09,height=(maxY-minY)*1.17;
+ const width=(maxX-minX)*1.09,height=(maxY-minY)*1.21;
  camera.w=Math.max(width,height*aspect,120);
  camera.h=camera.w/aspect;
  camera.x=(minX+maxX-camera.w)/2;
