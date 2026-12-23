@@ -143,7 +143,7 @@ function leaf(p,angle,r,index){
   const normalized=((angle+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
   const span=1.66/Math.sqrt(Math.cos(normalized)**2+(Math.sin(normalized)/.75)**2);
   const isProject=rows[index].dataset.branchType==='projeto';
-  const maxChars=isProject?16:Math.max(13,Math.floor(span/.105));
+  const maxChars=isProject?16:14;
   const displayName=isProject?projectMapName(names[index]):names[index];
   const words=displayName.trim().split(/\s+/);
   const lines=[''];
@@ -164,7 +164,7 @@ function leaf(p,angle,r,index){
     });
   }
   const longest=Math.max(...lines.map(line=>line.length),1);
-  const font=Math.min(.37,span/(longest*.51+.53),1.03/(lines.length*1.22));
+  const font=Math.min(isProject ? .32 : .223,span/(longest*.50+.45),1.05/(lines.length*1.18));
   const title=el('text',{'text-anchor':'middle','font-size':font,
     'font-weight':'650','font-family':'Inter, Arial, sans-serif',
     fill:'#fffef7','pointer-events':'none','dominant-baseline':'middle',
@@ -282,8 +282,8 @@ el('stop',{offset:0,'stop-color':'#536a32','stop-opacity':.48},soil);
 el('stop',{offset:1,'stop-color':'#536a32','stop-opacity':0},soil);
 el('ellipse',{cx:0,cy:10,rx:316,ry:37,fill:'url(#gp49-ground)'},undergrowth);
 linear('gp49-wood',[['0%','#633923'],['26%','#ad713a'],['49%','#88522b'],['76%','#754325'],['100%','#512d21']],{x2:'100%',y2:'0%'});
-linear("gp49-fade",[[0,"#87512c"],[.68,"#87512c"],[1,"#87512c",0]],{x2:0,y2:"100%"});
-const trunkPath=el('path',{d:'M-261 17 Q-222 -1 -162 -5 C-61 -18 -83 -116 -101 -216 Q-21 -287 97 -214 C76 -130 48 -19 162 -7 Q227 -4 256 18 Q137 5 99 4 Q135 10 151 24 Q78 10 44 9 L75 32 Q0 5 -69 33 L-47 10 Q-89 10 -164 24 L-110 3 Q-178 5 -261 17Z',fill:'url(#gp49-wood)'},limbs);
+linear("gp49-fade",[[0,"#805033"],[.68,"#805033"],[1,"#805033",0]],{x2:0,y2:"100%"});
+const trunkPath=el('path',{d:'M-261 17 Q-222 -1 -162 -5 C-58 -18 -82 -118 -75 -200 Q-21 -232 75 -200 C75 -130 48 -19 162 -7 Q227 -4 256 18 Q137 5 99 4 Q135 10 151 24 Q78 10 44 9 L75 32 Q0 5 -69 33 L-47 10 Q-89 10 -164 24 L-110 3 Q-178 5 -261 17Z',fill:'url(#gp49-wood)'},limbs);
 function grain(d,fill){
   el('path',{d,fill,opacity:.4,'data-gp-decoration':'true'},limbs);
 }
@@ -292,35 +292,59 @@ grain('M204 9 C39 -18 57 -101 71 -191 C39 -82 32 -5 204 9Z M68 27 Q21 -1 38 -122
 for(const side of [-1,1]){
   shoot({x:side*107,y:0},side===1?-.48:.48-Math.PI,.64);
 }
-el('path',{d:'M-100 -214 Q-21 -287 97 -214 L75 -116 L-78 -116Z',fill:'url(#gp49-fade)','data-gp-decoration':'true'},limbs);
+el('path',{d:'M-75 -200 Q-21 -232 75 -200 L69 -116 L-72 -116Z',fill:'url(#gp49-fade)','data-gp-decoration':'true'},limbs);
 trunkPath.setAttribute('role','button');
 trunkPath.setAttribute('tabindex','0');
 trunkPath.setAttribute('aria-label','GPENSC: reenquadrar a árvore inteira');
 trunkPath.setAttribute('aria-expanded','false');
 trunkPath.style.cursor='pointer';
 
-// A base larga dos galhos se funde ao tronco. A ponta segue a folha
-// mesmo depois da separação de folhas próximas.
-function bough(to,index,thin=false){
-  const side=Math.sign(to.x)||1;
-  const reach=Math.min(1,Math.abs(to.x)/(stepX*1.5));
-  const x=side*(10+reach*29),y=-154-54*(1-reach);
-  const width=thin?7:30;
-  const edge=k=>[
-    {x:x+width*k,y},
-    {x:x+width*k+to.x*.055,y:y-114+k*side*width*.44},
-    {x:to.x*(reach>.7?.67:.45)+k*width*.45,y:to.y+65+k*side*width*.39},
-    {x:to.x+k*3,y:to.y}
-  ];
-  const ribbon=(a,b,taper=false)=>{
-    const left=edge(a),right=edge(b);
-    if(taper)right[0]=left[0];
-    return curve(left)+' L'+coords(right[3])+' C'+right.slice(0,3).reverse().map(coords).join(' ')+'Z';
-  };
-  const path=el('path',{d:ribbon(-1,1),fill:'#87512c'},limbs);
-  branchOwners.set(path,[index]);
-  grain(ribbon(-.74,-.38,true),'#edb164');
-  grain(ribbon(.61,.92,true),'#49251b');
+// Uma curva central define cada galho. A largura diminui em direção à ponta.
+function limb(a,b,c,d,start,end,owner){
+  const edges=[[],[],[],[]];
+  for(let i=0;i<=32;i++){
+    const t=i/32,u=1-t;
+    const at=k=>u**3*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t**3*d[k];
+    const tangent=k=>u*u*(b[k]-a[k])+2*u*t*(c[k]-b[k])+t*t*(d[k]-c[k]);
+    const angle=Math.atan2(tangent('y'),tangent('x'))+Math.PI/2;
+    const p={x:at('x'),y:at('y')},width=end+(start-end)*u**1.45;
+    [-1,1,-.61,-.61+.29*Math.sin(Math.PI*t)].forEach((s,j)=>edges[j].push(coords(point(p,angle,width*s))));
+  }
+  const strip=j=>'M'+edges[j].join(' L')+' L'+edges[j+1].reverse().join(' L')+'Z';
+  const branch=el('path',{d:strip(0),fill:'#805033'},limbs);
+  branchOwners.set(branch,[owner]);
+  for(const [p,r] of [[a,start],[d,end]])el('circle',{cx:p.x,cy:p.y,r,fill:'#805033','data-gp-decoration':'true'},limbs);
+  grain(strip(2),'#cf9153');
+}
+// Os lados da copa têm bifurcações comuns e alturas ligeiramente diferentes.
+const joint=(side,level)=>({
+  x:side*stepX*(level===0 ? .67 : level===1 ? .96 : .38),
+  y:-317-level*stepY*.82+side*(level===1?23:-11)
+});
+function scaffold(){
+  for(const side of [-1,1]){
+    const foot={x:side*30,y:-158},low=joint(side,0),mid=joint(side,1),high=joint(side,2);
+    const owner=canopy[side<0?0:2]?.index;
+    // Pequenas folhas acentuam as bifurcações, longe dos nomes.
+    for(const [p,angle,k] of [[mid,-1.32,1.16],[mid,-.78,.87],[low,-1.92,.94],[high,-.63,1.08],[high,-.21,.81]]){
+      shoot(p,side===1?angle:-Math.PI-angle,k*(portrait ? .72 : 1));
+    }
+    limb(foot,{x:foot.x,y:-258},{x:low.x*.62,y:low.y+48},low,39,21,owner);
+    limb(low,{x:low.x*1.41,y:low.y-46},{x:mid.x*.77,y:mid.y+74},mid,21,13,owner);
+    limb({x:0,y:-192},{x:-side*21,y:-349},{x:high.x*1.18,y:high.y+167},high,38,14,owner);
+  }
+}
+function bough(to,index,thin){
+  const side=to.x<0?-1:1;
+  const level=clamp(Math.round((-to.y-365)/stepY),0,2);
+  const inner=Math.abs(to.x)<stepX*.78;
+  const a=inner&&level===0?{x:0,y:-222}:joint(side,inner?2:level===0?0:1);
+  if(inner&&level===1){a.x=0;a.y=-264;}
+  const dx=to.x-a.x,dy=to.y-a.y;
+  const bend=inner?side*20:side*Math.min(56,Math.abs(dy)*.25);
+  const b={x:a.x+dx*.22+bend,y:a.y+dy*.30-14};
+  const c={x:to.x-dx*.19-side*24,y:to.y+Math.min(104,Math.abs(dy)*.44+12)};
+  limb(a,b,c,to,thin?6:level===0?16:12,3,index);
 }
 const order=portrait ? ['L19','L6','L12','L18','L2','L3','L17','L16','L11','L1'] : ['L19','L6','L12','L18','L2','L1','L17','L16','L11','L3'];
 const rank=item=>order.indexOf(rows[item.index].dataset.lineId);
@@ -336,10 +360,11 @@ for(let level=0;level<tiers;level++){
     const fraction=count===1?0:2*slot/(count-1)-1;
     const side=fraction<0?-1:1;
     const x=fraction*stepX*Math.max((count-1)/2,[1.32,1.64,1.33][level]||1.48);
-    const y=-376-level*stepY+Math.abs(fraction)*(level===0?26:level===1?15:130);
-    const center={x,y};
-    const angle=side<0?-Math.PI+.46:-.46;
-    const radius=portrait?89:104;
+    const y=-385-level*stepY+Math.abs(fraction)*(level===0?42:level===1?15:126)+side*(level===1?16:-8);
+    const center={x:x+(fraction===0?(level===0?-.16:.16)*stepX:0),y};
+    const tilt=[.32,.39,.52][level%3]+.085*Math.sin(slot*3.8+level);
+    const angle=side<0?-Math.PI+tilt:-tilt;
+    const radius=(portrait?88:104)*(names[item.index].length>34?1.08:1);
     leaf(center,angle,radius,item.index);
     item.children.forEach((child,j)=>{
       const lift=portrait ? ([-1.15,.15,.41][level]??.4) : .21;
@@ -352,12 +377,13 @@ for(let level=0;level<tiers;level++){
 }
 independent.forEach((item,i)=>{
   const side=i%2?-1:1;
-  leaf({x:portrait?-side*stepX*.51:side*(stepX*1.72+100),y:-350-stepY*((portrait?2.75:1.68)+Math.floor(i/2)*.65)},portrait?-Math.PI/2-side*.28:(side<0?-2.7:-.44),32,item.index);
+  leaf({x:portrait?-side*stepX*.51:side*(stepX*1.72+100),y:-350-stepY*((portrait?2.56:1.68)+Math.floor(i/2)*.65)},portrait?-Math.PI/2-side*.28:(side<0?-2.7:-.44),32,item.index);
 });
 // Linhas, projetos e frutos começam abertos: nada é revelado por etapas.
 for(const {i} of lines)openedLines.add(i);
 for(let i=0;i<rows.length;i++)openedFruits.add(i);
 // Identidade do grupo acompanha a orientação natural do tronco.
+grain('M-43 -21 C-16 -111 -60 -218 -128 -266 C-40 -221 -8 -122 -43 -21Z M43 -35 Q22 -154 92 -243 Q10 -167 43 -35Z','#d78f4c');
 grain('M-85 -192 C-70 -128 -69 -44 -146 -18 Q-61 -45 -85 -192 M64 -175 C55 -67 72 -34 102 -16 Q44 -45 64 -175','#f7c579');
 const trunkLabel=el('text',{x:0,y:-98,'text-anchor':'middle','font-size':'26','font-weight':'750','letter-spacing':'2','fill':'#fff8e8','stroke':'#463b2e','stroke-width':'3','paint-order':'stroke','pointer-events':'auto','role':'button','tabindex':'0','aria-label':'GPENSC: abrir ou fechar os galhos','aria-expanded':'false'},nodes);
 trunkLabel.textContent='GPENSC';
@@ -387,7 +413,7 @@ function separateLeafArtwork(){
          dx=Math.cos(angle);dy=Math.sin(angle);distance=1;
        }
        const ux=dx/distance,uy=dy/distance;
-       const gap=9+.19*(a.r+b.r);
+       const gap=8+.155*(a.r+b.r);
        const required=projection(a,ux,uy)+projection(b,ux,uy)+gap;
        const overlap=required-distance;
        if(overlap<=.35)continue;
@@ -412,6 +438,7 @@ function separateLeafArtwork(){
    if(!projectParent.has(leaf.index))bough(to,leaf.index,!!leaf.projectLabel);
  }
 }
+scaffold();
 separateLeafArtwork();
 // Os frutos são posicionados depois da separação das folhas, no mesmo referencial.
 for(const {index,center,angle,r,projectLabel} of leafLayout){
@@ -424,9 +451,13 @@ for(const {index,center,angle,r,projectLabel} of leafLayout){
   }
   fruits(index,center,angle,r);
   if(!projectLabel){
-    const base=point(center,angle,-r*.89);
-    shoot(base,angle+1.79,r*.0078);
-    shoot(base,angle-1.84,r*.0068);
+    const base=point(center,angle,-r*.87);
+    // Brotos nas extremidades das folhas, com intervalos livres entre os grupos.
+    const tilt=center.x<0?-1:1;
+    shoot(point(center,-Math.PI/2,r*.46),-1.56+tilt*.29,r*.0082);
+    if(Math.abs(center.x)>stepX)shoot(base,angle+tilt*.74,r*.010);
+    shoot(base,angle+1.65,r*.009);
+    shoot(base,angle-1.68,r*.008);
   }
 }
 
@@ -504,9 +535,9 @@ function drawProjectKeys(){
       if(pos>=0){
         const outer=pos===0||pos===3;
         const left=outer?(pos<2?6:w-width-6):(pos<2?w/2-width-4:w/2+4);
-        const top=outer?Math.max(137,y-r-height-14):Math.max(88,Math.min(y-r-height-10,project(upper[0].leaf).y-108));
+        const top=outer?Math.max(137,y-r-height-15):Math.max(88,Math.min(y-r-height-10,project(upper[0].leaf).y-108));
         const u=left+width/2,v=top+height/2;
-        if(top+height<y-r&& !boxes.some(b=>left<b.x+b.w+3&&left+width+3>b.x&&top<b.y+b.h+3&&top+height+3>b.y)){
+        if(top+height<y-r&&!obstacles.some(p=>Math.hypot(p.x-clamp(p.x,left,left+width),p.y-clamp(p.y,top,top+height))<p.r+2)&& !boxes.some(b=>left<b.x+b.w+3&&left+width+3>b.x&&top<b.y+b.h+3&&top+height+3>b.y)){
           best={u,v,d:Math.hypot(u-x,v-y),left,top,score:-1};
         }
       }
@@ -694,7 +725,7 @@ function fit(){
  const maxX=Math.max(...points.map(p=>p.x)),maxY=Math.max(...points.map(p=>p.y));
  const aspect=map.clientWidth/Math.max(1,map.clientHeight);
  const compact=map.clientWidth<600&&aspect<1;
- const width=(maxX-minX)*(portrait?1.13:1.09),height=(maxY-minY)*(compact?Math.max(1.21,map.clientHeight/Math.max(240,map.clientHeight-303)):1.21);
+ const width=(maxX-minX)*(portrait?1.13:1.12),height=(maxY-minY)*(compact?Math.max(1.21,map.clientHeight/Math.max(240,map.clientHeight-338)):1.21);
  camera.w=Math.max(width,height*aspect,120);
  camera.h=camera.w/aspect;
  camera.x=(minX+maxX-camera.w)/2;
