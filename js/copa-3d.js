@@ -27,12 +27,14 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
   scene.add(tree,sun,new T.HemisphereLight(0xfffdec,0xcadab2,1.65));
   const bark=new T.MeshStandardMaterial({color:0x88512d,roughness:1});
   const targets=[], buds=[], clusters=[], labels=[];
-  const limbs=[];
+  const limbs=[],branches=new Map();
+  let group=tree,opened=null,growth=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let seed=87;
   const random=()=>((seed=seed*16807%2147483647)/2147483647);
   function limb(points,start,end){
     const curve=new T.CatmullRomCurve3(points);
-    limbs.push({curve,start,end});
+    limbs.push({curve,start,end,group});
     const geo=new T.TubeGeometry(curve,14,1,10,false);
     const pos=geo.attributes.position;
     for(let i=0;i<=14;i++){
@@ -45,7 +47,7 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
       }
     }
     geo.computeVertexNormals();
-    tree.add(new T.Mesh(geo,bark));
+    group.add(new T.Mesh(geo,bark));
     return curve;
   }
   const base=v(0,-4,0);
@@ -74,7 +76,8 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
     const index=item.index;
     const tag=document.createElement('button');
     tag.type='button';tag.title=names[index];tag.setAttribute('aria-label',names[index]);
-    tag.textContent=shortName(names[index]);
+    tag.textContent=shortName(names[index],index);
+    tag.style.cssText='display:block;max-height:none;-webkit-line-clamp:unset;overflow-wrap:anywhere;white-space:normal;text-wrap:balance;overflow:visible;text-overflow:clip';
     tag.className=!item.project?'gp-bough':'gp-bough gp-bough-project';
     tag.onclick=()=>select(index);
     stage.append(tag);
@@ -125,8 +128,12 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
     item.children.forEach((child,j)=>{
       const b=a+.94+j*2.4;
       const p=place(end.clone().add(v(Math.cos(b)*1.34,1.12+.24*Math.floor(j/4),Math.sin(b)*1.34)),.63);
+      group=new T.Group();
+      tree.add(group);
+      branches.set(child.index,{group,parent:item.index,end,p});
       limb([end,end.clone().lerp(p,.55).add(v(0,-.3,0)),p],.13,.05);
       crown({...child,project:true},p,b,.67);
+      group=tree;
     });
   }
   // Folhas dobradas ao longo da nervura central.
@@ -137,14 +144,23 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
   }
   blade.computeVertexNormals();
   const obj=new T.Object3D();
-  function instances(geometry,records,pose){
+  function instances(geometry,all,pose){
+    const batches=new Map();
+    for(const rec of all){
+      const owner=branches.get(rec.index)?.group||tree;
+      if(!batches.has(owner))batches.set(owner,[]);
+      batches.get(owner).push(rec);
+    }
+    for(const [owner,records] of batches)batch(owner,geometry,records,pose);
+  }
+  function batch(owner,geometry,records,pose){
     if(!records.length)return;
     const mesh=new T.InstancedMesh(geometry,new T.MeshStandardMaterial({side:T.DoubleSide}),records.length);
     records.forEach((rec,i)=>{
       const color=pose(rec,i);
       obj.updateMatrix();mesh.setMatrixAt(i,obj.matrix);mesh.setColorAt(i,new T.Color(color));
     });
-    mesh.userData.records=records;tree.add(mesh);targets.push(mesh);
+    mesh.userData.records=records;owner.add(mesh);targets.push(mesh);
   }
   instances(blade,clusters.flatMap(c=>Array(10).fill(c)),({end,size},i)=>{
     obj.position.copy(end);
@@ -176,8 +192,8 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
     const ctx=paper.getContext('2d');
     ctx.setTransform(paper.width/w,0,0,paper.height/h,0,0);
     ctx.clearRect(0,0,w,h);
-    const project=p=>{
-      const pos=p.clone().applyMatrix4(tree.matrixWorld);
+    const project=(p,owner=tree)=>{
+      const pos=p.clone().applyMatrix4(owner.matrixWorld);
       const depth=pos.z,unit=h*scale/(2*(camera.position.z-depth)*Math.tan(17*Math.PI/180));
       pos.project(camera);
       return {x:(1+pos.x)*w/2,y:(1-pos.y)*h/2,depth,unit};
@@ -185,22 +201,24 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
     const foot=project(base);
     ctx.drawImage(shadow,foot.x-foot.unit*4,foot.y-foot.unit*.6,foot.unit*8,foot.unit*1.2);
     const parts=[];
-    for(const {curve,start,end} of limbs){
-      let a=project(curve.getPoint(0));
+    for(const {curve,start,end,group} of limbs){
+
+      let a=project(curve.getPoint(0),group);
       for(let i=1;i<=12;i++){
-        const b=project(curve.getPoint(i/12));
+        const b=project(curve.getPoint(i/12),group);
         parts.push({a,b,depth:(a.depth+b.depth)/2,r:a.unit*T.MathUtils.lerp(start,end,(i-.5)/12)});
         a=b;
       }
     }
     const matrix=new T.Matrix4(),color=new T.Color();
     for(const mesh of targets){
+
       for(let i=0;i<mesh.count;i++){
         mesh.getMatrixAt(i,matrix);
         mesh.getColorAt(i,color);
-        const a=project(v().applyMatrix4(matrix));
+        const a=project(v().applyMatrix4(matrix),mesh.parent);
         if(mesh.geometry===blade){
-          const b=project(v(0,1,0).applyMatrix4(matrix));
+          const b=project(v(0,1,0).applyMatrix4(matrix),mesh.parent);
           parts.push({a,b,depth:(a.depth+b.depth)/2,fill:color.getStyle()});
         }else parts.push({a,depth:a.depth,fill:color.getStyle()});
       }
@@ -231,6 +249,14 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
       yaw=-.84*remaining*remaining;
       if(remaining)request();else intro=0;
     }
+    // Crescer em torno da junção local, mantendo folhas e frutos no mesmo ramo.
+    const t=growth?clamp((performance.now()-growth)/650,0,1):1;
+    if(t<1)request();else growth=0;
+    for(const [index,{group,parent,end}] of branches){
+      const size=parent===opened ? .65+.55*(1-(1-t)**3) : index===active?1:.65;
+      group.scale.setScalar(size);
+      group.position.copy(end).multiplyScalar(1-size);
+    }
     camera.aspect=w/h;
     camera.position.z=(1+Math.max(19,18/camera.aspect))*frameScale;
     camera.far=Math.max(100,camera.position.z+radius*3);
@@ -243,9 +269,13 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
       const panelW=w>=768&&panel&&!panel.hidden?panel.offsetWidth+32:0;
       const panelH=w<768&&panel&&!panel.hidden?panel.offsetHeight+20:0;
       const p=focusPoint.clone().sub(center).applyQuaternion(tree.quaternion);
+      if(opened!==null){
+        const unit=Math.max(35,Math.min(85,(h-panelH-105)/2.5,(w-panelW-50)/3.2));
+        scale=camera.zoom=unit*2*(camera.position.z-p.z)*Math.tan(17*Math.PI/180)/h;
+      }
       const unit=h*scale/(2*(camera.position.z-p.z)*Math.tan(17*Math.PI/180));
       dx=-panelW/2-p.x*unit;
-      dy=-panelH/2+p.y*unit;
+      dy=-panelH/2+p.y*unit+(panelH?32:0);
       focusPoint=null;
     }
     // Deslocamento no plano da imagem, sem paralaxe entre os galhos.
@@ -266,26 +296,50 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
     const sx=(1+screenPoint.x)*w/2,sy=(1-screenPoint.y)*h/2;
     signature.style.transform=`translate(${sx}px,${sy}px) scale(${textScale}) translate(-50%,-50%)`;
     const spots=[];
+    const measure=labels.filter(l=>!l.width);
+    for(const l of measure)l.tag.hidden=false;
+    for(const l of measure){l.width=l.tag.offsetWidth;l.height=l.tag.offsetHeight}
+    const priority=l=>l.index===active?2:branches.get(l.index)?.parent===opened?1:0;
     for(const label of labels){
-      const p=label.at.clone().applyMatrix4(tree.matrixWorld);
+      const p=label.at.clone().applyMatrix4((branches.get(label.index)?.group||tree).matrixWorld);
       label.depth=p.z;
       p.project(camera);
       label.x=(1+p.x)*w/2;label.y=(1-p.y)*h/2;
     }
-    labels.sort((a,b)=>(b.index===active)-(a.index===active)||Number(a.project)-Number(b.project)||b.depth-a.depth);
-    for(const {tag,x,y,index,depth} of labels){
-      const left=clamp(x,78,w-78);
-      const visible=x>0&&x<w&&y>24&&y<h-28&&(index===active||depth>-.8)
-        &&!spots.some(s=>Math.abs(s.x-left)<(w<600?132:155)&&Math.abs(s.y-y)<50);
+    labels.sort((a,b)=>priority(b)-priority(a)||Number(a.project)-Number(b.project)||b.depth-a.depth);
+    for(const label of labels){
+      const {tag,x,y,index,depth,width,height}=label;
+      const left=clamp(x,width/2+8,w-width/2-8);
+      let top=clamp(y,height/2+8,h-height/2-8);
+      const overlaps=cy=>spots.some(s=>Math.abs(s.x-left)<(width+s.width)/2+8&&Math.abs(s.y-cy)<(height+s.height)/2+8);
+      const child=priority(label)===1;
+      if(child&&overlaps(top)){
+        const alternatives=spots.flatMap(s=>[s.y-(s.height+height)/2-9,s.y+(s.height+height)/2+9]);
+        top=alternatives.sort((a,b)=>Math.abs(a-y)-Math.abs(b-y))
+          .find(cy=>cy>height/2+8&&cy<h-height/2-8&&!overlaps(cy))??top;
+      }
+      const visible=width>0&&x>0&&x<w&&y>0&&y<h&&(priority(label)||depth>-.8)
+        &&(!child||t>.48)&&(active<0||priority(label))
+        &&!overlaps(top);
       tag.hidden=!visible;
       if(!visible)continue;
-      spots.push({x:left,y});
-      tag.style.left=left+'px';tag.style.top=y+'px';
+      spots.push({x:left,y:top,width,height});
+      tag.style.left=left+'px';tag.style.top=top+'px';
       tag.setAttribute('aria-pressed',String(index===active));
     }
   }
   function request(){if(!frame)frame=requestAnimationFrame(render)}
+  function focusCenter(index){
+    const p=labels.find(l=>l.index===index).at;
+    const points=[p];
+    for(const b of branches.values()){
+      if(b.parent===index)points.push(b.end.clone().lerp(b.p,1.2));
+    }
+    return new T.Box3().setFromPoints(points).getCenter(v());
+  }
   function resize(){
+    for(const l of labels)l.width=0;
+    if(active>=0)focusPoint=focusCenter(active);
     renderer?.setSize(map.clientWidth,map.clientHeight,false);
     if(flat){
       paper.width=renderer?gl.width:Math.round(map.clientWidth*Math.min(devicePixelRatio,2));
@@ -347,13 +401,17 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
       }
       resize();
     },
-    reset(){focusPoint=null;intro=0;yaw=dx=dy=0;pitch=.13;scale=1;active=-1;request()},
+    reset(){opened=null;growth=0;focusPoint=null;intro=0;yaw=dx=dy=0;pitch=.13;scale=1;active=-1;request()},
     focus(index){
       const p=labels.find(l=>l.index===index).at;
       intro=0;active=index;
-      if(!flat)yaw=-Math.atan2(p.x,p.z);
+      const children=[...branches.values()].filter(b=>b.parent===index);
+      opened=children.length?index:null;
+      growth=children.length&&!reduced.matches?performance.now():0;
+      yaw=-Math.atan2(p.x,p.z);
       pitch=.12;scale=frameScale;
-      focusPoint=p;request();
+      focusPoint=focusCenter(index);
+      request();
     },
     turn(x,y){if(flat){dx-=x*300;dy-=y*400;request();return}intro=0;yaw+=x;pitch=clamp(pitch+y,-.45,.95);request()}
   };
