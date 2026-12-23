@@ -122,12 +122,12 @@ function fork(origin,angle,scale,base,nextAngle,nextScale,side,terminal,isTrunk)
   const outer=isTrunk
     ? (side===1?{x:134,y:-200}:{x:50,y:-237})
     : point(joint,angle+side*Math.PI/2,scale*.15);
-  const inner=point(point(joint,angle,.30*scale),angle-Math.PI/2,.025*scale);
+  const inner=point(point(joint,angle,(.30+.11*rise)*scale),angle-Math.PI/2,.025*scale);
   const end=point(base,nextAngle,nextScale*(terminal?1.12:1));
   const tip=sign=>point(end,nextAngle+sign*Math.PI/2,nextScale*(terminal?.104:.15));
   const a=tip(side),b=tip(-side);
-  const outside=[outer,point(outer,angle,.31*scale),point(a,nextAngle,-.43*nextScale),a];
-  const inside=[inner,point(inner,angle+side*Math.PI/2,.20*scale),point(b,nextAngle,-.46*nextScale),b];
+  const outside=[outer,point(outer,angle,(.31+.20*rise)*scale),point(a,nextAngle,-(.43+.1*rise)*nextScale),a];
+  const inside=[inner,point(inner,angle+side*Math.PI/2,.20*scale),point(b,nextAngle,-(.46+.1*rise)*nextScale),b];
   const d=curve(outside)+' L'+coords(b)+' C'+inside.slice(0,3).reverse().map(coords).join(' ')+' L'+coords(joint)+'Z';
   const path=el('path',{d,fill:'url(#gp49-bark-tone)',stroke:'url(#gp49-bark-tone)',
     'stroke-width':1.8,'stroke-linejoin':'round'},limbs);
@@ -149,7 +149,7 @@ function projectMapName(name) {
   return prefix||name;
 }
 function leaf(origin, angle, scale, index) {
-  const p = point(origin, angle, scale*1.9), r = Math.max(rows[index].dataset.branchType==='projeto'?25:65,scale*1.22);
+  const p = point(origin, angle, scale*1.9), r = Math.max(rows[index].dataset.branchType==='projeto'?25:76,scale*1.22);
   tips[index] = p;
   const g = el('g',{transform:'translate('+p.x+' '+p.y+') scale('+r+')',
     role:'button',tabindex:0,'aria-label':names[index], 'aria-expanded':'false'},nodes);
@@ -176,7 +176,7 @@ function leaf(origin, angle, scale, index) {
   const normalized=((angle+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
   const span=1.66/Math.sqrt(Math.cos(normalized)**2+(Math.sin(normalized)/.75)**2);
   const isProject=rows[index].dataset.branchType==='projeto';
-  const maxChars=isProject?16:Math.max(9,Math.min(23,Math.floor(span/.115)));
+  const maxChars=isProject?16:Math.max(13,Math.floor(span/.105));
   const displayName=isProject?projectMapName(names[index]):names[index];
   const words=displayName.trim().split(/\s+/);
   const lines=[''];
@@ -205,7 +205,7 @@ function leaf(origin, angle, scale, index) {
     'stroke-width':'.023',class:'gp49-leaf-text '+(rows[index].dataset.branchType==='linha'?'gp49-line-label':'gp49-project-label')},g);
   lines.forEach((line,i)=>el('tspan',{x:0,
     y:(i-(lines.length-1)/2)*font*1.18,'dominant-baseline':'middle'},title).textContent=line);
-  leafLayout.push({index,anchor:p,center:{...p},angle,r,group:g,font,projectLabel:isProject?title:null});
+  leafLayout.push({index,anchor:point(origin,angle,scale*1.10),center:{...p},scale,angle,r,group:g,font,projectLabel:isProject?title:null});
   const select=()=>openNode(index,map.clientWidth<768);
   g.addEventListener('click',select);
   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});
@@ -303,6 +303,11 @@ function fruits(index,origin,angle,r){
   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});
  });
 }
+// Ajustar a distância entre bifurcações sem deformar folhas, texto ou frutos.
+sizeViewport();
+const aspectRatio=map.clientWidth/Math.max(1,map.clientHeight);
+const spread=clamp((aspectRatio-1.35)*.54,-.32,.42);
+const rise=clamp((1-aspectRatio)*1.25,0,.6);
 function growTree(items,origin,angle,scale){
  if(!items.length)return;
  if(items.length===1){
@@ -331,6 +336,10 @@ function growTree(items,origin,angle,scale){
   const nextAngle=angle+Math.PI*(main ? .22 : turn);
   const nextScale=scale*ratio;
   const base=point(point(origin,angle,1.3*scale),angle+Math.PI/2,(main?1:-1)*.275*(scale-nextScale));
+  const joint=point(origin,angle,scale);
+  const end=point(base,nextAngle,nextScale);
+  base.x+=(end.x-joint.x)*spread;
+  base.y+=(end.y-joint.y)*rise;
   const group=main?items.slice(0,larger):items.slice(larger);
   const path=fork(origin,angle,scale,base,nextAngle,nextScale,main?1:-1,group.length===1,items===forest);
   if(group.length>1){
@@ -424,10 +433,12 @@ function separateLeafArtwork(){
      'translate('+to.x+' '+to.y+') scale('+leaf.r+')');
    tips[leaf.index]=to;
    if(singleProjects.has(leaf.index))continue;
+   // A ligação começa dentro do ramo e acompanha o deslocamento final da folha.
+   const control=point(p,leaf.angle,leaf.scale*.36);
    const connector=el('path',{
-     d:'M '+p.x+' '+p.y+' Q '+((p.x+to.x)/2)+' '+((p.y+to.y)/2)+' '+to.x+' '+to.y,
+     d:'M'+coords(p)+' Q'+coords(control)+' '+coords(to),
      fill:'none',stroke:'url(#gp49-bark-tone)',
-     'stroke-width':Math.max(1.7,Math.min(7,leaf.r*.10)),
+     'stroke-width':Math.max(1.7,Math.min(7,leaf.scale*.17)),
      'stroke-linecap':'round','pointer-events':'none'
    },limbs);
    branchOwners.set(connector,[leaf.index]);
@@ -465,6 +476,8 @@ const keyEntries=leafLayout.filter(l=>l.projectLabel).map(leaf=>{
     .replace(/^Fortalecimento das ações de alimentação e nutrição .*/,'Alimentação e nutrição na APS')
     .replace(/^Capacitação em Epidemiologia e Análise de Dados$/,'Capacitação em epidemiologia');
   label.title=name;
+  if(map.clientWidth<350){label.style.fontSize="11px";label.style.maxWidth="39vw";}
+  if(!label.textContent.includes(" "))label.style.maxWidth="min(158px, 42vw)";
   label.setAttribute('aria-label',name);
   label.onclick=()=>selectResult(leaf.index);
   stem.setAttribute('aria-hidden','true');
@@ -491,7 +504,9 @@ function drawProjectKeys(){
   const leaves=leafLayout.map(project);
   const bark=wood.map(project);
   const obstacles=leaves.concat(bark);
-  const boxes=[{x:0,y:0,w:Math.min(390,w),h:82},{x:w-90,y:h-225,w:90,h:225},{x:0,y:h-85,w:220,h:85}];
+  const boxes=[{x:0,y:0,w:Math.min(390,w),h:82},
+    w<600?{x:w-72,y:h-205,w:72,h:205}:{x:w-90,y:h-225,w:90,h:225},
+    w<600?{x:0,y:h-75,w:175,h:75}:{x:0,y:h-85,w:220,h:85}];
   const stems=[];
   // Amostrar os segmentos para evitar que um nome corte a ligação de outro.
   const cuts=(a,b)=>{
@@ -503,6 +518,7 @@ function drawProjectKeys(){
     return false;
   };
   const entries=w<600 ? [...keyEntries].sort((a,b)=>Math.abs(project(b.leaf).x-w/2)-Math.abs(project(a.leaf).x-w/2)) : keyEntries;
+  if(w<350)entries.sort((a,b)=>a.leaf.center.y-b.leaf.center.y);
   const sizes=entries.map(({label})=>[label.offsetWidth,label.offsetHeight]);
   entries.forEach(({leaf,label,stem},i)=>{
     const {x,y,r}=project(leaf),[width,height]=sizes[i];
@@ -513,8 +529,9 @@ function drawProjectKeys(){
     for(let ring=0;ring<22;ring++){
       for(let j=0;j<16;j++){
         const angle=Math.PI*j/8;
-        const u=clamp(x+Math.cos(angle)*(r+width/2+8+ring*12),width/2+4,w-width/2-4);
+        let u=clamp(x+Math.cos(angle)*(r+width/2+8+ring*12),width/2+4,w-width/2-4);
         const v=clamp(y+Math.sin(angle)*(r+height/2+8+ring*12),height/2+4,h-height/2-4);
+        if(w<600&&v+height/2>h-209)u=Math.min(u,w-77-width/2);
         const left=u-width/2,top=v-height/2;
         if(boxes.some(b=>left<b.x+b.w+4&&left+width+4>b.x&&top<b.y+b.h+4&&top+height+4>b.y))continue;
         if(obstacles.some(p=>Math.hypot(p.x-clamp(p.x,left,left+width),p.y-clamp(p.y,top,top+height))<p.r+5))continue;
@@ -689,7 +706,8 @@ function fit(){
  const minX=Math.min(...points.map(p=>p.x)),minY=Math.min(...points.map(p=>p.y));
  const maxX=Math.max(...points.map(p=>p.x)),maxY=Math.max(...points.map(p=>p.y));
  const aspect=map.clientWidth/Math.max(1,map.clientHeight);
- const width=(maxX-minX)*1.09,height=(maxY-minY)*1.21;
+ const compact=map.clientWidth<350&&aspect<1;
+ const width=(maxX-minX)*1.09,height=(maxY-minY)*(compact?Math.max(1.21,map.clientHeight/Math.max(240,map.clientHeight-300)):1.21);
  camera.w=Math.max(width,height*aspect,120);
  camera.h=camera.w/aspect;
  camera.x=(minX+maxX-camera.w)/2;
@@ -818,7 +836,6 @@ function sizeViewport(){
   const top=Math.max(0,root.getBoundingClientRect().top+window.scrollY);
   root.style.setProperty('--gp49-measured-top',top+'px');
 }
-sizeViewport();
 window.addEventListener('resize',()=>{
   sizeViewport();
   if(use3D)return;
