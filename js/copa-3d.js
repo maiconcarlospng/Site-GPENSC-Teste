@@ -75,6 +75,7 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
   function crown(item,at,a,size){
     const index=item.index;
     const tag=document.createElement('button');
+    tag.hidden=true;
     tag.type='button';tag.title=names[index];tag.setAttribute('aria-label',names[index]);
     tag.textContent=shortName(names[index],index);
     tag.style.cssText='display:block;max-height:none;-webkit-line-clamp:unset;overflow-wrap:anywhere;white-space:normal;text-wrap:balance;overflow:visible;text-overflow:clip';
@@ -123,8 +124,15 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
   });
   for(const {item,a,t,end} of plan){
     const origin=trunk.getPointAt(.23+t*.65);
+    // Projetos sem linha ficam disponíveis pela busca e pela lista.
+    if(item.project){
+      group=new T.Group();
+      tree.add(group);
+      branches.set(item.index,{group,end:origin,p:end});
+    }
     limb([origin,origin.clone().lerp(end,.35).add(v(.15,.35,.08)),end.clone().lerp(origin,.32).add(v(0,-.32,0)),end],.285-.14*t,.07);
     crown(item,end,a,1);
+    group=tree;
     item.children.forEach((child,j)=>{
       const b=a+.94+j*2.4;
       const p=place(end.clone().add(v(Math.cos(b)*1.34,1.12+.24*Math.floor(j/4),Math.sin(b)*1.34)),.63);
@@ -202,7 +210,7 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
     ctx.drawImage(shadow,foot.x-foot.unit*4,foot.y-foot.unit*.6,foot.unit*8,foot.unit*1.2);
     const parts=[];
     for(const {curve,start,end,group} of limbs){
-
+      if(!group.visible)continue;
       let a=project(curve.getPoint(0),group);
       for(let i=1;i<=12;i++){
         const b=project(curve.getPoint(i/12),group);
@@ -212,7 +220,7 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
     }
     const matrix=new T.Matrix4(),color=new T.Color();
     for(const mesh of targets){
-
+      if(!mesh.parent.visible)continue;
       for(let i=0;i<mesh.count;i++){
         mesh.getMatrixAt(i,matrix);
         mesh.getColorAt(i,color);
@@ -253,7 +261,10 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
     const t=growth?clamp((performance.now()-growth)/650,0,1):1;
     if(t<1)request();else growth=0;
     for(const [index,{group,parent,end}] of branches){
-      const size=parent===opened ? .65+.55*(1-(1-t)**3) : index===active?1:.65;
+      const expanded=opened!==null&&parent===opened;
+      group.visible=index===active||(expanded&&t>0);
+      if(!group.visible)continue;
+      const size=expanded?1.2*(1-(1-t)**3):1;
       group.scale.setScalar(size);
       group.position.copy(end).multiplyScalar(1-size);
     }
@@ -296,7 +307,8 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
     const sx=(1+screenPoint.x)*w/2,sy=(1-screenPoint.y)*h/2;
     signature.style.transform=`translate(${sx}px,${sy}px) scale(${textScale}) translate(-50%,-50%)`;
     const spots=[];
-    const measure=labels.filter(l=>!l.width);
+    const shown=l=>!l.project||branches.get(l.index).group.visible;
+    const measure=labels.filter(l=>shown(l)&&!l.width);
     for(const l of measure)l.tag.hidden=false;
     for(const l of measure){l.width=l.tag.offsetWidth;l.height=l.tag.offsetHeight}
     const priority=l=>l.index===active?2:branches.get(l.index)?.parent===opened?1:0;
@@ -309,6 +321,7 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
     labels.sort((a,b)=>priority(b)-priority(a)||Number(a.project)-Number(b.project)||b.depth-a.depth);
     for(const label of labels){
       const {tag,x,y,index,depth,width,height}=label;
+      if(!shown(label)){tag.hidden=true;continue}
       const left=clamp(x,width/2+8,w-width/2-8);
       let top=clamp(y,height/2+8,h-height/2-8);
       const overlaps=cy=>spots.some(s=>Math.abs(s.x-left)<(width+s.width)/2+8&&Math.abs(s.y-cy)<(height+s.height)/2+8);
@@ -383,7 +396,7 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
       if(moved)return;
       const rect=canvas.getBoundingClientRect(),ray=new T.Raycaster();
       ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},camera);
-      const hit=ray.intersectObjects(targets,false)[0];
+      const hit=ray.intersectObjects(targets.filter(mesh=>mesh.parent.visible),false)[0];
       if(hit){
         const {index,record}=hit.object.userData.records[hit.instanceId];
         select(index,record);
