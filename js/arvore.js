@@ -26,49 +26,9 @@ for(const [id,bright,dark] of [
  if(id==='gp49-fruit-person')el('stop',{offset:'58%','stop-color':'#f68b16'},gradient);
  el('stop',{offset:'100%','stop-color':dark},gradient);
 }
-// Serra ao amanhecer. O cenário pertence só ao SVG 2D e não entra no enquadramento.
-svg.style.setProperty('background',
-  'radial-gradient(ellipse 58% 76% at 43% 55%,#fffdf0 5%,#fffdf099 56%,transparent 100%),'+
-  'linear-gradient(#cbe5e1,#edf4e8 44%,#fff2cf 78%,#f3edcf)','important');
-const scenery=el('g',{'aria-hidden':'true','pointer-events':'none'});
-const sky=el('g',{},scenery);
-const hills=el('g',{},scenery);
-const glow=el('radialGradient',{id:'gp49-sunlight'},defs);
-for(const [offset,opacity] of [[0,.94],[.36,.63],[1,0]]){
-  el('stop',{offset,'stop-color':'#ffedaf','stop-opacity':opacity},glow);
-}
-el('circle',{cx:1065,cy:96,r:185,fill:'url(#gp49-sunlight)'},sky);
-el('circle',{cx:1065,cy:96,r:34,fill:'#fffef1',opacity:.94},sky);
-for(const d of [
- 'M-40 137 Q30 125 63 126 Q106 89 150 115 Q182 107 215 132 L335 138Z',
- 'M845 228 Q924 220 970 220 Q1001 205 1033 215 Q1070 192 1111 212 Q1166 200 1240 224Z',
- 'M702 94 Q780 89 814 88 Q849 65 897 86 L1000 94Z'
-])el('path',{d,fill:'#fffef6',opacity:.54},sky);
-// Planos sucessivos, com menos contraste na linha do horizonte.
-for(const [id,top,bottom,profile] of [
- ['far','#c3d9cb','#f9f5d9','M0 -185 L66 -164 107 -169 176 -139 221 -145 289 -120 381 -131 446 -115 540 -97 661 -108 740 -129 810 -122 880 -141 933 -139 1030 -170 1092 -164 1168 -198 1200 -202'],
- ['middle','#a2c6b4','#edf1d5','M0 -131 Q48 -151 119 -124 T245 -98 Q321 -107 400 -79 T614 -73 Q711 -105 787 -93 T945 -109 Q1030 -137 1072 -124 T1200 -146'],
- ['near','#8cb49a','#d9e6bf','M0 -102 C115 -120 200 -43 350 -61 S580 -23 700 -49 S870 -27 1000 -71 S1110 -68 1200 -108'],
- ['field','#b4ce91','#e5eac0','M0 -53 C158 -59 300 -2 461 -15 S711 2 880 -21 S1108 -47 1200 -34'],
- ['meadow','#dfecab','#a0c783','M0 32 Q268 -5 506 3 T898 15 Q1070 12 1200 -8']
-]){
-  const name='gp49-ridge-'+id;
-  linear(name,[['0%',top],['100%',bottom]],{gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1:parseFloat(profile.split(' ')[1]),y2:id==='meadow'?200:36});
-  el('path',{d:profile+' V10000 H0Z',fill:'url(#'+name+')'},hills);
-}
-const grass=el('path',{id:'gp49-grass',fill:'#6d9955',
-  d:'M-19 0 Q-19 -6 -29 -10 Q-15 -9 -9 -2 Q-10 -13 -16 -17 Q-5 -14 -3 -4 Q0 -20 8 -23 Q3 -15 4 -3 Q11 -14 20 -14 Q13 -10 10 -2 Q18 -8 27 -6 Q19 -4 16 0Z'},defs);
-for(const [x,y,s] of [[6,53,1],[35,52,.6],[231,66,.4],[273,66,.72],[314,69,.37],
-  [685,89,.5],[713,87,.86],[1004,46,.5],[1060,43,1],[1097,41,.7],[1185,52,.46]]){
-  el('use',{href:'#'+grass.id,opacity:.32,transform:'translate('+x+' '+y+') scale('+s+')'},hills);
-}
-function positionLandscape(){
-  const unit=camera.w/1200;
-  const ground=Math.max(16,camera.y-camera.h);
-  const depth=Math.min(camera.h/715,unit*1.8);
-  sky.setAttribute('transform','translate('+camera.x+' '+(camera.y+Math.max(0,camera.h*.14-unit*96))+') scale('+unit+')');
-  hills.setAttribute('transform','translate('+camera.x+' '+ground+') scale('+unit+' '+depth+')');
-}
+// O mesmo fundo neutro de .gp-canopy (3D), sobre o cenário antigo da página.
+svg.style.setProperty('background','radial-gradient(ellipse at 46% 32%,#fffef5,#eff5e6 70%,#e2ead5)','important');
+svg.style.position='relative';
 const undergrowth=el('g',{'aria-hidden':'true','pointer-events':'none'});
 const limbs=el('g'),nodes=el('g');
 // Pequenos brotos decorativos compartilham um desenho, sem alvos de clique.
@@ -114,7 +74,7 @@ function refreshLabelVisibility(){
  root.classList.toggle('gp49-zoom-details',overviewWidth>0&&camera.w<overviewWidth*.82);
 }
 function paint(){
- positionLandscape();
+
  svg.setAttribute('viewBox',[camera.x,camera.y,camera.w,camera.h].join(' '));
  refreshLabelVisibility();
  updateProjectLabels();
@@ -176,15 +136,8 @@ function leaf(p,angle,r,index){
   const outline='M-1 0 C-.9 -.98 .27 -1.23 1.21 -.07 C.56 .94 -.57 1.27 -1 0Z';
   el('path',{d:outline,transform:rotation,fill:'url(#'+tone+')'},g);
   const veins=el('g',{transform:rotation,'pointer-events':'none','aria-hidden':'true'},g);
-  el('path',{d:'M-1 0 Q-.2 -.16 1.21 -.07 C.56 .94 -.57 1.27 -1 0',fill:'#082e23',opacity:.16},veins);
-  el('path',{d:'M-1 0 Q-.15 -.17 1.13 -.07',stroke:'#e7ef9e',fill:'none','stroke-width':.021,opacity:.31},veins);
-  for(let j=0;j<6;j++){
-    const x=-.91+j*.27, extent=.64-.65*x*x;
-    for(const side of [-1,1]){
-      el('path',{d:'M'+x+' -.08 q.25 '+(.11*side)+' .37 '+(extent*side),
-        fill:'none',stroke:'#d7eaa0','stroke-width':.012,opacity:.22},veins);
-    }
-  }
+  el('path',{d:'M-1 0 Q-.2 -.16 1.21 -.07 C.56 .94 -.57 1.27 -1 0',fill:'#082e23',opacity:.09},veins);
+  el('path',{d:'M-1 0 Q-.15 -.17 1.13 -.07',stroke:'#e7ef9e',fill:'none','stroke-width':.021,opacity:.13},veins);
   el('title',{},g).textContent=names[index];
   // Texto sempre horizontal, calculado conforme a inclinação e a área da folha.
   const normalized=((angle+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
@@ -213,10 +166,10 @@ function leaf(p,angle,r,index){
   const longest=Math.max(...lines.map(line=>line.length),1);
   const font=Math.min(.37,span/(longest*.51+.53),1.03/(lines.length*1.22));
   const title=el('text',{'text-anchor':'middle','font-size':font,
-    'font-weight':'720','font-family':'system-ui,sans-serif',
+    'font-weight':'650','font-family':'Inter, Arial, sans-serif',
     fill:'#fffef7','pointer-events':'none','dominant-baseline':'middle',
     'paint-order':'stroke',stroke:'#244b31','stroke-opacity':'.62',
-    'stroke-width':'.023',class:'gp49-leaf-text '+(rows[index].dataset.branchType==='linha'?'gp49-line-label':'gp49-project-label')},g);
+    'stroke-width':'.009',class:'gp49-leaf-text '+(rows[index].dataset.branchType==='linha'?'gp49-line-label':'gp49-project-label')},g);
   lines.forEach((line,i)=>el('tspan',{x:0,
     y:(i-(lines.length-1)/2)*font*1.18,'dominant-baseline':'middle'},title).textContent=line);
   leafLayout.push({index,center:{...p},angle,r,group:g,font,projectLabel:isProject?title:null});
@@ -245,7 +198,7 @@ function fruits(index,origin,angle,r){
  if(!Array.isArray(items)||!items.length)return;
  // Pequenos frutos clicáveis, distribuídos ao redor da extremidade do ramo.
  const unique=[...new Map(items.filter(x=>x&&x.nome).map(x=>[(x.tipo||'')+'|'+x.nome,x])).values()];
- const n=unique.length,radius=Math.max(3.3,scale*.26);
+ const n=unique.length,radius=Math.max(3.3,scale*.223);
  const leaf=leafVisuals.get(index);
  const blade=leaf.querySelector('path');
  const labels=Array.from(leaf.querySelectorAll('tspan'),line=>line.getBBox()).filter(box=>box.width);
@@ -282,7 +235,7 @@ function fruits(index,origin,angle,r){
   g.dataset.gpFruitOwner=String(index);
   g.style.cursor='pointer';
   // O círculo externo é o único alvo de seleção. Amplia o toque sem cobrir o desenho.
-  el('circle',{cx:p.x,cy:p.y,r:radius*1.24,fill:'transparent',stroke:'none'},g);
+  el('circle',{cx:p.x,cy:p.y,r:radius*1.46,fill:'transparent',stroke:'none'},g);
   const art=el('g',{transform:'translate('+p.x+' '+p.y+') scale('+radius+') rotate('+(j%2?16:-14)+')',
     'pointer-events':'none','aria-hidden':'true'},g);
   el('path',{d:'M0 -.7 Q-.12 -1.18 .08 -1.52',fill:'none',stroke:'#62482d','stroke-width':.17,'stroke-linecap':'round'},art);
@@ -299,7 +252,7 @@ function fruits(index,origin,angle,r){
    const labelX=p.x+side*(radius+font*.45);
    const label=el('text',{x:labelX,y:p.y,'text-anchor':side>0?'start':'end',
      'dominant-baseline':'middle','font-size':font,'font-weight':'650',
-     'font-family':'system-ui,sans-serif',fill:'#214c31',stroke:'#fbfcf8',
+     'font-family':'Inter, Arial, sans-serif',fill:'#214c31',stroke:'#fbfcf8',
      'stroke-width':font*.23,'stroke-linejoin':'round','paint-order':'stroke',
      'pointer-events':'none',class:'gp49-fruit-label'},g);
    const labelLines=[''];
@@ -337,7 +290,7 @@ function grain(d,fill){
 grain('M-195 8 C-29 -9 -89 -108 -73 -204 C-54 -111 -27 -4 -195 8Z M-60 26 Q-13 -14 -38 -121 Q-31 -11 -60 26Z','#ffce77');
 grain('M204 9 C39 -18 57 -101 71 -191 C39 -82 32 -5 204 9Z M68 27 Q21 -1 38 -122 Q1 4 68 27Z M-118 13 Q-27 -8 -56 -113 Q-38 -13 -118 13Z','#412016');
 for(const side of [-1,1]){
-  for(let i=0;i<4;i++)shoot({x:side*(90+40*i),y:4},side===1?-.75:.75-Math.PI,.77-.09*i);
+  shoot({x:side*107,y:0},side===1?-.48:.48-Math.PI,.64);
 }
 el('path',{d:'M-100 -214 Q-21 -287 97 -214 L75 -116 L-78 -116Z',fill:'url(#gp49-fade)','data-gp-decoration':'true'},limbs);
 trunkPath.setAttribute('role','button');
@@ -352,7 +305,7 @@ function bough(to,index,thin=false){
   const side=Math.sign(to.x)||1;
   const reach=Math.min(1,Math.abs(to.x)/(stepX*1.5));
   const x=side*(10+reach*29),y=-154-54*(1-reach);
-  const width=thin?9:33;
+  const width=thin?7:30;
   const edge=k=>[
     {x:x+width*k,y},
     {x:x+width*k+to.x*.055,y:y-114+k*side*width*.44},
@@ -471,22 +424,22 @@ for(const {index,center,angle,r,projectLabel} of leafLayout){
   }
   fruits(index,center,angle,r);
   if(!projectLabel){
-    for(let j=0;j<12;j++){
-      const a=j*Math.PI*2/12+index*.49;
-      const base=point(center,a,r*.58);
-      shoot(base,a+.16,(.99+.24*Math.sin(index*4+j*1.7))*r/100);
-    }
+    const base=point(center,angle,-r*.89);
+    shoot(base,angle+1.79,r*.0078);
+    shoot(base,angle-1.84,r*.0068);
   }
 }
 
 // Na visão geral, identifica projetos pequenos sem cobrir folhas nem frutos.
 const projectKeys=document.createElement('div');
 projectKeys.className='gp-project-keys';
+projectKeys.style.zIndex='2';
 map.append(projectKeys);
 const keyEntries=leafLayout.filter(l=>l.projectLabel).map(leaf=>{
   const label=document.createElement('button'),stem=document.createElement('span');
   const name=names[leaf.index];
   label.type='button';
+  label.style.cssText='font-family:var(--gp-fonte,Inter,Arial,sans-serif);color:#1f4d2b;border-color:#cbdac7;border-radius:7px';
   label.textContent=projectMapName(name).replace(/^PADu — .*/,'PADu')
     .replace(/^Fortalecimento das ações de alimentação e nutrição .*/,'Alimentação e nutrição na APS')
     .replace(/^Capacitação em Epidemiologia e Análise de Dados$/,'Capacitação em epidemiologia');
