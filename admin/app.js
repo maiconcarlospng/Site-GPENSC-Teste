@@ -243,7 +243,7 @@ const ADMIN_ART={
   eventos:'agenda',noticias:'noticias',projetos:'projetos',linhas:'linhas',
   equipe:'sobre',galeria:'sobre',galeria_home:'home-circuito',linha_tempo:'historia',
   parcerias:'parcerias',apoio:'parcerias',
-  publicacoes:'publicacoes',defesas:'teses',metodos:'metodos',
+  publicacoes:'publicacoes',defesas:'teses',
   materiais:'materiais',videos:'videos',livros:'livros',noar:'podcasts',
   impactos:'impacto',planejamento:'gestao'
 };
@@ -285,7 +285,7 @@ const EDITOR_ICON_BY_SECTION={
   eventos:'calendar',noticias:'news',projetos:'folder',linhas:'network',
   equipe:'users',galeria:'image',galeria_home:'image',linha_tempo:'history',
   parcerias:'handshake',apoio:'handshake',
-  publicacoes:'publication',defesas:'academic',metodos:'chart',
+  publicacoes:'publication',defesas:'academic',
   materiais:'folderOpen',videos:'media',livros:'book',noar:'mic',
   impactos:'chart',home:'home',
   'Página inicial':'home','Quem somos':'users','Nossa história':'history',
@@ -302,7 +302,7 @@ const SITE_AREAS=[
   {title:'Quem somos',names:['equipe','galeria']},
   {title:'Nossa história',names:['linha_tempo']},
   {title:'Parcerias nacionais e internacionais',names:['parcerias','apoio']},
-  {title:'Pesquisa',names:['linhas','projetos','publicacoes','defesas','metodos']},
+  {title:'Pesquisa',names:['linhas','projetos','publicacoes','defesas']},
   {title:'Extensão',names:[],shortcut:{name:'projetos',scope:'extensao',label:'Projetos de extensão'}},
   {title:'Ensino',names:[],shortcut:{name:'eventos',scope:'ensino',label:'Workshops, palestras, cursos e simpósios'}},
   {title:'Divulgação científica',names:['materiais','videos','livros','noar','impactos']},
@@ -318,7 +318,6 @@ const SITE_PAGES={
   equipe:'grupo.html#equipe',linha_tempo:'historia.html#historia',galeria:'grupo.html#gp-sobre-fotos',galeria_home:'index.html',
   parcerias:'parcerias.html',apoio:'parcerias.html',
   linhas:'linhas.html',projetos:'projetos.html',publicacoes:'publicacoes.html',defesas:'teses.html',
-  metodos:'metodos.html',
   impactos:'ciencia-sociedade.html#impacto',materiais:'biblioteca.html#materiais',
   videos:'noticias.html?videos=1',livros:'biblioteca.html#livros',
   noar:'multimidia.html#podcasts',noticias:'noticias.html',
@@ -335,7 +334,7 @@ function sitePage(entry){return '../'+(collectionScope==='extensao'&&entry?.name
 const NAV_GROUPS=[
  {id:'noticias',label:'Notícias',icon:'noticias',items:['noticias']},
  {id:'equipe',label:'Equipe',icon:'equipe',items:['equipe','galeria']},
- {id:'pesquisa',label:'Pesquisa',icon:'linhas',items:['linhas','projetos','publicacoes','defesas','metodos']},
+ {id:'pesquisa',label:'Pesquisa',icon:'linhas',items:['linhas','projetos','publicacoes','defesas']},
  {id:'extensao',label:'Extensão',icon:'Extensão',items:[],shortcut:{name:'projetos',scope:'extensao',label:'Projetos de extensão'}},
  {id:'ensino',label:'Ensino',icon:'Ensino',items:[],shortcut:{name:'eventos',scope:'ensino',label:'Atividades de ensino'}},
  {id:'divulgacao',label:'Divulgação científica',icon:'materiais',items:['materiais','livros','noar','videos','impactos']},
@@ -2161,7 +2160,7 @@ const EXCEL_KEYS={
   equipe:['nome'],linhas:['id'],projetos:['id'],noticias:['data','titulo'],eventos:['data','titulo'],
   publicacoes:['ano','titulo','autores'],livros:['ano','titulo'],defesas:['data','autor','titulo'],
   videos:['url'],parcerias:['sigla'],linha_tempo:['ano','titulo'],
-  galeria_home:['arquivo'],noar:['titulo','programa'],materiais:['titulo'],metodos:['titulo'],
+  galeria_home:['arquivo'],noar:['titulo','programa'],materiais:['titulo'],
   impactos:['titulo'],planejamento:['titulo','data']
 };
 const EXCEL_OPTIONAL_KEYS={publicacoes:['autores'],noar:['programa'],planejamento:['data']};

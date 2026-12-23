@@ -590,24 +590,6 @@ collections:
           widget: image
           required: false
           hint: Prefira enviar a foto para a mídia do site; links do Instagram podem expirar.
-    - name: metodos
-      label: Metodologias e portfólios
-      file: data/metodos.yml
-      fields:
-      - name: itens
-        label: Metodologias e portfólios
-        widget: list
-        fields:
-        - { label: "Última edição", name: "atualizado_em", widget: "hidden", required: false }
-        - *id001
-        - *id002
-        - *id003
-        - *id004
-        - *id005
-        - name: aplicacao
-          label: Aplicação
-          widget: text
-          required: false
     - name: impactos
       label: Relatos de impacto social
       file: data/impactos.yml
