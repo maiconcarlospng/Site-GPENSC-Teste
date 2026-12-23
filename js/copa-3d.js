@@ -78,34 +78,57 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
     tag.className=!item.project?'gp-bough':'gp-bough gp-bough-project';
     tag.onclick=()=>select(index);
     stage.append(tag);
-    labels.push({at,index,tag});
-    for(let j=0;j<9;j++){
+    labels.push({at,index,tag,project:item.project===true});
+    for(let j=0;j<Math.max(5,Math.round(9/density));j++){
       const b=j*2.4+a;
       const end=at.clone().addScaledVector(v(Math.cos(b)*(.45+random()*.55),random()*1.35-.38,Math.sin(b)*.89),size);
       limb([at,at.clone().lerp(end,.56).add(v(0,-.1,0)),end],size*.071,.012);
       clusters.push({index,end,size});
     }
-    related[index].forEach((record,j,all)=>{
-      const b=a+2*Math.PI*j/all.length;
-      const p=at.clone().addScaledVector(v(Math.cos(b)*.95,-.53+random()*.27,Math.sin(b)*.95),size);
-      limb([at,p.clone().lerp(at,.3).add(v(0,.35,0)),p],.034,.012);
-      buds.push({index,p,record});
-    });
+    // Distribuir os frutos em anéis sucessivos, com espaço para o diâmetro de cada um.
+    let start=0,ring=0;
+    const records=related[index];
+    while(start<records.length){
+      const radius=.95*size+.36*Math.floor(ring/3);
+      const count=Math.min(records.length-start,Math.floor(2*Math.PI*radius/.39));
+      for(let j=0;j<count;j++){
+        const b=a+ring*2.4+2*Math.PI*j/count;
+        const p=at.clone().add(v(Math.cos(b)*radius,(-.53+random()*.21)*size-.56*(ring%3),Math.sin(b)*radius));
+        limb([at,p.clone().lerp(at,.3).add(v(0,.35,0)),p],.034,.012);
+        buds.push({index,p,record:records[start+j]});
+      }
+      start+=count;ring++;
+    }
+  }
+  const occupied=[];
+  const density=Math.max(1,Math.cbrt((forest.length+forest.reduce((sum,o)=>sum+o.children.length,0)*.5)/15));
+  // Reservar os ramos principais antes de procurar posições livres para projetos.
+  function place(preferred,radius){
+    let p=preferred.clone(),i=0;
+    while(p.y< -1.55||occupied.some(q=>p.distanceToSquared(q.p)<(radius+q.radius)**2)){
+      const a=++i*2.4,dy=2*((i*.41421356)%1)-1,h=Math.sqrt(1-dy*dy);
+      p=preferred.clone().addScaledVector(v(h*Math.cos(a),dy,h*Math.sin(a)),.49*Math.cbrt(i));
+    }
+    occupied.push({p,radius});
+    return p;
+  }
+  const plan=forest.map((item,i)=>{
+    const a=i*2.4+.25,t=i/Math.max(1,forest.length-1);
+    const r=(3.75-2.9*t*t)*density;
+    const end=place(v(r*Math.cos(a),-.35+t*3.85*density,r*Math.sin(a)),.92);
+    return {item,a,t,end};
+  });
+  for(const {item,a,t,end} of plan){
+    const origin=trunk.getPointAt(.23+t*.65);
+    limb([origin,origin.clone().lerp(end,.35).add(v(.15,.35,.08)),end.clone().lerp(origin,.32).add(v(0,-.32,0)),end],.285-.14*t,.07);
+    crown(item,end,a,1);
     item.children.forEach((child,j)=>{
-      const b=a+(j%2?-.94:.94);
-      const p=at.clone().add(v(Math.cos(b)*1.34,1.12+j*.4,Math.sin(b)*1.34));
-      limb([at,at.clone().lerp(p,.55).add(v(0,-.3,0)),p],.13,.05);
+      const b=a+.94+j*2.4;
+      const p=place(end.clone().add(v(Math.cos(b)*1.34,1.12+.24*Math.floor(j/4),Math.sin(b)*1.34)),.63);
+      limb([end,end.clone().lerp(p,.55).add(v(0,-.3,0)),p],.13,.05);
       crown({...child,project:true},p,b,.67);
     });
   }
-  forest.forEach((item,i)=>{
-    const a=i*2.4+.25,t=i/Math.max(1,forest.length-1);
-    const r=3.75-2.9*t*t;
-    const origin=trunk.getPointAt(.23+t*.65);
-    const end=v(r*Math.cos(a),-.35+t*3.85,r*Math.sin(a));
-    limb([origin,origin.clone().lerp(end,.35).add(v(.15,.35,.08)),end.clone().lerp(origin,.32).add(v(0,-.32,0)),end],.285-.14*t,.07);
-    crown(item,end,a,1);
-  });
   // Folhas dobradas ao longo da nervura central.
   const blade=new T.PlaneGeometry(1,1,2,8), coords=blade.attributes.position;
   for(let i=0;i<coords.count;i++){
@@ -133,6 +156,16 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
     obj.position.copy(p);obj.scale.setScalar(1);obj.rotation.set(0,0,0);
     return record.type==='pessoa'?0xff8b13:record.type==='defesa'?0xd94630:0xafca54;
   });
+  // Limites reais da madeira, da folhagem e dos frutos em torno do eixo de rotação.
+  const bounds=new T.Box3().setFromObject(tree,true);
+  const center=bounds.getCenter(v());
+  center.x=center.z=0;
+  const radius=Math.max(5,Math.abs(bounds.max.y-center.y),Math.abs(bounds.min.y-center.y),
+    Math.abs(bounds.min.x),bounds.max.x,Math.abs(bounds.min.z),bounds.max.z);
+  // Incluir a distância ao eixo, inclusive quando um ramo diagonal gira para a lateral.
+  const reach=clusters.reduce((r,c)=>Math.max(r,Math.hypot(c.end.x,c.end.z)+c.size),radius);
+  const frameScale=reach/5;
+  let focusPoint=null;
   let yaw=0,pitch=.13,scale=1,dx=0,dy=0,frame=0,active=-1;
   let intro=flat||matchMedia('(prefers-reduced-motion: reduce)').matches?0:performance.now();
   const clamp=T.MathUtils.clamp;
@@ -199,12 +232,25 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
       if(remaining)request();else intro=0;
     }
     camera.aspect=w/h;
-    camera.position.z=1+Math.max(19,18/camera.aspect);
+    camera.position.z=(1+Math.max(19,18/camera.aspect))*frameScale;
+    camera.far=Math.max(100,camera.position.z+radius*3);
     camera.zoom=scale;
+    tree.rotation.set(pitch,yaw,0,'XYZ');
+    tree.position.copy(center).applyQuaternion(tree.quaternion).negate();
+    if(focusPoint){
+      // Reenquadrar o resultado da busca dentro da área livre ao lado do cartão.
+      const panel=map.parentElement.querySelector('#gp49-detail');
+      const panelW=w>=768&&panel&&!panel.hidden?panel.offsetWidth+32:0;
+      const panelH=w<768&&panel&&!panel.hidden?panel.offsetHeight+20:0;
+      const p=focusPoint.clone().sub(center).applyQuaternion(tree.quaternion);
+      const unit=h*scale/(2*(camera.position.z-p.z)*Math.tan(17*Math.PI/180));
+      dx=-panelW/2-p.x*unit;
+      dy=-panelH/2+p.y*unit;
+      focusPoint=null;
+    }
     // Deslocamento no plano da imagem, sem paralaxe entre os galhos.
     camera.setViewOffset(w,h,-dx,-dy,w,h);
     camera.updateProjectionMatrix();
-    tree.rotation.set(pitch,yaw,0,'XYZ');
     if(renderer){
       renderer.render(scene,camera);
       if(flat){
@@ -226,7 +272,7 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
       p.project(camera);
       label.x=(1+p.x)*w/2;label.y=(1-p.y)*h/2;
     }
-    labels.sort((a,b)=>(b.index===active)-(a.index===active)||b.depth-a.depth);
+    labels.sort((a,b)=>(b.index===active)-(a.index===active)||Number(a.project)-Number(b.project)||b.depth-a.depth);
     for(const {tag,x,y,index,depth} of labels){
       const left=clamp(x,78,w-78);
       const visible=x>0&&x<w&&y>24&&y<h-28&&(index===active||depth>-.8)
@@ -252,7 +298,7 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
   const touch=new Map();
   let moved=false,start;
   const distance=()=>{const [a,b]=touch.values();return Math.hypot(a.x-b.x,a.y-b.y)};
-  function zoom(f){intro=0;scale=clamp(scale*f,.65,5);request()}
+  function zoom(f){intro=0;scale=clamp(scale*f,.65,5*frameScale);request()}
   for(const canvas of [gl,paper]){
     canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-160,160)*.002))};
     canvas.onpointerdown=e=>{
@@ -301,16 +347,13 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
       }
       resize();
     },
-    reset(){intro=0;yaw=dx=dy=0;pitch=.13;scale=1;active=-1;request()},
+    reset(){focusPoint=null;intro=0;yaw=dx=dy=0;pitch=.13;scale=1;active=-1;request()},
     focus(index){
       const p=labels.find(l=>l.index===index).at;
-      if(flat){
-        active=index;
-        const label=labels.find(l=>l.index===index);
-        if(Number.isFinite(label.x)){dx+=map.clientWidth/2-label.x;dy+=map.clientHeight*.35-label.y;}
-        request();return;
-      }
-      intro=0;active=index;yaw=-Math.atan2(p.x,p.z);pitch=.12;dx=dy=0;scale=1;request();
+      intro=0;active=index;
+      if(!flat)yaw=-Math.atan2(p.x,p.z);
+      pitch=.12;scale=frameScale;
+      focusPoint=p;request();
     },
     turn(x,y){if(flat){dx-=x*300;dy-=y*400;request();return}intro=0;yaw+=x;pitch=clamp(pitch+y,-.45,.95);request()}
   };
