@@ -50,6 +50,12 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
   }
   const base=v(0,-4,0);
   const trunk=limb([base,v(.22,-2.45,.05),v(-.12,-.7,0),v(.15,1.3,.1),v(0,3.2,0)],.52,.08);
+  // A sigla acompanha o eixo do tronco em qualquer ângulo, sem interceptar gestos.
+  const signature=document.createElement('span');
+  signature.textContent='GPENSC';
+  signature.style.cssText='position:absolute;top:0;left:0;width:440px;text-align:center;transform-origin:0 0;color:#fff8e8;font:700 100px/1 Arial,sans-serif;pointer-events:none;user-select:none';
+  stage.append(signature);
+  const anchor=trunk.getPointAt(.14),screenPoint=v();
   for(let i=0;i<8;i++){
     const a=i*Math.PI/4;
     const radial=(r,y)=>v(Math.cos(a)*r,y,Math.sin(a)*r);
@@ -207,6 +213,12 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
         ctx.drawImage(gl,0,0);
       }
     }else paintPlan(w,h);
+    screenPoint.copy(anchor).applyMatrix4(tree.matrixWorld);
+    const anchorZ=screenPoint.z;
+    screenPoint.project(camera);
+    const textScale=.88*w*camera.projectionMatrix.elements[0]/(2*440*(camera.position.z-anchorZ));
+    const sx=(1+screenPoint.x)*w/2,sy=(1-screenPoint.y)*h/2;
+    signature.style.transform=`translate(${sx}px,${sy}px) scale(${textScale}) translate(-50%,-50%)`;
     const spots=[];
     for(const label of labels){
       const p=label.at.clone().applyMatrix4(tree.matrixWorld);

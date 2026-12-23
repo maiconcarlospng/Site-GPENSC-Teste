@@ -574,7 +574,7 @@ function fallback(){
   mode.remove();
   cue.hidden=true;
 }
-import('./copa-3d.js?v=plano1').then(({createTree})=>{
+import('./copa-3d.js?v=adc8d2a').then(({createTree})=>{
   model=createTree({map,forest,names,related,shortName:projectMapName,lost:fallback,
     select(index,record){
       listOpen=false;filterDirectory();
