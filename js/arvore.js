@@ -864,7 +864,7 @@ function fallback(){
   mode.remove();
   cue.hidden=true;
 }
-import('./copa-3d.js?v=fbdd995').then(({createTree})=>{
+import('./copa-3d.js?v=8ece8c7').then(({createTree})=>{
   model=createTree({map,forest,names,related,shortName:treeName,lost:fallback,
     select(index,record){
       listOpen=false;filterDirectory();
