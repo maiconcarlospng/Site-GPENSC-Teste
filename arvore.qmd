@@ -197,6 +197,7 @@ projeto_completo <- function(i) {
   attrs <- list(
     class = "gp49-line gp49-line--project",
     "data-branch-type" = "projeto",
+    "data-short-name" = campo_texto(projetos_arvore, "nome_curto", i),
     "data-branch-id" = id,
     "data-line-id" = linha_id,
     "data-project-id" = id,
@@ -694,7 +695,7 @@ html body:has(#gp49) #gp49 #gp49-map svg[aria-hidden="false"]{
 </style>
 ```
 
-<script src="js/arvore.js?v=daad011" defer></script>
+<script src="js/arvore.js?v=cd15a08" defer></script>
 
 
 ```{=html}
