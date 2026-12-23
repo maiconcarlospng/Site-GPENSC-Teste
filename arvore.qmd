@@ -694,7 +694,7 @@ html body:has(#gp49) #gp49 #gp49-map svg[aria-hidden="false"]{
 </style>
 ```
 
-<script src="js/arvore.js?v=f4aa8ac" defer></script>
+<script src="js/arvore.js?v=6fcce3c" defer></script>
 
 
 ```{=html}
