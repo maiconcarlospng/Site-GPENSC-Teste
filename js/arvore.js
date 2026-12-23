@@ -9,16 +9,7 @@ const NS='http://www.w3.org/2000/svg',W=1200,H=900;
 const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 1200 900');svg.setAttribute('role','group');svg.setAttribute('aria-label','Árvore interativa do conhecimento GPENSC');svg.style.cssText='width:100%;height:100%;display:block;touch-action:none;background:#fafbf8';map.replaceChildren(svg);
 const el=(tag,attrs={},parent=svg)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e;};
 const defs=el('defs');
-for(const [id,bright,dark] of [
- ['gp49-fruit-person','#ffdf72','#c8420e'],
- ['gp49-fruit-defense','#ed8c77','#b93832'],
- ['gp49-fruit-work','#a6cb74','#4e803f']
-]){
- const gradient=el('radialGradient',{id,cx:'32%',cy:'28%',r:'78%'},defs);
- el('stop',{offset:'0%','stop-color':bright},gradient);
- if(id==='gp49-fruit-person')el('stop',{offset:'58%','stop-color':'#f68b16'},gradient);
- el('stop',{offset:'100%','stop-color':dark},gradient);
-}
+const fruitColors={pessoa:'#d28436',defesa:'#b9513a',producao:'#a5bc59'};
 svg.style.position='relative';
 const undergrowth=el('g',{'aria-hidden':'true','pointer-events':'none'});
 const limbs=el('g');
@@ -175,6 +166,33 @@ function limb(from,to,start,end,bend=.34){
 const portrait=map.clientWidth<map.clientHeight;
 const spread=portrait ? .66 : 1;
 const gap=portrait?194:178;
+function drawLeaf(parent,x,y,rotation,len,color){
+   const blade=el('g',{transform:`translate(${x} ${y}) rotate(${rotation}) scale(${len})`},parent);
+   el('path',{d:'M0 0 Q.46 -.47 1 0 Q.47 .47 0 0',fill:color},blade);
+   el('path',{d:'M0 0 Q.46 -.47 1 0 Q.52 -.06 0 0',fill:'#173f21',opacity:.23},blade);
+}
+// Folhagem de ligação, sem criar novos alvos ou alterar a sequência da copa.
+function topSprigs(tip){
+ const sprigs=el('g',{'aria-hidden':'true','pointer-events':'none'},limbs);
+ for(const side of [-1,1]){
+  const base=tip.y+(side<0?234:170)*(portrait?1.57:1);
+  const span=side<0?78:87;
+  const rise=portrait?165:113;
+  const x=t=>5+side*span*t*t,y=t=>base-rise*t;
+  el('path',{d:`M5 ${base} Q5 ${base-rise/2} ${x(1)} ${y(1)}`,stroke:bark,'stroke-width':6,fill:'none'},sprigs);
+  for(let j=0;j<7;j++){
+   drawLeaf(sprigs,x(.52),y(.52),j*51+side*18,48+12*Math.cos(j),colors[j%5]);
+  }
+  for(let i=0;i<5;i++){
+   const t=.32+i*.17;
+   for(const angle of [-60,16]){
+    const rotation=(side>0?0:180)+side*(angle-16+i*4);
+    drawLeaf(sprigs,x(t),y(t),rotation,52+9*Math.sin(i+side+angle),colors[(i+(angle<0?2:0))%5]);
+   }
+  }
+ }
+}
+const fruitPositions=[];
 function crown(index,p,project){
  const size=(project ? .68 : 1)*(portrait ? .99 : 1.12);
  const g=el('g',{'data-gp-node-index':index,tabindex:0,role:'button','aria-label':names[index],transform:'translate('+coords(p)+')'},leaves);
@@ -182,17 +200,17 @@ function crown(index,p,project){
  leafVisuals.set(index,g);
  el('path',{d:'M-90 0a90 52 0 1 0 180 0a90 52 0 1 0 -180 0',fill:'transparent',transform:'scale('+size+')'},g);
  const cluster=el('g',{transform:'scale('+size+')'},g);
+ const twigs=[];
  for(let j=0;j<9;j++){
   const a=j*2.4+.25;
   const x=Math.cos(a)*(72+random()*41),y=Math.sin(a)*57-24+random()*17;
+  twigs.push({x,y});
   el('path',{d:`M0 9 Q${x*.68} ${y*.38+10} ${x} ${y}`,fill:'none',stroke:bark,'stroke-width':4},cluster);
   for(let i=0;i<8;i++){
    const rotation=i*45+random()*28;
    const len=36+random()*41;
    const color=colors[Math.floor(random()*colors.length)];
-   const blade=el('g',{transform:`translate(${x} ${y}) rotate(${rotation}) scale(${len})`},cluster);
-   el('path',{d:'M0 0 Q.46 -.47 1 0 Q.47 .47 0 0',fill:color},blade);
-   el('path',{d:'M0 0 Q.46 -.47 1 0 Q.52 -.06 0 0',fill:'#173f21',opacity:.23},blade);
+   drawLeaf(cluster,x,y,rotation,len,color);
   }
  }
  const tag=document.createElement('button');
@@ -219,13 +237,26 @@ function crown(index,p,project){
  el('title',{},g).textContent=names[index];
  const records=related[index];
  records.forEach((entry,j)=>{
-  const t=(j+.5)/records.length-.5;
-  const x=p.x+size*t*213,y=p.y+size*(76-68*t*t+random()*15);
+  // Preferir pontas com folhagem, afastadas do texto e dos demais frutos.
+  const offset=random()*Math.PI*2;
+  let best=-Infinity,x,y;
+  for(let k=0;k<twigs.length*3;k++){
+   const twig=twigs[(index+5*j+k)%twigs.length];
+   const angle=offset+2.4*k;
+   const dx=size*(twig.x+23*Math.cos(angle)),dy=size*(twig.y+16+23*Math.sin(angle));
+   const px=p.x+dx,py=p.y+dy;
+   const gap=Math.min(72,...fruitPositions.map(q=>Math.hypot(q.x-px,q.y-py)));
+   const score=gap+Math.min(55,Math.abs(dy))-(gap<35?100:0);
+   if(score>best){best=score;x=px;y=py;}
+   if(score>=127)break;
+  }
+  fruitPositions.push({x,y});
   const fruit=el('g',{'data-gp-fruit-owner':index,transform:`translate(${x} ${y})`,tabindex:0,role:'button',cursor:'pointer','aria-label':entry.name},berries);
-  el('path',{d:'M-6 -33 Q0 -28 0 0',stroke:bark,'stroke-width':2,fill:'none'},fruit);
-  el('circle',{r:16,fill:'transparent'},fruit);
-  const tone=entry.type==='pessoa'?'person':entry.type==='defesa'?'defense':'work';
-  el('circle',{r:12,fill:'url(#gp49-fruit-'+tone+')'},fruit);
+  el('circle',{r:17,fill:'transparent'},fruit);
+  const art=el('g',{transform:'rotate('+(x<p.x?22:-24)+') scale('+(project ? .82 : 1)+')'},fruit);
+  el('path',{d:'M0 -6 Q0 -12 -4 -15',stroke:bark,'stroke-width':2,fill:'none'},art);
+  el('path',{d:'M0 -8 C-12 -11 -11 8 0 10 C10 9 12 -10 0 -8Z',fill:fruitColors[entry.type]||fruitColors.producao},art);
+  el('path',{d:'M0 -9 Q1 -17 12 -14 Q8 -7 0 -9',fill:'#386437'},art);
   el('title',{},fruit).textContent=entry.name;
   const open=()=>{
     setSelectedNode(fruit);
@@ -251,7 +282,10 @@ forest.forEach((item,i)=>{
  if(row===0&&!single)limb({x:6,y:-155+side*10},lower,32,19,.24);
  if(row===3&&!single)limb({x:portrait?7:-4,y:(portrait?-570:-340)+side*12},upper,portrait?14:20,12,.19);
  if(single){
-   if(p.y< -760)limb({x:4,y:-696},p,8,4);
+   if(p.y< -760){
+     limb({x:4,y:-696},p,8,4);
+     topSprigs(p);
+   }
  }
  else if(row===0)limb(lower,p,19,5,.38);
  else if(row===1)limb(portrait?lower:{x:0,y:-190},p,portrait?16:24,6,.24);
@@ -295,7 +329,8 @@ fitButton.addEventListener('click',resetTree);
 const key=document.createElement('details');
 key.className='gp-tree-key';
 const legend3D='<summary>Legenda</summary><div><span style="color:#34643b">⬤</span> Linha de pesquisa<br><span style="color:#82965a">⬤</span> Projeto (folha menor)<br><span style="color:#cc5510">●</span> Integrante · <span style="color:#b93832">●</span> Defesa · <span style="color:#4e803f">●</span> Produção</div>';
-const legend2D=legend3D.replace('Projeto (folha menor)','Projeto (ramo menor)').replace('#82965a','#768744');
+const legend2D=legend3D.replace('Projeto (folha menor)','Projeto (ramo menor)').replace('#82965a','#768744')
+ .replace('#cc5510',fruitColors.pessoa).replace('#b93832',fruitColors.defesa).replace('#4e803f',fruitColors.producao);
 key.innerHTML=legend2D;
 const helpToggle=document.createElement('button');
 helpToggle.type='button';
