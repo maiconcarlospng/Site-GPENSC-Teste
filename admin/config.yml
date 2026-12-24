@@ -110,9 +110,9 @@ collections:
                   widget: "relation"
                   collection: "pesquisa"
                   file: "linhas"
-                  value_field: "{{itens.*.id}}"
-                  display_fields: ["{{itens.*.nome}}"]
-                  search_fields: ["{{itens.*.nome}}", "{{itens.*.id}}"]
+                  value_field: "itens.*.id"
+                  display_fields: ["itens.*.nome"]
+                  search_fields: ["itens.*.nome", "itens.*.id"]
                   multiple: false
                   required: false
                   hint: "Escolha pelo nome da linha. O painel grava automaticamente o ID correspondente (L1, L2 etc.)."
@@ -150,9 +150,9 @@ collections:
                   widget: "relation"
                   collection: "pesquisa"
                   file: "linhas"
-                  value_field: "{{itens.*.id}}"
-                  display_fields: ["{{itens.*.nome}}"]
-                  search_fields: ["{{itens.*.nome}}", "{{itens.*.id}}"]
+                  value_field: "itens.*.id"
+                  display_fields: ["itens.*.nome"]
+                  search_fields: ["itens.*.nome", "itens.*.id"]
                   multiple: false
                   required: false
                   hint: "Escolha pelo nome da linha. O painel grava automaticamente o ID correspondente (L1, L2 etc.)."
@@ -161,9 +161,9 @@ collections:
                   widget: "relation"
                   collection: "pesquisa"
                   file: "projetos"
-                  value_field: "{{itens.*.id}}"
-                  display_fields: ["{{itens.*.titulo}}"]
-                  search_fields: ["{{itens.*.titulo}}", "{{itens.*.id}}"]
+                  value_field: "itens.*.id"
+                  display_fields: ["itens.*.titulo"]
+                  search_fields: ["itens.*.titulo", "itens.*.id"]
                   multiple: false
                   required: false
                   hint: "Vincule esta produção ao projeto correspondente. O produto aparecerá como fruto no ramo do projeto."
@@ -202,8 +202,8 @@ collections:
                 - { label: "Etapa", name: "etapa", widget: "select", options: ["Qualificação", "Defesa"], hint: "Indique se o registro é de qualificação ou defesa final." }
                 - { label: "Autor", name: "autor", widget: "string" }
                 - { label: "Título", name: "titulo", widget: "string" }
-                - { label: "Linha de pesquisa", name: "linha_id", widget: "relation", collection: "pesquisa", file: "linhas", value_field: "{{itens.*.id}}", display_fields: ["{{itens.*.nome}}"], search_fields: ["itens.*.nome"], required: false }
-                - { label: "Projeto vinculado", name: "projeto_id", widget: "relation", collection: "pesquisa", file: "projetos", value_field: "{{itens.*.id}}", display_fields: ["{{itens.*.titulo}}"], search_fields: ["{{itens.*.titulo}}", "{{itens.*.id}}"], required: false, hint: "Vincule a defesa ou banca ao projeto; ela aparecerá como produto do ramo." }
+                - { label: "Linha de pesquisa", name: "linha_id", widget: "relation", collection: "pesquisa", file: "linhas", value_field: "itens.*.id", display_fields: ["itens.*.nome"], search_fields: ["itens.*.nome"], required: false }
+                - { label: "Projeto vinculado", name: "projeto_id", widget: "relation", collection: "pesquisa", file: "projetos", value_field: "itens.*.id", display_fields: ["itens.*.titulo"], search_fields: ["itens.*.titulo", "itens.*.id"], required: false, hint: "Vincule a defesa ou banca ao projeto; ela aparecerá como produto do ramo." }
                 - { label: "Orientador", name: "orientador", widget: "string", required: false }
                 - { label: "Link", name: "url", widget: "string", required: false, pattern: ['^https?://[^\s]+$', 'Use uma URL completa iniciada por http:// ou https://.'] }
   - name: "ensino_equipe"

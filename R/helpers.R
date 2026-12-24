@@ -54,7 +54,7 @@ COLUNAS <- list(
   eventos     = c("data", "tipo", "titulo", "local", "url"),
   equipe      = c("nome", "categoria", "situacao_vinculo", "papel", "formacao", "email", "foto", "lattes", "orcid", "linhas_ids", "projetos_ids", "revisado_em"),
   linhas      = c("id", "nome", "descricao", "palavras_chave"),
-  projetos    = c("id", "titulo", "tipo", "situacao", "coordenador", "inicio", "fim",
+  projetos    = c("id", "titulo", "nome_curto", "tipo", "situacao", "coordenador", "inicio", "fim",
                   "linha_id", "financiamento", "url", "resumo", "imagem", "integrantes"),
   publicacoes = c("ano", "tipo", "autores", "titulo", "veiculo", "doi", "url", "linha_id", "projeto_id",
                   "resumo_publico", "aplicacao", "fonte_divulgacao", "aberto", "abnt", "orcids"),

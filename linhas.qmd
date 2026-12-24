@@ -10,6 +10,7 @@ source("R/helpers.R")
 linhas_publicadas <- registros_reais(linhas, "nome")
 projetos_publicados <- registros_reais(projetos, "titulo")
 publicacoes_publicadas <- registros_reais(pubs, "titulo")
+mostrar_artigos <- any(!is.na(publicacoes_publicadas$linha_id) & publicacoes_publicadas$linha_id %in% linhas_publicadas$id)
 defesas_publicadas <- registros_reais(defesas, "titulo")
 integrantes_publicados <- registros_reais(equipe, "nome")
 
@@ -113,7 +114,7 @@ if (secao_ativa("mostrar_linhas")) {
             tags$th(scope="col","Integrantes"),
             tags$th(scope="col","Projetos vinculados"),
             tags$th(scope="col","Teses e dissertações"),
-            tags$th(scope="col","Publicações")
+            if (mostrar_artigos) tags$th(scope="col","Publicações")
           )),
           tags$tbody(lapply(seq_len(nrow(linhas_publicadas)),function(i) {
             linha <- linhas_publicadas[i,,drop=FALSE]
@@ -133,11 +134,13 @@ if (secao_ativa("mostrar_linhas")) {
               tags$td(`data-label`="Integrantes",listar_pessoas(pessoas_linha)),
               tags$td(`data-label`="Projetos vinculados",listar_projetos(projetos_linha)),
               tags$td(`data-label`="Teses e dissertações",if (nrow(defesas_linha)) listar_producoes(defesas_linha,"defesa") else texto_sem_vinculo("Sem trabalhos vinculados")),
-              tags$td(`data-label`="Publicações",if (nrow(publicacoes_linha)) listar_producoes(publicacoes_linha,"publicacao") else texto_sem_vinculo("Sem publicações vinculadas"))
+              if (mostrar_artigos) tags$td(`data-label`="Publicações",if (nrow(publicacoes_linha)) listar_producoes(publicacoes_linha,"publicacao") else texto_sem_vinculo("Sem publicações vinculadas"))
             )
           }))
         )
       ),
+      if (!mostrar_artigos && nrow(publicacoes_publicadas))
+        p(class="gp-tabela-nota","A classificação por linha está em andamento. ",tags$a("Consultar todas as publicações",href="publicacoes.html")),
       p(class="gp-tabela-nota","Selecione os nomes para consultar os perfis disponíveis.")
     )
   } else {

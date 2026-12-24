@@ -71,6 +71,13 @@ def inspect_fields(fields, context: str) -> None:
             fail(f"Campo '{name}' sem widget em {context}.")
         if widget not in KNOWN_WIDGETS:
             fail(f"Widget desconhecido '{widget}' no campo '{name}' ({context}).")
+        if widget == "relation":
+            # O painel lê a última parte do caminho como chave literal do registro.
+            paths = [field.get("value_field"), *(field.get("display_fields") or []),
+                     *(field.get("search_fields") or [])]
+            for path in paths:
+                if not isinstance(path, str) or not re.fullmatch(r"itens\.\*\.[\w-]+", path):
+                    fail(f"Caminho de relação inválido em {context}.{name}: {path!r}. Use itens.*.campo.")
         pattern = field.get("pattern")
         if pattern is not None:
             if not isinstance(pattern, list) or len(pattern) != 2:

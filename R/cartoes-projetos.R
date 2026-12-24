@@ -43,7 +43,7 @@ cartoes_projetos <- function(tipo_cartoes_projetos) {
       if (nrow(selecionados) > 0) tagList(
         div(class="gp-tabela-introducao",
           p(if (extensao)
-              "Projetos de extensão em ordem alfabética, com coordenação e acesso às informações disponíveis."
+              "Consulte os projetos de extensão do GPENSC em ordem alfabética."
             else
               "Projetos de pesquisa em ordem alfabética, com linhas vinculadas e informações cadastradas.")
         ),
@@ -69,6 +69,16 @@ cartoes_projetos <- function(tipo_cartoes_projetos) {
               financiamento <- valor_publico(projeto$financiamento)
               url <- valor_publico(projeto$url)
               id <- valor_publico(projeto$id)
+              # Reunir os nomes informados no projeto e os vínculos explícitos da equipe.
+              nomes <- if (tem(projeto$integrantes)) strsplit(projeto$integrantes[1], ";", fixed=TRUE)[[1]] else character()
+              if (!is.null(id)) {
+                pessoas <- registros_reais(equipe, "nome")
+                vinculos <- strsplit(as.character(pessoas$projetos_ids), "[|,;]")
+                ligados <- vapply(vinculos, function(ids) id %in% trimws(ids), logical(1))
+                nomes <- c(nomes, pessoas$nome[ligados])
+              }
+              nomes <- trimws(nomes)
+              nomes <- nomes[!is.na(nomes) & nzchar(nomes) & !duplicated(tolower(nomes))]
               linha <- obter_linha(valor_publico(projeto$linha_id))
               periodo <- paste(c(if (!is.null(inicio)) paste0("Início: ",inicio),
                                  if (!is.null(fim)) paste0("Fim: ",fim)),collapse=" · ")
@@ -83,8 +93,8 @@ cartoes_projetos <- function(tipo_cartoes_projetos) {
                 } else auxiliar("Sem vínculo informado")),
                 tags$td(`data-label`="Equipe e apoio",
                   if (!is.null(coordenador)) tags$span(strong("Coordenação: "),coordenador),
-                  if (tem(projeto$integrantes)) p(strong("Integrantes: "),as.character(projeto$integrantes[1])),
-                  if (is.null(coordenador) && !tem(projeto$integrantes) && is.null(financiamento)) auxiliar("—"),
+                  if (length(nomes)) p(strong("Integrantes: "),paste(nomes,collapse="; ")),
+                  if (is.null(coordenador) && !length(nomes) && is.null(financiamento)) auxiliar("—"),
                   if (!is.null(financiamento)) p(class="gp-tabela-temas",
                     tags$strong("Financiamento: "),financiamento)
                 ),

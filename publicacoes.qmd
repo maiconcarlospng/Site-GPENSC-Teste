@@ -2,11 +2,13 @@
 title: "Publicações"
 ---
 
-Os estudos com sínteses para o público geral estão em [Ciência para a sociedade](resultados.qmd).
+Os estudos com sínteses para o público geral estão em [Ciência para a sociedade](ciencia-sociedade.qmd#resultados).
 
 ```{r}
 source("R/helpers.R")
 publicacoes_publicadas <- registros_reais(pubs, "titulo")
+linhas_com_artigos <- registros_reais(linhas, "nome") |>
+  filter(!is.na(id), nzchar(trimws(id)), id %in% trimws(publicacoes_publicadas$linha_id))
 artigos_periodicos <- publicacoes_publicadas |>
   filter(
     !is.na(tipo), tolower(tipo) == "artigo",
@@ -67,8 +69,15 @@ if (nrow(publicacoes_publicadas) == 0) {
       div(class="gp-filtros",
         tags$label("Autor",tags$input(type="search",id="gp-autor")),
         tags$label("Ano",tags$select(id="gp-ano",tags$option(value="","Todos"),lapply(sort(unique(publicacoes_publicadas$ano),decreasing=TRUE),function(y) tags$option(value=y,y)))),
-        tags$label("Linha de pesquisa",tags$select(id="gp-linha",tags$option(value="","Todas"),lapply(seq_len(nrow(linhas)),function(i) tags$option(value=linhas$id[i],linhas$nome[i]))))
+        if (nrow(linhas_com_artigos)) {
+          tags$label("Linha de pesquisa",tags$select(id="gp-linha",tags$option(value="","Todas"),
+            lapply(seq_len(nrow(linhas_com_artigos)),function(i)
+              tags$option(value=linhas_com_artigos$id[i],linhas_com_artigos$nome[i]))))
+        } else {
+          tags$input(type="hidden",id="gp-linha",value="")
+        }
       ),
+      if (!nrow(linhas_com_artigos)) p(class="gp-tabela-nota","A classificação por linha de pesquisa está em andamento. Consulte o acervo por autor ou ano."),
       p(id="gp-total",role="status"),
       lapply(seq_len(nrow(publicacoes_publicadas)),function(i){
         x <- publicacoes_publicadas[i,]
@@ -100,8 +109,9 @@ if (nrow(publicacoes_publicadas) == 0) {
         Periódico = veiculo,
         DOI = doi,
         Link = url,
-        Linha = linha_id
+        Linha = linhas$nome[match(trimws(linha_id), linhas$id)]
       ) |>
+      dplyr::select(-dplyr::any_of(if (!nrow(linhas_com_artigos)) "Linha" else character())) |>
       datatable(
         rownames = FALSE,
         filter = "top",
