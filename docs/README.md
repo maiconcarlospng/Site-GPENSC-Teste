@@ -3,12 +3,12 @@
 **Professoras e colaboradores: comecem pelo [guia prático de uso do painel](GUIA-DAS-PROFESSORAS.md) ou pelo [manual de edição em PDF](pdf/manual-edicao.pdf).** Não é necessário programar. Os manuais técnicos são destinados à equipe responsável pela infraestrutura.
 
 
-> Revisão documental de 15/12/2026. Endereços atuais referem-se ao ambiente de desenvolvimento; a migração institucional ainda deve ser executada e homologada.
+> Os endereços indicam o ambiente de desenvolvimento. A migração institucional ainda depende de homologação.
 
 
 **PDFs de entrega:** [Edição](pdf/manual-edicao.pdf), [Administração](pdf/manual-administracao.pdf), [Portabilidade](pdf/manual-portabilidade.pdf).
 
-[Estado de homologação e resultados dos testes](HOMOLOGACAO.md).
+[Critérios de homologação](HOMOLOGACAO.md) · [Testes do site e do painel](../scripts/validacao/README.md)
 
 | Preciso de | Onde consultar |
 | --- | --- |

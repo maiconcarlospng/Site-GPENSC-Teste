@@ -127,7 +127,7 @@ O repositório ainda está na conta de desenvolvimento. O [plano de portabilidad
 
 O [checklist de entrega](docs/portabilidade.md#checklist-antes-da-institucionalização) orienta a conferência antes de mudar o endereço ou desligar serviços da origem. O código do OAuth fica em um repositório separado, que também precisa ser inventariado e entregue. A migração deve ser realizada com responsáveis definidos pela coordenação, novos acessos institucionais, cópias de segurança e testes. Não é necessário manter uma assinatura do ChatGPT para operar o site. As contas externas, eventuais custos e credenciais devem ser conferidos separadamente; não se deve guardar senhas, códigos ou tokens no repositório público.
 
-**Situação da entrega (15/12/2026):** site publicado e painel desktop autenticado verificados; auditoria móvel com 72 verificações aprovadas em quatro larguras em Chromium com API simulada; primeira auditoria de links concluída e três endereços classificados como quebrados corrigidos. Consulte [evidências e pendências de homologação](docs/HOMOLOGACAO.md). A transferência institucional, o teste dos dois logins no destino, a recuperação controlada e o aceite da coordenação permanecem pendentes.
+Consulte os [testes do site e do painel](scripts/validacao/README.md) e os [critérios de homologação](docs/HOMOLOGACAO.md). A transferência de infraestrutura e o aceite institucional dependem da confirmação dos responsáveis no destino.
 
 ## Licença e uso
 

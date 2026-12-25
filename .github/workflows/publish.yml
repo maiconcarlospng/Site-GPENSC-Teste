@@ -29,7 +29,6 @@ on:
       - "custom.scss"
       - "lupa.html"
       - "analytics.html"
-      - "topo.html"
       - "_quarto.yml"
       - "_variables.yml"
       - "_extensions/**"
@@ -80,8 +79,15 @@ jobs:
         run: python -m py_compile scripts/instagram/arquivar-capas-instagram.py scripts/instagram/importar-instagram.py
       - name: Testar extração editorial do Instagram
         run: python scripts/validacao/testar-importacao-instagram.py
-      - name: Validar sintaxe do painel, árvore e Workers
-        run: node --check js/acervos-publicos.js && node --check js/agenda-mensal.js && node --check js/carrosseis-instagram.js && node --check js/paginacao-noticias.js && node --check admin/galeria-multipla.js && node --check admin/app.js && node --check admin/maintenance.js && node scripts/validacao/testar-maintenance.js && node --check admin/lote-edicoes.js && node --check scripts/validacao/testar-lote.js && node scripts/validacao/testar-lote.js && node --check js/acessibilidade-gpensc.js && node --check js/acervo-instagram.js && node --check js/galeria-home.js && node --check js/arvore.js && node --check js/arvore-interativa.js && node --check js/galeria-sobre.js && node --check admin-access-worker/worker.js
+      - name: Conferir JavaScript do site, painel, Worker e testes
+        run: |
+          for file in js/*.js admin/*.js admin-access-worker/worker.js scripts/validacao/*.{js,cjs,mjs} scripts/monitoramento/*.mjs; do
+            node --check "$file"
+          done
+      - name: Testar manutenção e fila editorial
+        run: |
+          node scripts/validacao/testar-maintenance.js
+          node scripts/validacao/testar-lote.js
 
   build:
     name: Compilar site (Quarto + R)

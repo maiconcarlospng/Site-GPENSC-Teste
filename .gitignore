@@ -8,3 +8,9 @@
 /_freeze/
 /_site/
 __pycache__/
+
+# Dependências, HTML de teste e relatórios gerados localmente
+/node_modules
+/_mobile_site/
+/mobile-report/
+/mobile-qa/

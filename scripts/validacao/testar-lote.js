@@ -56,7 +56,7 @@ function state(mode='github'){
 }
 function create(st,api,scope=st.authMode){
   return context.window.GPENSCBatchQueue.create({
-    state:st,api,repo:'maiconcarlospng/Site-GPENSC-Teste',branch:'main',scope,toast:()=>{}
+    state:st,api,repo:'teste-local/gpensc',branch:'main',scope,toast:()=>{}
   });
 }
 function stageTwo(q){

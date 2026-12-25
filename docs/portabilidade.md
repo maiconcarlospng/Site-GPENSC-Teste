@@ -291,7 +291,7 @@ A navegação editorial, os menus expansíveis, os favoritos, a busca global e a
 
 ### Registro de situação pré-entrega
 
-Em 15/12/2026, a publicação das correções de links foi aprovada. O painel foi testado em sessão autenticada no computador e em Chromium com quatro larguras móveis e API simulada (72 verificações aprovadas). A primeira auditoria de links foi concluída: 860 URLs, 757 OK, 100 para conferir e três classificados como quebrados, posteriormente corrigidos. Os resultados, limitações e pendências estão em [HOMOLOGACAO.md](HOMOLOGACAO.md). A migração e os testes de aceite no destino ainda não foram executados. Os nomes e endereço institucionais permanecem a definir.
+Consulte os [critérios de homologação](HOMOLOGACAO.md) e associe os resultados ao commit que será transferido. A migração e os testes de aceite no destino ainda dependem da definição do endereço e dos responsáveis institucionais.
 
 ### Documentação de entrega
 

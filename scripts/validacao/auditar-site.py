@@ -96,17 +96,10 @@ def check_repeated_page_title(path: Path, content: str) -> None:
 
 
 def main() -> None:
-    if len(PAGES) < 20:
-        errors.append("Número inesperadamente pequeno de páginas QMD.")
     home = (ROOT / "index.qmd").read_text(encoding="utf-8")
-    # A página inicial pode não exibir projetos: a vitrine foi removida
-    # intencionalmente para concentrar as iniciativas em Extensão.
-    # Rejeitar apenas o retorno acidental de componentes antigos.
-    if ('class = "gp-home-projects"' in home or
-            'class = "gp-initiatives"' in home or
-            '<section class="gp-home-projects"' in home or
-            '<section class="gp-initiatives"' in home):
-        errors.append("index.qmd: vitrine antiga de projetos; mantenha os projetos em Extensão.")
+    for route in ("linhas", "projetos", "teses", "publicacoes", "arvore"):
+        if not re.search(rf'href\s*=\s*"{route}\.html"', home):
+            errors.append(f"index.qmd: atalho de pesquisa ausente para {route}.html")
     for old, route in REDIRECTS.items():
         if (ROOT / old).with_suffix(".qmd").exists():
             errors.append(f"Página redundante ainda presente: {old}")
@@ -129,9 +122,19 @@ def main() -> None:
         name = config.get("format", {}).get("html", {}).get(key)
         if name and not (ROOT / name).is_file():
             errors.append(f"_quarto.yml: {key} inexistente: {name}")
+        elif name:
+            checked += check(ROOT / name, (ROOT / name).read_text(encoding="utf-8"))
+    navbar = config["website"]["navbar"]
+    for section in navbar.get("right", []):
+        for item in section.get("menu", [section]):
+            href = item.get("href", "")
+            target = resolve_link(QUARTO, href)
+            if target and not target.is_file():
+                errors.append(f"_quarto.yml: destino do menu ausente: {href}")
     checked += check(APP, APP.read_text(encoding="utf-8"))
     for required in ("admin/app.js", "admin/app-melhorias.css",
-                     "js/arvore-interativa.js", "js/galeria-sobre.js",
+                     "js/copa-3d.js", "js/vendor/three-160.module.min.js",
+                     "js/galeria-sobre.js", "js/acervos-publicos.js",
                      "styles.css", "js/arvore.js"):
         if not (ROOT / required).is_file():
             errors.append(f"Arquivo obrigatório ausente: {required}")

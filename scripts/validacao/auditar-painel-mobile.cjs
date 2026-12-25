@@ -36,7 +36,7 @@ function mockFile(file,data){return {sha:'mock-'+file,encoding:'base64',content:
   if(u.hostname==='api.github.com'){
    if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'GET,OPTIONS','access-control-allow-headers':'authorization,accept,x-github-api-version,content-type'}});
    if(route.request().method()!=='GET'){writes++;return route.abort()}
-   const base='/repos/maiconcarlospng/Site-GPENSC-Teste';
+   const base='/repos/'+config.backend.repo;
    let body={};
    if(p==='/user')body={id:1,name:'Auditoria móvel',login:'qa-local'};
    else if(p===base)body={permissions:{push:true,admin:true},owner:{login:'qa-local'}};
@@ -103,6 +103,11 @@ function mockFile(file,data){return {sha:'mock-'+file,encoding:'base64',content:
  await attempt('equipe',async()=>{await click('#mobile-home');await click('#team-review-open');await inspect('equipe')});
  log(width,'javascript-e-escritas',errors.length===0&&writes===0,{errors:errors.slice(0,10),writes});
  await context.close();
+ }
+ const failed=report.filter(item=>!item.ok);
+ if(failed.length){
+  console.error('Verificações reprovadas:',failed.map(item=>item.width+'px '+item.test));
+  process.exitCode=1;
  }
  }finally{await browser.close();server.close();fs.writeFileSync('mobile-qa/report.json',JSON.stringify(report,null,2))}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});

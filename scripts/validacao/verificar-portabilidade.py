@@ -39,9 +39,9 @@ def check(strict):
     count = 0
     for path in sorted(ROOT.rglob("*")):
         rel = path.relative_to(ROOT)
-        if rel.parts[0] in {".git", "_site", ".quarto", "node_modules"} or path == Path(__file__).resolve():
+        if rel.parts[0] in {".git", "_site", ".quarto", "node_modules", "_mobile_site", "mobile-qa", "mobile-report"} or path == Path(__file__).resolve():
             continue
-        if path.suffix.lower() not in {".yml",".yaml",".js",".mjs",".html",".qmd",".css",".scss",".r",".py",".toml",".json",".md",".sh",".svg"}:
+        if path.suffix.lower() not in {".yml",".yaml",".js",".cjs",".mjs",".html",".qmd",".css",".scss",".r",".py",".toml",".json",".md",".sh",".svg"}:
             continue
         if not path.is_file() or path.is_symlink():
             continue

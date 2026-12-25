@@ -10,8 +10,8 @@ project:
   resources:
     - img/**                  # copia TODAS as imagens para o site
     - "js/**"
-    - "admin/**"              # copia a pasta do painel Sveltia CMS
-    - "data/**"               # <--- NOVO: Copia os dados do CMS (noticias.yml) para o site final
+    - "admin/**"              # painel administrativo e editor alternativo
+    - "data/**"               # cadastros públicos usados pelo site e pelo painel
 
 lang: pt-BR
 
