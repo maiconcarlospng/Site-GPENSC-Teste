@@ -234,6 +234,12 @@
       nav.setAttribute('aria-label',title);
       for(const [key,name] of Object.entries(links)){
         const a=make('a',name);
+        const brief={teses:'Teses',arvore:'Árvore','ciencia-sociedade':'Ciência e sociedade'}[key];
+        if(brief){
+          a.textContent='';
+          a.append(make('span',name,'gp-link-long'),make('span',brief,'gp-link-short'));
+          a.setAttribute('aria-label',name);
+        }
         a.href=key+'.html';
         if(page===key+'.html')a.setAttribute('aria-current','page');
         nav.append(a);
@@ -376,7 +382,105 @@
       if(settings?.nTable)prepareTable(settings.nTable);
     });
   }
+  // A tabela continua sendo a fonte dos dados, da busca e da exportação.
+  function mobileRecords(){
+    const $=window.jQuery;
+    if(!$?.fn.dataTable)return;
+    const narrow=matchMedia('(max-width: 767px)');
+    function install(table){
+      const scroll=table.closest('.dataTables_scroll');
+      if(!scroll||scroll.dataset.gpCards)return;
+      scroll.dataset.gpCards='1';
+      const api=$(table).DataTable();
+      const labels=api.columns().header().toArray().map(th=>th.textContent.trim());
+      const switcher=make('button','Ver tabela completa','gp-view-switch');
+      switcher.type='button';
+      const list=make('div',null,'gp-records');
+      scroll.before(switcher,list);
+      // Publicações já oferece cartões com DOI, resumo e referência acima da tabela.
+      const publications=!!document.getElementById('gp-obras');
+      let full=false;
+      function draw(){
+        if(publications||!narrow.matches||full)return;
+        list.replaceChildren();
+        for(const row of table.tBodies[0].rows){
+          const card=make('dl');
+          Array.from(row.cells).forEach((cell,i)=>{
+            if(cell.colSpan>1){card.append(make('dt','Resultados'),make('dd',cell.textContent));return;}
+            const value=make('dd');
+            const link=cell.querySelector('a[href]');
+            const text=cell.textContent.trim();
+            if(link)value.append(link.cloneNode(true));
+            else if(/^https?:\/\/\S+$/i.test(text)){
+              const a=make('a','Abrir link');a.href=text;value.append(a);
+            }else value.textContent=text||'—';
+            card.append(make('dt',labels[i]),value);
+          });
+          list.append(card);
+        }
+      }
+      function update(){
+        const cards=narrow.matches&&!full;
+        scroll.classList.toggle('gp-table-folded',cards);
+        switcher.hidden=!narrow.matches;
+        switcher.textContent=cards?'Ver tabela completa':publications?'Ocultar tabela':'Ver cartões';
+        if(publications){
+          const wrapper=api.table().container();
+          wrapper.classList.toggle('gp-export-only',cards);
+        }
+        list.hidden=publications||!cards;
+        if(cards)draw();
+        else api.columns.adjust();
+      }
+      $(table).on('draw.dt',draw);
+      switcher.onclick=()=>{full=!full;update()};
+      narrow.addEventListener('change',update);
+      update();
+    }
+    $(document).on('init.dt',(_,s)=>install(s.nTable));
+    document.querySelectorAll('.datatables .dataTables_scrollBody > table').forEach(install);
+  }
+  function mobileLists(){
+    const narrow=matchMedia('(max-width: 767px)');
+    function shorten(group,selector,count,label){
+      const items=Array.from(group.querySelectorAll(selector));
+      if(items.length<=count)return;
+      const button=make('button',null,'gp-view-switch');
+      button.type='button';
+      group.after(button);
+      let open=false;
+      function render(){
+        button.hidden=!narrow.matches;
+        button.setAttribute('aria-expanded',String(open));
+        button.textContent=open?'Mostrar menos':'Ver mais '+label+' ('+(items.length-count)+')';
+        items.slice(count).forEach(el=>el.classList.toggle('gp-compact-hidden',narrow.matches&&!open));
+      }
+      button.onclick=()=>{
+        open=!open;render();
+        const target=open?items[count]:items[0];
+        target.scrollIntoView({block:'start'});
+        target.tabIndex=-1;target.focus({preventScroll:true});
+      };
+      narrow.addEventListener('change',render);
+      render();
+    }
+    document.querySelectorAll('#gp-acervo-noticias .gp-acervo-categorias .cartoes').forEach(el=>shorten(el,':scope > .nt',2,'notícias'));
+    if(location.pathname.endsWith('/biblioteca.html'))
+      document.querySelectorAll('main .gp-acervo').forEach(el=>shorten(el,':scope > .gp-acervo-card',4,'materiais'));
+  }
+  function mobileMenu(){
+    const toggle=document.querySelector('#quarto-header .navbar-toggler');
+    const menu=document.getElementById('navbarCollapse');
+    if(!toggle||!menu)return;
+    document.addEventListener('keydown',e=>{
+      if(e.key!=='Escape'||!toggle.offsetWidth||toggle.getAttribute('aria-expanded')!=='true'||menu.querySelector('.dropdown-menu.show'))return;
+      e.preventDefault();
+      toggle.click();
+      toggle.focus({preventScroll:true});
+    },true);
+  }
   function start(){
+    mobileMenu();mobileLists();mobileRecords();
     readingOrder();
     document.querySelectorAll('table.gp-tabela-dados').forEach(tableSearch);
     document.querySelectorAll('.nt-corpo > h4, .cartao-data + h4').forEach(h=>{

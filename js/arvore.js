@@ -229,7 +229,7 @@ function crown(index,p,project){
   }
  }
  const tag=document.createElement('button');
- tag.style.cssText='font-size:'+(portrait||map.clientHeight<440?11:12)+'px;line-height:14px;padding:4px 7px;min-height:28px;max-width:'+(portrait?119:map.clientHeight<440?110:124)+'px;border-radius:9px;box-shadow:0 1px 4px #1532292b';
+ tag.style.cssText='font-size:'+(map.clientHeight<440?11:12)+'px;line-height:14px;padding:4px 7px;min-height:28px;max-width:'+(portrait?119:map.clientHeight<440?110:124)+'px;border-radius:9px;box-shadow:0 1px 4px #1532292b';
  tag.type='button';
  tag.className='gp-bough'+(project?' gp-bough-project':'');
  tag.title=names[index];
@@ -411,10 +411,12 @@ helpBody.id='gp49-orientacoes';
 helpBody.className='gp49-help-body';
 helpBody.append(helpHeading,helpText,key,fitButton);
 helpToggle.setAttribute('aria-controls',helpBody.id);
+const compactHelp=matchMedia('(max-width:767px) and (max-height:740px) and (orientation:portrait)');
+compactHelp.addEventListener('change',()=>showHelp(!helpBody.hidden));
 function showHelp(open){
  helpBody.hidden=!open;
  helpToggle.setAttribute('aria-expanded',String(open));
- helpToggle.textContent=open?'Recolher orientações':'Como explorar a árvore';
+ helpToggle.textContent=open?'Recolher orientações':compactHelp.matches?'Ajuda':'Como explorar a árvore';
 }
 helpToggle.addEventListener('click',()=>showHelp(helpBody.hidden));
 instruction.append(helpToggle,helpBody);
@@ -569,11 +571,26 @@ function frameProjects(){
 
 function updateProjectLabels(){
  const scale=map.clientWidth/camera.w,spots=[];
+ // Distribuir as linhas em duas colunas na vista inicial, mesmo em telas de 320 px.
+ const rowsY=new Map();
+ if(portrait&&!expansion&&camera.w===overviewWidth&&map.clientWidth<480){
+  for(const side of [-1,1]){
+   const column=leafLayout.filter(l=>!l.project&&Math.sign(l.center.x)===side).sort((a,b)=>a.center.y-b.center.y);
+   if(!column.length)continue;
+   const mid=(column[0].center.y+column.at(-1).center.y)/2;
+   column.forEach((l,i)=>{
+    const offset=i-(column.length-1)/2;
+    const natural=(l.center.y-mid)*scale;
+    rowsY.set(l,(mid-camera.y)*scale+Math.sign(offset)*Math.max(Math.abs(natural),Math.abs(offset)*43));
+   });
+  }
+ }
  const active=document.activeElement;
  const priority=({group,project})=>group===hovered?4:group===active?3:group===selectedNode?2:project?0:1;
  const entries=[...leafLayout].sort((a,b)=>priority(b)-priority(a));
  if(expansion)entries.push(...expansion.people);
- for(const {tag,center:base,group,project,index} of entries){
+ for(const entry of entries){
+  const {tag,center:base,group,project,index}=entry;
   let center=base;
   if(expansion){
    const end=expansion.ends.get(index);
@@ -586,7 +603,7 @@ function updateProjectLabels(){
     tag.style.opacity=clamp((expansion.progress-.72)/.28,0,1);
    }
   }
-  const x=(center.x-camera.x)*scale,y=(center.y-camera.y)*scale;
+  const x=(center.x-camera.x)*scale,y=rowsY.get(entry)??(center.y-camera.y)*scale;
   const w=!group?139:portrait?119:map.clientHeight<440?110:124;
   const edge=map.clientWidth/2;
   const aligned=!expansion&&portrait&&camera.w===overviewWidth&&!project
@@ -694,7 +711,11 @@ root.querySelector('#gp49-in')?.addEventListener('click',()=>zoom(.72));
 root.querySelector('#gp49-out')?.addEventListener('click',()=>zoom(1.38));
 const directory=root.querySelector('#gp49-directory');
 const search=directory.querySelector('#gp49-search');
-search.placeholder="Tema, pessoa ou produção";search.setAttribute("aria-label","Buscar por tema, pessoa ou produção");
+const searchSize=matchMedia("(max-width: 520px)");
+function searchHint(){search.placeholder=searchSize.matches?"Buscar…":"Tema, pessoa ou produção";}
+searchHint();
+searchSize.addEventListener("change",searchHint);
+search.setAttribute("aria-label","Buscar por tema, pessoa ou produção");
 const list=directory.querySelector('#gp49-lines');
 const status=directory.querySelector('#gp49-empty');
 const toggle=document.createElement('button');
@@ -864,7 +885,7 @@ function fallback(){
   mode.remove();
   cue.hidden=true;
 }
-import('./copa-3d.js?v=8ece8c7').then(({createTree})=>{
+import('./copa-3d.js?v=20261225').then(({createTree})=>{
   model=createTree({map,forest,names,related,shortName:treeName,lost:fallback,
     select(index,record){
       listOpen=false;filterDirectory();
