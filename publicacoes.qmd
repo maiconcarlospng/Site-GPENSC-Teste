@@ -118,7 +118,18 @@ if (nrow(publicacoes_publicadas) == 0) {
         extensions = "Buttons",
         options = list(
           pageLength = 10,
-          language = DT_PT,
+          language = list(
+            search = "", searchPlaceholder = "Pesquisar registros...",
+            lengthMenu = "Exibir _MENU_ resultados por página",
+            info = "Mostrando de _START_ até _END_ de _TOTAL_ registros",
+            infoEmpty = "Nenhum registro para exibir",
+            infoFiltered = "(filtrados de _MAX_ registros)",
+            zeroRecords = "Nenhum registro encontrado",
+            emptyTable = "Nenhum registro cadastrado",
+            paginate = list(previous = "Anterior", "next" = "Próximo"),
+            aria = list(sortAscending = ": ordenar de forma crescente",
+                        sortDescending = ": ordenar de forma decrescente")
+          ),
           scrollX = TRUE,
           dom = "Bfrtip",
           buttons = list(list(extend = "csv", text = "Baixar CSV"))

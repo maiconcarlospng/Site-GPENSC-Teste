@@ -269,7 +269,7 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
       group.position.copy(end).multiplyScalar(1-size);
     }
     camera.aspect=w/h;
-    camera.position.z=(1+Math.max(19,18/camera.aspect))*frameScale;
+    camera.position.z=(1+Math.max(19,(w<600&&h>w?16.7:18)/camera.aspect))*frameScale;
     camera.far=Math.max(100,camera.position.z+radius*3);
     camera.zoom=scale;
     tree.rotation.set(pitch,yaw,0,'XYZ');
