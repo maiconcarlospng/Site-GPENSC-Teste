@@ -469,7 +469,7 @@ html body #quarto-content .hero a:focus-visible,html body #gp-institutional-foot
     justify-content:center!important;gap:clamp(3px,.5vw,10px)!important;
   }
 }
-/* Controles da galeria. A navegação por pontos continua no celular. */
+
 /* Escala dos títulos e dos textos introdutórios nas páginas internas */
 html body #quarto-content main.content:not(:has(#gp49)) #title-block-header .quarto-title h1.title{
   font-size:clamp(1.75rem,2.55vw,2.5rem)!important;line-height:1.16!important;
@@ -514,69 +514,64 @@ html body #quarto-content :is(.gp-tabela-dados,.contato-card,.gp-research-index,
  #quarto-content .gp-tabela-dados td[data-label]:not(:first-child)::before{content:attr(data-label);display:block;font-weight:700;color:#245238;margin-bottom:4px}
 }
 
-/* Home: uma única faixa de comandos, fora da fotografia.
-   Setas e pausa pequenas visualmente, com área de toque confortável. */
-html body #quarto-content .galeria--faixa > .gp-galeria-navegacao{
+/* Galeria da home — comandos separados das fotografias. */
+html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao{
   position:static!important;inset:auto!important;transform:none!important;
-  display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
   justify-content:center!important;gap:4px!important;
   width:100%!important;max-width:100%!important;box-sizing:border-box!important;
-  padding:2px 8px 0!important;margin:2px auto 0!important;
+  padding:4px 4px!important;margin:0 auto!important;
   border:0!important;border-radius:0!important;background:transparent!important;
   box-shadow:none!important;backdrop-filter:none!important;pointer-events:auto!important;
 }
-html body #quarto-content .galeria--faixa > .gp-galeria-navegacao > button:is(.galeria-controle,.gp-pause){
+html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao > button:is(.galeria-controle,.gp-pause){
   position:static!important;inset:auto!important;transform:none!important;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  box-sizing:border-box!important;flex:0 0 36px!important;width:36px!important;height:36px!important;
-  min-width:36px!important;min-height:36px!important;max-width:36px!important;
+  box-sizing:border-box!important;flex:0 0 44px!important;width:44px!important;height:44px!important;
+  min-width:44px!important;min-height:44px!important;max-width:44px!important;
   margin:0!important;padding:0!important;line-height:1!important;
-  border:1px solid transparent!important;border-radius:6px!important;
-  background:transparent!important;color:#365c41!important;box-shadow:none!important;
+  border:1px solid #b7cdbd!important;border-radius:50%!important;
+  background:#fff!important;color:#164d32!important;box-shadow:none!important;
   opacity:1!important;cursor:pointer!important;pointer-events:auto!important;
 }
-html body #quarto-content .galeria--faixa > .gp-galeria-navegacao > button:is(.galeria-controle,.gp-pause)::before,
-html body #quarto-content .galeria--faixa > .gp-galeria-navegacao > button:is(.galeria-controle,.gp-pause)::after{content:none!important}
-html body #quarto-content .galeria--faixa > .gp-galeria-navegacao > button:is(.galeria-controle,.gp-pause):hover{
+html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao > button:is(.galeria-controle,.gp-pause)::before,
+html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao > button:is(.galeria-controle,.gp-pause)::after{content:none!important}
+html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao > button:is(.galeria-controle,.gp-pause):hover{
   background:#e1ebdd!important;color:#1f4d2b!important;transform:none!important;
 }
-html body #quarto-content .galeria--faixa > .gp-galeria-navegacao button:focus-visible{
-  outline:2px solid #b9560f!important;outline-offset:1px!important;border-radius:6px!important;
+html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao :is(button,input):focus-visible{
+  outline:2px solid #b9560f!important;outline-offset:1px!important;
 }
-html body #quarto-content .galeria--faixa > .gp-galeria-navegacao > .gp-pause[hidden]{display:none!important}
-html body #quarto-content .galeria--faixa > .gp-galeria-navegacao > .gp-galeria-indicadores{
-  display:flex!important;position:static!important;flex-wrap:wrap!important;
-  align-items:center!important;justify-content:center!important;gap:0!important;
-  min-width:0!important;max-width:100%!important;width:auto!important;
-  padding:0!important;margin:0!important;background:transparent!important;
+html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao > .gp-pause[hidden]{display:none!important}
+html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao > button.gp-pause{
+  border-color:transparent!important;background:transparent!important;
 }
-html body #quarto-content .galeria--faixa > .gp-galeria-navegacao .gp-galeria-indicador{
-  appearance:none!important;display:grid!important;place-items:center!important;
-  box-sizing:border-box!important;width:24px!important;min-width:24px!important;
-  height:36px!important;min-height:36px!important;padding:0!important;margin:0!important;
-  background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer!important;
+#quarto-content .gp-galeria-navegacao > button svg{width:20px;height:20px}
+#quarto-content .gp-galeria-posicao{
+  display:flex;align-items:center;gap:clamp(6px,1vw,14px);
+  flex:0 1 214px;min-width:0;margin-inline:4px;
+  font:500 14px/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  color:#506658;white-space:nowrap;
 }
-html body #quarto-content .galeria--faixa > .gp-galeria-navegacao .gp-galeria-indicador::after{
-  content:"";display:block;width:6px;height:6px;border-radius:50%;
-  background:#788b7c;transform:none!important;
-}
-html body #quarto-content .galeria--faixa > .gp-galeria-navegacao .gp-galeria-indicador.ativo::after{
-  width:16px;height:6px;border-radius:4px;background:#1f4d2b;
-}
-@media(max-width:767.98px){
-  html body #quarto-content .galeria--faixa > .gp-galeria-navegacao{
-    gap:0!important;padding:0 4px!important;
-  }
-  html body #quarto-content .galeria--faixa > .gp-galeria-navegacao > button:is(.galeria-controle,.gp-pause){
-    flex-basis:44px!important;width:44px!important;max-width:44px!important;min-width:44px!important;
-    height:44px!important;min-height:44px!important;
-  }
-  html body #quarto-content .galeria--faixa > .gp-galeria-navegacao .gp-galeria-indicador{height:44px!important}
-}
-@media(prefers-reduced-motion:reduce){
-  html body #quarto-content .galeria--faixa > .gp-galeria-navegacao button{transition:none!important}
+#quarto-content .gp-galeria-posicao strong{color:#164d32;font-weight:750}
+#quarto-content .gp-galeria-posicao input[type=range]{
+  flex:1;min-width:0;width:100%;height:44px;margin:0;padding:0;
+  cursor:pointer;accent-color:#1f5735;direction:ltr;
 }
 
+@media (forced-colors:none){
+  #quarto-content .gp-galeria-posicao input[type=range]{
+    appearance:none;border:none;
+    background:linear-gradient(to right,#205b39 var(--progresso),#c7d8cb var(--progresso)) center / calc(100% - 10px) 4px no-repeat;
+  }
+  #quarto-content .gp-galeria-posicao input::-webkit-slider-thumb{
+    appearance:none;width:13px;height:13px;border-radius:50%;background:#205b39;
+  }
+  #quarto-content .gp-galeria-posicao input::-moz-range-thumb{
+    width:13px;height:13px;border:0;border-radius:50%;background:#205b39;
+  }
+}
 
 /* Refinamento institucional — navegação e leitura, sem alterar a identidade. */
 #quarto-content .gp-local-nav{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1.1rem;margin:1rem 0 1.5rem;padding:.65rem 0;border-block:1px solid #dce5d9;font-size:.91rem}

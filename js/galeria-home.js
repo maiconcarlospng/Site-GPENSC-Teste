@@ -70,33 +70,31 @@
       const reduzir = matchMedia("(prefers-reduced-motion: reduce)");
       const emCelular = () => matchMedia("(max-width:767.98px)").matches;
 
-      // Indicadores reais da galeria: representam as fotos originais,
-      // não os clones usados para a rolagem circular.
-      const indicadores = document.createElement("div");
-      indicadores.className = "gp-galeria-indicadores";
-      indicadores.setAttribute("role", "group");
-      indicadores.setAttribute("aria-label", "Selecionar fotografia");
-      const bolinhas = fotos.map((_, i) => {
-        const botao = document.createElement("button");
-        botao.type = "button";
-        botao.className = "gp-galeria-indicador";
-        botao.setAttribute("aria-label", "Ir para fotografia " + (i + 1) + " de " + total);
-        indicadores.appendChild(botao);
-        return botao;
-      });
-      navegacao.insertBefore(indicadores, proximo);
-      const atualizarIndicadores = () => bolinhas.forEach((botao, i) => {
-        const ativo = i === atual;
-        botao.classList.toggle("ativo", ativo);
-        botao.setAttribute("aria-pressed", String(ativo));
-      });
+      // A posição corresponde às fotos originais, sem os clones da rolagem circular.
+      const posicao = document.createElement("div");
+      posicao.className = "gp-galeria-posicao";
+      const seletor = document.createElement("input");
+      seletor.type = "range";
+      seletor.min = "1";
+      seletor.max = String(total);
+      seletor.setAttribute("aria-label", "Selecionar fotografia");
+      seletor.setAttribute("aria-controls", faixa.id);
+      const contador = document.createElement("span");
+      contador.setAttribute("aria-hidden", "true");
+      const numero = document.createElement("strong");
+      const formatar = n => String(n).padStart(String(total).length, "0");
+      contador.append(numero, " / " + total);
+      posicao.append(seletor, contador);
+      navegacao.insertBefore(posicao, proximo);
       let atual = 0, timer = null, retomada = null, scrollFim = null, saltar = null;
+      const atualizarIndicadores = () => {
+        numero.textContent = formatar(atual + 1);
+        seletor.style.setProperty("--progresso", (100 * atual / (total - 1)) + "%");
+        seletor.value = String(atual + 1);
+        seletor.setAttribute("aria-valuetext", "Fotografia " + (atual + 1) + " de " + total);
+      };
       atualizarIndicadores();
-      bolinhas.forEach((botao, i) => botao.addEventListener("click", (event) => {
-        mover(i, true);
-        // Clique com ponteiro não pode manter foco preso, bloqueando o autoplay.
-        if (event.detail > 0) botao.blur();
-      }));
+      seletor.addEventListener("input", () => mover(seletor.valueAsNumber - 1, true));
       let programaticoAte = 0;
       const limparTempo = id => { if (id !== null) clearTimeout(id); };
       const parar = () => { if (timer !== null) clearInterval(timer); timer = null; };
@@ -125,6 +123,7 @@
           limparTempo(retomada);
           retomada = setTimeout(iniciarAutomatico, 7000);
         }
+        limparTempo(scrollFim);
         limparTempo(saltar);
         if (i >= total) {
           atual = 0;
@@ -268,7 +267,7 @@
       const ajustarInicio = () => {
         if (atual !== 0) return;
         requestAnimationFrame(() => requestAnimationFrame(() => {
-          voltarAoOriginal(fotos[0]);
+          if (atual === 0) voltarAoOriginal(fotos[0]);
         }));
       };
       faixa.querySelectorAll("img").forEach(img => {
@@ -276,7 +275,7 @@
       });
       window.addEventListener("pageshow", ajustarInicio, { once: true });
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        voltarAoOriginal(fotos[0]);
+        if (atual === 0) voltarAoOriginal(fotos[0]);
         iniciarAutomatico();
       }));
     });
