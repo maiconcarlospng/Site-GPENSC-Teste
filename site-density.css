@@ -1136,3 +1136,32 @@ html body #quarto-content main.content :is(.contato-card,.sobre-card,.ensino-eve
  }
  @media print{.gp-anos{display:none}.gp-marcos .gp-marco[hidden]{display:block!important}}
 }
+
+/* Foco compartilhado nas páginas públicas. Preserva a seleção dos textos. */
+@layer espacos {
+ @media screen {
+  body{caret-color:transparent}
+  :is(input,textarea,select,[contenteditable]:not([contenteditable="false"])){
+    caret-color:auto!important
+  }
+  :is(nav,button,summary,[role="tab"],[role="button"]){
+    -webkit-user-select:none;user-select:none
+  }
+  :is(a,button,summary,[role="tab"],[role="button"],[role="link"]):focus{
+    outline:none!important;box-shadow:none!important
+  }
+  :is(a,button,summary,[role="tab"],[role="button"],[role="link"]):focus-visible{
+    text-decoration:underline double currentColor!important;
+    text-underline-offset:4px!important
+  }
+  /* Indicação de foco também nos controles sem texto. */
+  :is(button,a,[role="button"]):is(:has(img,svg,i),[aria-label],:empty):focus-visible{
+    box-shadow:inset 0 -3px currentColor!important
+  }
+  @media (forced-colors:active){
+    :is(a,button,summary,[role="tab"],[role="button"],[role="link"]):focus-visible{
+      outline:2px solid Highlight!important
+    }
+  }
+ }
+}
