@@ -280,3 +280,65 @@ html body #quarto-content main#quarto-document-content > .gp-thesis-hero::after 
     background:transparent!important;
   }
 }
+
+/* Ilustrações decorativas. Os títulos continuam legíveis sem imagens. */
+#quarto-content {
+  --gp-tema-largura: clamp(46px, 6vw, 66px);
+  --gp-tema-gap: clamp(10px, 1.2vw, 16px);
+}
+html body #quarto-content main.content :is(.sobre-card,.objetivo-item) {
+  display: grid !important;
+  grid-template-columns: var(--gp-tema-largura) minmax(0,1fr) !important;
+  gap: 6px var(--gp-tema-gap) !important;
+  align-items: start;
+  align-content: start;
+  padding: 1.35rem 0 !important;
+  text-align: left;
+}
+html body #quarto-content main.content img.gp-tema {
+  width: 100%;
+  height: auto;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  margin: 0 !important;
+}
+html body #quarto-content main.content :is(.sobre-card,.objetivo-item) :is(h2,h3,p) {
+  margin: 0 !important;
+  overflow-wrap: anywhere;
+}
+html body #quarto-content main.content .objetivo-item h3 {
+  color: #1f4d2b;
+  margin-bottom: .4rem !important;
+  font-size: 1.25rem !important;
+}
+html body #quarto-content main.content :is(.objetivos-grid,.sobre-cards) {
+  gap: 0 4% !important;
+}
+
+/* Uma imagem por destino ou seção, sem repetir o desenho em cada registro. */
+.gp-research-index a[href$="linhas.html"] { --tema: url("img/ilustracoes/linhas.svg"); }
+.gp-research-index a[href$="arvore.html"] { --tema: url("img/ilustracoes/arvore-home.svg"); }
+.gp-research-index a[href$="biblioteca.html"], #livros > h2 { --tema: url("img/ilustracoes/livros.svg"); }
+.gp-research-index a[href$="multimidia.html"] { --tema: url("img/ilustracoes/podcasts.svg"); }
+.gp-research-index a[href$="ciencia-sociedade.html"], #impacto > h2 { --tema: url("img/ilustracoes/impacto.svg"); }
+#materiais > h2 { --tema: url("img/ilustracoes/materiais.svg"); }
+#anuario > h2, #gp-consultar-publicacoes { --tema: url("img/ilustracoes/publicacoes.svg"); }
+#resultados > h2 { --tema: url("img/ilustracoes/pesquisa.svg"); }
+#iniciativas > h2 { --tema: url("img/ilustracoes/projetos.svg"); }
+#gp-ensino-atividades { --tema: url("img/ilustracoes/agenda.svg"); }
+html body #quarto-content main.content :is(.gp-research-index a,
+  :is(#materiais,#livros,#anuario,#impacto,#resultados,#iniciativas) > h2,
+  #gp-ensino-atividades,#gp-consultar-publicacoes) {
+  background-image: var(--tema) !important;
+  background-size: var(--gp-tema-largura) auto !important;
+  background-repeat: no-repeat !important;
+  background-position: left center !important;
+  padding-inline-start: calc(var(--gp-tema-largura) + var(--gp-tema-gap)) !important;
+  min-height: calc(var(--gp-tema-largura) * .8);
+}
+html body #quarto-content main.content :is(
+  :is(#materiais,#livros,#anuario,#impacto,#resultados,#iniciativas) > h2,
+  #gp-ensino-atividades,#gp-consultar-publicacoes) {
+  display: flex !important;
+  align-items: center;
+}
