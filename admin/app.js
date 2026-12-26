@@ -526,7 +526,6 @@ function reviewIssues(c,x,seen,i){
  if(x.lattes&&!validLattes(x.lattes))issues.push('Confira o endereço Lattes');
  const doi=cleanDoi(x.doi);
  if(doi&&!/^10\.\d{4,9}\/\S+$/i.test(doi))issues.push('Confira o DOI');
- if((x.imagem||x.foto||c.name.startsWith('galeria')&&x.arquivo)&&![x.alt_imagem,x.legenda,x.descricao_alternativa,x.alt,x.texto_alternativo,x.nome].some(norm))issues.push('Falta descrição da imagem');
  const title=norm(x.titulo||x.nome);
  const keys=[doi&&'doi:'+norm(doi),x.id&&'id:'+norm(x.id),title&&'nome:'+title+'|'+norm(x.data||x.ano),x.lattes&&'lattes:'+norm(x.lattes)];
  for(const k of keys.filter(Boolean)){
