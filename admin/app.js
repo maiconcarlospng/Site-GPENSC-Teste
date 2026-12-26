@@ -1214,10 +1214,11 @@ function openConfigCollection(index){
   }
   $('#page-content').innerHTML=
     '<div class="page-heading collection-heading"><div><span class="eyebrow">CONFIGURAÇÕES DO SITE</span><h1>'+esc(c.label)+'</h1><p>Revise as alterações antes de adicioná-las à fila de publicação.</p></div><button type="button" class="secondary-button" id="back-to-summary">Voltar às configurações</button></div>'+
-    '<form id="config-form" class="config-form"><div class="panel-card"><div class="config-fields">'+fields.map(field=>renderConfigField(field,current[field.name]??field.default)).join('')+'</div></div>'+
+    '<form id="config-form" class="config-form"><div class="panel-card"><div class="config-fields">'+layoutFields(fields,[...(CONFIG_LAYOUTS[c.name]||[]),['Revisão periódica','prazo_revisao_meses revisado_em']],field=>renderConfigField(field,current[field.name]??field.default),'h2')+'</div></div>'+
     '<div class="config-actions"><span>As alterações ficam guardadas neste dispositivo até a revisão e publicação.</span><button type="submit" class="primary-button" id="save-config">Adicionar à fila</button></div></form>';
   $('#back-to-summary').onclick=openSettingsHub;
   const form=$('#config-form');
+  form.dataset.collection=c.name;
   setupFieldNavigation(form);
   form.addEventListener('change',event=>{
     form.dataset.dirty='true';
@@ -1318,7 +1319,7 @@ function galleryPreviewUrl(path){
 }
 function galleryHomeFields(item){
   const type=String(item?.tipo||'foto').toLowerCase()==='evento'?'evento':'foto';
-  return '<div class="field"><label>Formato na home</label><select data-gallery-type>'+
+  return '<div class="field"><label>Formato na página inicial</label><select data-gallery-type>'+
       '<option value="foto"'+(type==='foto'?' selected':'')+'>Fotografia normal</option>'+
       '<option value="evento"'+(type==='evento'?' selected':'')+'>Card de evento</option></select></div>'+
     '<div class="field full"><label>Título do evento</label><input type="text" data-gallery-title value="'+esc(item?.titulo||'')+'" placeholder="Ex.: Simpósio do GPENSC (opcional)"></div>'+
@@ -1333,7 +1334,7 @@ function openGalleryCollection(index){
   renderNav();
   $('#page-crumb').textContent=c.label;
   $('#page-content').innerHTML=
-    '<div class="page-heading collection-heading"><div><span class="eyebrow">'+esc(siteArea(c))+'</span><h1>'+esc(c.label)+'</h1><p>'+items.length+' foto(s) cadastrada(s). '+(homeGallery?'Edite apenas a galeria da home; escolha Evento e preencha um link para transformar uma imagem em card clicável.':'Edite apenas o acervo de Quem somos. A galeria da home permanece independente.')+'</p></div><button type="button" class="secondary-button" id="gallery-back">Painel de resumo</button></div>'+ 
+    '<div class="page-heading collection-heading"><div><span class="eyebrow">'+esc(siteArea(c))+'</span><h1>'+esc(c.label)+'</h1><p>'+items.length+(items.length===1?' foto cadastrada. ':' fotos cadastradas. ')+(homeGallery?'Para vincular uma imagem a um evento, escolha Evento e informe o link.':'Estas fotos aparecem apenas em Quem somos.')+'</p></div><button type="button" class="secondary-button" id="gallery-back">Painel de resumo</button></div>'+ 
     '<div class="gallery-sort-bar"><label for="gallery-sort">Ordenar fotos na visualização</label><select id="gallery-sort"><option value="original">Sequência da galeria</option><option value="caption">Legenda (A–Z)</option><option value="caption-desc">Legenda (Z–A)</option><option value="file">Nome do arquivo (A–Z)</option><option value="file-desc">Nome do arquivo (Z–A)</option></select><p>Esta ordenação é apenas visual e não altera a sequência publicada das fotos.</p></div>'+
     '<form id="gallery-form" class="gallery-form"><div class="gallery-photo-grid">'+items.map((item,i)=>
       '<article class="gallery-photo-card" data-gallery-row data-index="'+i+'"><div class="gallery-photo-preview"><img src="'+esc(galleryPreviewUrl(item.arquivo))+'" alt="'+esc(item.legenda||'Foto da galeria')+'" loading="lazy"><span>Foto '+(i+1)+'</span></div>'+
@@ -1366,6 +1367,39 @@ function openGalleryCollection(index){
     rows.forEach(row=>grid.append(row));
   });
   const form=$('#gallery-form');
+  form.dataset.collection=c.name;
+  const addition=form.querySelector('.gallery-add-card');
+  addition.querySelector('h2').textContent=homeGallery?'Adicionar à página inicial':'Adicionar à galeria do grupo';
+  form.prepend(addition);
+  for(const row of form.querySelectorAll('[data-gallery-row]')){
+    const controls=row.querySelector('.gallery-photo-fields');
+    for(const [i,field] of Array.from(controls.querySelectorAll('.field')).entries()){
+      const control=field.querySelector('input,select');
+      if(control){
+        control.id='gallery-'+row.dataset.index+'-'+i;
+        field.querySelector('label').htmlFor=control.id;
+      }
+    }
+    const focus=controls.querySelector('[data-gallery-focus-x]').closest('.field');
+    const group=document.createElement('details');
+    group.className='gp-photo-position';
+    group.innerHTML='<summary>Posição da imagem</summary>';
+    focus.before(group);
+    group.append(focus,controls.querySelector('[data-gallery-focus-y]').closest('.field'));
+    for(const control of group.querySelectorAll('input'))control.addEventListener('invalid',()=>{group.open=true});
+    if(homeGallery){
+      const type=controls.querySelector('[data-gallery-type]');
+      const title=controls.querySelector('[data-gallery-title]');
+      const url=controls.querySelector('[data-gallery-url]');
+      const sync=()=>{
+        const hide=type.value!=='evento'&&!title.value&&!url.value;
+        title.closest('.field').hidden=hide;
+        url.closest('.field').hidden=hide;
+      };
+      type.addEventListener('change',sync);
+      sync();
+    }
+  }
   form.addEventListener('input',()=>{form.dataset.dirty='true'});
   form.addEventListener('change',()=>{form.dataset.dirty='true'});
   form.addEventListener('click',event=>{
@@ -1431,7 +1465,7 @@ async function saveGalleryCollection(event,index){
     button.textContent='Preparando galeria…';
     await saveCollection(c,{...state.contents[c.file],itens:updated});
     openGalleryCollection(index);
-    toast('Galeria preparada com '+updated.length+' foto(s).');
+    toast('Galeria preparada com '+updated.length+(updated.length===1?' foto.':' fotos.'));
   }catch(error){
     delete form.dataset.saving;
     button.disabled=false;
@@ -1932,6 +1966,9 @@ async function saveMediaFile(file,replacePath,sourceElement){
 }
 function defaultItem(fields){const item={};fields.forEach(f=>{if(f.widget==='list')item[f.name]=[];else if(f.widget==='object')item[f.name]=defaultItem(f.fields||[]);else if(f.widget==='boolean')item[f.name]=false;else item[f.name]=''});return item}
 const EDITOR_GUIDANCE={
+ livros:'Use os dados da edição consultada. Confira a ordem dos autores e a capa correspondente.',
+ linha_tempo:'Informe o ano do acontecimento. A linha do tempo organiza os registros por ano.',
+ impactos:'Descreva quem participou da ação e diferencie o que foi feito dos resultados observados.',
  noticias:'Escreva um título objetivo, um resumo curto e confira o texto e a fonte. Se a notícia veio do Instagram, compare com a legenda original.',
  equipe:'Confira nome, vínculo, e-mail, foto e Lattes. Nos egressos, mantenha o Lattes e a situação do vínculo. Não preencha dados não confirmados.',
  projetos:'Informe apenas dados confirmados. Os integrantes e os vínculos podem ser completados depois, quando estiverem disponíveis.',
@@ -1945,7 +1982,7 @@ const EDITOR_GUIDANCE={
  planejamento:'O repositório é público. Registre apenas pautas que possam ser divulgadas.',
  noar:'Confira título, episódio e endereço de acesso ao podcast.'
 };
-function contextualEditorHelp(c){return '<details class="gp-form-help field full"><summary>Como preencher este registro</summary><p>'+esc(EDITOR_GUIDANCE[c.name]||'Preencha os campos obrigatórios e confira as informações antes de adicionar à fila.')+'</p><p>Os campos com asterisco são obrigatórios. A edição só aparece no site depois da publicação.</p><a href="https://github.com/'+esc(REPO)+'/blob/'+esc(BRANCH)+'/docs/COMO-EDITAR.md" target="_blank" rel="noopener noreferrer">Manual de edição</a></details>'}
+function contextualEditorHelp(c){return '<details class="gp-form-help field full"><summary>Orientações</summary><p>'+esc(EDITOR_GUIDANCE[c.name]||'Preencha os campos obrigatórios e confira as informações antes de adicionar à fila.')+'</p><p>Os campos com asterisco são obrigatórios. A edição só aparece no site depois da publicação.</p><a href="https://github.com/'+esc(REPO)+'/blob/'+esc(BRANCH)+'/docs/COMO-EDITAR.md" target="_blank" rel="noopener noreferrer">Manual de edição</a></details>'}
 // Controles de navegação sem nome de campo: não fazem parte dos dados salvos.
 function setupFieldNavigation(form){
   const body=form.querySelector('.modal-body,.config-fields');
@@ -1961,23 +1998,36 @@ function setupFieldNavigation(form){
     }
     fields.push({field,control,label:label.textContent.trim()});
   }
-  if(fields.length>=5){
+  if(fields.length>=7){
     const bar=document.createElement('div');
     bar.className='gp-field-jump';
     const picker=document.createElement('select');
     picker.setAttribute('aria-label','Ir para um campo deste formulário');
     picker.add(new Option('Ir para um campo…',''));
-    fields.forEach(({label},i)=>picker.add(new Option(label,String(i))));
+    let group=picker;
+    for(const child of body.children){
+      if(child.classList.contains('gp-field-section')){
+        group=document.createElement('optgroup');
+        group.label=child.textContent;
+        picker.append(group);
+      }
+      const i=fields.findIndex(row=>row.field===child);
+      if(i!==-1)group.append(new Option(fields[i].label,String(i)));
+    }
     picker.oninput=e=>e.stopPropagation();
     picker.onchange=e=>{
       e.stopPropagation();
       const target=fields[picker.value];
       if(!target)return;
       picker.value='';
+      const details=target.field.closest('details');
+      if(details)details.open=true;
       target.field.scrollIntoView({block:'center',behavior:'instant'});
       target.control.focus({preventScroll:true});
     };
     bar.append(picker);
+    const help=body.querySelector('.gp-form-help');
+    if(help)bar.append(help);
     body.prepend(bar);
   }
   for(const group of form.querySelectorAll('.relation-options')){
@@ -2028,12 +2078,102 @@ function setupFieldNavigation(form){
     refresh();
   }
 }
-function editItem(index){if(!canLeaveCurrentEditor())return;const c=state.collections[state.active];const schema=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const original=index===null?defaultItem(schema):structuredClone(entryList(c)[index]);if(index===null&&collectionScope==='extensao'&&c.name==='projetos')original.tipo='Extensão';if(index===null&&collectionScope==='ensino'&&c.name==='eventos')original.tipo='Workshop';state.editing={index,original};const groups={
-  noticias:{url:'Fonte e imagem',legenda_instagram:'Importação e revisão'},
-  equipe:{papel:'Atuação e formação',email:'Contato e perfis',linhas_ids:'Vínculos de pesquisa'},
-  projetos:{coordenador:'Equipe e período',linha_id:'Pesquisa e financiamento',resumo:'Descrição e divulgação'}
-}[c.name]||{};
-const fields=schema.map(f=>(Object.hasOwn(groups,f.name)&&f.widget!=='hidden'?'<h3 class="gp-field-section">'+groups[f.name]+'</h3>':'')+renderField(collectionScope==='ensino'&&c.name==='eventos'&&f.name==='tipo'?{...f,options:TEACHING_EVENT_TYPES,required:true}:collectionScope==='extensao'&&c.name==='projetos'&&f.name==='tipo'?{...f,options:['Extensão'],required:true}:f,original[f.name])).join('');$('#modal-root').innerHTML='<div class="modal-backdrop"><form class="modal" id="entry-form" role="dialog" aria-modal="true" aria-label="Editar conteúdo"><div class="modal-head"><h2>'+(index===null?'Novo registro':'Editar registro')+'</h2><button type="button" class="small-button" id="close-modal">Fechar</button></div><div class="modal-body">'+contextualEditorHelp(c)+fields+'</div><div class="gp-editor-discard" id="editor-discard" role="group" aria-labelledby="editor-discard-title" hidden><strong id="editor-discard-title">Descartar alterações não salvas?</strong><p>As mudanças neste formulário serão perdidas. O conteúdo publicado e os rascunhos já adicionados à fila não serão alterados.</p><div><button type="button" class="secondary-button" id="editor-continue">Continuar editando</button><button type="button" class="danger-button" id="editor-discard-confirm">Descartar alterações</button></div></div><div class="modal-foot"><span class="eyebrow">RASCUNHO LOCAL · AINDA NÃO PUBLICADO</span><div><button type="button" class="secondary-button" id="cancel-modal">Cancelar</button><button type="submit" class="primary-button" id="save-entry">Adicionar à fila</button></div></div></form></div>';$('#close-modal').onclick=$('#cancel-modal').onclick=()=>closeModal();$('#entry-form').onsubmit=e=>saveEntry(e,schema);const form=$('#entry-form');editorialTools(form,c);setupFieldNavigation(form);if(c.name==='parcerias')setupPartnerLocation(form);form.setAttribute('aria-modal',String(window.matchMedia('(max-width:1449px)').matches));form.dataset.dirty='false';form.dataset.initialFingerprint=editorFingerprint(form);form.addEventListener('input',()=>{form.dataset.dirty='true'});form.addEventListener('change',()=>{form.dataset.dirty='true'});$('#editor-continue').onclick=()=>{$('#editor-discard').hidden=true;$('#close-modal').focus({preventScroll:true})};$('#editor-discard-confirm').onclick=()=>{if(form.dataset.saving!=='true')closeModal(true)};document.body.classList.add('editor-open');form.querySelector('input,select,textarea,button')?.focus()}
+// Cada linha contém um campo largo ou um par. A gravação continua usando o esquema original.
+const ENTRY_LAYOUTS={
+ noticias:['notícia', ['Texto da notícia','titulo','data categoria','resumo','conteudo'],['Fonte e publicação','url','imagem','alt_imagem','revisao_importacao']],
+ eventos:['evento', ['Agenda','titulo','data tipo'],['Participação','local','url']],
+ ensino:['atividade de ensino',['Atividade','titulo','tipo data'],['Local e acesso','local','url']],
+ linhas:['linha de pesquisa',['Identificação da linha','nome','id'],['Temas de pesquisa','descricao','palavras_chave']],
+ projetos:['projeto',['Identificação','titulo','nome_curto id','tipo situacao'],['Pesquisa','linha_id','resumo','financiamento'],['Equipe e período','coordenador','integrantes','inicio fim'],['Divulgação','url','imagem','revisado_em']],
+ extensao:['projeto de extensão',['Ação de extensão','titulo','nome_curto id','tipo situacao','resumo'],['Equipe e duração','coordenador','integrantes','inicio fim'],['Vínculo e apoio','linha_id','financiamento'],['Divulgação','url','imagem','revisado_em']],
+ publicacoes:['publicação',['Referência','titulo','tipo ano','autores','veiculo','abnt'],['Acesso e identificação','doi aberto','url','orcids'],['Vínculos de pesquisa','linha_id','projeto_id'],['Divulgação científica','resumo_publico','aplicacao','fonte_divulgacao']],
+ livros:['livro',['Obra','titulo','autores','editora ano'],['Acesso e capa','url','imagem']],
+ defesas:['tese ou dissertação',['Trabalho acadêmico','titulo','nivel etapa','data'],['Autoria e orientação','autor','orientador'],['Vínculos e acesso','linha_id','projeto_id','url']],
+ equipe:['integrante',['Identificação e vínculo','nome','categoria situacao_vinculo','revisado_em'],['Atuação e formação','papel papel_personalizado','formacao'],['Contato e currículo','email','lattes orcid','foto'],['Vínculos de pesquisa','linhas_ids','projetos_ids']],
+ linha_tempo:['marco histórico',['Acontecimento','ano','titulo','descricao'],['Registro original','imagem','url']],
+ videos:['vídeo',['Vídeo','titulo','url','data'],['Apresentação','descricao','imagem']],
+ noar:['episódio de podcast',['Episódio','titulo','programa episodio','convidado data'],['Áudio e divulgação','link','imagem','obs']],
+ parcerias:['parceria',['Instituição','nome','sigla url','logo'],['Localização','pais uf','cidade','latitude longitude'],['Conferência','revisado_em']],
+ materiais:['material educativo',['Material','titulo','tipo data','publico','resumo'],['Acesso e divulgação','url','imagem','revisado_em']],
+ impactos:['relato de impacto',['Ação','titulo','data','publico','parceiros'],['Resultados e evidências','resumo','resultado','url']],
+ planejamento:['ação do planejamento',['Ação prevista','titulo','responsavel situacao','semestre data'],['Detalhes da pauta','resumo','fonte']]
+};
+const CONFIG_LAYOUTS={
+ cfg_identidade:[['Grupo','sigla','nome_completo'],['Vínculo institucional','instituicao','unidade departamento']],
+ cfg_vinculos:[['Universidade','link_ufop','link_escola','link_ppgsn'],['Diretório de pesquisa','link_dgp']],
+ cfg_institucional:[['Apresentação','resumo','historico'],['Missão e visão','missao','visao'],['Objetivos','objetivo1','objetivo2','objetivo3','objetivo4']],
+ cfg_home:[['Seções da página inicial','titulo_home_pesquisas titulo_home_noticias','titulo_home_agenda botao_sobre']],
+ cfg_quem_somos:[['Apresentação','titulo_missao titulo_visao','titulo_objetivos titulo_vinculos'],['Equipe','titulo_equipe','texto_aviso_equipe_titulo','texto_aviso_equipe'],['Chamada e diretório','texto_cta_sobre','botao_dgp']],
+ cfg_pesquisa_extensao:[['Pesquisa','intro_projetos'],['Extensão','intro_extensao']],
+ cfg_agenda:[['Texto de abertura','intro_agenda'],['Seções e navegação','titulo_proximos_eventos titulo_eventos_sem_data','botao_eventos_anteriores']],
+ cfg_contato:[['Canais de contato','email telefone','instagram instagram_user','youtube spotify'],['Página de contato','intro_contato','titulo_email titulo_telefone','titulo_instagram titulo_localizacao'],['Botões','botao_enviar_email botao_instagram','botao_mapa']],
+ cfg_endereco:[['Localização','endereco_completo'],['Informações de acesso','topicos_endereco']],
+ cfg_visibilidade:[['Atividades','mostrar_agenda mostrar_extensao'],['Pesquisa e produção','mostrar_linhas mostrar_projetos','mostrar_publicacoes mostrar_teses','mostrar_livros'],['Comunicação','mostrar_noticias mostrar_videos','mostrar_contato']],
+ cfg_rodape:[['Créditos do site','copyright']]
+};
+function layoutFields(schema,sections,render,heading='h3'){
+  const unused=new Map(schema.map(field=>[field.name,field]));
+  const chunks=[];
+  function section(title,rows){
+    const content=[];
+    for(const row of rows){
+      const fields=row.split(' ').map(key=>unused.get(key)).filter(Boolean);
+      for(const field of fields){
+        unused.delete(field.name);
+        const markup=render(field);
+        content.push(markup.replace(/^<div class="field(?=[ "])/,fields.length===1?'<div class="field gp-wide-field':'<div class="field gp-half-field'));
+      }
+    }
+    if(content.length)chunks.push('<'+heading+' class="gp-field-section">'+esc(title)+'</'+heading+'>'+content.join(''));
+  }
+  for(const [title,...rows] of sections)section(title,rows);
+  // Admitir novos campos do painel sem exigir atualização imediata do desenho.
+  section('Outros dados',Array.from(unused.keys()));
+  return chunks.join('');
+}
+function entryLayout(c){
+  if(c.name==='eventos'&&collectionScope==='ensino')return ENTRY_LAYOUTS.ensino;
+  if(c.name==='projetos'&&collectionScope==='extensao')return ENTRY_LAYOUTS.extensao;
+  return ENTRY_LAYOUTS[c.name]||[c.label];
+}
+function setupEntryImages(form){
+  for(const file of form.querySelectorAll('input[data-upload-for][accept="image/*"]')){
+    const path=form.elements.namedItem(file.dataset.uploadFor);
+    const field=file.closest('.field');
+    if(!path||!field)continue;
+    field.classList.add('gp-image-field');
+    const image=document.createElement('img');
+    image.alt='Prévia de '+field.querySelector('label').textContent.replace('*','').trim();
+    image.referrerPolicy='no-referrer';
+    image.className='gp-image-preview';
+    image.hidden=true;
+    image.onload=()=>{image.hidden=false};
+    image.onerror=()=>{image.hidden=true};
+    field.append(image);
+    async function update(){
+      const selected=selectedPhotos(file)[0];
+      image.hidden=true;
+      image.removeAttribute('src');
+      if(selected){
+        try{
+          const preview=await window.GPENSCPhotoCrop.readPhoto(selected);
+          if(selectedPhotos(file)[0]===selected&&form.isConnected)image.src=preview;
+        }catch{/* A validação do arquivo continua no envio. */}
+      }else{
+        const src=publicPhotoSource(path.value.trim());
+        if(src&&new URL(src).origin===location.origin)image.src=src;
+      }
+    }
+    file.addEventListener('change',update);
+    file.addEventListener('imagecropped',update);
+    path.addEventListener('change',update);
+    update();
+  }
+}
+
+function editItem(index){if(!canLeaveCurrentEditor())return;const c=state.collections[state.active];const schema=(c.fields||[]).find(f=>f.widget==='list'&&Array.isArray(f.fields))?.fields||[];const original=index===null?defaultItem(schema):structuredClone(entryList(c)[index]);if(index===null&&collectionScope==='extensao'&&c.name==='projetos')original.tipo='Extensão';if(index===null&&collectionScope==='ensino'&&c.name==='eventos')original.tipo='Workshop';state.editing={index,original};const [kind,...sections]=entryLayout(c);
+const title=(index===null?'Cadastrar ':'Editar ')+kind;
+const fields=layoutFields(schema,sections,f=>renderField(collectionScope==='ensino'&&c.name==='eventos'&&f.name==='tipo'?{...f,options:TEACHING_EVENT_TYPES,required:true}:collectionScope==='extensao'&&c.name==='projetos'&&f.name==='tipo'?{...f,options:['Extensão'],required:true}:f,original[f.name]));$('#modal-root').innerHTML='<div class="modal-backdrop"><form class="modal" id="entry-form" role="dialog" aria-modal="true" aria-labelledby="gp-entry-name"><div class="modal-head"><h2 id="gp-entry-name">'+esc(title)+'</h2><button type="button" class="small-button" id="close-modal">Fechar</button></div><div class="modal-body">'+contextualEditorHelp(c)+fields+'</div><div class="gp-editor-discard" id="editor-discard" role="group" aria-labelledby="editor-discard-title" hidden><strong id="editor-discard-title">Descartar alterações não salvas?</strong><p>As mudanças neste formulário serão perdidas. O conteúdo publicado e os rascunhos já adicionados à fila não serão alterados.</p><div><button type="button" class="secondary-button" id="editor-continue">Continuar editando</button><button type="button" class="danger-button" id="editor-discard-confirm">Descartar alterações</button></div></div><div class="modal-foot"><span class="eyebrow">RASCUNHO LOCAL · AINDA NÃO PUBLICADO</span><div><button type="button" class="secondary-button" id="cancel-modal">Cancelar</button><button type="submit" class="primary-button" id="save-entry">Adicionar à fila</button></div></div></form></div>';$('#close-modal').onclick=$('#cancel-modal').onclick=()=>closeModal();$('#entry-form').onsubmit=e=>saveEntry(e,schema);const form=$('#entry-form');form.dataset.collection=c.name;editorialTools(form,c);setupEntryImages(form);setupFieldNavigation(form);if(c.name==='parcerias')setupPartnerLocation(form);form.setAttribute('aria-modal',String(window.matchMedia('(max-width:1449px)').matches));form.dataset.dirty='false';form.dataset.initialFingerprint=editorFingerprint(form);form.addEventListener('input',()=>{form.dataset.dirty='true'});form.addEventListener('change',()=>{form.dataset.dirty='true'});$('#editor-continue').onclick=()=>{$('#editor-discard').hidden=true;$('#close-modal').focus({preventScroll:true})};$('#editor-discard-confirm').onclick=()=>{if(form.dataset.saving!=='true')closeModal(true)};document.body.classList.add('editor-open');form.querySelector('input,select,textarea,button')?.focus()}
 function setupPartnerLocation(form) {
   const latitude = form.elements.namedItem('latitude');
   const longitude = form.elements.namedItem('longitude');
