@@ -88,6 +88,17 @@ function mockFile(file,data){return {sha:'mock-'+file,encoding:'base64',content:
   await click('#mobile-dock-menu');
   await click('#collection-nav [data-index="'+collections.findIndex(c=>c.name==='noticias')+'"]');
   await inspect('noticias');
+  const actions='[aria-controls="extra-actions"]';
+  log(width,'acoes-recolhidas',await visible(actions)&&!await visible('#export-xlsx'),{});
+  await click(actions);await inspect('mais-acoes');
+  log(width,'acoes-disponiveis',await visible('#import-xlsx')&&await visible('#export-xlsx'),{});
+  await click(actions);
+  await click('#sort-toggle');
+  await page.locator('#record-sort').selectOption('title-asc');
+  await inspect('ordenacao');
+  await page.locator('#record-sort').selectOption('original');
+  await click('#sort-toggle');
+  log(width,'ordenacao-recolhida',!await visible('#record-sort')&&await visible('#record-search'),{});
   const input=page.locator('#record-search');await input.fill('nutrição');await input.fill('');
   const edit=page.locator('[data-edit]:visible').first();if(await edit.count()){
    await edit.click();await inspect('editor');
@@ -101,6 +112,12 @@ function mockFile(file,data){return {sha:'mock-'+file,encoding:'base64',content:
  await attempt('revisar',async()=>{await click('#mobile-review');await inspect('fila');log(width,'fila-vazia',await page.locator('#batch-publish-all').isDisabled(),{})});
  await attempt('aparencia',async()=>{await click('#admin-settings-trigger');await inspect('aparencia');await page.locator('#pref-font').check();await click('#admin-preferences-done');await inspect('fonte-maior');await click('#admin-settings-trigger');await page.locator('#pref-font').uncheck();await click('#admin-preferences-done')});
  await attempt('equipe',async()=>{await click('#mobile-home');await click('#team-review-open');await inspect('equipe')});
+ await attempt('ferramentas',async()=>{
+  await click('#mobile-dock-menu');await click('[data-nav-action="editorial"]');
+  await click('.gp-tool-switch');await inspect('ferramentas-abertas');
+  await click('[data-maint-tab="calendar"]');
+  log(width,'calendario',await visible('#maintenance-panel[data-tab="calendar"]')&&!await visible('#gp-tool-list'),{});
+ });
  log(width,'javascript-e-escritas',errors.length===0&&writes===0,{errors:errors.slice(0,10),writes});
  await context.close();
  }
