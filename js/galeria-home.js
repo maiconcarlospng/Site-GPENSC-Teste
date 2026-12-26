@@ -1,6 +1,4 @@
-/* GPENSC — faixa de fotografias: centralizada no primeiro quadro e contínua.
-   A galeria pausa enquanto o mouse está sobre as fotos; no toque, retoma após o gesto.
-   Pausa com interação manual, foco pelo teclado e preferência de movimento reduzido. */
+/* Galeria da home: navegação direta por toque, mouse ou teclado. */
 (() => {
   "use strict";
   const iniciar = () => {
@@ -47,57 +45,13 @@
         return Math.max(0, destino);
       };
 
-      const criarControle = (classe, simbolo, texto) => {
-        const botao = document.createElement("button");
-        botao.type = "button";
-        botao.className = "galeria-controle " + classe;
-        botao.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="' + (simbolo === "‹" ? "m15 6-6 6 6 6" : "m9 6 6 6-6 6") + '"/></svg>';
-        botao.setAttribute("aria-label", texto);
-        botao.title = texto;
-        botao.setAttribute("aria-controls", faixa.id);
-        galeria.appendChild(botao);
-        return botao;
-      };
-      const anterior = criarControle("galeria-controle--anterior", "‹", "Fotografia anterior");
-      const proximo = criarControle("galeria-controle--proximo", "›", "Próxima fotografia");
-      // Barra de navegação separada da área das fotografias.
-      const navegacao = document.createElement("div");
-      navegacao.className = "gp-galeria-navegacao";
-      navegacao.setAttribute("role", "group");
-      navegacao.setAttribute("aria-label", "Navegação da galeria");
-      navegacao.append(anterior, proximo);
-      galeria.appendChild(navegacao);
       const reduzir = matchMedia("(prefers-reduced-motion: reduce)");
       const emCelular = () => matchMedia("(max-width:767.98px)").matches;
-
-      // A posição corresponde às fotos originais, sem os clones da rolagem circular.
-      const posicao = document.createElement("div");
-      posicao.className = "gp-galeria-posicao";
-      const seletor = document.createElement("input");
-      seletor.type = "range";
-      seletor.min = "1";
-      seletor.max = String(total);
-      seletor.setAttribute("aria-label", "Selecionar fotografia");
-      seletor.setAttribute("aria-controls", faixa.id);
-      const contador = document.createElement("span");
-      contador.setAttribute("aria-hidden", "true");
-      const numero = document.createElement("strong");
-      const formatar = n => String(n).padStart(String(total).length, "0");
-      contador.append(numero, " / " + total);
-      posicao.append(seletor, contador);
-      navegacao.insertBefore(posicao, proximo);
-      let atual = 0, timer = null, retomada = null, scrollFim = null, saltar = null;
-      const atualizarIndicadores = () => {
-        numero.textContent = formatar(atual + 1);
-        seletor.style.setProperty("--progresso", (100 * atual / (total - 1)) + "%");
-        seletor.value = String(atual + 1);
-        seletor.setAttribute("aria-valuetext", "Fotografia " + (atual + 1) + " de " + total);
-      };
-      atualizarIndicadores();
-      seletor.addEventListener("input", () => mover(seletor.valueAsNumber - 1, true));
+      faixa.setAttribute("role", "group");
+      faixa.setAttribute("aria-label", "Fotografias do GPENSC. Deslize ou use as setas do teclado.");
+      let atual = 0, scrollFim = null, saltar = null;
       let programaticoAte = 0;
       const limparTempo = id => { if (id !== null) clearTimeout(id); };
-      const parar = () => { if (timer !== null) clearInterval(timer); timer = null; };
       const ir = (foto, suave = true) => {
         if (!foto) return;
         programaticoAte = Date.now() + (suave ? 900 : 120);
@@ -117,12 +71,7 @@
           faixa.style.removeProperty("scroll-snap-type");
         });
       };
-      const mover = (i, manual = false) => {
-        if (manual) {
-          parar();
-          limparTempo(retomada);
-          retomada = setTimeout(iniciarAutomatico, 7000);
-        }
+      const mover = i => {
         limparTempo(scrollFim);
         limparTempo(saltar);
         if (i >= total) {
@@ -137,89 +86,53 @@
           atual = i;
           ir(fotos[atual], true);
         }
-        atualizarIndicadores();
-      };
-      let manual=false, mouseSobreFotos=false;
-      const pause=document.createElement('button');
-      pause.type='button';pause.className='gp-pause';
-      pause.setAttribute('aria-controls',faixa.id);
-      const syncPause=()=>{
-        pause.hidden=reduzir.matches||document.documentElement.classList.contains('gp-a11y-motion');
-        pause.innerHTML=manual?'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>':'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></svg>';
-        pause.setAttribute('aria-label',manual?'Retomar galeria':'Pausar galeria');
-        pause.title=manual?'Retomar galeria':'Pausar galeria';
-      };
-      syncPause();
-      navegacao.appendChild(pause);
-      reduzir.addEventListener?.('change',()=>{syncPause();iniciarAutomatico()});
-      new MutationObserver(syncPause).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
-      pause.onclick=()=>{manual=!manual;limparTempo(retomada);syncPause();iniciarAutomatico()};
-      const podeAvancar = () => {
-        if(manual||mouseSobreFotos)return false;
-        if (document.hidden || reduzir.matches || document.documentElement.classList.contains("gp-a11y-motion")) return false;
-        if (document.activeElement!==pause && galeria.contains(document.activeElement)) return false;
-        return true;
-      };
-      const iniciarAutomatico = () => {
-        parar();
-        if (!podeAvancar()) return;
-        timer = setInterval(() => {
-          if (podeAvancar()) mover(atual + 1);
-          else parar();
-        }, 5000);
-      };
-      const pausarTemporariamente = () => {
-        parar();
-        limparTempo(retomada);
-        retomada = setTimeout(iniciarAutomatico, 7000);
       };
 
-      anterior.addEventListener("click", event => {
-        mover(atual - 1, true);
-        if (event.detail > 0) anterior.blur();
+      // O toque usa a rolagem nativa. Só capturar o mouse após iniciar um arraste,
+      // para preservar cliques em fotografias com link de evento.
+      let inicio = null, arrastou = false;
+      faixa.addEventListener("dragstart", evento => evento.preventDefault());
+      faixa.addEventListener("pointerdown", evento => {
+        arrastou = false;
+        limparTempo(saltar);
+        programaticoAte = 0;
+        if (evento.pointerType !== "mouse" || evento.button !== 0) return;
+        inicio = { x: evento.clientX, id: evento.pointerId, left: faixa.scrollLeft };
       });
-      proximo.addEventListener("click", event => {
-        mover(atual + 1, true);
-        if (event.detail > 0) proximo.blur();
+      faixa.addEventListener("pointermove", evento => {
+        if (!inicio || inicio.id !== evento.pointerId || !(evento.buttons & 1)) return;
+        const delta = inicio.x - evento.clientX;
+        if (!arrastou && Math.abs(delta) < 6) return;
+        if (!arrastou) {
+          arrastou = true;
+          faixa.setPointerCapture(evento.pointerId);
+          faixa.classList.add("gp-arrastando");
+        }
+        faixa.scrollLeft = inicio.left + delta;
       });
-      document.addEventListener("gp:a11y-change", () => {
-        if (document.documentElement.classList.contains("gp-a11y-motion")) parar();
-        else iniciarAutomatico();
-      });
-      galeria.addEventListener("focusin", parar);
-      galeria.addEventListener("focusout", () => setTimeout(iniciarAutomatico, 50));
-      // Não usar :hover no celular: o toque pode simular hover persistente.
-      faixa.addEventListener("pointerenter", event => {
-        if(event.pointerType!=="mouse")return;
-        mouseSobreFotos=true;
-        parar();
-      });
-      faixa.addEventListener("pointerleave", event => {
-        if(event.pointerType!=="mouse")return;
-        mouseSobreFotos=false;
-        iniciarAutomatico();
-      });
-      faixa.addEventListener("pointerdown", pausarTemporariamente, { passive: true });
-      const terminarGesto = () => {
-        // No celular, o navegador pode cancelar o ponteiro ao iniciar o deslize.
-        // Retomar após o gesto, sem retirar o foco de quem navega por teclado.
-        requestAnimationFrame(() => {
-          if (document.activeElement === faixa) faixa.blur();
-          pausarTemporariamente();
-        });
+      const terminar = () => {
+        if (!inicio) return;
+        inicio = null;
+        faixa.classList.remove("gp-arrastando");
+        if (arrastou) sincronizar();
       };
-      faixa.addEventListener("pointerup", terminarGesto, { passive: true });
-      faixa.addEventListener("pointercancel", terminarGesto, { passive: true });
-      faixa.addEventListener("touchend", terminarGesto, { passive: true });
-      faixa.addEventListener("touchcancel", terminarGesto, { passive: true });
+      faixa.addEventListener("pointerup", terminar);
+      faixa.addEventListener("pointercancel", terminar);
+      faixa.addEventListener("lostpointercapture", terminar);
+      faixa.addEventListener("click", evento => {
+        if (arrastou && evento.detail > 0) {
+          evento.preventDefault();
+          evento.stopImmediatePropagation();
+        }
+      }, true);
       faixa.addEventListener("keydown", event => {
         if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
           event.preventDefault();
-          mover((atual + (event.key === "ArrowRight" ? 1 : total - 1)) % total, true);
+          mover(atual + (event.key === "ArrowRight" ? 1 : -1));
         }
       });
-      faixa.addEventListener("scroll", () => {
-        if (Date.now() < programaticoAte) return;
+      const sincronizar = () => {
+        if (inicio || Date.now() < programaticoAte) return;
         limparTempo(scrollFim);
         scrollFim = setTimeout(() => {
           const viewport = faixa.getBoundingClientRect();
@@ -241,14 +154,9 @@
           } else {
             atual = melhor - base;
           }
-          atualizarIndicadores();
-          pausarTemporariamente();
         }, 160);
-      }, { passive: true });
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) parar();
-        else iniciarAutomatico();
-      });
+      };
+      faixa.addEventListener("scroll", sincronizar, { passive: true });
       let larguraAnterior = faixa.clientWidth;
       window.addEventListener("resize", () => {
         // A barra de endereço móvel muda a altura da viewport ao rolar.
@@ -256,9 +164,9 @@
         const largura = faixa.clientWidth;
         if (largura === larguraAnterior) return;
         larguraAnterior = largura;
-        parar();
+
         ir(fotos[atual], false);
-        iniciarAutomatico();
+
       }, { passive: true });
 
       // Recentraliza no início depois que layout e fotos estiverem prontos.
@@ -276,7 +184,7 @@
       window.addEventListener("pageshow", ajustarInicio, { once: true });
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (atual === 0) voltarAoOriginal(fotos[0]);
-        iniciarAutomatico();
+
       }));
     });
   };
