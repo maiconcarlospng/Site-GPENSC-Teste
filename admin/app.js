@@ -546,7 +546,7 @@ function editorialReport(){
  });
  const box=document.createElement('details');
  box.className='panel-card gp-report';
- box.innerHTML='<summary>Pendências editoriais ('+rows.length+')</summary><p>Confira as sugestões antes de editar. A verificação de Lattes confere o endereço e o identificador, sem confirmar a disponibilidade do currículo.</p><input type="search" aria-label="Filtrar pendências" placeholder="Nome, seção ou problema"><div class="gp-issues"></div>';
+ box.innerHTML='<summary>Registros a conferir ('+rows.length+')</summary><p>Cada registro aparece uma vez, mesmo com vários alertas. Para o Lattes, conferimos apenas o formato do endereço e do identificador.</p><input type="search" aria-label="Filtrar pendências" placeholder="Nome, seção ou problema"><div class="gp-issues"></div>';
  const list=box.lastElementChild;
  const draw=()=>{
   const q=box.querySelector('input').value.toLowerCase();
@@ -747,7 +747,7 @@ function editorialOverview(total){
     '<span>'+adminArt(icon,'metric-icon')+label+'</span><strong>'+value+'</strong><small>'+note+'</small></button>';
   return '<section id="gp-metrics" aria-label="Indicadores e revisão">'+
     metric('gp-total','noticias','Registros',total,batch.count()?'Inclui rascunhos':'Ver resumo')+
-    metric('gp-issue-count','planejamento','Pendências','…','Conferir registros')+
+    metric('gp-issue-count','planejamento','Registros a conferir','…','Ver detalhes')+
     metric('team-review-open','equipe','Perfis a revisar',profiles,'Prazo de '+teamReviewMonths()+' meses')+
     metric('gp-plan','eventos','Ações em aberto',actions,'Ver planejamento')+'</section>';
 }
@@ -2551,7 +2551,7 @@ $('#mobile-collection-search').addEventListener('input',event=>{
     if(c.name==='planejamento'&&matches('Planejamento semestral'))add('Planejamento semestral',()=>openCollection(index,''));
   });
   for(const [tab,label] of Object.entries({
-    quality:'Pendências',calendar:'Calendário editorial',links:'Links externos',
+    quality:'Qualidade dos dados',calendar:'Calendário editorial',links:'Links externos',
     recordhistory:'Histórico por registro',search:'Busca global',deploy:'Publicações do site',
     history:'Histórico e versões',backup:'Backup',access:'Acessos GitHub'
   }))if(matches(label))add(label,()=>openMaintenance(tab));

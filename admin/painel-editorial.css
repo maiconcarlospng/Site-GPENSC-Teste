@@ -624,3 +624,32 @@ html[data-admin-theme="dark"] #app #workspace #page-content :is(.desk-card,.sett
   }
  }
 }
+
+@layer leituraPainel {
+ /* Os atalhos de ferramentas usam as mesmas cores das linhas de conteúdo. */
+ #app #page-content .desk-tools>button:not(:hover):not(:focus-visible){
+   background:transparent!important;color:var(--ink)!important
+ }
+ #app #page-content .desk-tools>button span{color:inherit!important}
+ #app #page-content #gp-report-panel input{
+   font-size:var(--campo-ui)!important;min-height:var(--altura-ui)!important;
+   border-radius:5px!important;padding:6px 10px!important
+ }
+ #app #page-content #gp-report-panel p{font-size:var(--texto-ui)!important;line-height:1.5!important}
+ #app #page-content .maintenance-stats{
+   display:flex!important;flex-wrap:wrap;gap:6px 20px!important;
+   padding-block:10px;border-block:var(--regua);margin:12px 0!important
+ }
+ #app #page-content .maintenance-stats>div{
+   display:flex;align-items:baseline;gap:6px;background:transparent!important;
+   padding:0!important;border:0!important;border-radius:0!important
+ }
+ #app #page-content .maintenance-stats small{font-size:var(--nota-ui)!important}
+ #app #page-content .maintenance-stats strong{font-size:1rem!important;margin:0!important;font-variant-numeric:tabular-nums}
+ #app #page-content .maintenance-panel[data-tab=quality] .maintenance-filters{
+   background:transparent!important;padding:0!important
+ }
+ #app #page-content .maintenance-panel[data-tab=quality] .maintenance-filters input{
+   font-size:var(--campo-ui)!important
+ }
+}
