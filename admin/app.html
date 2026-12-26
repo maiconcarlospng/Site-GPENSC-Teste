@@ -436,7 +436,7 @@ html[data-admin-theme="dark"] #modal-root #editor-discard{background:#463221;col
  #modal-root .modal :is(.modal-head,.modal-foot) button{min-height:44px!important}
 }
 </style>
-  <link rel="stylesheet" href="painel-editorial.css?v=20261226-qualidade">
+  <link rel="stylesheet" href="painel-editorial.css?v=20261226-navegacao">
 </head>
 <body>
   <main id="app">
@@ -481,7 +481,7 @@ html[data-admin-theme="dark"] #modal-root #editor-discard{background:#463221;col
       <aside class="sidebar" id="admin-sidebar">
         <a class="brand" href="#workspace"><img src="../img/logo_gpensc.png" alt=""><span><strong>GPENSC</strong><small>Painel administrativo</small></span></a>
         <div class="mobile-nav-head"><div><strong>Navegação</strong></div><button type="button" id="mobile-menu-close" aria-label="Fechar navegação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
-        <div class="mobile-nav-search"><label for="mobile-collection-search">Encontrar seção</label><div class="gp-nav-search-row"><input id="mobile-collection-search" type="search" placeholder="Notícias, equipe, projetos…" autocomplete="off"><button type="button" id="nav-global-search" aria-label="Pesquisar em todos os conteúdos" title="Pesquisar em todos os conteúdos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button></div></div>
+        <div class="mobile-nav-search"><label for="mobile-collection-search">Filtrar seções</label><div class="gp-nav-search-row"><input id="mobile-collection-search" type="search" placeholder="Filtrar seções" autocomplete="off"><button type="button" id="nav-global-search" aria-label="Pesquisar em todos os conteúdos" title="Pesquisar em todos os conteúdos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button></div></div>
         <nav id="collection-nav" aria-label="Seções do painel"></nav>
         <div class="sidebar-bottom">
           <a href="../" target="_blank" rel="noopener">Abrir site público ↗</a>
@@ -493,6 +493,7 @@ html[data-admin-theme="dark"] #modal-root #editor-discard{background:#463221;col
           <button type="button" id="mobile-sections" class="mobile-menu-trigger" aria-label="Menu do painel" aria-controls="admin-sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="gp-menu-text">Menu</span></button>
           <button type="button" id="mobile-app-back" class="mobile-app-back" aria-label="Voltar para o início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
           <div class="topbar-location"><button type="button" id="gp-sidebar-toggle" aria-label="Recolher menu lateral" title="Recolher menu lateral" aria-expanded="true" aria-controls="admin-sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button><img class="gp-mobile-header-logo" src="../img/logo_gpensc.png" alt="" width="34" height="34"><span class="workspace-label">GPENSC</span><span class="crumb-separator" aria-hidden="true">/</span><strong id="page-crumb">Visão geral</strong></div>
+          <form class="gp-find gp-header-search" role="search"><input type="search" aria-label="Buscar em todo o painel" placeholder="Buscar em todo o painel" autocomplete="off" id="gp-find-text"><button type="submit" id="global-search-open" aria-label="Busca global"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></form>
           <div class="user-area"><button type="button" id="top-global-search" class="admin-settings-trigger" aria-label="Busca global" title="Busca global"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button type="button" id="admin-settings-trigger" class="admin-settings-trigger" aria-haspopup="dialog" aria-controls="admin-preferences-dialog" aria-label="Configurações de aparência" title="Configurações de aparência"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="11" cy="17" r="2" fill="currentColor" stroke="none"/></svg></button><button type="button" id="pending-trigger" class="batch-topbar" aria-label="Revisar alterações pendentes"><span class="batch-topbar-label">Revisar alterações</span><span class="batch-counter" id="pending-count">0</span></button><span id="user-name">Conectado</span><span class="status-dot"></span><a class="mobile-app-public" href="../" target="_blank" rel="noopener noreferrer" aria-label="Abrir site público" title="Abrir site público"><img src="../img/logo_gpensc.png" alt=""></a></div>
         </header>
         <div class="page-content" id="page-content">
@@ -525,7 +526,7 @@ html[data-admin-theme="dark"] #modal-root #editor-discard{background:#463221;col
   <script src="lote-edicoes.js?v=20261220-integracao"></script>
   <script src="photo-crop.js?v=20261129-auditoria"></script>
   <script src="maintenance.js?v=20261226-qualidade"></script>
-  <script src="app.js?v=20261226-qualidade"></script>
+  <script src="app.js?v=20261226-navegacao"></script>
   <script src="admin-preferences.js?v=20261203-painel-editorial"></script>
   <script type="module" src="marca.js?v=20261221"></script>
 </body>

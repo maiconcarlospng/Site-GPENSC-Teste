@@ -782,19 +782,18 @@ function dashboardActions(){
   const choices=[['noticias','Notícia'],['eventos','Evento'],['equipe','Integrante'],['projetos','Projeto']];
   const options=choices.filter(([key])=>state.collections.some(c=>c.name===key&&listField(c)));
   return '<div class="gp-start">'+
-    '<form class="gp-find" role="search"><input type="search" aria-label="Buscar em todo o painel" placeholder="Buscar em todo o painel" autocomplete="off" id="gp-find-text">'+
-    '<button type="submit" id="global-search-open" aria-label="Busca global"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Buscar</span></button></form>'+
     (options.length?'<button type="button" class="primary-button" id="gp-create" aria-expanded="false" aria-controls="gp-choices"><span aria-hidden="true">+</span> Novo registro</button>':'')+
     '</div><div hidden id="gp-choices" role="group" aria-label="Escolha o tipo de registro">'+
     options.map(([key,label])=>'<button type="button" class="secondary-button" data-create="'+key+'">'+adminArt(key,'gp-create-icon')+label+'</button>').join('')+'</div>';
 }
 function bindDashboardActions(){
-  $('.gp-find').onsubmit=event=>{
-    event.preventDefault();
-    openMaintenance('search',$('#gp-find-text').value.trim());
-  };
   const trigger=$('#gp-create'), choices=$('#gp-choices');
   if(!trigger)return;
+  const actions=$('.dashboard-intro .collection-tools');
+  if(actions){
+    actions.append(trigger);
+    $('.gp-start')?.remove();
+  }
   trigger.onclick=()=>{
     choices.hidden=!choices.hidden;
     trigger.setAttribute('aria-expanded',String(!choices.hidden));
@@ -2494,7 +2493,13 @@ function setSidebar(collapsed){
 }
 desktopToggle.onclick=()=>setSidebar(!$('#workspace').classList.contains('gp-wide'));
 mobileLayout.addEventListener('change',()=>setSidebar(false));
+let lastScreen='';
 function updateMobileTabs(){
+  const screen=[state.view,state.active,collectionScope,state.view==='maintenance'?state.maintenanceMode:''].join(':');
+  if(lastScreen!==screen){
+    lastScreen=screen;
+    window.scrollTo({top:0,behavior:'instant'});
+  }
   const menuOpen=$('.sidebar').classList.contains('mobile-open');
   $('#mobile-sections').setAttribute('aria-expanded',String(menuOpen));
   for(const [id,current] of [['#mobile-home',state.view==='summary'],['#mobile-review',state.view==='review']]){
@@ -2575,6 +2580,12 @@ $('#mobile-collection-search').addEventListener('keydown',event=>{
   }
 });
 $('#nav-global-search')?.addEventListener('click',launchGlobalSearch);
+$('.gp-header-search').onsubmit=event=>{
+  event.preventDefault();
+  const input=$('#gp-find-text');
+  openMaintenance('search',input.value.trim());
+  if(state.view==='maintenance')input.value='';
+};
 $('#top-global-search')?.addEventListener('click',()=>openMaintenance('search'));
 function toggleMobileMenu(event){
   const side=$('.sidebar');
