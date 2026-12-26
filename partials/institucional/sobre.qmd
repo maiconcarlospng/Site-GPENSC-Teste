@@ -95,13 +95,13 @@ div(
     class = "sobre-cards",
     div(
       class = "sobre-card",
-      tags$img(class = "gp-tema", src = "img/ilustracoes/missao.svg", alt = ""),
+      tags$img(class = "gp-tema", width = 28, height = 21, src = "img/ilustracoes/missao.svg", alt = ""),
       h2(cfg$titulo_missao),
       p(cfg$missao)
     ),
     div(
       class = "sobre-card",
-      tags$img(class = "gp-tema", src = "img/ilustracoes/visao.svg", alt = ""),
+      tags$img(class = "gp-tema", width = 28, height = 21, src = "img/ilustracoes/visao.svg", alt = ""),
       h2(cfg$titulo_visao),
       p(cfg$visao)
     )
@@ -124,7 +124,7 @@ div(
       icone <- c("extensao", "ensino", "pesquisa", "parcerias")[i]
       div(
         class = "objetivo-item",
-        tags$img(class = "gp-tema", src = paste0("img/ilustracoes/", icone, ".svg"), alt = ""),
+        tags$img(class = "gp-tema", width = 28, height = 21, src = paste0("img/ilustracoes/", icone, ".svg"), alt = ""),
         div(if (!is.null(titulo)) h3(titulo), p(texto))
       )
     })

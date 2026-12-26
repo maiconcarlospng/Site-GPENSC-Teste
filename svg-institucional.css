@@ -283,8 +283,8 @@ html body #quarto-content main#quarto-document-content > .gp-thesis-hero::after 
 
 /* Ilustrações decorativas. Os títulos continuam legíveis sem imagens. */
 #quarto-content {
-  --gp-tema-largura: clamp(46px, 6vw, 66px);
-  --gp-tema-gap: clamp(10px, 1.2vw, 16px);
+  --gp-tema-largura: clamp(28px, 3vw, 32px);
+  --gp-tema-gap: 8px;
 }
 html body #quarto-content main.content :is(.sobre-card,.objetivo-item) {
   display: grid !important;
@@ -296,8 +296,12 @@ html body #quarto-content main.content :is(.sobre-card,.objetivo-item) {
   text-align: left;
 }
 html body #quarto-content main.content img.gp-tema {
-  width: 100%;
-  height: auto;
+  width: var(--gp-tema-largura) !important;
+  max-width: 32px !important;
+  max-height: 24px !important;
+  object-fit: contain;
+  align-self: start;
+  height: auto !important;
   grid-column: 1;
   grid-row: 1 / span 2;
   margin: 0 !important;
