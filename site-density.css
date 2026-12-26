@@ -1040,3 +1040,67 @@ html body #quarto-content main.content :is(.contato-card,.sobre-card,.ensino-eve
  }
 }
 
+
+
+/* Nossa história: a página é o único eixo de rolagem dos registros. */
+@layer espacos {
+ @media screen {
+  body:has(.gp-cronologia){overflow-x:clip!important;overflow-y:visible!important}
+  #quarto-content .cell-output-display:has(>.gp-cronologia){overflow:visible!important}
+  .gp-cronologia{--eixo:#bfd1be;min-width:0;max-width:100%;margin:0 0 18px}
+  .gp-cronologia:has(.gp-anos){display:grid;grid-template-columns:clamp(110px,13vw,168px) minmax(0,1fr);gap:clamp(18px,3vw,48px)}
+  .gp-anos{
+    display:flex;flex-direction:column;position:sticky;top:12px;align-self:start;
+    padding:6px 0;max-height:calc(100dvh - 24px);overflow:auto;background:white;
+    z-index:3;min-width:0
+  }
+  #quarto-content .gp-anos a{
+    display:flex;align-items:center;gap:12px;min-height:48px;flex:none;
+    font-size:1rem!important;font-weight:550!important;font-variant-numeric:tabular-nums;
+    text-decoration:none!important;color:#505850!important;padding:0 8px
+  }
+  .gp-anos a::before{content:"";width:16px;height:2px;background:var(--eixo)}
+  #quarto-content .gp-anos a[aria-current]{font-weight:750!important;color:#164929!important}
+  .gp-anos a[aria-current]::before{width:32px;background:#b64c10}
+  #quarto-content .gp-anos a:hover{text-decoration:underline!important;text-underline-offset:4px}
+  #quarto-content .gp-anos a:focus-visible{outline:2px solid #a54510!important;outline-offset:-3px!important}
+  .gp-marco{position:relative;min-width:0;padding:18px 0 24px 30px;scroll-margin-top:12px}
+  .gp-marco:focus-visible{outline:2px solid #a54510;outline-offset:2px}
+  .gp-eixo{position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--eixo)}
+  .gp-marco:first-child .gp-eixo{top:32px}
+  .gp-marco:last-child .gp-eixo{bottom:auto;height:32px}
+  .gp-marco:only-child .gp-eixo{height:0}
+  .gp-ponto{position:absolute;top:26px;left:-5px;width:12px;height:12px;border-radius:50%;background:#22603a;box-shadow:0 0 0 3px white}
+  .gp-marco:first-child .gp-ponto{top:-6px}
+  .gp-registro{display:grid;grid-template-columns:clamp(72px,8vw,110px) minmax(0,1fr);gap:12px;align-items:start}
+  #quarto-content .gp-ano{font-size:1.375rem!important;line-height:28px!important;color:#99410e!important;font-weight:700!important}
+  .gp-relato{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;min-width:0}
+  .gp-relato:has(img){grid-template-columns:minmax(0,1fr) clamp(160px,18vw,235px);column-gap:clamp(18px,3vw,44px)}
+  #quarto-content .gp-relato > :is(h2,p,a){grid-column:1;margin:0!important;padding:0!important;border:0!important;max-width:64ch;overflow-wrap:anywhere}
+  #quarto-content .gp-relato h2{margin:0!important;--gp-secao:clamp(1.18rem,1.05rem + .42vw,1.45rem);text-wrap:pretty}
+  #quarto-content .gp-relato img{
+    grid-column:2;grid-row:1/4;align-self:start;width:100%!important;height:auto!important;
+    aspect-ratio:1;object-fit:contain!important;max-width:100%;margin:0!important;border-radius:3px!important
+  }
+  #quarto-content .gp-relato>a{display:inline-flex;align-items:center;justify-self:start;min-height:44px;font-weight:600;text-decoration:underline!important;text-underline-offset:4px}
+ }
+ @media screen and (min-width:601px){
+  .gp-relato:has(img){grid-template-rows:auto auto 1fr}
+ }
+ @media screen and (max-width:900px){
+  .gp-cronologia:has(.gp-anos){display:block}
+  .gp-anos{flex-direction:row;top:0;gap:6px;padding:0;border-bottom:1px solid var(--eixo);max-height:none}
+  #quarto-content .gp-anos a{justify-content:center;flex:1 0 54px;border-bottom:3px solid transparent;min-height:46px}
+  .gp-anos a::before{display:none}
+  #quarto-content .gp-anos a[aria-current]{border-bottom-color:#ae480b}
+  .gp-marco{scroll-margin-top:52px}
+  .gp-registro{grid-template-columns:minmax(0,1fr);gap:6px}
+ }
+ @media screen and (max-width:600px){
+  .gp-marco{padding-left:24px;padding-bottom:12px}
+  .gp-relato:has(img){grid-template-columns:minmax(0,1fr)}
+  #quarto-content .gp-relato img{grid-area:auto;max-width:290px;justify-self:start}
+  #quarto-content .gp-ano{font-size:1.15rem!important}
+ }
+}
+

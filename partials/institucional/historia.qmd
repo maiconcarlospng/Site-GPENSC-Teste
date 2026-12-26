@@ -21,16 +21,16 @@ if (length(historia) > 1) {
 
 if (length(historia) > 0) {
   div(
-    class = "historia-linha-tempo",
+    class = "gp-cronologia",
     lapply(historia, function(item) {
       div(
-        class = "historia-item",
-        div(class = "historia-ponte", `aria-hidden` = "true", span(class = "historia-ponto")),
+        class = "gp-marco",
+        div(class = "gp-eixo", `aria-hidden` = "true", span(class = "gp-ponto")),
         div(
-          class = "historia-registro",
-          span(class = "historia-ano", as.character(item$ano)),
+          class = "gp-registro",
+          span(class = "gp-ano", as.character(item$ano)),
           div(
-            class = "historia-conteudo",
+            class = "gp-relato",
             h2(as.character(item$titulo)),
             if (!is.null(item$descricao) && nzchar(trimws(as.character(item$descricao)))) p(as.character(item$descricao)),
             if (!is.null(item$imagem) && nzchar(as.character(item$imagem))) tags$img(src = caminho_img(item$imagem), alt = paste("Imagem do registro:", item$titulo), loading = "lazy", decoding = "async", onerror = "this.remove()"),
@@ -46,4 +46,4 @@ if (length(historia) > 0) {
 ```
 
 
-<script defer src="js/historia-navegacao.js?v=20261215-setas"></script>
+<script defer src="js/historia-navegacao.js?v=20261226-anos"></script>
