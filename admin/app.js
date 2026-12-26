@@ -357,6 +357,13 @@ function favoriteControl(c,scope=''){
   const key=navFavoriteKey(c,scope),on=navigationPrefs().favorites.includes(key);
   return '<button type="button" class="gp-nav-favorite" data-favorite="'+esc(key)+'" aria-pressed="'+on+'" aria-label="'+(on?'Remover dos favoritos':'Adicionar aos favoritos')+'">'+(on?'★':'☆')+'</button>';
 }
+function setFavoriteEditing(open){
+  const button=$('#edit-favorites');
+  $('#collection-nav').classList.toggle('editing-favorites',open);
+  if(!button)return;
+  button.setAttribute('aria-expanded',String(open));
+  button.textContent=open?'Concluir edição':'Editar favoritos';
+}
 function renderNav(){
   const nav=$('#collection-nav'),scroll=nav.scrollTop,prefs=navigationPrefs();
   const focused=document.activeElement,focusAttrs=nav.contains(focused)?[...focused.attributes].filter(a=>['data-index','data-scope','data-nav-group','data-favorite','data-nav-action','data-summary','data-review','data-settings-home','data-media-home','data-maintenance'].includes(a.name)).map(a=>[a.name,a.value]):[];
@@ -384,6 +391,7 @@ function renderNav(){
   const mode=state.maintenanceMode||'editorial';
   nav.innerHTML='<button type="button" data-summary class="summary-nav-item '+(state.view==='summary'?'active':'')+'"><span class="admin-nav-label">'+adminArt('home')+'<span>Visão geral</span></span></button>'+
     '<button type="button" data-review class="summary-nav-item batch-sidebar-link '+(state.view==='review'?'active':'')+'"><span class="admin-nav-label">'+adminArt('planejamento')+'<span>Revisar e publicar</span></span><span class="nav-count" data-batch-count>0</span></button>'+
+    '<button id="edit-favorites" type="button" aria-controls="collection-nav" aria-expanded="false">Editar favoritos</button>'+
     (favoriteRows?'<div class="gp-nav-caption">Favoritos</div><div class="gp-nav-favorites">'+favoriteRows+'</div>':'')+
     '<div class="gp-nav-caption">Conteúdos</div>'+content+
     (extra.length?group('outros','Outros conteúdos','materiais',extra.map(x=>direct(x)).join(''),extra.some(x=>x.i===state.active)):'')+
@@ -393,6 +401,8 @@ function renderNav(){
     '<button type="button" data-settings-home class="summary-nav-item '+(['settings','config'].includes(state.view)?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Configurações</span></span></button>'+
     '<button type="button" data-maintenance class="summary-nav-item '+(state.view==='maintenance'&&mode==='technical'?'active':'')+'"><span class="admin-nav-label">'+adminArt('admin')+'<span>Manutenção técnica</span></span></button>'+
     action('help','Ajuda e manuais','admin',state.view==='maintenance'&&mode==='help');
+  if(nav.classList?.contains('editing-favorites'))setFavoriteEditing(true);
+  nav.querySelector('#edit-favorites').onclick=()=>setFavoriteEditing(!nav.classList.contains('editing-favorites'));
   nav.querySelector('[data-summary]').onclick=()=>renderHome();
   nav.querySelector('[data-review]').onclick=()=>openPendingReview();
   nav.querySelector('[data-settings-home]').onclick=()=>openSettingsHub();
@@ -2653,6 +2663,7 @@ function closeMobileMenu(){
   const side=$('.sidebar');
   if(!side.classList.contains('mobile-open'))return;
   const restoreFocus=side.contains(document.activeElement)||document.activeElement===document.body;
+  setFavoriteEditing(false);
   side.classList.remove('mobile-open');
   document.body.classList.remove('mobile-menu-open');
   $('.main-area').inert=false;

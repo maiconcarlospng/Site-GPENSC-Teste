@@ -4855,8 +4855,21 @@ html[data-admin-theme="dark"] #app #workspace #page-content :is(.desk-card,.sett
  #app #workspace #page-content .gp-continue #resume-section{font-size:var(--nota-ui)!important}
  #app #workspace #admin-sidebar #mobile-collection-search:placeholder-shown + #nav-global-search{display:none!important}
  #app #workspace #admin-sidebar .gp-nav-search-row #mobile-collection-search{padding-inline:10px!important}
- @media(min-width:901px) and (hover:hover) and (pointer:fine){
-  html:not([data-admin-contrast=high]) #app #workspace #collection-nav .gp-nav-row:not(:hover):not(:focus-within) .gp-nav-favorite[aria-pressed=false]{opacity:0!important}
+ @media(max-width:700px){
+  #app #workspace #admin-sidebar.mobile-open :is(.brand,.mobile-nav-head>div){display:none!important}
+ }
+ #app #workspace #admin-sidebar #edit-favorites{display:none!important}
+ @media(hover:hover) and (pointer:fine){
+  #app #workspace #admin-sidebar #collection-nav .gp-nav-row:not(:hover):not(:has(:focus-visible)) .gp-nav-favorite[aria-pressed=false]{
+   opacity:0!important;pointer-events:none
+  }
+ }
+ @media(hover:none),(pointer:coarse){
+  #app #workspace #admin-sidebar #edit-favorites{
+   display:block!important;flex:none;min-height:44px;padding:0 14px;background:transparent!important;
+   color:var(--action)!important;border:0;text-align:left;font:inherit;font-weight:600;cursor:pointer
+  }
+  #app #workspace #admin-sidebar #collection-nav:not(.editing-favorites) .gp-nav-favorite[aria-pressed=false]{display:none!important}
  }
  @media(min-width:1101px){
   #app #workspace .topbar{display:flex!important;align-items:center!important;gap:16px!important}
