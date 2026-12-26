@@ -128,6 +128,17 @@ function open(ctx){
   const overview=mode==='technical'?metric('deploy','Última publicação','Consultando…','GitHub Actions','deploy'):mode==='editorial'?metric('quality','Pendências',pending,errors+' erro(s) de dados','quality')+metric('review','Fila de revisão',drafts,drafts?'Alterações locais':'Nenhuma alteração pendente','review'):'';
   root.innerHTML='<div class="maintenance-shell gp-maint-'+mode+'"><header class="maintenance-hero"><div><h1>'+esc(title)+'</h1><p>'+esc(subtitle)+'</p></div></header>'+(overview?'<div class="maintenance-overview" aria-label="Resumo">'+overview+'</div>':'')+'<div class="maintenance-workspace"><nav class="maintenance-tabs" aria-label="'+esc(title)+'"><div class="maintenance-nav-label">Ferramentas</div>'+allowed.map(k=>'<button type="button" data-maint-tab="'+k+'" class="maintenance-tab"><span class="maintenance-tab-icon">'+icon(k)+'</span><span class="maintenance-tab-copy"><strong>'+esc(tabs[k])+'</strong><small>'+esc(descriptions[k])+'</small></span></button>').join('')+(mode==='editorial'?'<button type="button" id="maint-plan" class="maintenance-tab"><span class="maintenance-tab-icon">'+icon('calendar')+'</span><span class="maintenance-tab-copy"><strong>Planejamento semestral</strong><small>Pautas e responsáveis</small></span></button>':'')+'</nav><section class="maintenance-panel" id="maintenance-panel"></section></div></div>';
   root.querySelector('#maint-plan')?.addEventListener('click',()=>ctx.onPlan?.());
+  const nav=root.querySelector('.maintenance-tabs');
+  const menu=document.createElement('button');
+  menu.type='button';menu.className='secondary-button gp-tool-switch';
+  nav.id='gp-tool-list';
+  menu.setAttribute('aria-controls',nav.id);
+  menu.setAttribute('aria-expanded','false');
+  menu.onclick=()=>menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true'));
+  nav.before(menu);
+  nav.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && menu.offsetWidth){menu.setAttribute('aria-expanded','false');menu.focus()}
+  });
   const panel=root.querySelector('#maintenance-panel');
   let epoch=0;
   const active=()=>panel.isConnected&&state.view==='maintenance';
@@ -419,6 +430,9 @@ function open(ctx){
     if(!allowed.includes(tab))tab=allowed[0];
     const id=++epoch;
     panel.dataset.tab=tab;
+    menu.textContent='Ferramentas · '+tabs[tab];
+    if(menu.offsetWidth && nav.contains(document.activeElement))menu.focus({preventScroll:true});
+    menu.setAttribute('aria-expanded','false');
     root.querySelectorAll('[data-maint-tab]').forEach(b=>{const on=b.dataset.maintTab===tab;b.setAttribute('aria-pressed',String(on));b.classList.toggle('is-active',on)});
     ({quality:qualityPage,editorial:editorialPage,calendar:calendarPage,links:()=>linksPage(id),recordhistory:recordHistoryPage,search:searchPage,deploy:()=>deployPage(id),history:()=>historyPage(id),backup:backupPage,access:()=>accessPage(id),help:helpPage}[tab]||qualityPage)();
   }
