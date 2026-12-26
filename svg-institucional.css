@@ -316,3 +316,19 @@ html body #quarto-content main.content .objetivo-item > h3 {
 html body #quarto-content main.content .objetivo-item > h3 + p {
   grid-column: 1 / -1;
 }
+
+/* Cada par compartilha as linhas de títulos e descrições, mesmo com quebras. */
+@media (min-width: 768px) {
+  html body #quarto-content main.content .objetivos-grid .objetivo-item {
+    align-items: start;
+  }
+  @supports (grid-template-rows: subgrid) {
+    html body #quarto-content main.content .objetivos-grid .objetivo-item {
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+    }
+  }
+  html body #quarto-content main.content .objetivo-item > h3 {
+    padding-block-start: max(0px, calc(var(--gp-tema) * .35 - .5lh));
+  }
+}
