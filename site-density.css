@@ -1056,9 +1056,19 @@ html body #quarto-content main.content :is(.contato-card,.sobre-card,.ensino-eve
   }
   #quarto-content .gp-anos a[aria-current]{font-weight:750!important;color:#164929!important}
   #quarto-content .gp-anos a:hover{text-decoration:underline!important;text-underline-offset:4px}
-  #quarto-content .gp-anos a:focus-visible{outline:2px solid #a54510!important;outline-offset:-3px!important}
+  /* A linha sob o texto indica o foco sem cercar o marco inteiro. */
+  #quarto-content :is(.gp-anos,.gp-section-links),
+  #quarto-content :is(.gp-anos,.gp-section-links) a{
+    caret-color:transparent!important;-webkit-user-select:none;user-select:none
+  }
+  #quarto-content :is(.gp-anos a,.gp-section-links a,.gp-marco):focus{
+    outline:none!important;box-shadow:none!important
+  }
+  #quarto-content :is(.gp-anos a,.gp-section-links a):focus-visible,
+  #quarto-content .gp-marco:focus-visible .gp-ano{
+    text-decoration:underline double currentColor!important;text-underline-offset:4px!important
+  }
   .gp-marco{position:relative;min-width:0;padding:18px 0 24px 30px;scroll-margin-top:12px}
-  .gp-marco:focus-visible{outline:2px solid #a54510;outline-offset:2px}
   .gp-eixo{position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--eixo)}
   .gp-marco:first-child .gp-eixo{top:32px}
   .gp-marco:last-child .gp-eixo{bottom:auto;height:32px}
@@ -1095,6 +1105,7 @@ html body #quarto-content main.content :is(.contato-card,.sobre-card,.ensino-eve
   #quarto-content .gp-anos a[aria-current]{color:#a13e09!important}
   .gp-anos a[aria-current]:after{background:#b4470b;border-color:#b4470b;box-shadow:0 0 0 3px white,0 0 0 5px #b4470b}
   .gp-anos a:hover:after{background:#386448}
+  #quarto-content .gp-marco:focus-visible .gp-registro:has(img) h2{text-decoration:underline!important;text-underline-offset:4px}
   .gp-marcos .gp-marco[hidden]{display:none!important}
   .gp-marcos .gp-marco{padding:18px 0;cursor:grab}
   .gp-marcos .gp-marco:active{cursor:grabbing}
