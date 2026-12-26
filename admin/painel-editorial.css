@@ -401,3 +401,123 @@ html[data-admin-theme="dark"] #app #workspace #page-content :is(.desk-card,.sett
   #app #workspace .topbar-location #page-crumb{font-size:max(13px,.86rem)!important;line-height:1.3}
   #app #workspace .mobile-dock :is(button,a) span{font-size:max(12px,.8rem)!important}
 }
+
+/* Ritmo e legibilidade em listas, editores e ferramentas do painel. */
+@layer leituraPainel {
+ #app{
+  --corner:6px!important;--texto-ui:max(14px,.875rem);--nota-ui:max(13px,.8125rem);
+  --campo-ui:max(15px,.9375rem);--altura-ui:40px;--intervalo-ui:14px;
+  caret-color:transparent
+ }
+ html[data-admin-font=large] #app{
+  --texto-ui:max(16px,1rem);--nota-ui:max(15px,.9375rem);--campo-ui:max(17px,1rem)
+ }
+ html:not([data-admin-theme=dark]) #app{
+  --ink:#242a28!important;--muted:#515c56!important;--edge:#d7ded9!important;
+  --wash:#f3f6f3!important
+ }
+ html[data-admin-contrast=high] #app{--edge:var(--ink)!important;--muted:var(--ink)!important}
+ #app :is(input,textarea,select,[contenteditable=true]){caret-color:auto!important}
+ #app :is(nav,button,summary){user-select:none}
+ #app :is(a,button,summary,.maintenance-panel[tabindex]):focus{outline:none!important;box-shadow:none!important}
+ #app :is(a,button,summary):focus-visible{
+  text-decoration:underline double currentColor!important;text-underline-offset:3px!important;
+  box-shadow:inset 0 -3px currentColor!important
+ }
+ #app .maintenance-panel:focus-visible h2{text-decoration:underline!important;text-underline-offset:4px}
+ #app :is(input,textarea,select):focus:not([type=checkbox],[type=radio],[type=range]){
+  outline:none!important;border-color:var(--action)!important;box-shadow:inset 0 -2px var(--action)!important
+ }
+ #app #admin-sidebar #mobile-collection-search:focus{box-shadow:inset 0 -3px #ad4b09!important}
+ @media (forced-colors:active){
+  #app :is(a,button,summary,input,textarea,select):focus-visible{outline:2px solid Highlight!important}
+ }
+ #app #page-content :is(h1,.maintenance-hero h1){
+  font-size:clamp(1.375rem,1.15rem + .48vw,1.625rem)!important;
+  line-height:1.22!important;letter-spacing:-.025em!important;color:var(--ink)!important
+ }
+ #app :is(.modal,.maintenance-panel,.admin-preferences-dialog,.config-form,.panel-card) h2{
+  font-size:max(18px,1.125rem)!important;line-height:1.3!important;color:var(--ink)!important
+ }
+ #app :is(.field,.maintenance-panel,.modal,.config-form,.settings-hub-card,.page-heading,.media-toolbar,.media-folder-panel,.collection-search,.maintenance-hero,.gp-pager,.pref-setting) :is(label,small,p){
+  font-size:var(--nota-ui)!important;line-height:1.45!important
+ }
+ #app #page-content :is(.page-heading,.maintenance-hero) p{color:var(--muted)!important;margin-block:4px 0!important;font-size:var(--texto-ui)!important}
+ #app :is(.page-heading,.maintenance-hero,.gp-start,.collection-search){margin-block:0 var(--intervalo-ui)!important}
+ #app :is(.maintenance-hero,.maintenance-metric,.collection-search,.gp-start,.page-heading){gap:10px!important}
+ #app :is(.gp-start,.collection-search,.maintenance-controls,.media-toolbar,.gp-pager,.field,.config-form,.modal-body,.gp-team-filters,.gallery-photo-card,.admin-preferences-dialog,.login-card)
+ :is(input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color],[type=hidden]),select:not([multiple]),textarea){
+  min-width:0!important;max-width:100%!important;font-size:var(--campo-ui)!important;
+  line-height:1.4!important;border-radius:5px!important;font-weight:400!important
+ }
+ #app :is(.gp-start,.collection-search,.maintenance-controls,.media-toolbar,.gp-pager,.field,.config-form,.modal-body,.gp-team-filters,.gallery-photo-card,.admin-preferences-dialog,.login-card)
+ :is(input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color],[type=hidden]),select:not([multiple])){
+  min-height:var(--altura-ui)!important;height:var(--altura-ui)!important;padding-block:5px!important
+ }
+ #app #admin-sidebar #mobile-collection-search{font-size:var(--nota-ui)!important;min-height:36px!important}
+ #app .collection-search{
+  background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important
+ }
+ #app .collection-search>label,#app .collection-sort-control label{color:var(--ink)!important}
+ #app :is(.maintenance-controls,.gp-team-filters){padding:10px!important;gap:10px!important;background:var(--wash)!important}
+ #app :is(.maintenance-controls,.modal-body) :is(input[type=checkbox],input[type=radio]){
+  width:18px!important;height:18px!important;min-height:18px!important;flex-shrink:0
+ }
+ #app :is(.maintenance-metric,.desk-card,.settings-hub-card,.record-card,.panel-card,.maintenance-panel,.media-card,.gp-find,.modal,.login-card){
+  border-radius:var(--corner)!important;box-shadow:none!important
+ }
+ #app :is(.primary-button,.secondary-button,.small-button,.collection-site-link,.quiet-button,.maintenance-toolbar-button):not(#refresh-button){
+  font-size:var(--texto-ui)!important;border-radius:5px!important;line-height:1.3!important
+ }
+ #app #gp-metrics button{min-height:94px!important;padding:12px 14px!important;gap:3px!important}
+ #app #gp-metrics button strong{font-size:1.5rem!important}
+ #app #gp-metrics button span,#app .desk-card>button{font-size:var(--texto-ui)!important}
+ #app .desk-card header{min-height:44px!important;padding-block:8px!important}
+ #app .gp-desk,#app .desk-side{gap:var(--intervalo-ui)!important}
+ #app .desk-card>button{min-height:44px!important;padding-block:8px!important}
+ #app .gp-pager{margin:10px 0!important;gap:8px!important}
+ #app .maintenance-panel{scroll-margin-top:78px!important}
+ #app .maintenance-metric{min-height:80px!important;padding:12px!important}
+ #app :is(.modal-body,.config-form) .field{gap:5px!important}
+ #app .modal-body .field>label{color:var(--ink)!important;font-size:var(--texto-ui)!important}
+ #app .modal-body .field>small{color:var(--muted)!important}
+ @media(min-width:901px){
+  html[data-admin-density=compact] #app{--intervalo-ui:10px;--altura-ui:36px}
+  #app .page-content{padding-top:20px!important}
+  #app .gp-start{max-width:850px}
+  #app .gp-start :is(#global-search-open,#gp-create){min-height:var(--altura-ui)!important}
+  #app .collection-search{max-width:840px!important}
+  #app .media-filter-search{max-width:540px!important}
+  #app .maintenance-tab{min-height:46px!important;padding-block:7px!important}
+  #app :is(.modal-header,.modal-footer){padding-block:10px!important}
+  #app :is(.record-text,.record-compact,th,td){font-size:var(--texto-ui)!important;line-height:1.45!important}
+  #app #admin-sidebar .admin-nav-label{font-size:var(--texto-ui)!important}
+  html[data-admin-density=compact] #app .desk-card>button{min-height:38px!important;padding-block:5px!important}
+ }
+ @media(max-width:900px){
+  #app{--intervalo-ui:12px;--altura-ui:44px;--campo-ui:max(16px,1rem)}
+  #app #admin-sidebar #mobile-collection-search{font-size:var(--campo-ui)!important;min-height:44px!important}
+  #app .gp-start{gap:8px!important}
+  #app .page-heading{gap:8px!important}
+  #app #gp-metrics button{padding:10px!important;min-height:88px!important}
+  #app .record-card-meta{margin-block:8px!important}
+  #app .record-card-actions button{min-height:44px!important}
+  #app .maintenance-panel{scroll-margin-top:68px!important}
+  #app .maintenance-controls{padding:8px!important}
+  #app .gp-pager label{width:auto!important;gap:5px!important}
+  #app .gp-pager select{width:auto!important;min-width:62px!important}
+  #app .gp-pager :is(label,span){font-size:var(--nota-ui)!important}
+ }
+ @media(max-width:520px){
+  #app .maintenance-list article{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;height:auto!important;gap:8px!important
+  }
+  #app .maintenance-list article>:is(button,a,.maintenance-actions){
+    width:100%!important;max-width:100%!important;white-space:normal!important
+  }
+ }
+ @media(max-width:365px){
+  #app .gp-pager label{width:100%!important;justify-content:space-between!important}
+  #app .gp-pager span{margin-left:0!important}
+ }
+}
