@@ -64,7 +64,7 @@ if (nrow(publicacoes_publicadas) == 0) {
       p("Indicadores de citação e impacto bibliométrico só serão apresentados quando houver levantamento com fonte, data de consulta e método de contagem documentados.")
     ),
 
-    h2("Consultar publicações"),
+    h2(id = "gp-consultar-publicacoes", "Consultar publicações"),
     div(id="gp-obras",
       div(class="gp-filtros",
         tags$label("Autor",tags$input(type="search",id="gp-autor")),

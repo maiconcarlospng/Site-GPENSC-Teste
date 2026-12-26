@@ -81,7 +81,7 @@ div(
   class = "pagina-institucional pagina-sobre",
   tags$nav(class = "gp-local-nav", `aria-label` = "Nesta página",
     tags$span("Nesta página:"), tags$a("Sobre o grupo", href = "#gp-sobre-intro"),
-    tags$a("Objetivos", href = "#gp-sobre-objetivos"),
+    tags$a(cfg$titulo_objetivos, href = "#gp-sobre-objetivos"),
     if (nrow(fotos_sobre) > 0) tags$a("Galeria", href = "#gp-sobre-fotos"),
     tags$a("Equipe", href = "#equipe"),
     if (nrow(integrantes_egressos) > 0) tags$a("Egressos", href = "#egressos")
@@ -95,13 +95,13 @@ div(
     class = "sobre-cards",
     div(
       class = "sobre-card",
-      div(class = "sobre-card-icone", tags$i(class = "bi bi-bullseye", `aria-hidden` = "true")),
+      tags$img(class = "gp-tema", src = "img/ilustracoes/missao.svg", alt = ""),
       h2(cfg$titulo_missao),
       p(cfg$missao)
     ),
     div(
       class = "sobre-card",
-      div(class = "sobre-card-icone", tags$i(class = "bi bi-compass", `aria-hidden` = "true")),
+      tags$img(class = "gp-tema", src = "img/ilustracoes/visao.svg", alt = ""),
       h2(cfg$titulo_visao),
       p(cfg$visao)
     )
@@ -111,10 +111,21 @@ div(
   div(
     class = "objetivos-grid",
     lapply(seq_along(objetivos), function(i) {
+      # O painel aceita tanto "Tema: descrição" como um parágrafo livre.
+      texto <- trimws(objetivos[i])
+      titulo <- NULL
+      if (grepl("^[^:]{1,90}:[[:space:]]+[^[:space:]]", texto)) {
+        titulo <- trimws(sub(":.*$", "", texto))
+        titulo <- sub("^Atividades de ", "", titulo)
+        substr(titulo, 1, 1) <- toupper(substr(titulo, 1, 1))
+        texto <- trimws(sub("^[^:]+:", "", texto))
+        substr(texto, 1, 1) <- toupper(substr(texto, 1, 1))
+      }
+      icone <- c("extensao", "ensino", "pesquisa", "parcerias")[i]
       div(
         class = "objetivo-item",
-        span(class = "objetivo-numero", sprintf("%02d", i)),
-        p(objetivos[i])
+        tags$img(class = "gp-tema", src = paste0("img/ilustracoes/", icone, ".svg"), alt = ""),
+        div(if (!is.null(titulo)) h3(titulo), p(texto))
       )
     })
   ),
