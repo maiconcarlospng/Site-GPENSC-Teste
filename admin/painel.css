@@ -4639,3 +4639,107 @@ html[data-admin-theme="dark"] #app #workspace #page-content :is(.desk-card,.sett
  }
 }
 
+/* Navegação e cabeçalho comuns */
+@layer leituraPainel {
+ #app #workspace #admin-sidebar{
+  --gp-shell-bg:#f4f6f4;--gp-shell-text:#34413b;--gp-shell-dim:#53645b;--gp-shell-hover:#e6ece7;
+  --gp-shell-selected:#d9eade;--gp-shell-current:#114a30;
+  background:var(--gp-shell-bg)!important;color:var(--gp-shell-text)!important;
+  border-right:1px solid var(--edge)!important;box-shadow:none!important
+ }
+ html[data-admin-theme=dark] #app #workspace #admin-sidebar{
+  --gp-shell-bg:#14241c;--gp-shell-text:#e0eae3;--gp-shell-dim:#b5c8bb;--gp-shell-hover:#213b2e;
+  --gp-shell-selected:#30563e;--gp-shell-current:#edfff4
+ }
+ html[data-admin-contrast=high] #app #workspace #admin-sidebar{--gp-shell-text:var(--ink);--gp-shell-dim:var(--ink)}
+ #app #workspace #admin-sidebar :is(.brand,.brand span,.brand strong,.mobile-nav-head,.mobile-nav-head strong,.sidebar-bottom a,.sidebar-bottom button,#mobile-menu-close,#nav-global-search){
+  color:var(--gp-shell-text)!important
+ }
+ #app #workspace #admin-sidebar :is(.brand,.sidebar-bottom,.mobile-nav-head,.mobile-nav-search,.menu-section,.gp-nav-caption){
+  background:transparent!important;border-color:var(--edge)!important
+ }
+ #app #workspace #admin-sidebar .brand small{color:var(--gp-shell-dim)!important;font-weight:450!important;font-size:13px!important}
+ #app #workspace #admin-sidebar .brand img{width:34px!important;height:34px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+ #app #workspace #admin-sidebar #collection-nav :is(button,.admin-nav-label,.admin-nav-label>span){
+  color:var(--gp-shell-text)!important;font-weight:500!important
+ }
+ #app #workspace #admin-sidebar #collection-nav button{
+  background:transparent!important;border-radius:5px!important;box-shadow:none!important
+ }
+ #app #workspace #admin-sidebar #collection-nav button:hover{background:var(--gp-shell-hover)!important}
+ #app #workspace #admin-sidebar #collection-nav button.active{
+  background:var(--gp-shell-selected)!important
+ }
+ #app #workspace #admin-sidebar #collection-nav button.active :is(.admin-nav-label,.admin-nav-label>span){
+  color:var(--gp-shell-current)!important;font-weight:680!important
+ }
+ #app #workspace #admin-sidebar #collection-nav .gp-nav-caption{
+  font-size:12px!important;letter-spacing:.015em!important;text-transform:none!important;
+  color:var(--gp-shell-dim)!important;padding:14px 10px 5px!important
+ }
+ #app #workspace #admin-sidebar #collection-nav svg{color:var(--gp-shell-dim)!important}
+ #app #workspace #admin-sidebar .gp-nav-children{border-color:var(--edge)!important}
+ #app #workspace #admin-sidebar .gp-nav-children svg{display:none!important}
+ #app #workspace #admin-sidebar #collection-nav .gp-nav-favorite[aria-pressed=true]{color:var(--focus)!important}
+ #app #workspace #admin-sidebar #collection-nav .gp-nav-favorite{font-size:17px!important}
+ #app #workspace #admin-sidebar :is(#mobile-menu-close,#nav-global-search,#mobile-collection-search){
+  color:var(--gp-shell-text)!important;background:var(--paper)!important;border:1px solid var(--edge)!important;border-radius:5px!important
+ }
+ #app #workspace #admin-sidebar #mobile-collection-search::placeholder{color:var(--gp-shell-dim)!important}
+ #app #workspace #admin-sidebar .mobile-nav-search>label{
+  color:var(--gp-shell-text)!important;position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)
+ }
+ #app #workspace #admin-sidebar :is(a,button):focus-visible{outline:2px solid var(--action)!important;outline-offset:-2px!important}
+ #app #workspace .gp-header-search{display:none!important}
+ #app #workspace #page-content .dashboard-intro{align-items:center!important}
+ #app #workspace #page-content .dashboard-intro .collection-tools{
+  display:flex!important;gap:8px!important;align-items:center!important;flex-wrap:wrap!important
+ }
+ #app #workspace #page-content .dashboard-intro .collection-tools #gp-create{
+  display:inline-flex!important;align-items:center;justify-content:center;gap:6px;
+  min-height:var(--altura-ui)!important;white-space:nowrap!important;width:auto!important;padding-inline:14px!important
+ }
+ #app #workspace #page-content #gp-metrics{background:transparent!important;border-top:0!important;border-bottom:1px solid var(--edge)!important;margin-top:10px!important}
+ #app #workspace #page-content #gp-metrics button{padding-block:10px!important}
+ #app #workspace #page-content #gp-metrics button+button{border-left:0!important}
+ #app #workspace #page-content .desk-card header{border-bottom:1px solid var(--edge)!important}
+ #app #workspace #page-content .desk-card>button{border-bottom:0!important;padding-inline:5px!important}
+ #app #workspace #page-content .desk-card header h2{font-size:1.125rem!important}
+ #app #workspace #page-content .desk-card>button:hover{border-radius:4px!important}
+ #app #workspace #page-content .gp-continue #resume-section{font-size:var(--nota-ui)!important}
+ #app #workspace #admin-sidebar #mobile-collection-search:placeholder-shown + #nav-global-search{display:none!important}
+ #app #workspace #admin-sidebar .gp-nav-search-row #mobile-collection-search{padding-inline:10px!important}
+ @media(min-width:901px) and (hover:hover) and (pointer:fine){
+  html:not([data-admin-contrast=high]) #app #workspace #collection-nav .gp-nav-row:not(:hover):not(:focus-within) .gp-nav-favorite[aria-pressed=false]{opacity:0!important}
+ }
+ @media(min-width:1101px){
+  #app #workspace .topbar{display:flex!important;align-items:center!important;gap:16px!important}
+  #app #workspace .topbar-location{flex:1 1 auto!important;min-width:0!important}
+  #app #workspace .gp-header-search{
+   display:flex!important;align-items:center!important;flex:0 1 330px!important;
+   height:36px!important;min-width:200px!important;border-radius:6px!important;
+   background:var(--paper)!important;border:1px solid var(--edge)!important
+  }
+  #app .gp-header-search:focus-within{box-shadow:0 0 0 1px var(--action)!important}
+  #app #workspace .gp-header-search #gp-find-text{
+   color:var(--ink)!important;border:none!important;box-shadow:none!important;background:transparent!important;
+   font-weight:400!important;font-size:var(--texto-ui)!important;flex:1;min-width:0;min-height:34px!important;height:34px!important;padding:0 10px!important
+  }
+  #app .gp-header-search input::placeholder{color:var(--muted)!important}
+  #app #workspace .gp-header-search button{
+   display:grid!important;place-items:center;color:var(--muted)!important;
+   background:transparent!important;border:0!important;width:36px!important;min-height:34px!important;padding:0!important
+  }
+  #app #workspace .gp-header-search svg{width:17px;height:17px}
+  #app #workspace #top-global-search{display:none!important}
+  #app #workspace .user-area{flex:none!important;margin-left:0!important}
+ }
+ @media(max-width:700px){
+  #app #workspace #page-content .dashboard-intro.page-heading{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+  #app #workspace #page-content .dashboard-intro .collection-tools{width:100%!important;flex-wrap:nowrap!important}
+  #app #workspace #page-content .dashboard-intro .collection-tools #gp-create{flex:1!important}
+  #app #workspace #page-content #gp-metrics button{padding-inline:4px!important}
+  #app #workspace #page-content .desk-card header h2{font-size:1.03rem!important}
+ }
+}
+
