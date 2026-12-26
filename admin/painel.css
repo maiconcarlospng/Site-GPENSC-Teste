@@ -4507,3 +4507,106 @@ html[data-admin-theme="dark"] #app #workspace #page-content :is(.desk-card,.sett
  }
 }
 
+/* Listas de trabalho e navegação do painel. */
+@layer leituraPainel {
+ #app #workspace #page-content{
+   --regua:1px solid var(--edge);
+ }
+ html:not([data-admin-theme=dark]) #app #workspace #page-content{background:#fafbf9!important}
+ #app #page-content :is(.gp-section-icon,.metric-icon,.desk-icon,.desk-arrow,.settings-hub-arrow){display:none!important}
+ #app #page-content #gp-metrics{
+   gap:0!important;margin:16px 0 20px!important;border-block:var(--regua)!important;
+   background:var(--paper)!important;border-radius:0!important
+ }
+ #app #page-content #gp-metrics button{
+   position:relative;min-height:0!important;padding:14px 18px!important;
+   border:none!important;border-radius:0!important;box-shadow:none!important;
+   background:transparent!important;color:var(--ink)!important;gap:3px!important
+ }
+ #app #page-content #gp-metrics button + button{border-left:var(--regua)!important}
+ #app #page-content #gp-metrics button strong{font-size:1.6rem!important;font-weight:680!important}
+ #app #page-content #gp-metrics button span{font-weight:600!important}
+ #app #page-content #gp-metrics button small{color:var(--muted)!important;font-weight:400!important}
+ #app #page-content #gp-metrics #gp-total strong{color:var(--action)!important}
+ #app #page-content #gp-metrics #gp-issue-count.has-issues strong{color:var(--focus)!important}
+ #app #page-content #gp-metrics button:is(:focus-visible,:hover),
+ #app #page-content :is(.desk-card,.gp-settings-sections section div)>button:is(:hover,:focus-visible){
+   background:var(--wash)!important;box-shadow:inset 3px 0 var(--action)!important
+ }
+ #app #page-content .gp-desk{gap:clamp(20px,3vw,46px)!important;margin:0 0 24px!important}
+ #app #page-content .desk-card{
+   padding:0!important;background:none!important;border:0!important;border-radius:0!important
+ }
+ #app #page-content .desk-card header{
+   border-bottom:2px solid var(--action)!important;padding:6px 4px!important;min-height:40px!important
+ }
+ #app #page-content .desk-card header>span{padding-right:6px!important}
+ #app #page-content .desk-card>button{
+   border:0!important;border-bottom:var(--regua)!important;border-radius:0!important;
+   padding-inline:10px!important;font-weight:500!important;color:var(--ink)!important
+ }
+ #app #page-content .desk-total{font-weight:600!important}
+ #app #page-content .desk-side{gap:22px!important}
+ #app #page-content .gp-continue{margin:0!important}
+ #app #page-content #resume-section{
+   background:none!important;border:0!important;padding:0!important;min-height:32px!important;
+   color:var(--action)!important;font-weight:550!important;white-space:normal!important;text-align:left
+ }
+ #app #page-content :is(.gp-continue,.desk-card) button:hover{text-decoration:underline!important;text-underline-offset:3px}
+ #app #page-content .gp-settings-sections section{
+   display:grid;grid-template-columns:minmax(150px,24%) minmax(0,1fr);align-items:start;
+   border-top:var(--regua);column-gap:20px;padding-block:6px
+ }
+ #app #page-content .gp-settings-sections h2{
+   color:var(--ink)!important;font-size:1.05rem!important;line-height:1.35!important;
+   margin:0!important;padding:12px 0!important
+ }
+ #app #page-content .gp-settings-sections .settings-hub-card{
+   display:block!important;width:100%!important;min-height:48px!important;background:none!important;
+   padding:11px 10px!important;border:0!important;border-radius:0!important;text-align:left!important;
+   white-space:normal!important;overflow-wrap:anywhere
+ }
+ #app #page-content .gp-settings-sections .settings-hub-card+.settings-hub-card{border-top:var(--regua)!important}
+ #app #page-content .gp-settings-sections .settings-hub-copy{
+   display:grid!important;grid-template-columns:minmax(155px,36%) minmax(0,1fr);gap:14px!important;align-items:baseline
+ }
+ #app #page-content .settings-hub-copy strong{color:var(--action)!important;font-size:var(--texto-ui)!important;font-weight:600!important}
+ #app #page-content .settings-hub-copy small{color:var(--muted)!important;font-size:var(--nota-ui)!important;line-height:1.45!important}
+ #app #page-content .data-table th{background:var(--wash)!important;color:var(--ink)!important;font-weight:650!important}
+ #app #page-content :is(.record-card-actions,.data-table td) .small-button:not(:disabled){
+   background:none!important;box-shadow:none!important;border-color:transparent!important;font-weight:600!important
+ }
+ #app #page-content :is(.record-card-actions,.data-table td) .small-button:hover{text-decoration:underline!important;text-underline-offset:3px}
+ #app #page-content .data-table tbody tr:hover td{background:var(--wash)!important}
+ #app #page-content .maintenance-tab{border-radius:0!important;border:0!important;border-bottom:var(--regua)!important}
+ #app #page-content .maintenance-tab[aria-pressed=true]{background:var(--wash)!important;box-shadow:inset 3px 0 var(--action)!important}
+ #app #page-content .maintenance-tab-icon{display:none!important}
+ #app #page-content .maintenance-tab{display:flex!important;align-items:center!important;justify-content:flex-start!important}
+ #app #page-content .maintenance-tab[hidden]{display:none!important}
+ #app #page-content .maintenance-metric{background:var(--paper)!important;border-radius:0!important;border:0!important;border-block:var(--regua)!important}
+ #app #page-content :is(.maintenance-panel,.maintenance-controls){border-radius:3px!important}
+ @media(max-width:1000px){
+  #app #page-content .gp-settings-sections .settings-hub-copy{grid-template-columns:1fr;gap:3px!important}
+ }
+ @media(max-width:760px){
+  #app #page-content .gp-settings-sections section{display:block;padding:0 0 12px}
+  #app #page-content .gp-settings-sections h2{padding:14px 0 8px!important;border-bottom:2px solid var(--action)}
+  #app #page-content #gp-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:12px 0!important}
+  #app #page-content #gp-metrics button{padding:10px!important}
+  #app #page-content #gp-metrics button:nth-child(3){border-left:0!important}
+  #app #page-content #gp-metrics button:nth-child(n+3){border-top:var(--regua)!important}
+  #app #page-content #gp-metrics button strong{font-size:1.35rem!important}
+  #app #page-content #resume-section{min-height:44px!important}
+  #app #page-content .mobile-record-list{gap:0!important;border-top:2px solid var(--action)}
+  #app #page-content .mobile-record-list .record-card{
+    border:0!important;border-bottom:var(--regua)!important;border-radius:0!important;padding:14px 8px 6px!important
+  }
+  #app #page-content .record-card-heading strong{font-size:max(15px,.95rem)!important;line-height:1.4!important}
+  #app #page-content .record-card-actions{border-top:0!important;padding-top:0!important}
+  #app #page-content .record-card-actions button+button{border-left:var(--regua)!important;border-radius:0!important}
+  #app #modal-root .modal-body .field:not(.field-checkbox){
+    box-shadow:none!important;border:0!important;border-radius:0!important;padding:6px 0!important;background:transparent!important
+  }
+ }
+}
+
