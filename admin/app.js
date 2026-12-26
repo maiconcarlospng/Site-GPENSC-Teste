@@ -1873,7 +1873,8 @@ function renderMediaFiles(){
       pager.querySelectorAll('[data-media-page]').forEach(button=>button.onclick=()=>{
         state.mediaPage=Number(button.dataset.mediaPage);
         renderMediaFiles();
-        $('#media-grid')?.scrollIntoView({behavior:'smooth',block:'start'});
+        const reduceMotion=document.documentElement.dataset.adminMotion==='reduce'||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        $('#media-grid')?.scrollIntoView({behavior:reduceMotion?'instant':'smooth',block:'start'});
       });
     }
   }

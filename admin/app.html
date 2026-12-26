@@ -5,9 +5,17 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#173b22">
+  <script>
+    try {
+      if (JSON.parse(localStorage.getItem('gpensc_admin_visual_prefs_v1') || '{}').dark === true) {
+        document.documentElement.dataset.adminTheme = 'dark';
+        document.querySelector('meta[name="theme-color"]').content = '#191a1e';
+      }
+    } catch (_) {}
+  </script>
   <title>Painel administrativo · GPENSC</title>
   <link rel="icon" href="../img/logo_gpensc.png">
-  <link rel="stylesheet" href="painel.css?v=96e6c798d9e19324">
+  <link rel="stylesheet" href="painel.css?v=9bd9aba1f3ce3c74">
   
   
   
@@ -507,13 +515,13 @@ html[data-admin-theme="dark"] #modal-root #editor-discard{background:#463221;col
       </section>
     </section>
     <dialog id="admin-preferences-dialog" class="admin-preferences-dialog" aria-labelledby="admin-preferences-title">
-      <div class="pref-heading"><div><span class="pref-eyebrow">PERSONALIZAÇÃO</span><h2 id="admin-preferences-title">Aparência do painel</h2></div><button type="button" class="pref-close" id="admin-preferences-close" aria-label="Fechar configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+      <div class="pref-heading"><div><h2 id="admin-preferences-title">Aparência do painel</h2></div><button type="button" class="pref-close" id="admin-preferences-close" aria-label="Fechar configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
       <div class="pref-list">
-        <label class="pref-setting"><span><strong>Modo escuro</strong><small>Uma interface mais confortável à noite.</small></span><input id="pref-dark" type="checkbox"></label>
-        <label class="pref-setting"><span><strong>Modo compacto</strong><small>Mais informações em menos espaço.</small></span><input id="pref-compact" type="checkbox"></label>
-        <label class="pref-setting"><span><strong>Alto contraste</strong><small>Textos e bordas mais definidos.</small></span><input id="pref-contrast" type="checkbox"></label>
-        <label class="pref-setting"><span><strong>Fonte maior</strong><small>Aumenta o tamanho dos textos menores.</small></span><input id="pref-font" type="checkbox"></label>
-        <label class="pref-setting"><span><strong>Reduzir animações</strong><small>Evita movimentos desnecessários.</small></span><input id="pref-motion" type="checkbox"></label>
+        <label class="pref-setting"><span><strong>Modo escuro</strong><small>Fundo grafite e destaques em azul.</small></span><input id="pref-dark" type="checkbox"></label>
+        <label class="pref-setting"><span><strong>Modo compacto</strong><small>Reduz o espaço entre linhas e campos.</small></span><input id="pref-compact" type="checkbox"></label>
+        <label class="pref-setting"><span><strong>Alto contraste</strong><small>Reforça textos e contornos.</small></span><input id="pref-contrast" type="checkbox"></label>
+        <label class="pref-setting"><span><strong>Fonte maior</strong><small>Amplia textos, rótulos e menus.</small></span><input id="pref-font" type="checkbox"></label>
+        <label class="pref-setting"><span><strong>Reduzir animações</strong><small>Desativa transições e rolagem suave.</small></span><input id="pref-motion" type="checkbox"></label>
       </div>
       <div class="pref-footer"><p>As opções são salvas apenas neste navegador.</p><div><button type="button" class="pref-reset" id="admin-preferences-reset">Restaurar padrão</button><button type="button" class="pref-done" id="admin-preferences-done">Concluir</button></div></div>
     </dialog>
@@ -526,8 +534,8 @@ html[data-admin-theme="dark"] #modal-root #editor-discard{background:#463221;col
   <script src="lote-edicoes.js?v=20261220-integracao"></script>
   <script src="photo-crop.js?v=20261129-auditoria"></script>
   <script src="maintenance.js?v=20261226-qualidade"></script>
-  <script src="app.js?v=20261226-navegacao"></script>
-  <script src="admin-preferences.js?v=20261203-painel-editorial"></script>
+  <script src="app.js?v=20261226-grafite"></script>
+  <script src="admin-preferences.js?v=20261226-grafite"></script>
   <script type="module" src="marca.js?v=20261221"></script>
 </body>
 </html>

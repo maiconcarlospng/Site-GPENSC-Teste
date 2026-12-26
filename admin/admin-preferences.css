@@ -484,3 +484,149 @@ html[data-admin-theme="dark"] #app .pref-setting small{color:#c9dacb!important}
 html[data-admin-theme="dark"] #app .media-card-linked{
   border-color:#60886b;background:#284431;color:#e0f3e3
 }
+
+
+/* Aparência do painel. A ordem desta camada mantém o tema acima dos estilos de cada tela. */
+@layer preferencias {
+ #app .admin-preferences-dialog{
+  --switch-on:#17593c;--switch-off:#69737b;
+  width:min(460px,calc(100vw - 24px))!important;max-height:calc(100dvh - 24px)!important;
+  border-radius:12px!important;box-shadow:0 18px 60px #0003!important
+ }
+ #app .admin-preferences-dialog::backdrop{background:#080b1099!important;backdrop-filter:blur(2px)}
+ #app .pref-heading,#app .pref-footer{padding:14px 20px!important}
+ #app .pref-list{padding:0 20px!important}
+ #app .pref-setting{padding:12px 0!important;min-height:64px!important;gap:12px!important;cursor:pointer}
+ #app .pref-setting strong{font-size:var(--texto-ui)!important;font-weight:620!important}
+ #app .pref-setting small,#app .pref-footer p{font-size:var(--nota-ui)!important;line-height:1.4!important}
+ #app .pref-footer>div{gap:8px!important;flex-wrap:wrap}
+ #app .pref-footer button{font-size:var(--texto-ui)!important;min-height:42px!important;border-radius:6px!important;padding:7px 12px!important}
+ @media (forced-colors:none){
+  #app .pref-setting input[type=checkbox]{
+   appearance:none!important;box-sizing:border-box!important;display:block!important;flex:0 0 40px!important;
+   width:40px!important;min-width:40px!important;height:24px!important;min-height:24px!important;
+   margin:0!important;border:0!important;border-radius:20px!important;cursor:pointer;
+   background:var(--switch-off)!important;padding:3px!important
+  }
+  #app .pref-setting input[type=checkbox]::before{
+   content:'';display:block;width:18px;height:18px;background:white;border-radius:50%
+  }
+  #app .pref-setting input[type=checkbox]:checked{background:var(--switch-on)!important}
+  #app .pref-setting input[type=checkbox]:checked::before{transform:translateX(16px)}
+  #app .pref-setting input[type=checkbox]:focus-visible{outline:2px solid var(--action)!important;outline-offset:3px!important}
+ }
+ @media(max-width:480px){
+  #app .pref-heading,#app .pref-footer{padding:12px 14px!important}
+  #app .pref-list{padding:0 14px!important}
+  #app .pref-footer button{padding-inline:9px!important;min-height:44px!important}
+ }
+ html[data-admin-motion=reduce] #app :is(*,*::before,*::after){transition:none!important;animation:none!important;scroll-behavior:auto!important}
+ html[data-admin-motion=reduce]{scroll-behavior:auto!important}
+ html[data-admin-density=compact] #app #workspace #page-content :is(.desk-card>button,.maintenance-tab){
+  padding-block:5px!important;min-height:38px!important
+ }
+ html[data-admin-density=compact] #app #workspace #page-content .data-table td{padding-block:5px!important}
+ html[data-admin-density=compact] #app #workspace #page-content #gp-metrics button{padding-block:6px!important}
+ @media(max-width:900px){
+  html[data-admin-density=compact] #app #workspace #page-content :is(.desk-card>button,.maintenance-tab){min-height:44px!important}
+ }
+ html[data-admin-font=large] #app :is(.admin-nav-label,.maintenance-tab-copy strong,.pref-setting strong,.gp-pager label,.gp-pager span){font-size:1rem!important}
+ html[data-admin-font=large] #app :is(.pref-setting small,.field small,.pref-footer p,.maintenance-tab-copy small){font-size:.9375rem!important}
+ html[data-admin-theme=dark]{
+  color-scheme:dark;
+  --night-bg:#151619;--night-nav:#191a1e;--night-panel:#202125;--night-raised:#292b31;
+  --night-field:#18191d;--night-line:#393c44;--night-control:#737986;
+  --night-text:#f1f2f5;--night-muted:#b9bec9;--night-accent:#a4c7ff;
+  --night-selected:#273853;--night-button:#a6caff;--night-on-button:#101c30;
+  background:var(--night-bg)!important
+ }
+ html[data-admin-theme=dark][data-admin-contrast=high]{
+  --night-bg:#08090b;--night-nav:#101114;--night-panel:#151619;--night-line:#afb6c2;
+  --night-control:#e0e5ee;--night-text:#fff;--night-muted:#f0f2f7;--night-accent:#c0ddff
+ }
+ html[data-admin-theme=dark] #app{
+  --paper:var(--night-panel)!important;--ink:var(--night-text)!important;--muted:var(--night-muted)!important;
+  --edge:var(--night-line)!important;--wash:var(--night-raised)!important;--action:var(--night-accent)!important;
+  --focus:#ffc477!important;accent-color:var(--action)
+ }
+ html[data-admin-theme=dark] #app #workspace #admin-sidebar{
+  --gp-shell-bg:var(--night-nav)!important;--gp-shell-text:#d9dce4!important;
+  --gp-shell-dim:var(--muted)!important;--gp-shell-hover:var(--wash)!important;
+  --gp-shell-selected:var(--night-selected)!important;--gp-shell-current:var(--action)!important
+ }
+ html[data-admin-theme=dark] :is(body,#app,#workspace,.main-area,#page-content,#login-view){
+  background:var(--night-bg)!important;color:var(--night-text)!important
+ }
+ html[data-admin-theme=dark] #app :is(.topbar,.mobile-dock,.pref-footer,.modal-foot,.modal-head,.config-actions){
+  background:var(--night-nav)!important;color:var(--ink)!important;border-color:var(--edge)!important
+ }
+ html[data-admin-theme=dark] #app :is(.admin-preferences-dialog,.login-card,.table-wrap,.modal,.modal-body,.panel-card,.maintenance-panel,.maintenance-metric,.maintenance-tabs,.maintenance-list article,.batch-summary-bar>div,.batch-checkout,.batch-empty,.batch-review-item,.batch-media-item,.batch-dashboard-notice,.gallery-photo-card,.gallery-sort-bar,.media-folder-panel,.media-browser,.media-toolbar,.media-card,.media-folder-tile,.media-bulk-bar,.media-view-switch,.media-current-path,.record-card,.config-list-row,.gp-review-tools,.maintenance-help,.gp-team-review,.gp-calendar>button,.stat-card){
+  background:var(--paper)!important;color:var(--ink)!important;border-color:var(--edge)!important
+ }
+ html[data-admin-theme=dark] #app :is(.maintenance-controls,.maintenance-metric-icon,.gp-team-filters,.gp-form-help,.gp-review-flag,.maintenance-tab[aria-pressed=true],.data-table th,.media-folder-nav-item small,.media-folder-nav-item.is-active,.media-view-switch .is-active,.field,.maintenance-message,.maintenance-stats>div){
+  background:var(--wash)!important;color:var(--ink)!important;border-color:var(--edge)!important
+ }
+ html[data-admin-theme=dark] #app :is(.field,.maintenance-stats>div,.media-folder-nav-item:not(.is-active),.data-table td,.maintenance-tab:not(.is-active)){
+  background:transparent!important
+ }
+ html[data-admin-theme=dark] #app :is(.data-table tbody tr:hover td,.media-folder-nav-item:hover,.maintenance-tab:hover,.maintenance-list article:hover){background:var(--wash)!important}
+ html[data-admin-theme=dark] #app :is(.pref-heading,.pref-setting,.data-table td,.data-table tr,.maintenance-list,.media-folder-note,.mobile-record-list,.gp-field-section,.maintenance-nav-label,.media-toolbar,.batch-summary-bar,.modal-body,.record-card-actions,.record-card-meta,.maintenance-panel,.gp-team-row,.gp-find,.maintenance-list article,.gp-form-help,.settings-hub-card,.media-folder-nav-item){
+  border-color:var(--edge)!important
+ }
+ html[data-admin-theme=dark] #app :is(h1,h2,h3,.modal label,.pref-setting strong,.batch-summary-bar strong,.batch-empty strong,.batch-empty h2,.media-folder-title,.media-name,.maintenance-panel strong,.data-table td,.record-card-heading strong,.maintenance-tab-copy strong,.media-folder-nav-item,#page-crumb,.gp-team-person,.login-card strong,.mobile-dock a,.mobile-dock button,.gp-field-section,.maintenance-toolbar-button){
+  color:var(--ink)!important
+ }
+ html[data-admin-theme=dark] #app :is(.field small,.pref-setting small,.pref-footer p,.eyebrow,.workspace-label,.crumb-separator,#user-name,.activity-empty,.media-folder-note,.media-path,.media-usage-note,.media-breadcrumb,.maintenance-nav-label,.maintenance-panel p,.maintenance-panel label,.maintenance-tab-copy small,.maintenance-metric small,.gp-field-jump,.batch-summary-bar span,.batch-empty p,.record-card-meta small,.media-folder-nav-item small,.media-filter,.media-filter-options,.login-description,.login-card p,.gp-setting-icon){
+  color:var(--muted)!important
+ }
+ html[data-admin-theme=dark] #app :is(.media-folder-nav-glyph,.media-folder-tile-arrow,.maintenance-metric-icon,.media-folder-tile-text strong,.gp-review-tools a,.media-folder-nav-item.is-active,.gp-field-section,#resume-section,#refresh-activity,.config-actions a,.settings-hub-copy strong,.mobile-dock .active,.media-view-switch .is-active){
+  color:var(--action)!important
+ }
+ html[data-admin-theme=dark] #app :is(.mobile-dock .active,.maintenance-tab.is-active,.media-folder-nav-item.is-active,.media-view-switch .is-active){background:var(--night-selected)!important}
+ html[data-admin-theme=dark] #app :is(input:not([type=checkbox],[type=radio],[type=color],[type=range],[type=file]),textarea,select,.gp-header-search){
+  background:var(--night-field)!important;border-color:var(--night-control)!important;color:var(--ink)!important
+ }
+ html[data-admin-theme=dark] #app :is(input,textarea)::placeholder{color:var(--muted)!important;opacity:1!important}
+ html[data-admin-theme=dark] #app :is(.quiet-button,.small-button,.secondary-button,.collection-site-link,.admin-settings-trigger,.pref-reset,.pref-close,.maintenance-toolbar-button,.gp-pager button,#media-add,#close-modal,.gp-tool-switch,#mobile-menu-close,#nav-global-search){
+  background:var(--night-panel)!important;color:var(--ink)!important;border-color:var(--night-control)!important
+ }
+ html[data-admin-theme=dark] #app :is(.secondary-button,.small-button,.quiet-button,.admin-settings-trigger,.maintenance-toolbar-button,.pref-reset,.pref-close):hover{background:var(--wash)!important}
+ html[data-admin-theme=dark] #app :is(.primary-button,.pref-done,#gp-create,#save-config,#save-entry,#batch-publish-all){
+  color:var(--night-on-button)!important;background:var(--night-button)!important;border-color:var(--night-button)!important
+ }
+ html[data-admin-theme=dark] #app :is(.primary-button,.pref-done,#gp-create,#save-config,#save-entry,#batch-publish-all):enabled:hover{background:#c3daff!important}
+ html[data-admin-theme=dark] #app :is(.small-button[data-delete],.danger-button,#batch-discard-all,.media-delete){color:#ffadb4!important;background:#322125!important;border-color:#87515b!important}
+ html[data-admin-theme=dark] #app .gp-review-status{color:var(--ink)!important;background:var(--night-raised)!important}
+ html[data-admin-theme=dark] #app .modal-backdrop,html[data-admin-theme=dark] #app .admin-preferences-dialog::backdrop{background:#030408b8!important}
+ html[data-admin-theme=dark] #app .admin-preferences-dialog{--switch-on:#4079d8;--switch-off:#697180}
+ html[data-admin-theme=dark] #app .status-dot{background:var(--action)!important}
+ html[data-admin-theme=dark] #app #gp-sidebar-toggle{color:var(--muted)!important}
+ html[data-admin-theme=dark] #app :is(button,a,summary):focus-visible{outline:2px solid var(--action)!important;outline-offset:-2px!important}
+
+ html[data-admin-theme=dark] #app .page-heading{background:transparent!important}
+ html[data-admin-theme=dark] #app :is(.media-select-page,.media-clear-selection,.media-folder-tile-icon,.batch-publish-status,.media-crumb-separator,.login-identity-label span,.login-card label,.login-card footer a){color:var(--muted)!important}
+ html[data-admin-theme=dark] #app :is(.record-card-heading>span,.login-divider span,.login-card button:not(.primary-button)){
+  color:var(--ink)!important;background:var(--wash)!important;border-color:var(--edge)!important
+ }
+ html[data-admin-theme=dark] #app :is(#login-view,.login-card,.login-code-field){border-color:var(--edge)!important}
+ html[data-admin-theme=dark] #app .login-card{background:var(--paper)!important}
+ html[data-admin-theme=dark] #app #admin-sidebar #collection-nav button.active{border-color:var(--night-selected)!important}
+ html[data-admin-theme=dark] #app :is(.data-table td,.record-card-actions) button.small-button:not(:hover):not(:focus-visible){
+  background:transparent!important;border-color:transparent!important
+ }
+ html[data-admin-theme=dark] #app :is(.data-table td,.record-card-actions) button[data-edit]{color:var(--action)!important}
+ html[data-admin-theme=dark] #app .gp-review-status:empty{display:none!important}
+ html[data-admin-theme=dark] #app :is(input,select,textarea):focus-visible{outline:2px solid var(--action)!important;outline-offset:1px!important}
+ html[data-admin-theme=dark][data-admin-contrast=high] #app .pref-setting input[type=checkbox]{outline:1px solid white!important}
+ html[data-admin-contrast=high] #app .admin-preferences-dialog :is(.pref-footer,.pref-setting,.pref-heading){border-color:var(--ink)!important}
+ html[data-admin-theme=dark] #app :is(.media-card-preview,.media-card-thumb,.media-file-placeholder,.media-card-select,.media-extension,.media-card-linked,.media-pagination button,.media-card-actions button,.media-card-actions a){
+  background:var(--wash)!important;color:var(--ink)!important;border-color:var(--edge)!important
+ }
+ html[data-admin-theme=dark] #app :is(.media-card.is-selected,.media-pagination .is-current,.media-card-linked){
+  background:var(--night-selected)!important;color:var(--action)!important;border-color:var(--action)!important
+ }
+ html[data-admin-theme=dark] #app :is(.media-page-status,.media-usage-sections,.media-path,.media-size){color:var(--muted)!important}
+ html[data-admin-theme=dark] #app .media-replace{color:var(--action)!important}
+ html[data-admin-theme=dark] #app .media-remove-single{color:#ffadb4!important}
+ html[data-admin-theme=dark] #app :is(.media-card-actions,.media-remove-actions,.media-card-preview){border-color:var(--edge)!important}
+}
