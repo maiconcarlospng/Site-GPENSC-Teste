@@ -281,68 +281,38 @@ html body #quarto-content main#quarto-document-content > .gp-thesis-hero::after 
   }
 }
 
-/* Ilustrações decorativas. Os títulos continuam legíveis sem imagens. */
-#quarto-content {
-  --gp-tema-largura: clamp(28px, 3vw, 32px);
-  --gp-tema-gap: 8px;
+/* Quem somos — O que fazemos. A descrição usa toda a largura da coluna. */
+html body #quarto-content main.content .objetivos-grid {
+  --gp-tema: 48px;
+  gap: 0 4% !important;
 }
-html body #quarto-content main.content :is(.sobre-card,.objetivo-item) {
+@media (max-width: 980px) {
+  html body #quarto-content main.content .objetivos-grid {
+    --gp-tema: clamp(36px, 10vw, 40px);
+  }
+}
+html body #quarto-content main.content .objetivos-grid .objetivo-item {
   display: grid !important;
-  grid-template-columns: var(--gp-tema-largura) minmax(0,1fr) !important;
-  gap: 6px var(--gp-tema-gap) !important;
-  align-items: start;
+  grid-template-columns: var(--gp-tema) minmax(0,1fr) !important;
+  gap: 8px 10px !important;
+  align-items: center;
   align-content: start;
-  padding: 1.35rem 0 !important;
+  padding: 1.25rem 0 !important;
   text-align: left;
 }
-html body #quarto-content main.content img.gp-tema {
-  width: var(--gp-tema-largura) !important;
-  max-width: 32px !important;
-  max-height: 24px !important;
-  object-fit: contain;
-  align-self: start;
+html body #quarto-content main.content .objetivo-item > img.gp-tema {
+  width: var(--gp-tema) !important;
   height: auto !important;
-  grid-column: 1;
-  grid-row: 1 / span 2;
   margin: 0 !important;
 }
-html body #quarto-content main.content :is(.sobre-card,.objetivo-item) :is(h2,h3,p) {
+html body #quarto-content main.content .objetivo-item > :is(h3,p) {
   margin: 0 !important;
   overflow-wrap: anywhere;
 }
-html body #quarto-content main.content .objetivo-item h3 {
+html body #quarto-content main.content .objetivo-item > h3 {
   color: #1f4d2b;
-  margin-bottom: .4rem !important;
   font-size: 1.25rem !important;
 }
-html body #quarto-content main.content :is(.objetivos-grid,.sobre-cards) {
-  gap: 0 4% !important;
-}
-
-/* Uma imagem por destino ou seção, sem repetir o desenho em cada registro. */
-.gp-research-index a[href$="linhas.html"] { --tema: url("img/ilustracoes/linhas.svg"); }
-.gp-research-index a[href$="arvore.html"] { --tema: url("img/ilustracoes/arvore-home.svg"); }
-.gp-research-index a[href$="biblioteca.html"], #livros > h2 { --tema: url("img/ilustracoes/livros.svg"); }
-.gp-research-index a[href$="multimidia.html"] { --tema: url("img/ilustracoes/podcasts.svg"); }
-.gp-research-index a[href$="ciencia-sociedade.html"], #impacto > h2 { --tema: url("img/ilustracoes/impacto.svg"); }
-#materiais > h2 { --tema: url("img/ilustracoes/materiais.svg"); }
-#anuario > h2, #gp-consultar-publicacoes { --tema: url("img/ilustracoes/publicacoes.svg"); }
-#resultados > h2 { --tema: url("img/ilustracoes/pesquisa.svg"); }
-#iniciativas > h2 { --tema: url("img/ilustracoes/projetos.svg"); }
-#gp-ensino-atividades { --tema: url("img/ilustracoes/agenda.svg"); }
-html body #quarto-content main.content :is(.gp-research-index a,
-  :is(#materiais,#livros,#anuario,#impacto,#resultados,#iniciativas) > h2,
-  #gp-ensino-atividades,#gp-consultar-publicacoes) {
-  background-image: var(--tema) !important;
-  background-size: var(--gp-tema-largura) auto !important;
-  background-repeat: no-repeat !important;
-  background-position: left center !important;
-  padding-inline-start: calc(var(--gp-tema-largura) + var(--gp-tema-gap)) !important;
-  min-height: calc(var(--gp-tema-largura) * .8);
-}
-html body #quarto-content main.content :is(
-  :is(#materiais,#livros,#anuario,#impacto,#resultados,#iniciativas) > h2,
-  #gp-ensino-atividades,#gp-consultar-publicacoes) {
-  display: flex !important;
-  align-items: center;
+html body #quarto-content main.content .objetivo-item > h3 + p {
+  grid-column: 1 / -1;
 }
