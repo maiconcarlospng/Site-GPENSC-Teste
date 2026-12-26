@@ -495,8 +495,7 @@ cartao_noticia <- function(n, i) {
       h4(tags$a(class = "nt-titulo-link", href = detalhe_href, n$titulo)),
       if (tem(n$resumo)) p(class = "nt-resumo", n$resumo),
       tags$a(class = "nt-mais", href = detalhe_href, "Ler notícia")
-    ),
-    div(class = "nt-data", if (!is.na(n$data)) format(n$data, "%d/%m/%Y"))
+    )
   )
 }
 
