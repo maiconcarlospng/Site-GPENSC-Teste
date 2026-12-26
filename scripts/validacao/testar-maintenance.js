@@ -222,3 +222,11 @@ assert.ok(app.includes('const result=publicData;')&&!app.includes('publicData.ca
  assert.equal(vm.runInContext('closeModal(true)',ctx),true);assert.equal(root.innerHTML,'');
  console.log('Descarte explícito e detecção de alterações nos campos: aprovados.');
 }
+
+// A descrição de imagem é opcional. A revisão do texto importado continua independente.
+const reviewContext=vm.createContext({});
+vm.runInContext(app.slice(app.indexOf('function cleanDoi('),app.indexOf('function editorialReport(')),reviewContext);
+const checkRecord=(name,item)=>Array.from(reviewContext.reviewIssues({name},item,new Map(),0));
+assert.deepEqual(checkRecord('noticias',{imagem:'foto.jpg',url:'https://www.instagram.com/p/exemplo/'}),[]);
+assert.deepEqual(checkRecord('galeria',{arquivo:'foto.jpg'}),[]);
+assert.deepEqual(checkRecord('noticias',{imagem:'foto.jpg',revisao_importacao:'Pendente'}),['Revisar texto importado do Instagram']);
