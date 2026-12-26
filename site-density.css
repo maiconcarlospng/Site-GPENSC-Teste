@@ -1,5 +1,5 @@
 /* GPENSC — densidade visual com proporções originais.
-   A escala de 95% é definida apenas em site-escala.css, sem zoom geométrico.
+   A escala tipográfica é definida em site-escala.css e respeita a base do navegador.
    Este arquivo preserva os espaçamentos e as faixas em largura total. */
 @media (min-width:1100px){
   html body{--bs-body-font-size:1rem;--bs-body-line-height:1.55}
