@@ -267,69 +267,6 @@ body.page-index #quarto-content .galeria--faixa::before { content: none !importa
   }
 }
 
-/* Home: uma única faixa de comandos, fora da fotografia.
-   Setas e pausa pequenas visualmente, com área de toque confortável. */
-html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao{
-  position:static!important;inset:auto!important;transform:none!important;
-  height:auto!important;min-height:0!important;max-height:none!important;
-  display:flex!important;flex-wrap:wrap!important;align-items:center!important;
-  justify-content:center!important;gap:4px!important;
-  width:100%!important;max-width:100%!important;box-sizing:border-box!important;
-  padding:2px 8px 0!important;margin:2px auto 0!important;
-  border:0!important;border-radius:0!important;background:transparent!important;
-  box-shadow:none!important;backdrop-filter:none!important;pointer-events:auto!important;
-}
-html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao > button:is(.galeria-controle,.gp-pause){
-  position:static!important;inset:auto!important;transform:none!important;
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  box-sizing:border-box!important;flex:0 0 36px!important;width:36px!important;height:36px!important;
-  min-width:36px!important;min-height:36px!important;max-width:36px!important;
-  margin:0!important;padding:0!important;line-height:1!important;
-  border:1px solid transparent!important;border-radius:6px!important;
-  background:transparent!important;color:#365c41!important;box-shadow:none!important;
-  opacity:1!important;cursor:pointer!important;pointer-events:auto!important;
-}
-html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao > button:is(.galeria-controle,.gp-pause)::before,
-html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao > button:is(.galeria-controle,.gp-pause)::after{content:none!important}
-html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao > button:is(.galeria-controle,.gp-pause):hover{
-  background:#e1ebdd!important;color:#1f4d2b!important;transform:none!important;
-}
-html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao button:focus-visible{
-  outline:2px solid #b9560f!important;outline-offset:1px!important;border-radius:6px!important;
-}
-html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao > .gp-pause[hidden]{display:none!important}
-html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao > .gp-galeria-indicadores{
-  display:flex!important;position:static!important;flex-wrap:wrap!important;
-  align-items:center!important;justify-content:center!important;gap:0!important;
-  min-width:0!important;max-width:100%!important;width:auto!important;
-  padding:0!important;margin:0!important;background:transparent!important;
-}
-html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao .gp-galeria-indicador{
-  appearance:none!important;display:grid!important;place-items:center!important;
-  box-sizing:border-box!important;width:24px!important;min-width:24px!important;
-  height:36px!important;min-height:36px!important;padding:0!important;margin:0!important;
-  background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer!important;
-}
-html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao .gp-galeria-indicador::after{
-  content:"";display:block;width:6px;height:6px;border-radius:50%;
-  background:#788b7c;transform:none!important;
-}
-html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao .gp-galeria-indicador.ativo::after{
-  width:16px;height:6px;border-radius:4px;background:#1f4d2b;
-}
-@media(max-width:767.98px){
-  html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao{
-    gap:0!important;padding:0 4px!important;
-  }
-  html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao > button:is(.galeria-controle,.gp-pause){
-    flex-basis:44px!important;width:44px!important;max-width:44px!important;min-width:44px!important;
-    height:44px!important;min-height:44px!important;
-  }
-  html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao .gp-galeria-indicador{height:44px!important}
-}
-@media(prefers-reduced-motion:reduce){
-  html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao button{transition:none!important}
-}
 </style>
 <div class="secao">
 <div class="cell">
@@ -805,7 +742,7 @@ html body #quarto-content .galeria.galeria--faixa > .gp-galeria-navegacao .gp-ga
 </style>
 
 <!-- Faixa fotográfica da home: avanço automático, deslize e controles discretos. -->
-<script defer src="js/galeria-home.js?v=20261215-auditoria"></script>
+<script defer src="js/galeria-home.js?v=20261226-contador"></script>
 
 <!-- Paginação numérica por categoria para notícias e atualizações. -->
 <script defer src="js/paginacao-noticias.js?v=20261129-auditoria"></script>
