@@ -930,3 +930,113 @@ html body #quarto-content main.content .gp-ag-programa#agenda{
 html body #quarto-content main.content :is(.contato-card,.sobre-card,.ensino-evento,.gp-acervo-card,.gp-resultado-card) :is(h2,h3,h4){
   border-bottom:0!important;padding-bottom:0!important
 }
+
+/* Ritmo vertical das páginas públicas. Cada transição tem uma única
+   margem principal. Preservar a área de interação de mapas, árvore e fotos. */
+@layer espacos {
+ @media screen {
+  #quarto-content {
+    --gp-separacao:clamp(24px,2.35vw,34px);
+    --gp-intervalo:clamp(12px,1.2vw,18px);
+  }
+  /* O rodapé institucional fica fora da grade de conteúdo do Quarto. */
+  #quarto-content.page-rows-contents:not(:has(#gp49)) {
+    grid-template-rows:[content-top] minmax(max-content,1fr) [content-bottom] auto [page-bottom]!important;
+  }
+  #quarto-content main.content:not(:has(#gp49)){
+    padding-block:var(--gp-intervalo) 12px!important;
+  }
+  body:not(:has(#gp49)) footer.footer:has(#gp-institutional-footer){margin-top:20px!important}
+  #quarto-content main.content:not(:has(#gp49)) #title-block-header{margin:0!important;padding-block:4px 6px!important}
+  #quarto-content #title-block-header .quarto-title{min-height:0!important}
+  #quarto-content :is(.gp-illustrated-lead,.gp-thesis-hero,.gp-section-links,.gp-local-nav,.gp-biblioteca-nav){
+    margin-block:0 var(--gp-intervalo)!important;
+  }
+  #quarto-content :where(main.content:not(:has(#gp49))) h2{
+    margin-block:var(--gp-separacao) 12px!important;
+  }
+  #quarto-content :is(.sobre-card,.gp-ag-head-text,.gp-ag-side-head,.gp-sobre-fotos-cabecalho,
+    .equipe-categoria-grupo,.gp-episodio-corpo,.gp-ensino-secao,.ensino-evento,.gp-acervo-card,
+    .gp-resultado-card,.agenda-sem-atividades-texto,.pagina-agenda,.gp-episodios-secao) > :is(h2,h3,h4){
+    margin-block:0 8px!important;
+  }
+  #quarto-content :is(.gp-research-index,.gp-listagem-tabela,.pagina-projetos,.gp-ensino-conteudo,
+    .gp-resultados-grid,.parcerias-catalogo,.gp-noticias-paginacao,.contato-grade,.dataTables_wrapper){
+    margin-block:var(--gp-intervalo)!important;
+  }
+  #quarto-content .gp-research-index > a{padding-block:14px!important}
+  #quarto-content :is(.gp-acervo,.gp-resultados-grid,.ensino-eventos,.contato-grade){row-gap:8px!important}
+  #quarto-content :is(.gp-acervo-card,.gp-resultado-card,.ensino-evento,.contato-card,#gp-obras article){
+    padding-block:14px!important;
+  }
+  #quarto-content :is(.gp-tabela-dados td,.gp-acervo-card,.ensino-evento,.gp-resultado-card,
+    .sobre-abertura,.sobre-card,.gp-acervo-controles,.noticia-detalhe-texto,.gp-episodios-secao)>:last-child{
+    margin-bottom:0!important;
+  }
+  #quarto-content .gp-tabela-dados td{padding-block:10px!important}
+  #quarto-content .gp-tabela-dados caption:empty{padding:0!important}
+  /* Quem somos */
+  #quarto-content .sobre-abertura{padding-block:18px!important;margin-block:0 18px!important}
+  #quarto-content .sobre-cards{margin-block:0!important;row-gap:8px!important}
+  #quarto-content .sobre-card{padding-block:14px 4px!important}
+  #quarto-content #gp-sobre-objetivos{margin-bottom:0!important}
+  #quarto-content .objetivos-grid{margin-block:0!important;row-gap:0!important}
+  #quarto-content .objetivo-item{padding-block:16px!important}
+  #quarto-content #gp-sobre-fotos{
+    border-block:0!important;padding-block:0!important;margin-block:var(--gp-separacao)!important;
+  }
+  #quarto-content .gp-sobre-fotos-cabecalho{margin:0 0 12px!important}
+  #quarto-content .gp-sobre-fotos-cabecalho h2{margin:0!important}
+  #quarto-content .equipe-categoria-grupo{margin-block:18px!important;padding-block:12px!important}
+  #quarto-content :is(.equipe-filtros,.equipe-diretorio,.sobre-cta,#egressos){margin-block:16px!important}
+  #quarto-content #egressos{padding-top:0!important}
+  /* Página inicial, notícias e divulgação */
+  #quarto-content .secao{padding-block:6px!important}
+  #quarto-content .secao .cell-output-display > h2{margin-block:22px 12px!important}
+  #quarto-content #gp-pesquisas{margin-bottom:0!important}
+  #quarto-content :is(.gp-home-news,.gp-home-news-more,.gp-noticias-pagina .cartoes){margin-block:12px!important}
+  #quarto-content .gp-ag-programa[data-agenda="inicio"]{margin-block:12px!important;padding-block:18px!important}
+  #quarto-content .gp-ag-programa[data-agenda="inicio"]>h2{margin-block:0 6px!important}
+  #quarto-content .noticia-detalhe-item{margin-block:18px!important;padding-block:20px!important}
+  #quarto-content .noticia-detalhe-texto{white-space:normal!important;padding-block:0!important}
+  #quarto-content .noticia-detalhe-texto p{white-space:pre-line!important}
+  #quarto-content .pagina-podcasts{padding-block:0!important}
+  #quarto-content .gp-episodios-secao{margin-block:20px!important}
+  #quarto-content .gp-episodio-item{padding-block:12px!important}
+  #quarto-content :is(#agenda.gp-ag-programa,.pagina-agenda){margin-block:12px!important;padding-block:8px!important}
+  #quarto-content .gp-ag-empty-state{min-height:0!important;padding-block:14px!important}
+  #quarto-content .eventos-anteriores{padding-block:0!important;margin-block:16px!important}
+  #quarto-content .agenda-sem-atividades-texto p{margin-block:0!important}
+  #quarto-content .contato-assinatura{margin-block:12px!important}
+  #quarto-content :is(.gp-listagem-tabela,.pagina-projetos,.gp-ensino-conteudo,.gp-resultados-grid,.pagina-podcasts .gp-episodios-secao:first-child,.dataTables_wrapper,.parcerias-catalogo){margin-top:0!important}
+  #quarto-content :is(.gp-resultados-grid,.gp-biblioteca-nav,.gp-section-links:has(+section),.parcerias-catalogo){margin-bottom:0!important}
+  #quarto-content .gp-biblioteca-nav{padding-bottom:8px!important}
+  #quarto-content :is(.historia-conteudo,#gp-obras article)>:is(h3,h4){margin-block:6px!important}
+  #quarto-content .historia-linha-tempo{margin-bottom:0!important;padding-bottom:6px!important}
+  #quarto-content #livros .cartoes{margin-block:0!important}
+  #quarto-content .gp-thesis-art{width:clamp(52px,10vw,112px)!important}
+  #quarto-content .gp-thesis-hero{padding-block:4px!important;margin-bottom:6px!important}
+  #quarto-content .gp-ag-head{margin-bottom:12px!important;padding-bottom:12px!important}
+  #quarto-content #agenda :is(.gp-ag-calendar,.gp-ag-side){padding-block:14px!important}
+  #quarto-content .gp-ag-programa#agenda{margin-bottom:0!important}
+  #quarto-content .gp-ag-empty-state p{margin:0!important}
+  #quarto-content .equipe-grid{row-gap:14px!important}
+  #quarto-content .membro-card{row-gap:10px!important;padding-block:12px!important}
+  #quarto-content .membro-identidade{margin-bottom:0!important}
+  #quarto-content .membro-links{margin-top:0!important}
+  #quarto-content .equipe-categoria-grupo{padding-bottom:4px!important;margin-bottom:12px!important}
+  #quarto-content .gp-resultado-links{margin-top:10px!important}
+  #quarto-content #atividades-anteriores{margin-bottom:0!important}
+  #quarto-content .gp-tabela-dados td .gp-tabela-fonte{margin-top:0!important}
+  #quarto-content :is(.gp-ensino-conteudo,.gp-noticias-paginacao,.pagina-agenda){margin-bottom:8px!important}
+  #quarto-content .gp-episodios-secao:last-child{margin-bottom:0!important}
+  #quarto-content .sobre-cta{padding-block:14px!important}
+  #quarto-content .secao .gp-home-news-more{margin-block:6px 0!important}
+  #quarto-content .gp-ag-programa[data-agenda="inicio"]{margin-top:0!important;padding-top:12px!important}
+  #quarto-content .galeria--faixa{padding-top:10px!important}
+ }
+ @media(min-width:992px){
+  #quarto-content .hero.lupa-area{padding-block:clamp(34px,3.2vw,50px)!important;min-height:0!important}
+ }
+}
+
