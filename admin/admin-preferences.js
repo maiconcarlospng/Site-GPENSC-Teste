@@ -34,6 +34,7 @@
   }
   let current = read();
   function apply() {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',current.dark?'#191a1e':'#173b22');
     for (const [key, spec] of Object.entries(keys)) {
       document.documentElement.dataset[spec[1]] = current[key] ? spec[2] : spec[3];
     }
