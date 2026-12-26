@@ -46,4 +46,4 @@ if (length(historia) > 0) {
 ```
 
 
-<script defer src="js/historia-navegacao.js?v=20261226-anos"></script>
+<script defer src="js/historia-navegacao.js?v=20261226-eixo"></script>
