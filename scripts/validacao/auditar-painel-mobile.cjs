@@ -23,8 +23,8 @@ function mockFile(file,data){return {sha:'mock-'+file,encoding:'base64',content:
  const url='http://127.0.0.1:'+server.address().port+'/admin/app.html';
  fs.mkdirSync('mobile-qa',{recursive:true});
  try{
- for(const width of [320,390,430,980]){
- const context=await browser.newContext({viewport:{width,height:width===980?844:780},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+ for(const width of [320,390,430,786,980]){
+ const context=await browser.newContext({viewport:{width,height:width===786?1390:width===980?844:780},isMobile:true,hasTouch:true,deviceScaleFactor:1});
  let errors=[],writes=0;
  await context.route('**/*',async route=>{
   const u=new URL(route.request().url()),p=u.pathname;
@@ -78,14 +78,21 @@ function mockFile(file,data){return {sha:'mock-'+file,encoding:'base64',content:
  await page.reload({waitUntil:'domcontentloaded'});
  try{await page.locator('#workspace').waitFor({state:'visible',timeout:15000})}catch(e){log(width,'inicializacao',false,errors);await context.close();continue}
  await inspect('inicio');
+ const layout=await page.evaluate(()=>{
+  const gap=document.querySelector('.gp-start').getBoundingClientRect().top-document.querySelector('.dashboard-intro h1').getBoundingClientRect().bottom;
+  const links=[...document.querySelectorAll('.mobile-dock > *')].map(el=>el.id||el.getAttribute('href'));
+  return {gap,links};
+ });
+ log(width,'inicio-compacto',layout.gap>=0&&layout.gap<180,layout);
+ log(width,'atalhos',layout.links.join(',')==='mobile-home,mobile-review,../'&&await visible('#mobile-sections'),layout);
  await attempt('menu',async()=>{
-  await click('#mobile-dock-menu');await inspect('menu');
+  await click('#mobile-sections');await inspect('menu');
   log(width,'menu-aberto',await page.locator('#admin-sidebar').evaluate(e=>e.classList.contains('mobile-open')),{dockOculto:!(await visible('.mobile-dock'))});
   await click('#mobile-menu-close');
   log(width,'menu-fechado',!(await page.locator('#admin-sidebar').evaluate(e=>e.classList.contains('mobile-open'))),{dockVisivel:await visible('.mobile-dock')});
  });
  await attempt('noticias',async()=>{
-  await click('#mobile-dock-menu');
+  await click('#mobile-sections');
   await click('#collection-nav [data-index="'+collections.findIndex(c=>c.name==='noticias')+'"]');
   await inspect('noticias');
   const actions='[aria-controls="extra-actions"]';
@@ -113,7 +120,7 @@ function mockFile(file,data){return {sha:'mock-'+file,encoding:'base64',content:
  await attempt('aparencia',async()=>{await click('#admin-settings-trigger');await inspect('aparencia');await page.locator('#pref-font').check();await click('#admin-preferences-done');await inspect('fonte-maior');await click('#admin-settings-trigger');await page.locator('#pref-font').uncheck();await click('#admin-preferences-done')});
  await attempt('equipe',async()=>{await click('#mobile-home');await click('#team-review-open');await inspect('equipe')});
  await attempt('ferramentas',async()=>{
-  await click('#mobile-dock-menu');await click('[data-nav-action="editorial"]');
+  await click('#mobile-sections');await click('[data-nav-action="editorial"]');
   await click('.gp-tool-switch');await inspect('ferramentas-abertas');
   await click('[data-maint-tab="calendar"]');
   log(width,'calendario',await visible('#maintenance-panel[data-tab="calendar"]')&&!await visible('#gp-tool-list'),{});

@@ -2489,11 +2489,11 @@ desktopToggle.onclick=()=>setSidebar(!$('#workspace').classList.contains('gp-wid
 mobileLayout.addEventListener('change',()=>setSidebar(false));
 function updateMobileTabs(){
   const menuOpen=$('.sidebar').classList.contains('mobile-open');
-  ['#mobile-sections','#mobile-dock-menu'].forEach(id=>$(id)?.setAttribute('aria-expanded',String(menuOpen)));
-  for(const [id,current] of [['#mobile-home',state.view==='summary'],['#mobile-review',state.view==='review'],['#mobile-dock-menu',menuOpen]]){
+  $('#mobile-sections').setAttribute('aria-expanded',String(menuOpen));
+  for(const [id,current] of [['#mobile-home',state.view==='summary'],['#mobile-review',state.view==='review']]){
     const button=$(id);if(!button)continue;
     button.classList.toggle('active',current);
-    if(current&&id!=='#mobile-dock-menu')button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+    if(current)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
   }
 }
 function closeMobileMenu(){
@@ -2581,7 +2581,6 @@ function toggleMobileMenu(event){
   updateMobileTabs();
 }
 $('#mobile-sections').addEventListener('click',toggleMobileMenu);
-$('#mobile-dock-menu').addEventListener('click',toggleMobileMenu);
 $('#mobile-home').addEventListener('click',()=>{if(renderHome()!==false)window.scrollTo(0,0)});
 $('#mobile-review').addEventListener('click',()=>{if(openPendingReview()!==false)window.scrollTo(0,0)});
 mobileLayout.addEventListener?.('change',event=>{if(!event.matches)closeMobileMenu();updateMobileTabs()});

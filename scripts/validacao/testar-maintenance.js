@@ -82,13 +82,14 @@ assert.equal(reviewDue(new Date('2026-12-01T00:00:00Z'),12,new Date(2026,11,14))
 assert.equal(reviewDue('2026-02-30',12,new Date(2026,11,14)),true);
 assert.equal(reviewDue('2026-13-01',12,new Date(2026,11,14)),true);
 
-// O layout móvel tem quatro destinos e compartilha a consulta de largura com JS.
-for(const id of ['mobile-home','mobile-dock-menu','mobile-review','mobile-sections']){
+// O menu superior é único e a barra inferior mantém três atalhos.
+for(const id of ['mobile-home','mobile-review','mobile-sections']){
   assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,'Destino móvel único: '+id);
   assert.ok(app.includes("$('#"+id+"').addEventListener"),'Ação móvel conectada: '+id);
 }
 assert.ok(html.includes('class="mobile-dock"'));
-assert.ok(html.includes('grid-template-columns:repeat(4,minmax(0,1fr))'));
+assert.ok(!html.includes('mobile-dock-menu'));
+assert.ok(html.includes('grid-template-columns:repeat(3,minmax(0,1fr))'));
 assert.ok(html.includes('(hover:none) and (pointer:coarse) and (max-width:1100px)'));
 assert.ok(app.includes("$('.main-area').inert=true")&&app.includes("$('.main-area').inert=false"));
 console.log('Estrutura móvel: navegação, responsividade e controle de foco conferidos.');
