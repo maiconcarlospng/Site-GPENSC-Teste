@@ -1,14 +1,109 @@
-/* Escala editorial do GPENSC.
-   Em vez de dar zoom na raiz (o que encolhe a viewport e pode deixar
-   margens brancas no header/galeria), mantemos o layout em 100%
-   e reduzimos discretamente apenas a tipografia baseada em rem no desktop.
-   A regra é idêntica nos idiomas PT, EN e ES. */
-@media screen and (min-width: 1100px) {
+/* Tipografia pública. A camada dá prioridade às medidas de leitura sobre
+   regras antigas com !important, sem aumentar a especificidade dos seletores. */
+@layer leitura {
+ @media screen {
   html {
-    zoom: 1 !important;
-    font-size: 95% !important;
+    zoom:1!important;
+    font-size:100%!important;
+    --gp-tinta:#262a2d;
+    --gp-texto:#343638;
+    --gp-apoio:#53575a;
+    --gp-marca:#1f4d2b;
+    --gp-nota:.875rem;
+    --gp-secao:clamp(1.375rem,1.25rem + .36vw,1.625rem);
   }
-}
-@media screen and (max-width: 1099.98px) {
-  html { zoom: 1 !important; }
+  #quarto-content {font-size:1rem!important;line-height:1.6!important}
+  #quarto-header .navbar-nav .nav-link {
+    font-size:clamp(.875rem,1.08vw,.9375rem)!important;
+    font-weight:550!important;line-height:1.4!important;
+  }
+  #quarto-header .navbar-nav .nav-link:is(.active,.gp-nav-atual,[aria-current="page"]){font-weight:700!important}
+  #quarto-header .dropdown-item {font-size:.9375rem!important;line-height:1.45!important}
+  #quarto-header .navbar-nav .nav-link:not(:hover,:focus-visible,.active,.gp-nav-atual,[aria-current="page"],[aria-expanded="true"]){
+    color:var(--gp-tinta)!important;
+  }
+  #quarto-content :is(h1.title,.gp-thesis-heading h1,.noticia-detalhe-item h1,.noticia-detalhe-vazio h1) {
+    font-size:clamp(1.75rem,1.5rem + .82vw,2.25rem)!important;
+    line-height:1.18!important;font-weight:700!important;color:var(--gp-marca)!important;
+    text-wrap:balance;overflow-wrap:break-word;
+  }
+  #quarto-content :is(h2,h3,h4):not(#gp49 *, .hero *, .nt-img *) {
+    font-size:var(--gp-secao)!important;line-height:1.28!important;
+    color:var(--gp-tinta)!important;font-weight:650!important;letter-spacing:-.012em!important;
+    overflow-wrap:break-word;
+  }
+  #quarto-content :is(h3,.sobre-card h2,.gp-ag-side h2){--gp-secao:clamp(1.125rem,1.08rem + .2vw,1.25rem)}
+  #quarto-content :is(h4,.gp-episodio-corpo h3,.historia-conteudo h3){--gp-secao:1.0625rem}
+  #quarto-content :is(.hero-inst,.hero-sigla) {font-size:.9375rem!important;line-height:1.45!important}
+  #quarto-content :is(.btn,.nt-mais,.gp-local-nav,.gp-section-links a,.gp-table-search,.gp-resultado-links a,.membro-link,.gp-parceria-nome) {
+    font-size:.9375rem!important;line-height:1.45!important;letter-spacing:normal!important;
+    text-transform:none!important;font-weight:600!important;
+  }
+  #quarto-content :is(.gp-research-index a span,.gp-research-index a strong,.gp-home-research-card span,.membro-nome,.gp-episodio-corpo a,.nt-titulo-link){
+    font-size:1rem!important;line-height:1.4!important;
+  }
+  #quarto-content :is(.gp-research-index a span,.membro-nome,.objetivo-item strong) {color:var(--gp-tinta)!important}
+  #quarto-content :is(main.content,.home-arvore-texto,.noticia-detalhe-item,.noticia-detalhe-vazio,.gp-ag-programa,.nt-corpo) p:not(#gp49 *, .hero *, .nt-img *, .gp-ag-weekday) {
+    font-size:var(--gp-paragrafo,1rem)!important;
+    line-height:1.6!important;color:var(--gp-cor-leitura,var(--gp-texto))!important;
+  }
+  #quarto-content :is(.gp-illustrated-lead,.gp-thesis-heading,.gp-tabela-introducao,.gp-tabela-nota,.mapa-legenda,.gp-lattes-nota,.gp-acervo-status,.gp-ag-side-subline,.gp-sobre-fotos-contador,.gp-noticias-paginacao-status,.noticia-detalhe-data,.nt-resumo,.indicadores-citacao-nota,.gp-tabela-auxiliar){
+    --gp-cor-leitura:var(--gp-apoio);
+  }
+  #quarto-content :is(.gp-illustrated-lead p,.gp-thesis-heading p,.gp-tabela-introducao,.gp-research-index a span){
+    color:var(--gp-apoio)!important;font-size:1rem!important;line-height:1.55!important;
+  }
+  #quarto-content :is(.gp-tabela-nota,.mapa-legenda,.gp-lattes-nota,.gp-acervo-status,.gp-sobre-fotos-contador,.gp-noticias-paginacao-status,.noticia-detalhe-data,.indicadores-citacao-nota,.gp-acervo-publico,.gp-ag-side-subline){
+    --gp-paragrafo:var(--gp-nota);
+  }
+  #quarto-content :is(.gp-tabela-nota,.gp-tabela-auxiliar,.gp-sobre-fotos-contador,.gp-ag-legenda,.gp-ag-weekday,.gp-ag-month-count span,.dataTables_info,.dataTables_length label,.gp49-link-note,.gp49-project-meta,.gp49-directory-heading label){
+    font-size:var(--gp-nota)!important;line-height:1.5!important;color:var(--gp-apoio)!important;
+  }
+  #quarto-content :is(.gp-tabela-dados,.dataTable) :is(td,th,caption),
+  #quarto-content :is(.gp-tabela-dados,.dataTable) td :is(a,p,li,span,strong) {
+    --gp-paragrafo:.9375rem;
+    font-size:.9375rem!important;line-height:1.5!important;
+  }
+  #quarto-content :is(.gp-tabela-dados,.dataTable) td,
+  #quarto-content :is(.gp-records dd,.gp-records dt,.equipe-egressos-lista li,.gp-ag-empty-state strong){
+    color:var(--gp-texto)!important;
+  }
+  #quarto-content :is(.gp-tabela-dados th,.membro-cargo,.historia-ano,.gp-resultado-tipo,.noticia-detalhe-categoria,.nt-cat,.gp-acervo-tipo,.ensino-evento-tipo,.gp-thesis-tag,.gp49-kind,.gp49-detail-kind){
+    font-size:.875rem!important;line-height:1.4!important;font-weight:600!important;
+    text-transform:none!important;letter-spacing:normal!important;
+  }
+  #quarto-content :is(.historia-ano,.membro-cargo){color:#89400f!important}
+  #quarto-content :is(
+    .gp-ag-day,.gp49-help-toggle,.gp49-directory-heading button,.gp-tabela-fonte,
+    .gp-noticias-pagina-btn,.gp-ig-count,.gp-table-search button,.gp-acervo-controles label,
+    .equipe-filtro-campo label,.historia-conteudo a,.gp-biblioteca-nav a,.gp-episodio-corpo time,
+    .cartao-data,.agenda-sem-atividades-link,.agenda-sem-atividades-selo,.gp-ag-eyebrow,
+    .nt-fallback-label,.indicadores-citacao-nota strong,.eventos-anteriores summary,.dt-button span,.paginate_button
+  ) {
+    font-size:var(--gp-nota)!important;line-height:1.4!important;
+  }
+  #quarto-content :is(.gp-acervo-controles,.gp-table-search,.equipe-filtro-campo,.dataTables_wrapper,.gp-filtros) :is(input,select) {font-size:1rem!important}
+  #quarto-content .dataTables_paginate .paginate_button.current,
+  #quarto-content .dataTables_paginate .paginate_button:not(.disabled):is(:hover,:focus-visible) {
+    color:white!important;background:var(--gp-marca)!important;
+  }
+  #quarto-content :is(.equipe-filtro-campo label,.gp-acervo-controles label,.gp-table-search label,.gp-tabela-dados th) {
+    color:var(--gp-tinta)!important;font-weight:600!important;
+  }
+  #quarto-content :is(.gp-tabela-principal p,.gp-tabela-principal li,.gp-records dd){overflow-wrap:anywhere}
+  #gp-institutional-footer :is(.gp-footer-base,.gp-footer-admin,.gp-footer-affiliation,.gp-footer-links a,.gp-footer-identity p){
+    font-size:var(--gp-nota)!important;line-height:1.55!important;
+  }
+  @media(min-width:768px){
+    #quarto-content .noticia-detalhe-texto p{--gp-paragrafo:1.0625rem}
+    #quarto-content .gp-illustrated-lead p{max-width:72ch}
+  }
+  @media(max-width:1099px){
+    #quarto-header .navbar-nav .nav-link{font-size:1rem!important}
+  }
+  @media(max-width:420px){
+    #quarto-content .gp-section-links a{font-size:.875rem!important}
+    #quarto-content .gp-ag-weekday{font-size:.8125rem!important}
+  }
+ }
 }
