@@ -1,8 +1,8 @@
 itens:
   - ano: "2023"
     titulo: "Atenção Primária à Saúde: interação entre a população, a universidade e o serviço"
-    autores: "Equipe do projeto HipertenSUS"
+    autores: Equipe do projeto HipertenSUS
     editora: ""
-    url: "https://www.instagram.com/p/CuknbWAPeks/"
-
-    imagem: "img/instagram/CuknbWAPeks.jpg"
+    url: https://www.instagram.com/p/CuknbWAPeks/
+    imagem: https://www.repositorio.ufop.br/server/api/core/bitstreams/3fe29ff8-538e-45bc-907b-ca5ea702b430/content
+    atualizado_em: "2026-12-26T15:10:45.830Z"
