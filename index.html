@@ -242,14 +242,6 @@ body.page-index #quarto-content .galeria--faixa::before { content: none !importa
     padding: 0 0 9px !important;
     line-height: 1.3 !important;
   }
-  body.page-index #quarto-content .home-arvore-destaque {
-    min-height: 0 !important;
-    margin: 16px 0 !important;
-    padding: 16px !important;
-  }
-  body.page-index #quarto-content .home-arvore-destaque h2 {
-    margin: 0 0 8px !important;
-  }
   body.page-index #quarto-content .faixa-agenda {
     margin-top: 12px !important;
     padding: 20px 16px !important;
@@ -274,7 +266,8 @@ body.page-index #quarto-content .galeria--faixa::before { content: none !importa
 <h2>Pesquisas</h2>
 </div>
 </div>
-<nav class="gp-home-research-grid reveal" aria-label="Pesquisas do GPENSC">
+<div id="gp-pesquisas">
+<nav class="gp-home-research-grid" aria-label="Pesquisas do GPENSC">
   <a class="gp-home-research-card" href="linhas.html">
     <svg class="gp-home-research-icon" viewbox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="5" rx="1"></rect><path d="M12 7v5M4 16v-4h16v4M12 12v4"></path><rect x="1.5" y="16" width="5" height="5" rx="1"></rect><rect x="9.5" y="16" width="5" height="5" rx="1"></rect><rect x="17.5" y="16" width="5" height="5" rx="1"></rect></svg>
     <span>Linhas de pesquisa</span>
@@ -292,16 +285,13 @@ body.page-index #quarto-content .galeria--faixa::before { content: none !importa
     <span>Publicações</span>
   </a>
 </nav>
-<div class="cell">
-<div class="cell-output-display">
-<div class="home-arvore-destaque reveal">
-<div class="home-arvore-texto">
-<h2>Árvore do conhecimento</h2>
-<p>Explore as conexões entre os temas de pesquisa do grupo.</p>
-<a class="btn btn-secondary" href="arvore.html">Explorar conexões</a>
-</div>
-<img class="home-arvore-arte" src="img/ilustracoes/arvore-home.svg" alt="" loading="lazy" width="360" height="270">
-</div>
+<div class="home-arvore-destaque">
+  <div class="home-arvore-texto">
+    <h3>Árvore do conhecimento</h3>
+    <p>Veja como as linhas de pesquisa se relacionam com os projetos do grupo.</p>
+    <a class="gp-link-editorial" href="arvore.html"><span>Explorar a árvore</span><span aria-hidden="true"> →</span></a>
+  </div>
+  <img class="home-arvore-arte" src="img/ilustracoes/arvore-home.svg" alt="" loading="lazy" width="360" height="270">
 </div>
 </div>
 <div class="cell">
@@ -382,7 +372,7 @@ body.page-index #quarto-content .galeria--faixa::before { content: none !importa
 </div>
 </div>
 <div class="centro gp-home-news-more">
-<a class="btn btn-secondary" href="noticias.html">Todas as notícias</a>
+<a class="gp-link-editorial" href="noticias.html">Todas as notícias</a>
 </div>
 </div>
 </div>
