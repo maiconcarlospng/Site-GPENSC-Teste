@@ -215,9 +215,42 @@
       search.value='';category.value='';year.value='';refresh();search.focus();});
     groupFilters(controls);controls.hidden=false;render();
   }
+  // A tabela original continua disponível sem JavaScript.
+  function researchLines(table,rows){
+    const page=table.closest('.linhas-pesquisa-page');
+    if(!page||!rows.length)return;
+    const list=make('div',null,'gp-lines');
+    const entries=rows.map(row=>{
+      const [main,...fields]=row.cells;
+      const item=make('details'),heading=make('summary');
+      item.id=row.id;
+      const title=make('span',main.querySelector('strong').textContent,'gp-line-title');
+      const groups=make('div',null,'gp-line-groups');
+      const counts=[];
+      for(const cell of fields){
+        const n=cell.querySelectorAll('li').length;
+        if(!n)continue;
+        const label=cell.dataset.label;
+        const nouns={'Integrantes':['integrante','integrantes'],'Projetos vinculados':['projeto','projetos'],'Teses e dissertações':['defesa','defesas'],'Publicações':['publicação','publicações']};
+        counts.push(n+' '+(nouns[label]?.[n===1?0:1]||label));
+        const group=make('div');
+        group.append(make('strong',label),...cell.childNodes);
+        groups.append(group);
+      }
+      heading.append(title,make('span',counts.join(' · '),'gp-line-count'));
+      item.append(heading,...main.querySelectorAll('p'),groups);
+      if(!groups.children.length)groups.append(fields[0].textContent);
+      list.append(item);
+      return item;
+    });
+    table.closest('.gp-tabela-rolagem').replaceWith(list);
+    const intro=page.querySelector('.gp-tabela-introducao');
+    if(intro)page.append(intro);
+    return entries;
+  }
   function tableSearch(table) {
     const rows=Array.from(table.querySelectorAll('tbody tr'));
-    if(rows.length<2)return;
+    if(rows.length<2&&!table.closest('.linhas-pesquisa-page'))return;
     const index=rows.map(row=>norm(Array.from(row.cells,c=>c.textContent).join(' ')));
     const bar=make('div',null,'gp-table-search');
     const field=make('input');
@@ -230,26 +263,39 @@
     clear.type='button';
     bar.append(field,clear,count);
     (table.closest('.gp-tabela-rolagem')||table).before(bar);
+    const entries=researchLines(table,rows);
+    const displayed=entries||rows;
     function filter(){
       const words=norm(field.value).split(/\s+/).filter(Boolean);
       let total=0;
-      rows.forEach((row,i)=>{
+      displayed.forEach((row,i)=>{
         row.hidden=!words.every(word=>index[i].includes(word));
         if(!row.hidden)total++;
+        if(entries)row.open=words.length>0&&!row.hidden;
       });
       count.textContent=total?total+' de '+rows.length:'Nenhum resultado';
       clear.disabled=!field.value;
     }
     field.addEventListener('input',filter);
     clear.addEventListener('click',()=>{field.value='';filter();field.focus()});
-    window.addEventListener('hashchange',()=>{
+    function revealTarget(){
+      if(entries){
+        const entry=entries.find(item=>item.matches(':target'));
+        if(!entry)return;
+        if(entry.hidden){field.value='';filter()}
+        entry.open=true;
+        entry.scrollIntoView();
+        return;
+      }
       const target=table.querySelector(':target');
       if(!target?.closest('tr[hidden]'))return;
       field.value='';
       filter();
       target.scrollIntoView();
-    });
+    }
+    window.addEventListener('hashchange',revealTarget);
     filter();
+    if(entries)revealTarget();
   }
   function sectionLinks(page){
     const groups=[
