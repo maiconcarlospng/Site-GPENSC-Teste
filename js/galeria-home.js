@@ -91,9 +91,71 @@
       // O toque usa a rolagem nativa. Só capturar o mouse após iniciar um arraste,
       // para preservar cliques em fotografias com link de evento.
       let inicio = null, arrastou = false;
+      let velocidade = 0, ultimoX = 0, ultimoT = 0, impulso = 0;
+      const gm = window.GPenscMotion;
+      if (gm && 'IntersectionObserver' in window && Element.prototype.animate) {
+        const barra = document.createElement('span');
+        barra.className='gm-track';
+        barra.setAttribute('aria-hidden','true');
+        const botao = document.createElement('button');
+        botao.type='button';
+        botao.className='gm-control';
+        botao.setAttribute('aria-label','Pausar avanço automático da galeria');
+        botao.setAttribute('aria-pressed','false');
+        galeria.append(barra,botao);
+        faixa.querySelectorAll('.galeria-item').forEach(item=>{
+          const img=item.querySelector('img');
+          if(!img)return;
+          if(!img.complete){
+            item.classList.add('gm-pending');
+            const fim=()=>item.classList.remove('gm-pending');
+            img.addEventListener('load',fim,{once:true});
+            img.addEventListener('error',fim,{once:true});
+          }
+          const texto=img.dataset.legenda||img.title||img.alt;
+          if(texto){
+            const legenda=document.createElement('span');
+            legenda.className='gm-caption';legenda.setAttribute('aria-hidden','true');
+            legenda.textContent=texto;item.append(legenda);
+          }
+        });
+        let visivel=false, pausa=false, sobre=false, tocando=false, espera=0, ciclo;
+        const ajustar=()=>{
+          if(!visivel||pausa||sobre||tocando||espera||faixa.matches(':focus-within')||!gm.live()){
+            ciclo?.pause();return;
+          }
+          if(ciclo){ciclo.play();return}
+          ciclo=barra.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
+            {duration:gm.cfg.foto,easing:'linear'});
+          ciclo.onfinish=()=>{
+            ciclo=null;
+            if(gm.live()&&visivel&&!pausa&&!sobre&&!tocando&&!espera&&!inicio)mover(atual+1);
+            ajustar();
+          };
+        };
+        const adiar=()=>{
+          clearTimeout(espera);
+          ciclo?.cancel();ciclo=null;
+          espera=setTimeout(()=>{espera=0;ajustar()},2000);
+        };
+        botao.onclick=()=>{
+          pausa=!pausa;botao.setAttribute('aria-pressed',String(pausa));ajustar();
+        };
+        galeria.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){sobre=true;ajustar()}});
+        galeria.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){sobre=false;ajustar()}});
+        faixa.addEventListener('focusin',ajustar);
+        faixa.addEventListener('focusout',()=>requestAnimationFrame(ajustar));
+        faixa.addEventListener('pointerdown',()=>{tocando=true;ajustar()});
+        const soltar=()=>{if(tocando){tocando=false;adiar()}};
+        for(const tipo of ['pointerup','pointercancel','blur'])window.addEventListener(tipo,soltar);
+        faixa.addEventListener('wheel',adiar,{passive:true});
+        faixa.addEventListener('keydown',adiar);
+        gm.visible(galeria,on=>{visivel=on;ajustar()});
+      }
       faixa.addEventListener("dragstart", evento => evento.preventDefault());
       faixa.addEventListener("pointerdown", evento => {
         arrastou = false;
+        cancelAnimationFrame(impulso);faixa.classList.remove("gp-arrastando");velocidade=0;ultimoX=evento.clientX;ultimoT=performance.now();
         limparTempo(saltar);
         programaticoAte = 0;
         if (evento.pointerType !== "mouse" || evento.button !== 0) return;
@@ -108,13 +170,27 @@
           faixa.setPointerCapture(evento.pointerId);
           faixa.classList.add("gp-arrastando");
         }
+        const now=performance.now();
+        velocidade=(ultimoX-evento.clientX)/Math.max(8,now-ultimoT);
+        ultimoX=evento.clientX;ultimoT=now;
         faixa.scrollLeft = inicio.left + delta;
       });
-      const terminar = () => {
+      const terminar = evento => {
         if (!inicio) return;
         inicio = null;
-        faixa.classList.remove("gp-arrastando");
-        if (arrastou) sincronizar();
+        const fim=()=>{
+          faixa.classList.remove("gp-arrastando");
+          if(arrastou)sincronizar();
+        };
+        if(!arrastou||evento.type!=='pointerup'||!gm?.live()||performance.now()-ultimoT>70||Math.abs(velocidade)<.12){fim();return}
+        const x=faixa.scrollLeft,dist=Math.max(-150,Math.min(150,velocidade*88)),t0=performance.now();
+        // Inércia adicional apenas no mouse. Touch mantém a física do navegador.
+        const deslizar=t=>{
+          const k=Math.min(1,(t-t0)/260);
+          faixa.scrollLeft=x+dist*(1-(1-k)**3);
+          if(k<1&&gm.live())impulso=requestAnimationFrame(deslizar);else fim();
+        };
+        impulso=requestAnimationFrame(deslizar);
       };
       faixa.addEventListener("pointerup", terminar);
       faixa.addEventListener("pointercancel", terminar);

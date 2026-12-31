@@ -1,0 +1,102 @@
+/* GPENSC | carregar por último. Os controles de intensidade ficam em js/movimento.js. */
+:root{--gm-ease:cubic-bezier(.2,.7,.25,1);--gm-bar:linear-gradient(90deg,#1f4d2b,#d9731f,#d85a29)}
+@media screen {
+ html.gm{scroll-padding-top:calc(var(--gm-head,68px) + 10px)}
+ html.gm body.nav-fixed{padding-top:var(--gm-head,66px)!important}
+ html.gm body.nav-fixed header#quarto-header.headroom.fixed-top{
+  position:fixed!important;top:0!important;z-index:1030!important;
+  transform:translateY(0)!important;transition:transform 260ms var(--gm-ease)!important
+ }
+ html.gm.gm-small body.nav-fixed header#quarto-header.headroom.fixed-top:not(:focus-within):not(:has(.show,.collapsing)){
+  transform:translateY(-4px)!important
+ }
+ .gm #quarto-header .navbar-brand{transition:transform 260ms var(--gm-ease)!important;transform-origin:left}
+ html.gm.gm-small #quarto-header .navbar-brand{transform:scale(.94)!important}
+ .gm #quarto-header::before{content:""!important;position:absolute;inset:0;pointer-events:none;z-index:-1;
+  box-shadow:0 5px 16px #173b221c;backdrop-filter:blur(6px);opacity:0;transition:opacity .26s ease-out}
+ .gm-small #quarto-header::before{opacity:1}
+ .gm-read,.gm-track,.gm-years{position:absolute;pointer-events:none;background:var(--gm-bar);transform:scaleX(0);transform-origin:left}
+ .gm-read{position:fixed;inset:0 0 auto;height:3px;z-index:1040}
+ .gm #quarto-header .nav-link{position:relative}
+ .gm #quarto-header .nav-link::before{content:"";position:absolute;inset:auto 9px 3px;height:2px;background:var(--gm-bar);
+  transform:scaleX(0);transform-origin:left;transition:transform .24s var(--gm-ease)}
+ .gm #quarto-header .nav-link:is(:hover,:focus-visible,[aria-expanded=true])::before{transform:scaleX(1)}
+ .gm #quarto-header .dropdown-toggle::after{transition:transform .24s ease-out}
+ .gm #quarto-header .dropdown-toggle[aria-expanded=true]::after{transform:rotate(180deg)!important}
+ .gm #quarto-header .dropdown-menu.show{animation:gm-menu .23s var(--gm-ease)}
+ .gm #quarto-content .hero{isolation:isolate;overflow:hidden!important}
+ .gm-scene,.gm-layer{position:absolute;inset:0;pointer-events:none}
+ .gm-scene{z-index:-1;overflow:hidden}
+ .gm-layer{background-repeat:no-repeat;transform-origin:80% 60%}
+ .gm .gm-art{animation:gm-drift 14s ease-in-out infinite alternate}
+ .gm .hero-sigla::after{transform-origin:left;animation:gm-grow .52s .1s var(--gm-ease) backwards}
+ .gm #quarto-content .hero-quem-somos{position:relative;padding-inline:16px 28px!important}
+ .gm-arrow{display:inline-block;width:.47em;height:.47em;border:solid currentColor;border-width:1.6px 1.6px 0 0;
+  transform:rotate(45deg);transition:transform .25s var(--gm-ease);pointer-events:none;position:absolute;top:calc(50% - .24em);right:11px}
+ .nt-mais .gm-arrow{position:relative;right:auto;top:auto;margin-inline-start:5px}
+ :is(.hero-quem-somos,.nt-mais):is(:hover,:focus-visible) .gm-arrow,.nt:hover .gm-arrow{transform:translateX(3px) rotate(45deg)}
+ html.gm body #quarto-content :is(.nt,.gp-acervo-card,.contato-card){
+  position:relative;overflow:visible!important;transition:transform .28s var(--gm-ease)!important}
+ .gm-shadow{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  box-shadow:0 8px 18px #173b221a;transition:opacity .28s ease-out}
+ .gm #quarto-content :is(.nt-img,.gp-conteudo-capa){overflow:hidden}
+ .gm #quarto-content :is(.nt-photo,.gp-conteudo-capa img,.gp-home-research-icon){transition:transform .38s var(--gm-ease)!important}
+ .gm #quarto-content .gp-anos{top:var(--gm-head,68px)}
+ .gm .gm-years{height:2px;bottom:14px;transition:transform .42s var(--gm-ease)}
+ @media(min-width:901px){.gm #quarto-content .gp-anos{top:auto}}
+ @media(max-width:900px){.gm-years{bottom:0}.gm #quarto-content .gp-marco{scroll-margin-top:56px}}
+ .gm #quarto-content .galeria-item{position:relative;overflow:hidden}
+ .gm .gm-pending::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 22%,#ffffff85 50%,transparent 78%);animation:gm-shine 1.65s ease-in-out infinite}
+ .gm .gm-caption{position:absolute;inset:auto 0 0;padding:24px 58px 11px 13px;pointer-events:none;background:linear-gradient(transparent,#173b22d9);
+  color:white;font-size:.9rem;opacity:0;transform:translateY(10px);transition:transform .28s ease-out,opacity .28s ease-out}
+ .gm .galeria-item:is(:hover,:focus-within) .gm-caption, .gm .galeria-faixa:focus-visible .gm-caption{opacity:1;transform:none}
+ .gm-track{bottom:0;left:0;right:0;height:3px;z-index:3}
+ .gm-control{position:absolute;right:12px;bottom:10px;z-index:4;width:44px;height:44px;display:grid;place-items:center;
+  border:1px solid #fff9;border-radius:50%;background:#173b22df;color:white;cursor:pointer}
+ .gm-control:focus-visible{outline:3px solid #d9731f;outline-offset:2px}
+ .gm-control::after{content:"";width:12px;height:14px;border-inline:4px solid currentColor}
+ .gm-control[aria-pressed=true]::after{width:0;height:0;border:8px solid transparent;border-left:12px solid currentColor;margin-right:-9px}
+ .gm .gp-ag-empty-state img,.gm .agenda-sem-atividades-icone,.gm .gp-ag-programa:has(.gp-ag-empty-state) .gp-ag-art{animation:gm-float 6s ease-in-out infinite}
+ .gm .gp-ag-empty-state strong{position:relative}
+ .gm .gp-ag-empty-state strong::after{content:"";position:absolute;bottom:.15em;right:12px;width:4px;height:4px;margin:0 12px 2px 8px;border-radius:50%;background:#d9731f;box-shadow:6px 0 #d9731f,12px 0 #d9731f;animation:gm-pulse 2s ease-in-out infinite alternate}
+ .gm-eq{display:inline-flex;gap:2px;height:14px;align-items:center;margin-left:8px;pointer-events:none}
+ .gm-eq i{width:2px;height:100%;background:currentColor;transform:scaleY(.28)}
+ .gp-episodio-item:is(:hover,:focus-within) .gm-eq i{animation:gm-eq .43s ease-in-out infinite alternate}
+ .gm-eq i:nth-child(2){animation-delay:-.28s!important}.gm-eq i:last-child{animation-delay:-.13s!important}
+ .gm .gp-episodio-item:is(:hover,:focus-within) :is(.gp-conteudo-simbolo,.gm-play){animation:gm-pulse .58s ease-out infinite alternate}
+ .gm #quarto-content table tbody tr{transition:opacity .2s ease-out!important}
+ .gm #quarto-content table tbody tr:hover{opacity:1}
+ .gm [data-gm-rest],.gm [data-gm-rest] *{animation-play-state:paused!important}
+}
+@media(hover:hover) and (pointer:fine){
+ html.gm body #quarto-content :is(.nt,.gp-acervo-card,.contato-card):hover{transform:translateY(var(--gm-lift,-3px))!important}
+ :is(.nt,.gp-acervo-card,.contato-card):hover>.gm-shadow{opacity:1}
+ html.gm body #quarto-content :is(.nt,.gp-acervo-card):hover :is(.nt-photo,.gp-conteudo-capa img){transform:scale(var(--gm-zoom,1.035))!important}
+ html.gm body #quarto-content .gp-home-research-card:is(:hover,:focus-visible) .gp-home-research-icon{transform:scale(1.09) translateY(-1px)!important}
+ .gm-logo{align-items:center;justify-items:center;position:relative;display:inline-grid;max-width:100%}
+ .gm-logo img{grid-area:1/1}
+ .gm-logo img:last-child{filter:grayscale(1);transition:opacity .34s ease-out}
+ .parcerias-logo-item:is(:hover,:focus-within) .gm-logo img:last-child{opacity:0}
+}
+@keyframes gm-drift{from{transform:translateY(-3px)}to{transform:translateY(4px)}}
+@keyframes gm-float{50%{transform:translateY(-4px)}}
+@keyframes gm-pulse{from{opacity:.46}to{opacity:1}}
+@keyframes gm-eq{to{transform:scaleY(1)}}
+@keyframes gm-menu{from{opacity:0;transform:translateY(-5px)}}
+@keyframes gm-grow{from{transform:scaleX(0)}}
+@keyframes gm-shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-old(root),::view-transition-new(root){animation-duration:210ms;animation-timing-function:ease-out}
+}
+@media(prefers-reduced-motion:reduce),print{
+ ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+ .gm-control,.gm-read,.gm-track,.gm-years,.gm-caption,.gm-shadow,.gm-arrow,.gm-eq,.gm-logo img:last-child{display:none!important}
+}
+html.gp-a11y-motion :is(.gm-control,.gm-read,.gm-track,.gm-years,.gm-caption,.gm-shadow,.gm-arrow,.gm-eq,.gm-logo img:last-child){display:none!important}
+
+.gm .gp-episodio-item .gp-conteudo-capa{position:relative}
+.gm .gm-play{position:absolute;bottom:9px;left:9px;width:24px;height:24px;display:grid;place-items:center;background:#173b22da;border-radius:50%;z-index:1;pointer-events:none}
+.gm-play::before{content:"";border:5px solid transparent;border-left:7px solid white;margin-right:-7px}
+html:not(.gm) :is(.gm-play,.gm-control,.gm-track,.gm-read,.gm-years,.gm-caption,.gm-arrow,.gm-eq,.gm-logo img:last-child){display:none!important}
+@media print{.gm .gm-play,.gm-scene{display:none!important} html.gm #quarto-header{position:relative!important}}
