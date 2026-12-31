@@ -19,7 +19,7 @@ html body #quarto-content main#quarto-document-content:has(> .gp-illustrated-lea
 html body #quarto-content main#quarto-document-content:has(> .gp-illustrated-lead > img[src$="/ensino.svg"]) {
   --gp-editorial-icon: url("img/ilustracoes/ensino.svg");
 }
-html body #quarto-content main#quarto-document-content:has(> .gp-illustrated-lead > img[src$="/contato.svg"]) {
+html body #quarto-content main#quarto-document-content:has(.gp-illustrated-lead > img[src$="/contato.svg"]) {
   --gp-editorial-icon: url("img/ilustracoes/contato.svg");
 }
 html body #quarto-content main#quarto-document-content:has(> .gp-illustrated-lead > img[src$="/impacto.svg"]) {
@@ -59,10 +59,11 @@ html body #quarto-content main#quarto-document-content:has(> .gp-illustrated-lea
   --gp-editorial-icon: url("img/ilustracoes/linhas.svg");
 }
 
+/* O Quarto pode envolver a introdução em .cell e .cell-output-display. */
 /* Aplicar somente a páginas que já possuam uma ilustração institucional.
    A home e a Árvore do Conhecimento preservam seus cabeçalhos especiais. */
 html body #quarto-content main#quarto-document-content:is(
-  :has(> .gp-illustrated-lead),
+  :has(.gp-illustrated-lead),
   :has(> .gp-sobre-anchor)
 ) > #title-block-header.quarto-title-block {
   display:block!important;
@@ -81,7 +82,7 @@ html body #quarto-content main#quarto-document-content:is(
   overflow:visible!important;
 }
 html body #quarto-content main#quarto-document-content:is(
-  :has(> .gp-illustrated-lead),
+  :has(.gp-illustrated-lead),
   :has(> .gp-sobre-anchor)
 ) > #title-block-header .quarto-title {
   display:flex!important;
@@ -97,7 +98,7 @@ html body #quarto-content main#quarto-document-content:is(
   padding:0!important;
 }
 html body #quarto-content main#quarto-document-content:is(
-  :has(> .gp-illustrated-lead),
+  :has(.gp-illustrated-lead),
   :has(> .gp-sobre-anchor)
 ) > #title-block-header .quarto-title::after {
   content:"";
@@ -112,7 +113,7 @@ html body #quarto-content main#quarto-document-content:is(
   pointer-events:none!important;
 }
 html body #quarto-content main#quarto-document-content:is(
-  :has(> .gp-illustrated-lead),
+  :has(.gp-illustrated-lead),
   :has(> .gp-sobre-anchor)
 ) > #title-block-header h1.title {
   flex:1 1 auto!important;
@@ -125,7 +126,7 @@ html body #quarto-content main#quarto-document-content:is(
   overflow-wrap:break-word!important;
 }
 html body #quarto-content main#quarto-document-content:is(
-  :has(> .gp-illustrated-lead),
+  :has(.gp-illustrated-lead),
   :has(> .gp-sobre-anchor)
 ) > #title-block-header .quarto-title-meta {
   display:none!important;
@@ -133,7 +134,7 @@ html body #quarto-content main#quarto-document-content:is(
 
 /* O parágrafo de cada página fica diretamente abaixo do título e ocupa
    a mesma largura. Remover a caixa antiga e esconder a arte duplicada. */
-html body #quarto-content main#quarto-document-content > .gp-illustrated-lead {
+html body #quarto-content main#quarto-document-content .gp-illustrated-lead {
   display:block!important;
   box-sizing:border-box!important;
   width:100%!important;
@@ -148,10 +149,10 @@ html body #quarto-content main#quarto-document-content > .gp-illustrated-lead {
   background:transparent!important;
   box-shadow:none!important;
 }
-html body #quarto-content main#quarto-document-content > .gp-illustrated-lead > img {
+html body #quarto-content main#quarto-document-content .gp-illustrated-lead > img {
   display:none!important;
 }
-html body #quarto-content main#quarto-document-content > .gp-illustrated-lead > p {
+html body #quarto-content main#quarto-document-content .gp-illustrated-lead > p {
   display:block!important;
   width:100%!important;
   max-width:82ch!important;
@@ -184,28 +185,28 @@ h2.gp-heading-art--noticias::after{background-image:url("img/ilustracoes/noticia
 
 @media(max-width:640px){
   html body #quarto-content main#quarto-document-content:is(
-    :has(> .gp-illustrated-lead),:has(> .gp-sobre-anchor)
+    :has(.gp-illustrated-lead),:has(> .gp-sobre-anchor)
   ) > #title-block-header.quarto-title-block{
     margin:0 0 8px!important;
     padding:14px 0 4px!important;
   }
   html body #quarto-content main#quarto-document-content:is(
-    :has(> .gp-illustrated-lead),:has(> .gp-sobre-anchor)
+    :has(.gp-illustrated-lead),:has(> .gp-sobre-anchor)
   ) > #title-block-header .quarto-title{
     gap:12px!important;
     min-height:66px!important;
   }
   html body #quarto-content main#quarto-document-content:is(
-    :has(> .gp-illustrated-lead),:has(> .gp-sobre-anchor)
+    :has(.gp-illustrated-lead),:has(> .gp-sobre-anchor)
   ) > #title-block-header .quarto-title::after{
     flex-basis:68px!important;
     width:68px!important;
     height:61px!important;
   }
-  html body #quarto-content main#quarto-document-content > .gp-illustrated-lead{
+  html body #quarto-content main#quarto-document-content .gp-illustrated-lead{
     margin-bottom:21px!important;
   }
-  html body #quarto-content main#quarto-document-content > .gp-illustrated-lead > p{
+  html body #quarto-content main#quarto-document-content .gp-illustrated-lead > p{
     font-size:.94rem!important;
   }
   h2.gp-heading-art::after{flex-basis:54px;width:54px;height:43px}
@@ -213,7 +214,7 @@ h2.gp-heading-art--noticias::after{background-image:url("img/ilustracoes/noticia
 }
 @media(max-width:370px){
   html body #quarto-content main#quarto-document-content:is(
-    :has(> .gp-illustrated-lead),:has(> .gp-sobre-anchor)
+    :has(.gp-illustrated-lead),:has(> .gp-sobre-anchor)
   ) > #title-block-header .quarto-title::after{
     flex-basis:50px!important;
     width:50px!important;
@@ -225,13 +226,13 @@ h2.gp-heading-art--noticias::after{background-image:url("img/ilustracoes/noticia
 /* GPENSC — curvas botânicas discretas nos cabeçalhos ilustrados.
    Decoração exclusivamente CSS: preserva títulos, textos, SVGs, navegação e conteúdo. */
 html body #quarto-content main#quarto-document-content:is(
-  :has(> .gp-illustrated-lead), :has(> .gp-sobre-anchor), :has(> .gp-thesis-hero)
+  :has(.gp-illustrated-lead), :has(> .gp-sobre-anchor), :has(> .gp-thesis-hero)
 ) {
   --gp-header-waves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 220' preserveAspectRatio='none'%3E%3Cpath fill='%23edf4ea' d='M0 220C140 212 190 178 300 155S480 165 595 95 730 21 800 12V220Z'/%3E%3Cpath fill='%23e3efdf' d='M140 220C275 213 347 182 451 153S628 86 800 82V220Z'/%3E%3Cpath fill='%23d5e7cf' fill-opacity='.8' d='M445 220C545 189 638 166 800 157V220Z'/%3E%3C/svg%3E");
   --gp-header-hills: linear-gradient(112deg,#f8faf7 0%,#f1f6ef 100%);
 }
 html body #quarto-content main#quarto-document-content:is(
-  :has(> .gp-illustrated-lead), :has(> .gp-sobre-anchor)
+  :has(.gp-illustrated-lead), :has(> .gp-sobre-anchor)
 ) > #title-block-header.quarto-title-block {
   background:var(--gp-header-waves) right bottom / 72% 100% no-repeat,var(--gp-header-hills)!important;
   border-radius:12px!important;
@@ -239,14 +240,14 @@ html body #quarto-content main#quarto-document-content:is(
   padding:clamp(12px,2.1vw,26px) clamp(15px,2.8vw,34px)!important;
 }
 html body #quarto-content main#quarto-document-content:is(
-  :has(> .gp-illustrated-lead), :has(> .gp-sobre-anchor)
+  :has(.gp-illustrated-lead), :has(> .gp-sobre-anchor)
 ) > #title-block-header .quarto-title::after {
   background-image:var(--gp-editorial-icon,none),radial-gradient(ellipse at center,#d8e9d0 0%,#d8e9d0 56%,transparent 57%)!important;
   background-size:contain,90% 100%!important;
   background-position:center,center!important;
   background-repeat:no-repeat,no-repeat!important;
 }
-html body #quarto-content main#quarto-document-content > .gp-illustrated-lead > p {
+html body #quarto-content main#quarto-document-content .gp-illustrated-lead > p {
   padding-inline:clamp(15px,2.8vw,34px)!important;
   box-sizing:border-box!important;
 }
@@ -260,12 +261,12 @@ html body #quarto-content main#quarto-document-content > .gp-thesis-hero::after 
 }
 @media(max-width:640px){
   html body #quarto-content main#quarto-document-content:is(
-    :has(> .gp-illustrated-lead), :has(> .gp-sobre-anchor)
+    :has(.gp-illustrated-lead), :has(> .gp-sobre-anchor)
   ) > #title-block-header.quarto-title-block {
     background-size:100% 100%,100% 100%!important;
     padding:12px 14px!important;border-radius:10px!important;
   }
-  html body #quarto-content main#quarto-document-content > .gp-illustrated-lead > p {
+  html body #quarto-content main#quarto-document-content .gp-illustrated-lead > p {
     padding-inline:14px!important;
   }
   html body #quarto-content main#quarto-document-content > .gp-thesis-hero {
@@ -274,11 +275,16 @@ html body #quarto-content main#quarto-document-content > .gp-thesis-hero::after 
 }
 @media print{
   html body #quarto-content main#quarto-document-content:is(
-    :has(> .gp-illustrated-lead), :has(> .gp-sobre-anchor)
+    :has(.gp-illustrated-lead), :has(> .gp-sobre-anchor)
   ) > #title-block-header.quarto-title-block,
   html body #quarto-content main#quarto-document-content > .gp-thesis-hero {
     background:transparent!important;
   }
+}
+
+/* A introdução gerada pelo Quarto acompanha a margem do título. */
+html body #quarto-content main#quarto-document-content .cell-output-display > .gp-illustrated-lead > p {
+  padding-inline:0!important;
 }
 
 /* Quem somos — O que fazemos. A descrição usa toda a largura da coluna. */
