@@ -154,7 +154,7 @@ for(const side of [-1,1]){
     C${end*.66} ${y-3} ${end*.42} ${y+5} 0 2Z`},roots);
  }
 }
-function limb(from,to,start,end,bend=.34){
+function limb(from,to,start,end,bend=.34,sprout){
  const dx=to.x-from.x,dy=to.y-from.y;
 
  const d=`M${from.x} ${from.y} c${dx*bend} ${dy*.54} ${dx*.73} ${dy*.59} ${dx} ${dy}`;
@@ -167,6 +167,7 @@ function limb(from,to,start,end,bend=.34){
   left.push(coords(point(a,angle,radius)));
   right.unshift(coords(point(a,angle,-radius)));
  }
+ if(sprout) sprout(guide,len);
  guide.setAttribute('d','M'+left.concat(right).join(' L')+'Z');
  guide.setAttribute('fill',bark);
  guide.removeAttribute('stroke');
@@ -177,6 +178,21 @@ function drawLeaf(parent,x,y,rotation,len,color){
    const blade=el('g',{transform:`translate(${x} ${y}) rotate(${rotation}) scale(${len})`},parent);
    el('path',{d:'M0 0 Q.46 -.47 1 0 Q.47 .47 0 0',fill:color},blade);
    el('path',{d:'M0 0 Q.46 -.47 1 0 Q.52 -.06 0 0',fill:'#173f21',opacity:.23},blade);
+}
+// Raminhos decorativos presos à curva real, sem frutos nem alvos de seleção.
+function twig(origin,dx,dy,phase){
+ const group=el('g',{'aria-hidden':'true','pointer-events':'none',
+   transform:`translate(${origin.x} ${origin.y})`},limbs);
+ const cx=dx*.68,cy=dy*.24;
+ const x=t=>2*t*(1-t)*cx+t*t*dx,y=t=>2*t*(1-t)*cy+t*t*dy;
+ el('path',{d:`M0 0 Q${cx} ${cy} ${dx} ${dy}`,stroke:bark,
+   'stroke-width':5,'stroke-linecap':'round',fill:'none'},group);
+ for(let j=0;j<7;j++){
+   const t=.38+j*.102;
+   const angle=Math.atan2(y(t+.01)-y(t),x(t+.01)-x(t))*180/Math.PI;
+   const turn=j===6?0:(j%2?1:-1)*(41+18*Math.sin(phase+j));
+   drawLeaf(group,x(t),y(t),angle+turn,(portrait?39:48)+10*Math.sin(phase+2*j),colors[(phase+j*3)%5]);
+ }
 }
 // Folhagem de ligação, sem criar novos alvos ou alterar a sequência da copa.
 function topSprigs(tip){
@@ -330,7 +346,7 @@ function layoutTree(){
    174+(columns-1-col)*321+24*Math.sin(t*Math.PI);
   const x=top?0:side*spread*(portrait?radius:radius*(1-.46*t**5));
   const height=portrait&&columns===1?338+spacing*pair:382+218*row+col*218/columns*.86;
-  const y=-height+(top?0:side*19);
+  const y=-height+(top?0:side*16+Math.sin(i*2.21+.6)*(portrait?13:27));
   return {item,side,row,col,top,p:reserve(x,y,portrait?101:129,side)};
  });
  const peak=Math.max(300,...plan.map(o=>-o.p.y));
@@ -377,12 +393,24 @@ function layoutTree(){
    const key=side+':'+level;
    let joint=forks.get(key);
    if(!joint){
-    const h=junctionY(row);
-    joint={x:side*spread*(portrait?119:156),y:-h+side*12};
-    fork(side,Math.max(140,h-140)-side*8,joint,Math.max(12,31-level*5));
+    const stagger=Math.sin(1.9*level+side*1.2);
+    const h=junctionY(row)+stagger*29;
+    joint={x:side*spread*((portrait?119:156)+24*Math.cos(level*2+side)),y:-h};
+    fork(side,Math.max(127,h-114+stagger*12),joint,Math.max(12,31-level*5));
     forks.set(key,joint);
    }
-   limb(joint,p,col?13:16,5,.3);
+   const phase=3*row+col+(side>0?2:0);
+   limb(joint,p,col?13:16,5,.3+.12*Math.sin(phase+1),(guide,len)=>{
+     if(len<125||level>4)return;
+     const base=guide.getPointAtLength(len*(.23+.09*Math.cos(phase)));
+     const span=portrait?60:87;
+     twig(base,side*span,-span*(.95+.3*Math.cos(phase)),phase);
+     if(len>235){
+       const split=guide.getPointAtLength(len*.47);
+       twig(split,side*span*.93,span*(.38+.18*Math.sin(phase)),phase+2);
+     }
+   });
+   if(!col && level<4)twig(joint,-side*(portrait?65:86),-95-19*Math.cos(phase),phase+1);
   }
  }
  // Posicionar projetos depois das linhas, procurando espaço perto do ramo pai.
@@ -608,12 +636,13 @@ function updateProjectLabels(){
   for(const side of [-1,1]){
    const column=leafLayout.filter(l=>!l.project&&Math.sign(l.center.x)===side).sort((a,b)=>a.center.y-b.center.y);
    if(!column.length)continue;
-   const mid=(column[0].center.y+column.at(-1).center.y)/2;
-   column.forEach((l,i)=>{
-    const offset=i-(column.length-1)/2;
-    const natural=(l.center.y-mid)*scale;
-    rowsY.set(l,(mid-camera.y)*scale+Math.sign(offset)*Math.max(Math.abs(natural),Math.abs(offset)*43));
-   });
+   // Preservar o espaçamento entre vizinhos mesmo com galhos assimétricos.
+   const natural=column.map(l=>(l.center.y-camera.y)*scale);
+   const positions=natural.slice();
+   for(let i=1;i<positions.length;i++)
+    positions[i]=Math.max(positions[i],positions[i-1]+44);
+   const correction=(positions.at(-1)-natural.at(-1))/2;
+   column.forEach((l,i)=>rowsY.set(l,positions[i]-correction));
   }
  }
  const active=document.activeElement;

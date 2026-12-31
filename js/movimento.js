@@ -69,12 +69,9 @@
  function header(){
    const head=$('#quarto-header');
    if(!head)return;
-   const bar=add(document.body,'gm-read');
    let frame=0;
    function draw(){
      frame=0;if(off())return;
-     const max=root.scrollHeight-innerHeight;
-     bar.style.transform='scaleX('+(max>0?clamp(scrollY/max,0,1):0)+')';
      root.classList.toggle('gm-small',scrollY>55);
    }
    function queue(){if(!frame)frame=requestAnimationFrame(draw)}
@@ -85,7 +82,7 @@
    }
    addEventListener('scroll',queue,{passive:true});addEventListener('resize',measure);
    if(window.ResizeObserver){
-     const ro=new ResizeObserver(measure);ro.observe(head);ro.observe(document.body);
+     const ro=new ResizeObserver(measure);ro.observe(head);
    }
    controls.add(measure);measure();
  }

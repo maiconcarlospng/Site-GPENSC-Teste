@@ -15,8 +15,7 @@
  .gm #quarto-header::before{content:""!important;position:absolute;inset:0;pointer-events:none;z-index:-1;
   box-shadow:0 5px 16px #173b221c;backdrop-filter:blur(6px);opacity:0;transition:opacity .26s ease-out}
  .gm-small #quarto-header::before{opacity:1}
- .gm-read,.gm-track,.gm-years{position:absolute;pointer-events:none;background:var(--gm-bar);transform:scaleX(0);transform-origin:left}
- .gm-read{position:fixed;inset:0 0 auto;height:3px;z-index:1040}
+ .gm-track,.gm-years{position:absolute;pointer-events:none;background:var(--gm-bar);transform:scaleX(0);transform-origin:left}
  .gm #quarto-header .nav-link{position:relative}
  .gm #quarto-header .nav-link::before{content:"";position:absolute;inset:auto 9px 3px;height:2px;background:var(--gm-bar);
   transform:scaleX(0);transform-origin:left;transition:transform .24s var(--gm-ease)}
@@ -91,12 +90,12 @@
 }
 @media(prefers-reduced-motion:reduce),print{
  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
- .gm-control,.gm-read,.gm-track,.gm-years,.gm-caption,.gm-shadow,.gm-arrow,.gm-eq,.gm-logo img:last-child{display:none!important}
+ .gm-control,.gm-track,.gm-years,.gm-caption,.gm-shadow,.gm-arrow,.gm-eq,.gm-logo img:last-child{display:none!important}
 }
-html.gp-a11y-motion :is(.gm-control,.gm-read,.gm-track,.gm-years,.gm-caption,.gm-shadow,.gm-arrow,.gm-eq,.gm-logo img:last-child){display:none!important}
+html.gp-a11y-motion :is(.gm-control,.gm-track,.gm-years,.gm-caption,.gm-shadow,.gm-arrow,.gm-eq,.gm-logo img:last-child){display:none!important}
 
 .gm .gp-episodio-item .gp-conteudo-capa{position:relative}
 .gm .gm-play{position:absolute;bottom:9px;left:9px;width:24px;height:24px;display:grid;place-items:center;background:#173b22da;border-radius:50%;z-index:1;pointer-events:none}
 .gm-play::before{content:"";border:5px solid transparent;border-left:7px solid white;margin-right:-7px}
-html:not(.gm) :is(.gm-play,.gm-control,.gm-track,.gm-read,.gm-years,.gm-caption,.gm-arrow,.gm-eq,.gm-logo img:last-child){display:none!important}
+html:not(.gm) :is(.gm-play,.gm-control,.gm-track,.gm-years,.gm-caption,.gm-arrow,.gm-eq,.gm-logo img:last-child){display:none!important}
 @media print{.gm .gm-play,.gm-scene{display:none!important} html.gm #quarto-header{position:relative!important}}
