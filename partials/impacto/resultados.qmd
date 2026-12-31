@@ -23,7 +23,7 @@ if (nrow(publicacoes_explicadas)) {
       }
       tags$article(
         class = "gp-resultado-card",
-        span(class = "gp-resultado-tipo", paste("PESQUISA", if (tem(estudo$ano)) paste("·", estudo$ano[1]))),
+        span(class = "gp-resultado-tipo", paste("Pesquisa", if (tem(estudo$ano)) paste("·", estudo$ano[1]))),
         h3(titulo),
         p(resumo),
         if (!is.null(aplicacao)) tags$section(

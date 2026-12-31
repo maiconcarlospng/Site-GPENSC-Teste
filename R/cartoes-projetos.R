@@ -41,12 +41,6 @@ cartoes_projetos <- function(tipo_cartoes_projetos) {
   if (secao_ativa(if (extensao) "mostrar_extensao" else "mostrar_projetos")) {
     div(class="pagina-projetos gp-listagem-tabela",
       if (nrow(selecionados) > 0) tagList(
-        div(class="gp-tabela-introducao",
-          p(if (extensao)
-              "Consulte os projetos de extensão do GPENSC em ordem alfabética."
-            else
-              "Projetos de pesquisa em ordem alfabética, com linhas vinculadas e informações cadastradas.")
-        ),
         div(class="gp-tabela-rolagem", role="region", tabindex="0",
           `aria-label`=paste("Tabela de projetos de",tolower(tipo_cartoes_projetos),"com rolagem horizontal em telas menores"),
           tags$table(class="gp-tabela-dados gp-tabela-projetos",

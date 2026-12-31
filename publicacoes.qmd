@@ -21,49 +21,6 @@ if (nrow(publicacoes_publicadas) == 0) {
   estado_vazio("Acervo em atualização", "Enquanto os artigos são cadastrados, conheça as pesquisas do grupo.", "Ver projetos", "projetos.html")
 } else {
   tagList(
-    h2("Produção por ano"),
-    publicacoes_publicadas |>
-      count(ano) |>
-      plot_ly(x = ~ano, y = ~n, type = "bar", marker = list(color = "#5F9A3E")) |>
-      layout(
-        xaxis = list(title = "Ano", dtick = 1),
-        yaxis = list(title = "Publicações"),
-        paper_bgcolor = "rgba(0,0,0,0)",
-        plot_bgcolor = "rgba(0,0,0,0)"
-      ) |>
-      config(displayModeBar = FALSE),
-
-    if (nrow(artigos_periodicos) > 0) {
-      tagList(
-        h2("Periódicos e veículos de publicação"),
-        p("Distribuição dos artigos cadastrados por periódico ou veículo informado."),
-        artigos_periodicos |>
-          count(veiculo, sort = TRUE) |>
-          slice_head(n = 10) |>
-          plot_ly(
-            x = ~n,
-            y = ~reorder(veiculo, n),
-            type = "bar",
-            orientation = "h",
-            marker = list(color = "#5F9A3E")
-          ) |>
-          layout(
-            xaxis = list(title = "Artigos"),
-            yaxis = list(title = ""),
-            paper_bgcolor = "rgba(0,0,0,0)",
-            plot_bgcolor = "rgba(0,0,0,0)",
-            margin = list(l = 150)
-          ) |>
-          config(displayModeBar = FALSE)
-      )
-    },
-
-    div(
-      class = "indicadores-citacao-nota",
-      strong("Sobre métricas de citação"),
-      p("Indicadores de citação e impacto bibliométrico só serão apresentados quando houver levantamento com fonte, data de consulta e método de contagem documentados.")
-    ),
-
     h2("Consultar publicações"),
     div(id="gp-obras",
       div(class="gp-filtros",
@@ -99,6 +56,49 @@ if (nrow(publicacoes_publicadas) == 0) {
       })
     ),
     tags$script(src="js/publicacoes.js",defer="defer"),
+    h2("Produção por ano"),
+    publicacoes_publicadas |>
+      count(ano) |>
+      plot_ly(x = ~ano, y = ~n, type = "bar", marker = list(color = "#5F9A3E")) |>
+      layout(
+        xaxis = list(title = "Ano", dtick = 1),
+        yaxis = list(title = "Publicações", rangemode = "tozero", gridcolor = "#E1E8E0", tickformat = "d"),
+        paper_bgcolor = "rgba(0,0,0,0)",
+        plot_bgcolor = "rgba(0,0,0,0)"
+      ) |>
+      config(displayModeBar = FALSE),
+
+    if (nrow(artigos_periodicos) > 0) {
+      tagList(
+        h2("Periódicos e veículos de publicação"),
+        p("Artigos do acervo por periódico ou veículo de publicação."),
+        artigos_periodicos |>
+          count(veiculo, sort = TRUE) |>
+          slice_head(n = 10) |>
+          plot_ly(
+            x = ~n,
+            y = ~reorder(veiculo, n),
+            type = "bar",
+            orientation = "h",
+            marker = list(color = "#5F9A3E")
+          ) |>
+          layout(
+            xaxis = list(title = "Artigos", rangemode = "tozero", gridcolor = "#E1E8E0", tickformat = "d"),
+            yaxis = list(title = "", automargin = TRUE),
+            paper_bgcolor = "rgba(0,0,0,0)",
+            plot_bgcolor = "rgba(0,0,0,0)",
+            margin = list(l = 95, r = 12, t = 18, b = 55)
+          ) |>
+          config(displayModeBar = FALSE)
+      )
+    },
+
+    div(
+      class = "indicadores-citacao-nota",
+      strong("Sobre métricas de citação"),
+      p("Indicadores de citação e impacto bibliométrico só serão apresentados quando houver levantamento com fonte, data de consulta e método de contagem documentados.")
+    ),
+
     h2("Tabela e exportação"),
     publicacoes_publicadas |>
       transmute(

@@ -13,6 +13,37 @@
   };
   const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
   const today = new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  // Os campos originais mantêm seus eventos. No celular a busca fica sempre à vista.
+  const compact=matchMedia('(max-width: 767px)');
+  function groupFilters(box,theses=false){
+    if(!box||box.dataset.gpGroup)return;
+    const fields=theses?[box]:Array.from(box.querySelectorAll(':scope > label')).slice(1);
+    if(!fields.length)return;
+    box.dataset.gpGroup='1';
+    const panel=make('details',null,'gp-filter-panel');
+    const summary=make('summary',theses?'Filtros por coluna':'Mais filtros');
+    panel.append(summary);
+    const anchor=document.createComment('Filtros');
+    fields[0].before(anchor);
+    function adapt(){
+      if(compact.matches){
+        anchor.after(panel);
+        panel.append(...fields);
+      }else{
+        anchor.after(...fields);
+        panel.remove();
+      }
+    }
+    function count(){
+      const n=fields.filter(f=>Array.from(f.querySelectorAll('select')).some(s=>s.value)).length;
+      const used=theses?Array.from(box.querySelectorAll('select')).filter(s=>s.value).length:n;
+      summary.textContent=(theses?'Filtros por coluna':'Mais filtros')+(used?' ('+used+')':'');
+    }
+    box.addEventListener('change',count);
+    box.addEventListener('click',()=>requestAnimationFrame(count));
+    compact.addEventListener('change',adapt);
+    adapt();
+  }
   function init(root) {
     if(root.dataset.gpReady) return;
     const cards = Array.from(root.querySelectorAll('[data-gp-filter-item]'));
@@ -88,7 +119,7 @@
     search.addEventListener('input',refresh);
     for(const control of [category,year,period].filter(Boolean))control.addEventListener('change',refresh);
     reset.addEventListener('click',()=>{search.value='';category.value='';year.value='';if(period)period.value='';refresh();search.focus();});
-    controls.hidden=false;render();
+    groupFilters(controls);controls.hidden=false;render();
   }
 
   async function initNews(root){
@@ -182,7 +213,7 @@
         }
       }
       search.value='';category.value='';year.value='';refresh();search.focus();});
-    controls.hidden=false;render();
+    groupFilters(controls);controls.hidden=false;render();
   }
   function tableSearch(table) {
     const rows=Array.from(table.querySelectorAll('tbody tr'));
@@ -366,6 +397,14 @@
     function prepareTable(table){
       const scroll=table.closest('.dataTables_scrollBody');
       if(!scroll)return;
+      // Traduz também o cabeçalho que o DataTables recria ao filtrar.
+      scroll.parentElement.querySelectorAll('input[placeholder="All"]').forEach(input=>{
+        input.placeholder='Todos';
+        const i=input.closest('td,th')?.cellIndex;
+        const title=scroll.parentElement.querySelectorAll('.dataTables_scrollHead thead tr:first-child th')[i]?.textContent.trim();
+        if(title)input.setAttribute('aria-label','Filtrar por '+title);
+      });
+      groupFilters(table.closest('.dataTables_wrapper')?.querySelector('.gp-thesis-filters'),true);
       scroll.tabIndex=0;
       scroll.setAttribute('role','region');
       scroll.setAttribute('aria-label','Tabela com rolagem horizontal');

@@ -1,0 +1,296 @@
+/* GPENSC | conteúdo público. O painel e os controles da árvore têm estilos próprios. */
+/* 1. Ritmo de leitura */
+:root {
+  --gp-ed-ritmo: clamp(24px, 3vw, 40px);
+  --gp-ed-miolo: clamp(14px, 1.35vw, 20px);
+}
+@media screen {
+  html body #quarto-content main#quarto-document-content.content:not(:has(#gp49)) .gp-illustrated-lead {
+    margin-block: 0 var(--gp-ed-miolo) !important;
+  }
+  html body #quarto-content main#quarto-document-content.content .gp-illustrated-lead > p {
+    padding-inline: 0 !important;
+    max-width: 74ch !important;
+  }
+  html body #quarto-content main#quarto-document-content.content :is(.gp-tabela-introducao,.gp-section-links,.gp-local-nav,.gp-biblioteca-nav) {
+    margin-block: 0 var(--gp-ed-miolo) !important;
+  }
+  html body #quarto-content main.content .gp-tabela-introducao p {margin:0 0 8px!important}
+  html body #quarto-content main.content .gp-tabela-introducao:empty {display:none}
+  html body #quarto-content main.content .gp-acervo-controles {gap:12px 16px!important;margin-block:12px 18px!important}
+  html body #quarto-content main.content .gp-acervo-controles .gp-acervo-status {margin:0!important}
+  html body #quarto-content :is(.gp-ag-programa,.home-arvore-destaque) {margin-block:var(--gp-ed-ritmo)!important}
+  html body #quarto-content .gp-ag-programa[data-agenda="inicio"]:has(.gp-ag-empty-state) {
+    min-height:0!important; padding-block:var(--gp-ed-miolo)!important;
+  }
+  html body #quarto-content .gp-ag-programa .gp-ag-empty-state {
+    min-height:0!important; padding-block:14px!important;
+  }
+  html body #quarto-content main.content .equipe-categoria-grupo {margin-block:var(--gp-ed-ritmo)!important}
+  html body #quarto-content main.content .equipe-categoria-grupo > h3 {margin-bottom:12px!important}
+  html body #quarto-content #gp-obras article {padding-block:var(--gp-ed-miolo)!important;margin-block:0!important}
+  @media(max-width:767px) {
+    html body #quarto-content main.content .gp-illustrated-lead {margin-bottom:12px!important}
+    html body #quarto-content main.content .gp-acervo-controles {gap:9px 12px!important}
+    html body #quarto-content .gp-section-links {gap:2px 12px!important}
+    html body #quarto-content main.content .gp-thesis-hero {margin-bottom:12px!important}
+  }
+}
+
+/* 2. Verde para navegação e hierarquia, terracota escura para ações sobre branco. */
+:root {
+  --gp-ed-tinta:#1f4d2b;
+  --gp-ed-acao:#91400e;
+  --gp-ed-nota:#49584e;
+  --gp-ed-filete:#d6e0d7;
+  --gp-ed-papel:#f5f7f3;
+}
+html body #quarto-content main.content :is(.gp-tabela-auxiliar,.gp-tabela-nota,.membro-cargo,.gp-acervo-status,.gp-parceria-nome,.gp-resultado-tipo) {
+  color:var(--gp-ed-nota)!important;
+}
+html body #quarto-content :is(.nt-mais,.gp-link-editorial,.ensino-evento-tipo,.gp-marco .gp-ano,.gp-acervo-card a:not(.btn)) {color:var(--gp-ed-acao)!important}
+html body #quarto-content main.content :is(.gp-tabela-dados thead th,.membro-nome,.gp-research-index strong) {color:var(--gp-ed-tinta)!important}
+html body #quarto-content main.content .contato-card .btn {background:#99440e!important;color:white!important;border-color:#99440e!important}
+html body #quarto-content main.content .contato-card .btn:is(:hover,:focus-visible){background:#79370e!important}
+html.gm body header#quarto-header::after {background:var(--gp-ed-filete)!important;height:1px!important}
+html body #quarto-content main.content :is(.equipe-diretorio,.gp-tabela-rolagem,.gp-episodios-lista) {box-shadow:none!important}
+html body #quarto-content main.content .gp-tabela-dados :is(td,th) {border-color:var(--gp-ed-filete)!important}
+html body #quarto-content main.content .gp-tabela-dados tr:hover > td {background-color:#eff5ed!important}
+html body #quarto-content #gp-pesquisas .gp-home-research-grid .gp-home-research-card svg.gp-home-research-icon {color:var(--gp-ed-acao)!important}
+
+/* 3. Manter os desenhos institucionais e tratar os símbolos utilitários como uma família. */
+html body #quarto-content .gp-home-research-grid svg.gp-home-research-icon {
+  width:23px!important;height:23px!important;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;
+}
+html body #quarto-content main.content #contato .contato-card .contato-card-icone {
+  background:none!important;border:0!important;box-shadow:none!important;
+  width:28px!important;height:28px!important;padding:0!important;
+  color:var(--gp-ed-tinta)!important;font-size:22px!important;
+}
+html body #quarto-content main.content #contato .contato-card .contato-card-icone .bi {
+  font-size:22px!important;color:inherit!important;background:none!important;
+  -webkit-text-fill-color:currentColor!important;
+}
+html body #quarto-content :is(.membro-link,.contato-card a,.gp-tabela-links) .bi {
+  font-size:1em;line-height:1;vertical-align:-.08em;
+}
+html body #quarto-content .gp-conteudo-simbolo svg {stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+html body #quarto-content main.content .gp-resultado-tipo {letter-spacing:.01em!important;text-transform:none!important}
+
+/* 5. Escala para títulos, referências, autorias e metadados */
+html body #quarto-content .hero.lupa-area .hero-texto .hero-sigla {font-weight:700!important;letter-spacing:.1em!important}
+html body #quarto-content main#quarto-document-content.content:not(:has(#gp49)) :is(#title-block-header .quarto-title h1.title,.gp-thesis-heading h1) {
+  font-size:clamp(1.75rem,2.8vw,2.4rem)!important;line-height:1.14!important;
+  letter-spacing:-.026em!important;font-weight:720!important;text-wrap:balance;
+}
+html body #quarto-content main.content:not(:has(#gp49)) :is(.gp-illustrated-lead p,.sobre-abertura p,.gp-resultado-card>p) {
+  font-size:1rem!important;line-height:1.62!important;color:#394c40!important;
+}
+html body #quarto-content :is(.nt .nt-corpo,.gp-acervo-card,.gp-episodio-item,.ensino-evento,#gp-obras article,.gp-resultado-card) :is(h3,h4) {
+  font-size:clamp(1.03rem,1.18vw,1.18rem)!important;font-weight:650!important;
+  line-height:1.34!important;letter-spacing:-.012em!important;overflow-wrap:anywhere;
+}
+html body #quarto-content :is(.gp-home-news,#gp-acervo-noticias,.gp-noticias-pagina) .nt .nt-corpo :is(h3,h4,.nt-titulo-link){
+  display:block!important;overflow:visible!important;height:auto!important;max-height:none!important;
+  -webkit-line-clamp:unset!important;white-space:normal!important;text-wrap:pretty;font-size:inherit;
+}
+html body #quarto-content :is(.gp-home-news,#gp-acervo-noticias,.gp-noticias-pagina) .nt .nt-corpo a.nt-titulo-link{
+  font-size:clamp(1.01rem,1.18vw,1.16rem)!important;line-height:1.35!important;font-weight:680!important;
+}
+html body #quarto-content .nt .nt-corpo p.nt-resumo {font-size:.96rem!important;line-height:1.52!important}
+html body #quarto-content main.content :is(.gp-tabela-dados td,.gp-tabela-dados th,.gp-tabela-auxiliar,.gp-tabela-dados li){
+  line-height:1.52!important;overflow-wrap:anywhere;word-break:normal;
+}
+html body #quarto-content main.content .gp-tabela-dados td {font-size:.95rem!important}
+html body #quarto-content main.content .gp-tabela-dados td:first-child strong{font-weight:670!important;font-size:1rem!important}
+html body #quarto-content main.content :is(.gp-tabela-auxiliar,.membro-cargo,.gp-acervo-status,#gp-obras small,.gp-thesis-kicker,.gp-episodio-corpo time) {
+  font-size:.88rem!important;line-height:1.45!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;
+}
+html body #quarto-content main.content :is(time,.gp-ano,.gp-anos,.gp-ag-calendar,.gp-tabela-dados,#gp-total) {font-variant-numeric:tabular-nums}
+html body #quarto-content main.content #gp-obras article p {line-height:1.5!important;margin:.42em 0!important;max-width:82ch;overflow-wrap:anywhere}
+html body #quarto-content main.content #gp-obras article a {overflow-wrap:anywhere}
+html body #quarto-content main.content .gp-resultado-card > h3 {font-weight:600!important;font-size:1.02rem!important;color:var(--gp-ed-nota)!important}
+html body #quarto-content main.content .gp-resultado-card > p {max-width:70ch;font-size:1.09rem!important}
+@media(max-width:767px){
+  html body #quarto-content .cartoes.gp-home-news>.nt:not(:first-child) .nt-corpo a.nt-titulo-link{font-size:1rem!important}
+  html body #quarto-content main.content :is(.gp-acervo-controles,.gp-thesis-filters,.gp-filtros,.equipe-filtros,.gp-table-search,.dataTables_filter) :is(input,select){font-size:16px!important}
+}
+
+/* 6. O diretório privilegia nomes e vínculos. A classe hidden continua sob controle da busca. */
+@media screen {
+  html body #quarto-content main.content .equipe-diretorio .equipe-categoria-grupo:not(.equipe-categoria-coordenacao) .equipe-grid {
+    display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))!important;
+    gap:0 clamp(18px,3vw,40px)!important;align-items:start!important;
+  }
+  html body #quarto-content main.content .equipe-diretorio .equipe-grid .membro-card:not([hidden]) {
+    border-radius:0!important;border:0!important;border-top:1px solid var(--gp-ed-filete)!important;
+    background:transparent!important;box-shadow:none!important;min-height:0!important;
+    padding:16px 0!important;gap:10px!important;
+  }
+  html body #quarto-content main.content .equipe-diretorio .equipe-grid .membro-card .membro-identidade:has(.avatar) {
+    display:block!important;min-height:0!important;text-align:left!important;
+  }
+  html body #quarto-content main.content .equipe-diretorio .membro-card .membro-identidade .foto.avatar {display:none!important}
+  html body #quarto-content main.content .equipe-diretorio .membro-card .membro-identidade-texto {
+    display:flex!important;flex-direction:column!important;align-items:flex-start!important;text-align:left!important;gap:4px!important;
+  }
+  html body #quarto-content main.content .equipe-diretorio .membro-card .membro-nome {
+    order:-1;font-size:1.04rem!important;font-weight:650!important;line-height:1.3!important;overflow-wrap:anywhere;
+  }
+  html body #quarto-content main.content .equipe-diretorio .membro-card .membro-links {
+    display:flex!important;justify-content:flex-start!important;flex-wrap:wrap!important;gap:4px 15px!important;
+    border:0!important;margin:0!important;padding:0!important;
+  }
+  html body #quarto-content main.content .equipe-diretorio .membro-card .membro-link {
+    font-size:.91rem!important;background:none!important;color:var(--gp-ed-acao)!important;padding:0!important;
+    border:0!important;box-shadow:none!important;min-height:36px!important;width:auto!important;
+  }
+  html body #quarto-content main.content .gp-research-index {
+    max-width:none!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))!important;gap:var(--gp-ed-ritmo)!important;
+    margin-block:var(--gp-ed-ritmo)!important;
+  }
+  html body #quarto-content main.content .gp-research-index > a {
+    border:0!important;border-block:1px solid var(--gp-ed-filete)!important;
+    padding:24px 0!important;display:flex!important;align-items:flex-start!important;
+    flex-direction:column!important;justify-content:center!important;gap:8px!important;
+  }
+  html body #quarto-content main.content .gp-research-index > a strong {font-size:1.24rem!important}
+  html body #quarto-content main.content .gp-research-index > a[href$="arvore.html"] {
+    background:url("../img/ilustracoes/arvore-home.svg") no-repeat right center / 24% auto!important;
+    padding-right:26%!important;
+  }
+  html body #quarto-content main.content .gp-filtros {margin-top:12px!important}
+  html body #quarto-content main.content #gp-obras article {border:0!important;border-top:1px solid var(--gp-ed-filete)!important;box-shadow:none!important;border-radius:0!important}
+  html body #quarto-content main.content .gp-tabela-dados td {vertical-align:top!important;padding-block:16px!important}
+  html body #quarto-content main.content .gp-tabela-dados td p.gp-tabela-resumo {margin-block:8px 0!important;max-width:66ch!important}
+  html body #quarto-content main.content .gp-tabela-auxiliar {font-style:normal!important}
+  html body #quarto-content main.content .equipe-diretorio [hidden] {display:none!important}
+  html body #quarto-content main.content .gp-filter-panel {grid-column:1/-1;min-width:0;width:100%;margin:0}
+  html body #quarto-content main.content .gp-filter-panel summary {
+    min-height:44px;line-height:1.5;padding:10px 0;font-weight:620;color:var(--gp-ed-tinta);cursor:pointer;
+    border-block:1px solid var(--gp-ed-filete);
+  }
+  html body #quarto-content main.content .gp-filter-panel > label {display:grid!important;gap:4px;margin-block:10px}
+  html body #quarto-content main.content .gp-filter-panel select {max-width:100%;min-width:0}
+  @media(max-width:767px){
+    html body #quarto-content main.content .gp-research-index {grid-template-columns:1fr!important;gap:0!important}
+    html body #quarto-content main.content .gp-research-index > a:last-child {border-top:none!important}
+    html body #quarto-content main.content .gp-tabela-dados tr:not([hidden]) {border-radius:0!important;background:transparent!important;border:0!important;border-top:1px solid var(--gp-ed-filete)!important;box-shadow:none!important}
+    html body #quarto-content main.content .gp-tabela-dados tbody tr td {padding-block:7px!important;background:none!important;box-shadow:none!important}
+    html body #quarto-content main.content .gp-tabela-dados tbody tr td:first-child {padding-top:14px!important}
+    html body #quarto-content main.content .gp-tabela-dados td::before {color:var(--gp-ed-nota)!important;font-size:.88rem!important}
+    html body #quarto-content main.content .gp-local-nav{gap:0 14px!important;padding-block:6px!important}
+    html body #quarto-content main.content .gp-acervo-controles:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+    html body #quarto-content main.content .gp-acervo-controles:not([hidden])>button {justify-self:start;width:auto!important}
+    html body #quarto-content main.content .equipe-diretorio .membro-card .membro-link {min-height:44px!important}
+  }
+}
+
+/* 7. Foco, ações, selos e estados sem registros */
+html body :is(#quarto-header,#quarto-content,#gp-institutional-footer) :is(a,button,summary,input,select,[tabindex="0"]):focus-visible {
+  outline:3px solid #91400e!important;outline-offset:3px!important;
+}
+html body #quarto-content .hero a:focus-visible, html body #gp-institutional-footer a:focus-visible {
+  outline-color:white!important;
+}
+html body #quarto-content :is(.membro-links,.gp-research-index,.nt-corpo,.gp-episodio-corpo,.gp-acervo-card) a:is(:hover,:focus-visible){
+  text-decoration:underline!important;text-underline-offset:.22em!important;text-decoration-thickness:1.5px!important;
+}
+html body #quarto-content :is(.gp-filter-panel summary,.equipe-arquivo-egressos summary,.gp-ag-programa>a,.nt .nt-mais,.gp-acervo-controles button) {min-height:44px!important}
+html body #quarto-content .cartoes .nt .nt-corpo .nt-cat {
+  position:static!important;display:block!important;width:fit-content!important;margin:0 0 6px!important;
+  padding:0!important;background:transparent!important;color:var(--gp-ed-acao)!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;letter-spacing:0!important;font-size:.86rem!important;font-weight:620!important;
+}
+html body #quarto-content #gp-acervo-noticias .gp-acervo-categorias .nt .nt-cat,
+html body #quarto-content .noticia-detalhe-capa .nt-cat {display:none!important}
+html body #quarto-content .gp-ag-programa[data-agenda="inicio"]:has(.gp-ag-empty-state) .gp-ag-empty-state {
+  text-align:left!important;align-items:flex-start!important;background:none!important;border:none!important;gap:4px!important;
+}
+html body #quarto-content .gp-ag-programa[data-agenda="inicio"] .gp-ag-empty-state img {display:none!important}
+html body #quarto-content .gp-ag-programa[data-agenda="inicio"] .gp-ag-empty-state p {max-width:60ch!important}
+html body #quarto-content .gp-ag-programa :is(.gp-ag-empty-state p,.gp-ag-head p,.gp-ag-month-count span,.gp-ag-eyebrow) {color:var(--gp-ed-nota)!important}
+html body #quarto-content .gp-ag-programa .gp-ag-month-count:has(strong) {box-shadow:none!important;background:none!important;border:none!important}
+html body #quarto-content .gp-ag-programa .gp-ag-month-count strong {font-weight:640!important;font-size:1.35rem!important}
+html body #quarto-content main.content :is(.estado-vazio,.indicadores-citacao-nota) {
+  border:0!important;border-left:3px solid var(--gp-ed-filete)!important;text-align:left!important;
+  border-radius:0!important;box-shadow:none!important;padding:12px 16px!important;min-height:0!important;
+}
+html body #quarto-content main.content .estado-vazio .estado-vazio-icone {display:none!important}
+html body #quarto-content .gp-ag-programa .gp-ag-empty-state strong {padding-right:24px}
+html body #gp-institutional-footer :is(.gp-footer-base,.gp-footer-affiliation,.gp-footer-links a,.gp-footer-admin) {color:#edf4ea!important;opacity:1!important}
+html body #gp-institutional-footer .gp-footer-links a {min-height:44px!important;display:inline-flex;align-items:center}
+@media(max-width:991px){
+  html body #quarto-header #navbarCollapse .navbar-nav .nav-item > .nav-link,
+  html body #quarto-header #navbarCollapse .navbar-nav .dropdown-menu .dropdown-item {min-height:44px!important}
+  html body #quarto-header .navbar .navbar-brand-logo {min-height:44px!important;min-width:44px!important;align-content:center}
+}
+@media(max-width:767px){
+  html body #quarto-content .cartoes.gp-home-news>.nt:not(:first-child) .nt-corpo .nt-cat {display:none!important}
+  html body #quarto-content .cartoes.gp-home-news>.nt:not(:first-child) .nt-corpo {padding:6px 0 6px 14px!important}
+}
+
+/* 8. Capas com texto precisam do quadro inteiro, inclusive nas prévias do Instagram. */
+html body #quarto-content .cartoes>.nt>.nt-img:has(img),
+html body #quarto-content .nt .nt-img .gp-ig-gallery,
+html body #quarto-content main.content .gp-conteudo-capa:has(img) {
+  background:var(--gp-ed-papel)!important;
+}
+html body #quarto-content .nt .nt-img .gp-ig-gallery::before {content:none!important}
+html body #quarto-content .nt .nt-img:has(img) .nt-fallback,
+html body #quarto-content main.content .gp-conteudo-capa:has(img) .gp-conteudo-simbolo {visibility:hidden!important}
+html body #quarto-content .cartoes .nt .nt-img img.nt-photo,
+html body #quarto-content .nt .nt-img .gp-ig-gallery img.gp-ig-photo,
+html body #quarto-content .noticia-detalhe-capa .nt-img img.nt-photo,
+html body #quarto-content main.content :is(.gp-episodio-item,.gp-acervo-card) .gp-conteudo-capa img,
+html body #quarto-content main.content .gp-noticia-resultado img {
+  object-fit:contain!important;object-position:center!important;box-sizing:border-box!important;
+  padding:7px!important;background:var(--gp-ed-papel)!important;
+}
+html body #quarto-content .nt .nt-img .gp-ig-gallery img.gp-ig-photo {padding-bottom:32px!important}
+html body #quarto-content .cartoes.gp-home-news>.nt:not(:first-child)>.nt-img>img.nt-photo {
+  object-fit:contain!important;object-position:center!important;
+}
+@media(min-width:768px){
+  html body #quarto-content :is(.cartoes.gp-home-news,#gp-acervo-noticias .cartoes,.gp-noticias-pagina .cartoes)>.nt>.nt-img:not(.nt-img--detail) {
+    --gp-capa:clamp(246px,22vw,336px);
+    flex-basis:var(--gp-capa)!important;height:var(--gp-capa)!important;min-height:var(--gp-capa)!important;max-height:var(--gp-capa)!important;
+  }
+}
+@media(max-width:767px){
+  html body #quarto-content .cartoes.gp-home-news>.nt:first-child>.nt-img,
+  html body #quarto-content #gp-acervo-noticias .cartoes>.nt>.nt-img {
+    height:clamp(260px,84vw,350px)!important;min-height:0!important;max-height:none!important;flex-basis:auto!important;
+  }
+  html body #quarto-content .cartoes.gp-home-news>.nt:not(:first-child)>.nt-img>img.nt-photo {padding:3px!important}
+}
+html body #quarto-content main.content .parcerias-catalogo--logos .parcerias-logo-item .parcerias-logo-imagem {
+  box-sizing:border-box!important;width:100%!important;max-width:178px!important;
+  height:82px!important;max-height:82px!important;padding:6px!important;object-fit:contain!important;
+}
+html body #quarto-content main.content .parcerias-logo-link {align-items:center!important;justify-content:center!important;gap:10px!important}
+html body #quarto-content main.content .parcerias-logo-link .gp-parceria-nome {font-size:.91rem!important;line-height:1.4!important}
+html body #gp-institutional-footer .gp-footer-logos a img {
+  width:auto!important;max-width:100%!important;height:clamp(44px,4.7vw,66px)!important;object-fit:contain!important;
+}
+html body #quarto-content .galeria--faixa .galeria-item {background-color:#e3ebe1!important}
+html body #quarto-content .galeria--faixa .galeria-item img {width:100%;height:100%;object-fit:cover}
+html body #quarto-content main.content .gp-episodio-corpo time {color:var(--gp-ed-nota)!important}
+html body #quarto-content main.content .gp-ag-programa#agenda .gp-ag-head h2 {text-transform:none!important}
+@media print {
+  .gp-filter-panel,.gp-table-search,.gp-acervo-controles {display:none!important}
+}
+
+html body #quarto-content main.content .pagina-sobre .equipe-diretorio .equipe-categoria-grupo .membro-card .membro-cargo {
+  color:var(--gp-ed-nota)!important;font-size:.9rem!important;font-weight:450!important;
+}
+html body #quarto-content main.content .pagina-sobre .equipe-diretorio .equipe-categoria-coordenacao .equipe-grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))!important;gap:14px!important;
+}
+html body #quarto-content main.content .pagina-sobre .equipe-diretorio .equipe-categoria-coordenacao {
+  background:none!important;padding:0!important;border:0!important;
+}
+html body #quarto-content main.content .pagina-sobre .equipe-diretorio .membro-card .membro-links:empty {display:none!important}
+@media(min-width:1100px){
+ html body #quarto-content main.content .pagina-sobre .equipe-diretorio .equipe-categoria-coordenacao .equipe-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}

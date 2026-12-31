@@ -74,6 +74,8 @@ format:
       - site-escala.css
       - home-refinamentos.css
       - site-density.css
+      - js/editorial.css
+      - js/movimento.css
     page-layout: full
     include-after-body: lupa.html
     include-in-header: analytics.html

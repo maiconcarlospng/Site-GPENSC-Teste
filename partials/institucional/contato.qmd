@@ -21,7 +21,7 @@ tagList(
     class = "contato-grade",
     div(
       class = "contato-card",
-      div(class = "contato-card-icone", tags$i(class = "bi bi-envelope", `aria-hidden` = "true")),
+      div(class = "contato-card-icone", tags$i(class = "bi bi-at", `aria-hidden` = "true")),
       h3(cfg$titulo_email),
       p(cfg$email),
       tags$a(class = "btn btn-secondary", href = paste0("mailto:", cfg$email), tags$i(class = "bi bi-send", `aria-hidden` = "true"), cfg$botao_enviar_email)

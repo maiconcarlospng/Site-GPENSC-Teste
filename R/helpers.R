@@ -476,11 +476,6 @@ capa_noticia <- function(imagem, categoria, titulo, classe = "nt-img", fonte = N
       class = "nt-photo", src = src, loading = "lazy", decoding = "async",
       alt = if (tem(alt_imagem)) as.character(alt_imagem)[1] else paste("Imagem da publicação:", as.character(titulo)[1]),
       onerror = "this.remove()"
-    ),
-    if (tem(categoria)) span(
-      class = "nt-cat",
-      style = "background-color: rgba(14, 31, 19, .82); color: #ffffff !important; padding: 4px 10px; border-radius: 5px; margin: 8px; display: inline-block; font-weight: 650; font-size: .78rem;",
-      categoria
     )
   )
 }
@@ -492,6 +487,7 @@ cartao_noticia <- function(n, i) {
     capa_noticia(n$imagem, n$categoria, n$titulo, fonte = n$url, alt_imagem = n$alt_imagem),
     div(
       class = "nt-corpo",
+      if (tem(n$categoria)) span(class = "nt-cat", n$categoria),
       h4(tags$a(class = "nt-titulo-link", href = detalhe_href, n$titulo)),
       if (tem(n$resumo)) p(class = "nt-resumo", n$resumo),
       tags$a(class = "nt-mais", href = detalhe_href, "Ler notícia")

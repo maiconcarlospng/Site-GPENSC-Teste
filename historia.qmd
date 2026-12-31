@@ -2,7 +2,7 @@
 title: "Nossa história"
 ---
 
-<div id="historia" class="gp-illustrated-lead"><p>Marcos coletivos da trajetória do GPENSC, organizados em ordem cronológica.</p><img src="img/ilustracoes/historia.svg" alt="" aria-hidden="true" loading="lazy" width="130" height="91"></div>
+<div id="historia" class="gp-illustrated-lead"><p>Marcos da trajetória do GPENSC.</p><img src="img/ilustracoes/historia.svg" alt="" aria-hidden="true" loading="lazy" width="130" height="91"></div>
 
 {{< include partials/institucional/historia.qmd >}}
 

@@ -101,7 +101,6 @@ if (secao_ativa("mostrar_linhas")) {
   if (nrow(linhas_publicadas) > 0) {
     div(class="gp-listagem-tabela linhas-pesquisa-page",
       div(class="gp-tabela-introducao",
-        p("Consulte as linhas de pesquisa, os integrantes com atuação documentada em cada tema e os projetos e trabalhos vinculados."),
         if (secao_ativa("mostrar_teses"))
           p(tags$a("Consultar o acervo de teses e dissertações", href="teses.html"))
       ),

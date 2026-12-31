@@ -90,6 +90,7 @@ function buildTree(T) {
   for (const [x,z] of [[98,4],[171,19],[244,6]])
     branch([[177,223],[(177+x)/2,235,z/2],[x,251,z]],2.4,0xd8a961);
   // A curvatura de cada folha acompanha a nervura central.
+  const folhas=[];
   function leaf(x,y,u,v,z,c) {
     const dx=u-x,dy=v-y,positions=[],indices=[];
     for(let i=0;i<=16;i++) {
@@ -106,12 +107,16 @@ function buildTree(T) {
     geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
     geo.setIndex(indices);
     geo.computeVertexNormals();
+    const base=point(x,y,z),inicio=tree.children.length;
     mesh(geo,c);
     // A nervura segue a superfície curva, inclusive nas folhas inclinadas.
     branch(Array.from({length:9},(_,i)=>{
       const t=i/10;
       return [x+t*dx,y+t*dy,z+9*Math.sin(Math.PI*t)+t*dx*.12+.25];
     }),.68,0x71954b);
+    const par=tree.children.slice(inicio);
+    for(const m of par){m.geometry.translate(-base.x,-base.y,-base.z);m.position.copy(base)}
+    folhas.push(par);
   }
   const foliage=[
     [[111,91,54,37,-6],[111,91,162,36,-8],[261,66,304,3,-5],[260,64,210,7,-6],[79,147,2,110,4],[81,148,141,94,5]],
@@ -132,10 +137,27 @@ function buildTree(T) {
     renderer.render(world,camera);
     if(Math.abs(pitch-tree.rotation.x)>.002 || Math.abs(target-tree.rotation.y)>.002) frame=requestAnimationFrame(render);
   }
+  const gm=window.GPenscMotion;
+  let vento=0,disposed=false;
+  if(gm&&'IntersectionObserver' in window){
+    gm.visible(canvas,on=>{
+      clearInterval(vento);
+      if(!on||disposed)return;
+      vento=setInterval(()=>{
+        if(disposed||!gm.live()||!canvas.isConnected){clearInterval(vento);return}
+        const t=performance.now()*.0011;
+        folhas.forEach((par,i)=>{
+          const giro=gm.cfg.folhas*Math.sin(t+i*1.7);
+          for(const m of par)m.rotation.z=giro;
+        });
+        if(!frame)frame=requestAnimationFrame(render);
+      },95);
+    });
+  }
   return {canvas,
     draw(value, vertical) { pitch=vertical*.16; target=value*.43; if(!frame) render(); },
     dispose() {
-      cancelAnimationFrame(frame);
+      disposed=true;clearInterval(vento);cancelAnimationFrame(frame);
       tree.children.forEach(m=>{m.geometry.dispose();m.material.dispose();});
       renderer.dispose();
     }

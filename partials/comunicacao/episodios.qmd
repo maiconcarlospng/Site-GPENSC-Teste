@@ -42,7 +42,7 @@ lista_episodios <- function(programa) {
 div(class = "pagina-podcasts",
   tags$section(class = "gp-episodios-secao", `aria-labelledby` = "podcast-gpensc-titulo",
     h2(id = "podcast-gpensc-titulo", "GPENSC no Ar"),
-    p("Episódios cadastrados do programa produzido com a Rádio Província FM."),
+    p("Programa produzido com a Rádio Província FM."),
     tags$a("Abrir o programa no Spotify", href = spotify_gpensc,
       target = "_blank", rel = "noopener noreferrer"),
     lista_episodios("GPENSC no Ar")

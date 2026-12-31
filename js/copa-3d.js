@@ -191,7 +191,8 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
   const frameScale=reach/5;
   let focusPoint=null;
   let yaw=0,pitch=.13,scale=1,dx=0,dy=0,frame=0,active=-1;
-  let intro=flat||matchMedia('(prefers-reduced-motion: reduce)').matches?0:performance.now();
+  const gm=window.GPenscMotion;
+  let intro=flat||gm?.off()||matchMedia('(prefers-reduced-motion: reduce)').matches?0:performance.now();
   const clamp=T.MathUtils.clamp;
   // Projeção vetorial da mesma copa para aparelhos sem WebGL.
   function paintPlan(w,h){
@@ -248,13 +249,40 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
       ctx.fillStyle=fill;ctx.fill();
     }
   }
+  // A câmera original e a projeção dos rótulos compartilham o mesmo enquadramento.
+  let repouso=performance.now()+4000, visivel=false, timer, ultimo=0, sobre=false;
+  const adiar=()=>{repouso=performance.now()+6000};
+  const parar=()=>{sobre=true;adiar()};
+  const sair=()=>{sobre=false;adiar()};
+  stage.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')parar()});
+  stage.addEventListener('pointerleave',sair);
+  for(const tipo of ['pointerdown','pointermove','wheel','keydown','focusin'])
+    map.addEventListener(tipo,adiar,{passive:true});
+  function ociosa(){
+    if(!visivel)return;
+    const agora=performance.now();
+    const livre=gm.live()&&renderer&&!flat&&!stage.hidden&&!sobre&&!intro&&active<0&&
+      !touch.size&&!stage.matches(':focus-within')&&agora>repouso&&scale===1;
+    if(livre){yaw+=gm.cfg.giro*Math.min(80,agora-ultimo)/1000;request()}
+    ultimo=agora;
+    timer=setTimeout(ociosa,livre?65:600);
+  }
+  if(gm && 'IntersectionObserver' in window && !navigator.connection?.saveData){
+    gm.visible(stage,on=>{
+      clearTimeout(timer);visivel=on;
+      if(on){adiar();ociosa()}
+      if(gm.off()&&intro){intro=0;yaw=0;request()}
+    });
+  }
   function render(){
     frame=0;
     const w=map.clientWidth,h=map.clientHeight;
     if(!w||!h||stage.hidden)return;
+    let entrada=0;
     if(intro){
-      const remaining=Math.max(0,1-(performance.now()-intro)/1700);
-      yaw=-.84*remaining*remaining;
+      const remaining=gm?.off()?0:Math.max(0,1-(performance.now()-intro)/580);
+      entrada=remaining*remaining;
+      yaw=-.16*entrada;
       if(remaining)request();else intro=0;
     }
     // Crescer em torno da junção local, mantendo folhas e frutos no mesmo ramo.
@@ -271,7 +299,7 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
     camera.aspect=w/h;
     camera.position.z=(1+Math.max(19,(w<600&&h>w?16.7:18)/camera.aspect))*frameScale;
     camera.far=Math.max(100,camera.position.z+radius*3);
-    camera.zoom=scale;
+    camera.zoom=scale*(1-.045*entrada);
     tree.rotation.set(pitch,yaw,0,'XYZ');
     tree.position.copy(center).applyQuaternion(tree.quaternion).negate();
     if(focusPoint){
@@ -420,7 +448,7 @@ export function createTree({map,forest,names,related,shortName,select,lost}) {
       intro=0;active=index;
       const children=[...branches.values()].filter(b=>b.parent===index);
       opened=children.length?index:null;
-      growth=children.length&&!reduced.matches?performance.now():0;
+      growth=children.length&&!gm?.off()&&!reduced.matches?performance.now():0;
       yaw=-Math.atan2(p.x,p.z);
       pitch=.12;scale=frameScale;
       focusPoint=focusCenter(index);
