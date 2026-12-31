@@ -139,8 +139,8 @@ const colors=['#32653a','#558934','#85ab3e','#477e42','#97b84a'];
 const bark='#88512d';
 let seed=87;
 const random=()=>((seed=seed*16807%2147483647)/2147483647);
-const trunkPath=el('path',{d:'M-52 4 C-31 -100 -16 -132 -34 -269 S10 -486 -5 -760 L6 -760 C44 -522 13 -376 30 -260 S70 -104 46 4 Z',fill:bark,tabindex:0,role:'button','aria-label':'Reenquadrar a árvore',cursor:'pointer'},limbs);
-const trunkLabel=el('text',{x:9,y:-72,'text-anchor':'middle','font-size':19,fill:'#fff8e8','font-weight':700,cursor:'pointer'},limbs);
+const trunkPath=el('path',{fill:bark,tabindex:0,role:'button','aria-label':'Reenquadrar a árvore',cursor:'pointer'},limbs);
+const trunkLabel=el('text',{x:1,y:-72,'text-anchor':'middle','font-size':19,fill:'#fff8e8','font-weight':700,cursor:'pointer'},limbs);
 trunkLabel.textContent='GPENSC';
 const shade=el('radialGradient',{id:'gp-ground'},defs);
 for(const [offset,opacity] of [[0,.32],[1,0]])el('stop',{offset,'stop-color':'#385522','stop-opacity':opacity},shade);
@@ -331,13 +331,22 @@ function layoutTree(){
   return {item,side,row,col,top,p:reserve(x,y,portrait?101:129,side)};
  });
  const peak=Math.max(300,...plan.map(o=>-o.p.y));
- trunkPath.setAttribute('transform','scale(1 '+Math.min(1,peak/760)+')');
  const top=plan.find(o=>o.top);
  const pairedRows=Math.floor(forest.length/2);
  const lastRow=Math.max(0,Math.floor((pairedRows-1)/columns));
  const junctionY=row=>272+(portrait&&columns===1?Math.floor(row/2)*spacing*2:row*218);
  const spine=top?-top.p.y:junctionY(lastRow)-124;
- if(spine>740)limb({x:4,y:-696},{x:0,y:-spine},12,5);
+ // Um único contorno da raiz à copa evita degraus na emenda do topo.
+ const height=Math.max(Math.min(peak,760),spine);
+ const tip=top?top.p.x:4;
+ const mid=Math.min(440,height*.66);
+ const reach=height-mid;
+ trunkPath.setAttribute('d',`M-52 4
+   C-30 -88 -45 ${-mid*.68} -23 ${-mid}
+   C-12 ${-mid-reach*.25} ${tip-7} ${-height+reach*.35} ${tip-5} ${-height}
+   H${tip+5}
+   C${tip+7} ${-height+reach*.35} 25 ${-mid-reach*.25} 25 ${-mid}
+   C25 ${-mid*.68} 57 -88 49 4 Z`);
  if(top&&spine>780)topSprigs(top.p);
  const forks=new Map();
  for(const {item,side,row,col,top,p} of plan){
@@ -885,6 +894,18 @@ function fallback(){
   mode.remove();
   cue.hidden=true;
 }
+// Mantém as medidas do SVG enquanto o módulo 3D carrega.
+const pending=location.hash.toLowerCase()!=='#2d';
+if(pending){
+  plane.style.visibility=control2D.style.visibility='hidden';
+  map.setAttribute('aria-busy','true');
+}
+function revealTree(){
+  if(!pending)return;
+  plane.style.removeProperty('visibility');
+  control2D.style.removeProperty('visibility');
+  map.removeAttribute('aria-busy');
+}
 import('./copa-3d.js?v=20261225').then(({createTree})=>{
   model=createTree({map,forest,names,related,shortName:treeName,lost:fallback,
     select(index,record){
@@ -914,5 +935,5 @@ import('./copa-3d.js?v=20261225').then(({createTree})=>{
     if(model.available)switchMode(location.hash.toLowerCase()!=='#2d');
   });
   if(model.available)switchMode(location.hash.toLowerCase()!=='#2d');else fallback();
-}).catch(fallback);
+}).catch(fallback).finally(revealTree);
 })();
