@@ -205,6 +205,46 @@ ul.task-list li input[type="checkbox"] {
 <p>Conheça os projetos de pesquisa do GPENSC e as linhas a que estão vinculados.</p>
 <img src="img/ilustracoes/projetos.svg" alt="" aria-hidden="true" loading="lazy" width="130" height="91">
 </div>
+<style>
+/* Linhas e projetos de pesquisa — índice alfabético e vínculos por área */
+.gp-lines {border-top:1px solid #b7ccba;margin-bottom:1.6rem}
+.gp-lines>details {margin:0;border-bottom:1px solid #ccdbce;scroll-margin-top:8rem}
+.gp-lines>details>summary {display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:1rem;align-items:center;padding:1.15rem .55rem;cursor:pointer;list-style:none}
+.gp-lines>details>summary::-webkit-details-marker {display:none}
+.gp-lines>details>summary::after {content:"";width:10px;height:10px;border:solid #a8491e;border-width:0 2px 2px 0;transform:rotate(45deg);justify-self:center}
+.gp-lines>details[open]>summary::after {transform:rotate(225deg)}
+.gp-lines>details>summary:is(:hover,:focus-visible),.gp-lines>details[open]>summary {background:#f2f7f0}
+.gp-lines .gp-line-title {color:#174e2c;font-size:1.12rem;line-height:1.35;font-weight:650}
+.gp-lines .gp-line-groups {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.25rem 2rem;padding:1.2rem .65rem 1.5rem}
+.gp-lines .gp-line-groups>div>strong {color:#254d33;display:block;margin-bottom:.5rem}
+.gp-lines .gp-line-groups ul {margin:0;padding-left:1.1rem;line-height:1.55}
+.gp-lines .gp-line-groups li+li {margin-top:.45rem}
+.gp-lines .gp-line-groups li::marker {color:#a8491e}
+.gp-lines .gp-line-groups a {font-weight:500;text-underline-offset:.18em}
+.gp-lines>details>p {margin:.9rem .65rem 0;max-width:72ch}
+.gp-lines>details>summary::marker {content:""}
+.gp-lines .gp-line-title {overflow-wrap:anywhere;text-wrap:pretty}
+.gp-lines .gp-line-groups>div {min-width:0;overflow-wrap:anywhere}
+.gp-lines .gp-line-groups p {margin:.25rem 0}
+.gp-lines .gp-line-groups strong {font-size:inherit}
+.gp-lines .gp-line-groups:empty {display:none}
+.gp-lines .gp-tabela-resumo {font-size:1rem;line-height:1.6;color:#38473e}
+html body #quarto-content main.content .gp-directory-search {display:flex!important;align-items:center;gap:.55rem!important;flex-wrap:wrap;margin-bottom:1.1rem!important}
+html body #quarto-content main.content .gp-directory-search input {min-width:0!important;width:auto!important;flex:1 1 0!important;max-width:28rem!important}
+.gp-directory-search span:empty {display:none}
+.gp-directory-search span:not(:empty) {flex-basis:100%}
+@media(max-width:800px){
+ .gp-lines>details>summary {padding:1.05rem .2rem;gap:.75rem}
+ .gp-lines .gp-line-title {font-size:1.025rem;line-height:1.45}
+ .gp-lines .gp-line-groups {padding:1rem .25rem 1.4rem;gap:1rem}
+ .gp-lines>details>p {margin-inline:.25rem}
+ html body #quarto-content main.content .gp-section-links[aria-label="Pesquisa"] {justify-content:space-between!important;gap:0 6px!important}
+ html body #quarto-content main.content .gp-section-links[aria-label="Pesquisa"] a {font-size:14px!important;padding-inline:0!important}
+}
+@media(max-width:350px){
+ html body #quarto-content main.content .gp-section-links[aria-label="Pesquisa"] {justify-content:flex-start!important;gap:0 1rem!important}
+}
+</style>
 <div class="cell">
 <div class="cell-output-display">
 <div class="pagina-projetos gp-listagem-tabela">
@@ -585,7 +625,7 @@ Para projetos de extensão coordenados pelo grupo, acesse <a href="extensao.html
 <script defer src="js/carrosseis-instagram.js?v=20261129-capas"></script>
 
 <!-- Busca e filtros dos acervos públicos, sem dependência externa. -->
-<script defer src="js/acervos-publicos.js?v=linhas-2"></script>
+<script defer src="js/acervos-publicos.js?v=diretorio-3"></script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
