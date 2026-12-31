@@ -55,7 +55,7 @@ if (nrow(publicacoes_publicadas) == 0) {
         )
       })
     ),
-    tags$script(src="js/publicacoes.js",defer="defer"),
+    tags$script(src="js/publicacoes.js?v=acervo-2",defer="defer"),
     h2("Produção por ano"),
     publicacoes_publicadas |>
       count(ano) |>
@@ -121,9 +121,6 @@ if (nrow(publicacoes_publicadas) == 0) {
           language = list(
             search = "", searchPlaceholder = "Pesquisar registros...",
             lengthMenu = "Exibir _MENU_ resultados por página",
-            info = "Mostrando de _START_ até _END_ de _TOTAL_ registros",
-            infoEmpty = "Nenhum registro para exibir",
-            infoFiltered = "(filtrados de _MAX_ registros)",
             zeroRecords = "Nenhum registro encontrado",
             emptyTable = "Nenhum registro cadastrado",
             paginate = list(previous = "Anterior", "next" = "Próximo"),
@@ -131,7 +128,7 @@ if (nrow(publicacoes_publicadas) == 0) {
                         sortDescending = ": ordenar de forma decrescente")
           ),
           scrollX = TRUE,
-          dom = "Bfrtip",
+          dom = "Bfrtp",
           buttons = list(list(extend = "csv", text = "Baixar CSV"))
         )
       )

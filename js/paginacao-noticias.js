@@ -8,8 +8,6 @@
       if (pages.length < 2) return;
       root.dataset.paginationReady = "true";
       const total = pages.length;
-      const itemCount = Number(root.dataset.gpTotal) || pages.reduce((sum, page) => sum + page.querySelectorAll(".nt").length, 0);
-      const perPage = Number(root.dataset.gpPorPagina) || 12;
       let current = 1;
       const nav = document.createElement("nav");
       nav.className = "gp-noticias-paginacao";
@@ -70,9 +68,7 @@
           previous = n;
         });
         addButton("Próxima ›", current + 1, "next", current === total);
-        const first = (current - 1) * perPage + 1;
-        const last = Math.min(itemCount, current * perPage);
-        status.textContent = "Página " + current + " de " + total + " · Exibindo " + first + "–" + last + " de " + itemCount + " notícias";
+        status.textContent = "Página " + current + " de " + total;
         if (scroll) {
           const equivalent = buttons.querySelector(".gp-noticias-pagina-btn--" + kind + ":not(:disabled)");
           (kind === "number" ? buttons.querySelector("[aria-current=page]") : equivalent || buttons.querySelector("[aria-current=page]"))?.focus({preventScroll:true});

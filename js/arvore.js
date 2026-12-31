@@ -851,6 +851,7 @@ function filterDirectory(){
   toggle.setAttribute('aria-expanded',String(listOpen));
   toggle.textContent=listOpen?'Fechar lista':'Ver lista';
   status.hidden=!listOpen;
+  status.classList.toggle('visually-hidden',matches.length>0);
   status.textContent=matches.length===0?'Nenhuma linha ou projeto corresponde à busca.':
     matches.length===1?'1 resultado':matches.length+' resultados';
 }

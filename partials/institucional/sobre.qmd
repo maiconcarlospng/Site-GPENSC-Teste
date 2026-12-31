@@ -321,7 +321,7 @@ div(
       tags$details(
         class = "equipe-arquivo-egressos",
         id = "egressos",
-        tags$summary(paste0("Egressos (", nrow(integrantes_egressos), ")")),
+        tags$summary("Egressos"),
         p("Antigos integrantes do GPENSC. Esta relação não integra a equipe atual."),
         tags$ul(class = "equipe-egressos-lista", lapply(seq_len(nrow(integrantes_egressos)), function(i) {
           pessoa <- integrantes_egressos[i, , drop = FALSE]

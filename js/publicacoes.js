@@ -10,7 +10,9 @@
    item.hidden=!normal(d.autor).includes(normal(field('autor'))) || ['linha','ano'].some(k=>field(k)&&field(k)!==d[k]);
    if(!item.hidden)total++;
   }
-  root.querySelector('#gp-total').textContent=total===1?'1 publicação':total+' publicações';
+  const status=root.querySelector('#gp-total');
+  status.classList.toggle('visually-hidden',total>0);
+  status.textContent=total?(total===1?'1 publicação':total+' publicações'):'Nenhuma publicação encontrada.';
  }
  root.addEventListener('input',filter);filter();
  root.addEventListener('click',async e=>{
