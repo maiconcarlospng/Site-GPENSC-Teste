@@ -14,9 +14,6 @@ title: "Agenda"
       <h2>Calendário de atividades</h2>
       <p>Consulte os compromissos por mês ou selecione um dia com atividade.</p>
     </div>
-    <div class="gp-ag-month-count" aria-live="polite">
-      <strong data-total>0</strong><span data-total-label>atividades no mês</span>
-    </div>
   </header>
   <div class="gp-ag-colunas">
     <div class="gp-ag-calendar" aria-label="Navegação pelo calendário">
@@ -34,19 +31,16 @@ title: "Agenda"
     </div>
     <div class="gp-ag-side">
       <div class="gp-ag-side-head">
-        <span class="gp-ag-eyebrow">AGENDA DO MÊS</span>
-        <h3 data-periodo>Atividades do mês</h3>
-        <div class="gp-ag-side-subline">
-          <p data-subtitulo>Selecione uma data destacada para ver os detalhes.</p>
-          <button class="gp-ag-view-all" type="button" data-todos hidden>Ver mês completo</button>
-        </div>
+        <h3 data-periodo tabindex="-1" aria-live="polite">Próximas atividades</h3>
+        <button class="gp-ag-view-all" type="button" data-todos hidden>Voltar às próximas atividades</button>
       </div>
-      <div class="gp-ag-lista" aria-live="polite"></div>
+      <div class="gp-ag-lista" id="atividades-agenda" aria-live="polite"></div>
+      <button type="button" class="gp-ag-view-all" data-mais aria-expanded="false" aria-controls="atividades-agenda" hidden>Ver mais atividades</button>
     </div>
   </div>
 </section>
-<link rel="stylesheet" href="js/agenda-mensal.css?v=agenda-visual-20261215">
-<script defer src="js/agenda-mensal.js?v=20261220-integracao"></script>
+<link rel="stylesheet" href="js/agenda-mensal.css?v=proximas-1">
+<script defer src="js/agenda-mensal.js?v=proximas-1"></script>
 ```
 
 {{< include partials/agenda/agenda.qmd >}}
