@@ -30,21 +30,20 @@
     list.replaceChildren();
     if (!items.length) {
       const state = make('div',undefined,'gp-ag-empty-state');
-      const illustration = document.createElement('img');
-      illustration.src = 'img/ilustracoes/agenda.svg';
-      illustration.alt = '';
-      illustration.setAttribute('aria-hidden','true');
-      illustration.loading = 'lazy';
-      state.append(illustration,
-        make('strong',mode === 'day' ? 'Nenhuma atividade nesta data' : 'Sem atividades cadastradas neste mês'),
-        make('p',mode === 'day'
-          ? 'Escolha outro dia ou veja a programação do mês.'
-          : 'Novas reuniões, defesas e eventos aparecem aqui quando forem publicados.'));
-      if(mode==='month' && root.dataset.agenda==='mes' && document.getElementById('atividades-anteriores')){
-        const link=make('a',document.querySelector('#atividades-anteriores summary')?.textContent.trim()||'Consultar atividades anteriores','gp-ag-history-link');
-        link.href='#atividades-anteriores';
-        link.addEventListener('click',()=>{document.getElementById('atividades-anteriores').open=true;});
-        state.append(link);
+      if (root.dataset.agenda === 'mes') {
+        state.append(make('strong',mode === 'day'
+          ? 'Nenhuma atividade nesta data.' : 'Nenhuma atividade agendada.'));
+      } else {
+        const illustration = document.createElement('img');
+        illustration.src = 'img/ilustracoes/agenda.svg';
+        illustration.alt = '';
+        illustration.setAttribute('aria-hidden','true');
+        illustration.loading = 'lazy';
+        state.append(illustration,
+          make('strong',mode === 'day' ? 'Nenhuma atividade nesta data' : 'Sem atividades cadastradas neste mês'),
+          make('p',mode === 'day'
+            ? 'Escolha outro dia ou veja a programação do mês.'
+            : 'Novas reuniões, defesas e eventos aparecem aqui quando forem publicados.'));
       }
       list.append(state);
       return;
@@ -55,6 +54,8 @@
       date.append(make('strong',String(Number(item.dia.slice(8,10)))),
         make('small',shortMonth(item.dia)));
       const body = make('div',undefined,'gp-ag-event-content');
+      if (root.dataset.agenda==='mes' && item.dia.slice(0,4)!==today.slice(0,4))
+        date.append(make('small',item.dia.slice(0,4)));
       if (item.tipo) body.append(make('span',item.tipo));
       body.append(make('strong',item.titulo));
       if (item.local) body.append(make('p',item.local));
@@ -77,12 +78,20 @@
   }
   const grid = root.querySelector('.gp-ag-grade');
   const period = root.querySelector('[data-periodo]');
-  const subtitle = root.querySelector('[data-subtitulo]');
-  const total = root.querySelector('[data-total]');
-  const totalLabel = root.querySelector('[data-total-label]');
   const viewAll = root.querySelector('[data-todos]');
+  const more = root.querySelector('[data-mais]');
+  const upcoming = entries.filter(item=>item.dia>=today);
   if (!grid || !period) return;
-
+  const narrow = matchMedia('(max-width:800px)');
+  const side = root.querySelector('.gp-ag-side');
+  const calendar = root.querySelector('.gp-ag-calendar');
+  function placeList(){
+    if(narrow.matches) calendar.before(side);
+    else calendar.after(side);
+  }
+  placeList();
+  narrow.addEventListener('change',placeList);
+  let expanded = false;
   let month = new Date(Number(part('year')),Number(part('month'))-1,1);
   let selected = null;
   function render() {
@@ -90,19 +99,18 @@
     const prefix = y + '-' + String(m+1).padStart(2,'0') + '-';
     const label = monthName(month);
     const events = entries.filter(item => item.dia.startsWith(prefix));
-    const selectedEvents = selected ? events.filter(item=>item.dia===selected) : events;
-    const activeDay = selected ? Number(selected.slice(8,10)) : null;
-    const dateLabel = selected ? activeDay+' de '+label : label;
-
+    const items = selected ? events.filter(item=>item.dia===selected) : upcoming;
     root.querySelector('.gp-ag-nav strong').textContent = label.charAt(0).toLocaleUpperCase('pt-BR') + label.slice(1);
-    period.textContent = selected ? 'Atividades de '+dateLabel : 'Atividades de '+label;
-    if (subtitle) subtitle.textContent = selected
-      ? (selectedEvents.length ? 'Programação da data selecionada.' : 'Nenhuma atividade registrada nesta data.')
-      : (events.length ? 'Confira os compromissos registrados neste período.' : 'A programação deste período ainda não foi publicada.');
-    if (total) total.textContent = String(events.length);
-    if (totalLabel) totalLabel.textContent = events.length === 1 ? 'atividade no mês' : 'atividades no mês';
-    if (viewAll) viewAll.hidden = !selected;
-    show(selectedEvents,selected ? 'day' : 'month');
+    period.textContent = selected
+      ? 'Atividades de '+Number(selected.slice(8))+' de '+label
+      : 'Próximas atividades';
+    viewAll.hidden = !selected;
+    if(more){
+      more.hidden = !!selected || items.length<=3;
+      more.textContent = expanded ? 'Ver menos atividades' : 'Ver mais atividades';
+      more.setAttribute('aria-expanded',String(expanded));
+    }
+    show(selected || expanded ? items : items.slice(0,3),selected ? 'day' : 'upcoming');
 
     grid.replaceChildren();
     for (const weekday of ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom']) {
@@ -121,7 +129,16 @@
       button.setAttribute('aria-label',day+' de '+label+(count?', '+count+(count===1?' atividade':' atividades'): ', sem atividades'));
       button.setAttribute('aria-pressed',String(iso===selected));
       if (iso===today) button.setAttribute('aria-current','date');
-      button.addEventListener('click',()=>{selected=(selected===iso?null:iso);render();});
+      button.addEventListener('click',()=>{
+        selected=selected===iso?null:iso;
+        render();
+        if(narrow.matches){
+          period.focus({preventScroll:true});
+          side.scrollIntoView({block:'nearest'});
+        } else {
+          grid.querySelectorAll('button')[day-1].focus({preventScroll:true});
+        }
+      });
       grid.append(button);
     }
   }
@@ -137,6 +154,23 @@
     selected = null;
     render();
   });
-  viewAll?.addEventListener('click',()=>{selected=null;render();});
+  viewAll.addEventListener('click',()=>{
+    selected=null;
+    render();
+    period.focus({preventScroll:true});
+  });
+  more?.addEventListener('click',()=>{
+    expanded=!expanded;
+    render();
+    if(expanded){
+      const firstNew=list.children[3];
+      firstNew.tabIndex=-1;
+      firstNew.focus({preventScroll:true});
+      firstNew.scrollIntoView({block:'nearest'});
+    } else {
+      period.focus({preventScroll:true});
+      side.scrollIntoView({block:'nearest'});
+    }
+  });
   render();
 })();

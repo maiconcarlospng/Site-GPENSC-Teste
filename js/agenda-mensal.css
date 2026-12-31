@@ -363,3 +363,20 @@ body:has(.gp-ag-programa) .pagina-agenda .eventos-anteriores summary:hover{
 @media(prefers-reduced-motion:reduce){
   .gp-ag-programa .gp-ag-grade .gp-ag-day{transition:none!important}
 }
+
+/* Lista cronológica da agenda, independente do mês exibido. */
+#agenda[data-agenda="mes"] .gp-ag-side {scroll-margin-top:5.5rem}
+#agenda[data-agenda="mes"] .gp-ag-side-head h3 {margin:0!important;line-height:1.4}
+#agenda[data-agenda="mes"] .gp-ag-view-all {min-height:44px;white-space:normal;margin-top:.4rem}
+#agenda[data-agenda="mes"] .gp-ag-view-all[hidden] {display:none!important}
+#agenda[data-agenda="mes"] .gp-ag-empty-state {
+  min-height:0!important;padding:.4rem 0!important;align-items:flex-start!important;
+  border:0!important;background:none!important;text-align:left!important
+}
+#agenda[data-agenda="mes"] .gp-ag-empty-state strong {color:#506155!important;font-weight:400}
+#agenda[data-agenda="mes"] .gp-ag-event-date {height:auto;min-height:52px}
+#agenda[data-agenda="mes"] .gp-ag-event-content {overflow-wrap:anywhere}
+#agenda[data-agenda="mes"] .gp-ag-empty-state strong::after {content:none!important}
+#agenda[data-agenda="mes"] .gp-ag-view-all {color:#8b3f17}
+#agenda[data-agenda="mes"] .gp-ag-side:has(.gp-ag-empty-state) {align-self:start;min-height:0!important}
+#agenda[data-agenda="mes"] .gp-ag-event {scroll-margin-top:5.5rem}
