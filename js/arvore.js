@@ -145,10 +145,13 @@ trunkLabel.textContent='GPENSC';
 const shade=el('radialGradient',{id:'gp-ground'},defs);
 for(const [offset,opacity] of [[0,.32],[1,0]])el('stop',{offset,'stop-color':'#385522','stop-opacity':opacity},shade);
 el('ellipse',{cx:0,cy:9,rx:325,ry:36,fill:'url(#gp-ground)'},undergrowth);
+// Raízes em planos diferentes, com a mesma tangente da base.
 for(const side of [-1,1]){
+ const roots=el('g',{transform:`scale(${side} 1)`,fill:bark},undergrowth);
  for(let i=0;i<4;i++){
-  const end=side*(226-i*58+random()*16),y=5+i*6;
-  el('path',{d:`M10 -108 Q${side*42} -3 ${end} ${y} Q${end*.4} ${y-4} 8 0Z`,fill:bark},undergrowth);
+  const end=213-i*48+random()*16,y=4+i*7;
+  el('path',{d:`M0 -78 C47 -16 ${end*.59} ${y-10} ${end} ${y}
+    C${end*.66} ${y-3} ${end*.42} ${y+5} 0 2Z`},roots);
  }
 }
 function limb(from,to,start,end,bend=.34){
@@ -339,14 +342,33 @@ function layoutTree(){
  // Um único contorno da raiz à copa evita degraus na emenda do topo.
  const height=Math.max(Math.min(peak,760),spine);
  const tip=top?top.p.x:4;
- const mid=Math.min(440,height*.66);
- const reach=height-mid;
- trunkPath.setAttribute('d',`M-52 4
-   C-30 -88 -45 ${-mid*.68} -23 ${-mid}
-   C-12 ${-mid-reach*.25} ${tip-7} ${-height+reach*.35} ${tip-5} ${-height}
-   H${tip+5}
-   C${tip+7} ${-height+reach*.35} 25 ${-mid-reach*.25} 25 ${-mid}
-   C25 ${-mid*.68} 57 -88 49 4 Z`);
+ // Perfil contínuo. Os ramos nascem na própria borda do tronco.
+ function edge(side,h){
+  const t=clamp(h/height,0,1);
+  const axis=1+(tip-1)*t+6*Math.sin(2*Math.PI*t)*Math.sin(Math.PI*t);
+  return {x:axis+side*(5+43*(1-t)**1.22),y:-h};
+ }
+ function tangent(side,h,d){
+  const p=edge(side,h),q=edge(side,h+1);
+  return coords({x:p.x+d*(q.x-p.x),y:p.y-d});
+ }
+ const outline=[];
+ for(let i=0;i<=64;i++)outline.push(coords(edge(-1,80+(height-80)*i/64)));
+ for(let i=64;i>=0;i--)outline.push(coords(edge(1,80+(height-80)*i/64)));
+ trunkPath.setAttribute('d',`M-196 3 C-82 -6 ${tangent(-1,80,-62)} ${outline.join(' L')}
+   C${tangent(1,80,-62)} 89 -9 197 4 Q0 11 -196 3Z`);
+ function fork(side,h,joint,width){
+  const low=h-width-17,high=Math.min(height,h+width+34);
+  const x=joint.x,y=joint.y;
+  const outer={x:x+side*12,y:y+9},inner={x:x-side*12,y:y-9};
+  const span=Math.abs(x-edge(side,h).x);
+  const d=`M${coords(edge(side,low))}
+    C${tangent(side,low,width+18)} ${outer.x-side*span*.42} ${outer.y+span*.56} ${coords(outer)}
+    L${coords(inner)}
+    C${inner.x-side*span*.38} ${inner.y+span*.5} ${tangent(side,high,-width-11)} ${coords(edge(side,high))}
+    L${edge(side,h).x-side*10} ${-h}Z`;
+  el('path',{d,fill:bark},limbs);
+ }
  if(top&&spine>780)topSprigs(top.p);
  const forks=new Map();
  for(const {item,side,row,col,top,p} of plan){
@@ -357,7 +379,7 @@ function layoutTree(){
    if(!joint){
     const h=junctionY(row);
     joint={x:side*spread*(portrait?119:156),y:-h+side*12};
-    limb({x:4,y:-Math.max(140,h-140)+side*8},joint,Math.max(12,31-level*5),15,.23);
+    fork(side,Math.max(140,h-140)-side*8,joint,Math.max(12,31-level*5));
     forks.set(key,joint);
    }
    limb(joint,p,col?13:16,5,.3);

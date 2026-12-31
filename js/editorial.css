@@ -329,3 +329,29 @@ html body #quarto-content main.content .pagina-sobre .equipe-diretorio .membro-c
   }
   html body #quarto-content .gp-defesas-estaticas li {margin-block:1rem;overflow-wrap:anywhere}
 }
+
+/* Linhas de pesquisa — índice alfabético e vínculos por área */
+.linhas-pesquisa-page .gp-lines {border-top:1px solid #b7ccba;margin-bottom:1.6rem}
+.gp-lines details {margin:0;border-bottom:1px solid #ccdbce;scroll-margin-top:8rem}
+.gp-lines summary {display:grid;grid-template-columns:1fr auto 20px;gap:1.5rem;align-items:center;padding:1.15rem .55rem;cursor:pointer;list-style:none}
+.gp-lines summary::-webkit-details-marker {display:none}
+.gp-lines summary::after {content:"";width:10px;height:10px;border:solid #a8491e;border-width:0 2px 2px 0;transform:rotate(45deg);justify-self:center}
+.gp-lines details[open] summary::after {transform:rotate(225deg)}
+.gp-lines summary:is(:hover,:focus-visible),.gp-lines details[open] summary {background:#f2f7f0}
+.gp-lines .gp-line-title {color:#174e2c;font-size:1.12rem;line-height:1.35;font-weight:650}
+.gp-lines .gp-line-count {color:#526456;font-size:.9rem}
+.gp-lines .gp-line-groups {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.25rem 2rem;padding:1.2rem .65rem 1.5rem}
+.gp-lines .gp-line-groups strong {color:#254d33;display:block;margin-bottom:.5rem}
+.gp-lines .gp-line-groups ul {margin:0;padding-left:1.1rem;line-height:1.55}
+.gp-lines .gp-line-groups li+li {margin-top:.45rem}
+.gp-lines .gp-line-groups li::marker {color:#a8491e}
+.gp-lines .gp-line-groups a {font-weight:500;text-underline-offset:.18em}
+.gp-lines details>p {margin:.9rem .65rem 0;max-width:72ch}
+@media(max-width:800px){
+ .gp-lines summary {grid-template-columns:1fr 24px;gap:.25rem .65rem;padding:1rem .3rem}
+ .gp-lines summary::after {grid-area:1/2/3/3}
+ .gp-lines .gp-line-count {grid-column:1;font-size:.86rem}
+ .linhas-pesquisa-page .gp-table-search {display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:.4rem!important}
+ .linhas-pesquisa-page .gp-table-search input {min-width:0!important;width:100%!important;grid-column:1!important}
+ .linhas-pesquisa-page .gp-table-search span {grid-column:1/-1;justify-self:end;font-size:.875rem}
+}
