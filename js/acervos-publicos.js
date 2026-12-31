@@ -96,6 +96,7 @@
       const start=(page-1)*limit;
       const showing=new Set(matches.slice(start,start+limit).map(x=>x.el));
       for(const x of meta)x.el.hidden=!showing.has(x.el);
+      status.classList.toggle('visually-hidden',matches.length>0);
       status.textContent=matches.length?'Exibindo '+(start+1)+'–'+Math.min(matches.length,start+limit)+' de '+matches.length+(teaching?' atividades.':' notícias.'):'Nenhum resultado encontrado.';
       empty.hidden=matches.length!==0;
       pagination.hidden=total<=1;
@@ -159,9 +160,10 @@
       const words=norm(search.value).split(/\s+/).filter(Boolean);
       const active=videos||words.length>0||category.value||year.value;
       original.hidden=!!active;results.hidden=!active;results.replaceChildren();
-      if(!active){status.textContent='Consulte as categorias abaixo ou use os filtros.';return;}
+      if(!active){status.textContent='';status.classList.add('visually-hidden');return;}
       const matches=(videos?clips:meta).filter(x=>(!category.value||x.category===category.value)&&(!year.value||String(x.date||'').startsWith(year.value))&&words.every(w=>x.text.includes(w)));
       const total=Math.max(1,Math.ceil(matches.length/12));page=Math.min(page,total);const start=(page-1)*12;
+      status.classList.toggle('visually-hidden',matches.length>0);
       status.textContent=matches.length?'Exibindo '+(start+1)+'–'+Math.min(matches.length,start+12)+' de '+matches.length+' notícias.':'Nenhum resultado encontrado.';
       if(videos)status.textContent=matches.length?status.textContent.replace('notícias.',matches.length===1?'vídeo.':'vídeos.'):'Nenhum vídeo encontrado.';
       if(!matches.length){results.append(make('p','Experimente outros termos ou limpe os filtros.','gp-acervo-vazio'));return;}
@@ -271,6 +273,7 @@
         if(!row.hidden)total++;
         if(entries)row.open=words.length>0&&!row.hidden;
       });
+      count.classList.toggle('visually-hidden',total>0);
       count.textContent=total?(entries?'':total+' de '+rows.length):'Nenhum resultado';
       clear.disabled=!field.value;
     }
@@ -380,6 +383,7 @@
         if(block.childElementCount>1)content.append(block);
       }
       results.replaceChildren(content);results.scrollTop=0;
+      status.classList.toggle('visually-hidden',count>0);
       status.textContent=count?(count===1?'1 página':count+' opções'):'Nenhuma página encontrada. Tente outro termo.';
     }
     trigger.onclick=()=>{field.value='';refresh();dialog.showModal();field.focus()};

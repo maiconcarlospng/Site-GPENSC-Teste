@@ -194,6 +194,21 @@ function twig(origin,dx,dy,phase){
    drawLeaf(group,x(t),y(t),angle+turn,(portrait?39:48)+10*Math.sin(phase+2*j),colors[(phase+j*3)%5]);
  }
 }
+// Preenchimento ao fundo, sem interferir na sequência de sorteio das folhas e frutos.
+function fillCanopy(layer,origin,dx,dy,phase){
+ const group=el('g',{transform:`translate(${coords(origin)})`},layer);
+ const tilt=Math.sin(phase)*.18;
+ const cx=.58*dx-tilt*dy,cy=.55*dy+tilt*dx;
+ el('path',{d:`M0 0 Q${cx} ${cy} ${dx} ${dy}`,fill:'none',stroke:bark,'stroke-width':4},group);
+ for(const t of [.55,1]){
+  const x=2*t*(1-t)*cx+t*t*dx,y=2*t*(1-t)*cy+t*t*dy;
+  for(let i=0;i<8;i++){
+   const a=phase*31+i*45+12*Math.sin(i+t*4);
+   const len=(portrait?52:64)+12*Math.sin(phase+i*2+t);
+   drawLeaf(group,x,y,a,len,colors[(phase+i*3)%colors.length]);
+  }
+ }
+}
 // Folhagem de ligação, sem criar novos alvos ou alterar a sequência da copa.
 function topSprigs(tip){
  const sprigs=el('g',{'aria-hidden':'true','pointer-events':'none'},limbs);
@@ -319,7 +334,8 @@ function layoutTree(){
  fruitPositions.clear();
  leaves.replaceChildren();
  berries.replaceChildren();
- limbs.replaceChildren(trunkPath,trunkLabel);
+ const backdrop=el('g',{'pointer-events':'none','aria-hidden':'true'},limbs);
+ limbs.replaceChildren(backdrop,trunkPath,trunkLabel);
  const aspect=map.clientWidth/Math.max(1,map.clientHeight);
  const pairs=Math.ceil(forest.length/2);
  const columns=Math.max(1,Math.round(Math.sqrt(pairs)*clamp(aspect*.55,.44,.85)));
@@ -398,6 +414,14 @@ function layoutTree(){
     joint={x:side*spread*((portrait?119:156)+24*Math.cos(level*2+side)),y:-h};
     fork(side,Math.max(127,h-114+stagger*12),joint,Math.max(12,31-level*5));
     forks.set(key,joint);
+    if(level<4){
+     const phase=level*3+(side>0?2:0);
+     const reach=portrait?78:106;
+     fillCanopy(backdrop,joint,-side*reach,-reach*(.64+.22*Math.cos(phase)),phase);
+     fillCanopy(backdrop,joint,side*reach*.8,-reach*1.22,phase+1);
+     if(portrait)fillCanopy(backdrop,joint,-side*reach*.6,-reach*1.78,phase+5);
+     if(level===0)fillCanopy(backdrop,joint,side*reach*1.45,-reach*.22,phase+3);
+    }
    }
    const phase=3*row+col+(side>0?2:0);
    limb(joint,p,col?13:16,5,.3+.12*Math.sin(phase+1),(guide,len)=>{
@@ -406,6 +430,7 @@ function layoutTree(){
      const span=portrait?60:87;
      twig(base,side*span,-span*(.95+.3*Math.cos(phase)),phase);
      if(len>235){
+       fillCanopy(backdrop,base,side*span*.72,-span*1.45,phase+4);
        const split=guide.getPointAtLength(len*.47);
        twig(split,side*span*.93,span*(.38+.18*Math.sin(phase)),phase+2);
      }
@@ -414,12 +439,16 @@ function layoutTree(){
   }
  }
  // Posicionar projetos depois das linhas, procurando espaço perto do ramo pai.
- for(const {item,p,side} of plan){
+ for(const {item,p,side,row,col} of plan){
   crown(item.index,p,rows[item.index].dataset.branchType==='projeto');
   item.children.forEach((child,j)=>{
    const a=(j%2?-1:1)*(.52+(j%5)*.32);
    const distance=(portrait?143:184)+Math.floor(j/5)*128;
    const q=reserve(p.x+side*Math.cos(a)*distance,p.y-Math.sin(a)*distance,portrait?69:86,side);
+   if(j<2 && row<4){
+    const gap=Math.hypot(q.x-p.x,q.y-p.y);
+    if(gap>170)fillCanopy(backdrop,p,(q.x-p.x)*.53,(q.y-p.y)*.53,row+col+j+3);
+   }
    limb(p,q,12,4);
    crown(child.index,q,true);
   });
@@ -822,6 +851,7 @@ function filterDirectory(){
   toggle.setAttribute('aria-expanded',String(listOpen));
   toggle.textContent=listOpen?'Fechar lista':'Ver lista';
   status.hidden=!listOpen;
+  status.classList.toggle('visually-hidden',matches.length>0);
   status.textContent=matches.length===0?'Nenhuma linha ou projeto corresponde à busca.':
     matches.length===1?'1 resultado':matches.length+' resultados';
 }
