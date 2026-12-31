@@ -294,3 +294,38 @@ html body #quarto-content main.content .pagina-sobre .equipe-diretorio .membro-c
 @media(min-width:1100px){
  html body #quarto-content main.content .pagina-sobre .equipe-diretorio .equipe-categoria-coordenacao .equipe-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 }
+
+/* Sem scripts não há Bootstrap para abrir os menus. Expõe os mesmos links na ordem do HTML. */
+@media screen and (scripting:none) {
+  html body.nav-fixed {padding-top:0!important}
+  html body.nav-fixed header#quarto-header.headroom.fixed-top,
+  html body.nav-fixed header#quarto-header .navbar.navbar-expand-lg,
+  html body.nav-fixed header#quarto-header .navbar.navbar-expand-lg .navbar-container {
+    position:relative!important;display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;
+  }
+  html body.nav-fixed header#quarto-header .navbar-toggler,
+  html body #quarto-content :is(.gp-filtros,.equipe-filtros,.gp-sobre-fotos-controle,.gp-episodios-lista .gm-play),
+  html body #quarto-content .plotly.html-widget {display:none!important}
+  html body.nav-fixed header#quarto-header .navbar.navbar-expand-lg #navbarCollapse.navbar-collapse,
+  html body.nav-fixed header#quarto-header #navbarCollapse .navbar-nav.navbar-nav-scroll,
+  html body.nav-fixed header#quarto-header #navbarCollapse .navbar-nav .nav-item.dropdown>.dropdown-menu {
+    display:block!important;visibility:visible!important;opacity:1!important;position:static!important;
+    height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+    margin:0!important;padding:0!important;box-shadow:none!important;border:0!important;transform:none!important;width:100%!important;
+  }
+  html body.nav-fixed header#quarto-header #navbarCollapse .navbar-nav .nav-item .dropdown-menu .dropdown-item {
+    padding:8px 16px!important;white-space:normal!important;overflow-wrap:anywhere;
+  }
+  html body.nav-fixed header#quarto-header #navbarCollapse .navbar-nav .nav-item .dropdown-toggle::after {display:none!important}
+  html body #quarto-content .gp-ag-programa[data-agenda="inicio"][hidden] {display:block!important}
+  html body #quarto-content .gp-ag-programa[data-agenda="inicio"][hidden] :not(a){display:none!important}
+  html body.nav-fixed header#quarto-header #navbarCollapse.navbar-collapse .navbar-nav.navbar-nav-scroll {
+    max-height:min(38vh,280px)!important;overflow-y:auto!important;overscroll-behavior:auto;
+  }
+  @media(min-width:768px){
+    html body.nav-fixed header#quarto-header #navbarCollapse.navbar-collapse .navbar-nav.navbar-nav-scroll {
+      display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:start!important;
+    }
+  }
+  html body #quarto-content .gp-defesas-estaticas li {margin-block:1rem;overflow-wrap:anywhere}
+}
