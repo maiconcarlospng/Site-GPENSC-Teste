@@ -1,71 +1,31 @@
 ```{r}
 source("R/helpers.R")
-episodios <- yaml::read_yaml("data/noar.yml")$itens
 spotify_gpensc <- "https://open.spotify.com/show/6NuI9JqT8PvlUxv6QxLfG2"
-
-lista_episodios <- function(programa) {
-  selecionados <- Filter(function(item) {
-    origem <- valor_publico(item$programa)
-    if (is.null(origem)) origem <- "GPENSC no Ar"
-    identical(origem, programa) && tem(item$titulo)
-  }, episodios)
-  if (!length(selecionados)) return(NULL)
-  datas <- vapply(selecionados, function(item) {
-    d <- parse_data_site(if (tem(item$data)) item$data else "")
-    if (length(d) && !is.na(d[1])) as.numeric(d[1]) else NA_real_
-  }, numeric(1))
-  selecionados <- selecionados[order(datas, decreasing = TRUE, na.last = TRUE)]
-
-  tags$ul(class = "gp-episodios-lista",
-    lapply(selecionados, function(item) {
-      titulo <- valor_publico(item$titulo)
-      convidado <- valor_publico(item$convidado)
-      data <- parse_data_site(if (tem(item$data)) item$data else "")
-      url <- valor_publico(item$link)
-      instagram <- tem(url) && grepl("^https://(www\\.)?instagram\\.com/", url)
-      spotify <- tem(url) && grepl("^https://open\\.spotify\\.com/episode/", url)
-      tags$li(class = "gp-episodio-item",
-        if (tem(item$imagem)) capa_conteudo(item$imagem, titulo, "video"),
-        div(class = "gp-episodio-corpo",
-          h3(titulo),
-          if (!is.null(convidado)) p(paste("Participação:", convidado)),
-          if (length(data) && !is.na(data[1])) tags$time(datetime = format(data[1], "%Y-%m-%d"), format(data[1], "%d/%m/%Y")),
-          if (tem(url) && grepl("^https?://", url))
-            tags$a(if (spotify) "Ouvir no Spotify" else if (instagram) "Ver divulgação" else "Acessar episódio",
-              href = url, target = "_blank", rel = "noopener noreferrer")
-        )
-      )
-    })
-  )
-}
 
 div(class = "pagina-podcasts",
   tags$section(class = "gp-episodios-secao", `aria-labelledby` = "podcast-gpensc-titulo",
     h2(id = "podcast-gpensc-titulo", "GPENSC no Ar"),
     p("Programa produzido com a Rádio Província FM."),
     tags$a("Abrir o programa no Spotify", href = spotify_gpensc,
-      target = "_blank", rel = "noopener noreferrer"),
-    lista_episodios("GPENSC no Ar")
+      target = "_blank", rel = "noopener noreferrer")
   ),
   tags$section(class = "gp-episodios-secao", `aria-labelledby` = "podcast-ufop-titulo",
     h2(id = "podcast-ufop-titulo", "UFOP Cast"),
     p("Episódios da Rádio UFOP com participação confirmada de integrantes do GPENSC."),
     if (tem(cfg$spotify) && grepl("^https://open[.]spotify[.]com/", cfg$spotify))
-      tags$a("Abrir UFOP Cast no Spotify", href=cfg$spotify, target="_blank", rel="noopener noreferrer"),
-    lista_episodios("UFOP Cast")
+      tags$a("Abrir UFOP Cast no Spotify", href=cfg$spotify, target="_blank", rel="noopener noreferrer")
   )
 )
 ```
 
 ```{=html}
 <style>
-.gp-episodios-secao {margin:1.75rem auto 2rem}
-.gp-episodios-lista {display:grid;gap:.75rem;margin:1rem 0 0;padding:0;list-style:none}
-.gp-episodio-item {display:flex;align-items:center;gap:clamp(.65rem,2vw,1.2rem);min-width:0;padding:clamp(.65rem,2vw,1rem);border:1px solid #dae5db;border-radius:9px;background:#fafcf8}
-.gp-episodio-corpo {display:grid;min-width:0;gap:.3rem}
-.gp-episodio-corpo h3 {margin:0;font-size:1.05rem;line-height:1.4;color:#1f4d2b;overflow-wrap:anywhere}
-.gp-episodio-corpo :is(p,time) {margin:0;font-size:.85rem;color:#52675a}
-.gp-episodio-corpo a {justify-self:start;font-size:.86rem;color:#1f4d2b;text-decoration:underline;text-underline-offset:3px}
-html body #quarto-content .gp-episodio-item .gp-conteudo-capa {flex:none;width:clamp(75px,19vw,116px);height:auto;aspect-ratio:1;margin:0}
+.pagina-podcasts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,5vw,5rem);margin:1.5rem 0 2rem}
+.pagina-podcasts .gp-episodios-secao {display:flex;flex-direction:column;border-top:2px solid #275734;padding-top:1.2rem;margin:0}
+html body #quarto-content .pagina-podcasts .gp-episodios-secao h2 {margin:0 0 .6rem!important;border:0!important;padding:0!important}
+.pagina-podcasts .gp-episodios-secao p {max-width:46ch;margin-bottom:.7rem}
+.pagina-podcasts .gp-episodios-secao>a {display:inline-flex;align-items:center;align-self:flex-start;gap:.6rem;margin-top:auto;min-height:44px;font-weight:600;text-underline-offset:.22em}
+.gp-episodios-secao>a::before {content:"";border-left:11px solid #ae4d24;border-block:7px solid transparent}
+@media(max-width:700px){.pagina-podcasts {grid-template-columns:1fr}}
 </style>
 ```
