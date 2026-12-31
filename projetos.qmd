@@ -4,6 +4,8 @@ title: "Projetos de pesquisa"
 
 <div id="projetos" class="gp-illustrated-lead"><p data-gp-text="intro_projetos">Projetos e iniciativas de pesquisa desenvolvidos pelo GPENSC.</p><img src="img/ilustracoes/projetos.svg" alt="" aria-hidden="true" loading="lazy" width="130" height="91"></div>
 
+{{< include partials/academico/diretorio.qmd >}}
+
 {{< include partials/academico/projetos.qmd >}}
 
 <p>Para projetos de extensão coordenados pelo grupo, acesse <a href="extensao.html">Extensão</a>.</p>

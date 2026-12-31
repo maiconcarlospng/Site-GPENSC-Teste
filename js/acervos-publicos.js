@@ -216,30 +216,27 @@
     groupFilters(controls);controls.hidden=false;render();
   }
   // A tabela original continua disponível sem JavaScript.
-  function researchLines(table,rows){
-    const page=table.closest('.linhas-pesquisa-page');
+  function researchDirectory(table,rows){
+    const projects=!!document.getElementById('projetos') && table.matches('.gp-tabela-projetos');
+    const page=table.closest(projects?'.pagina-projetos':'.linhas-pesquisa-page');
     if(!page||!rows.length)return;
     const list=make('div',null,'gp-lines');
     const entries=rows.map(row=>{
       const [main,...fields]=row.cells;
       const item=make('details'),heading=make('summary');
       item.id=row.id;
-      const title=make('span',main.querySelector('strong').textContent,'gp-line-title');
+      const title=make('strong',main.querySelector('strong').textContent,'gp-line-title');
       const groups=make('div',null,'gp-line-groups');
-      const counts=[];
       for(const cell of fields){
-        const n=cell.querySelectorAll('li').length;
-        if(!n)continue;
+        if(!cell.textContent.trim()||cell.textContent.trim()==='—'||cell.querySelector('.gp-tabela-auxiliar'))continue;
         const label=cell.dataset.label;
-        const nouns={'Integrantes':['integrante','integrantes'],'Projetos vinculados':['projeto','projetos'],'Teses e dissertações':['defesa','defesas'],'Publicações':['publicação','publicações']};
-        counts.push(n+' '+(nouns[label]?.[n===1?0:1]||label));
         const group=make('div');
         group.append(make('strong',label),...cell.childNodes);
         groups.append(group);
       }
-      heading.append(title,make('span',counts.join(' · '),'gp-line-count'));
+      heading.append(title);
       item.append(heading,...main.querySelectorAll('p'),groups);
-      if(!groups.children.length)groups.append(fields[0].textContent);
+      if(!groups.children.length&&!main.querySelector('p'))groups.append(fields[0].textContent);
       list.append(item);
       return item;
     });
@@ -250,7 +247,7 @@
   }
   function tableSearch(table) {
     const rows=Array.from(table.querySelectorAll('tbody tr'));
-    if(rows.length<2&&!table.closest('.linhas-pesquisa-page'))return;
+    if(!rows.length||rows.length<2&&!table.closest('.linhas-pesquisa-page')&&!document.getElementById('projetos'))return;
     const index=rows.map(row=>norm(Array.from(row.cells,c=>c.textContent).join(' ')));
     const bar=make('div',null,'gp-table-search');
     const field=make('input');
@@ -263,7 +260,8 @@
     clear.type='button';
     bar.append(field,clear,count);
     (table.closest('.gp-tabela-rolagem')||table).before(bar);
-    const entries=researchLines(table,rows);
+    const entries=researchDirectory(table,rows);
+    if(entries)bar.classList.add('gp-directory-search');
     const displayed=entries||rows;
     function filter(){
       const words=norm(field.value).split(/\s+/).filter(Boolean);
@@ -273,7 +271,7 @@
         if(!row.hidden)total++;
         if(entries)row.open=words.length>0&&!row.hidden;
       });
-      count.textContent=total?total+' de '+rows.length:'Nenhum resultado';
+      count.textContent=total?(entries?'':total+' de '+rows.length):'Nenhum resultado';
       clear.disabled=!field.value;
     }
     field.addEventListener('input',filter);
