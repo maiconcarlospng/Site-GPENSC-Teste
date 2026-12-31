@@ -81,23 +81,12 @@ renderizar_defesas <- function(dados) {
 if (secao_ativa("mostrar_agenda")) {
   div(
     class = "pagina-agenda",
-    h2(cfg$titulo_proximos_eventos),
-    p("Reuniões do grupo, defesas, cursos abertos ao público e eventos ofertados pelo GPENSC."),
-    if (nrow(eventos_futuros) > 0) {
-      renderizar_eventos(eventos_futuros)
-    } else if (nrow(defesas_futuras) == 0 && nrow(eventos_sem_data) == 0) {
-      div(
-        class = "agenda-sem-atividades",
-        div(class = "agenda-sem-atividades-icone", tags$img(src = "img/ilustracoes/agenda-home.svg", alt = "", `aria-hidden` = "true", loading = "lazy")),
-        div(
-          class = "agenda-sem-atividades-texto",
-          span(class = "agenda-sem-atividades-selo", "AGENDA ATUALIZADA"),
-          h3("Nenhuma atividade programada no momento"),
-          p("No momento, não há reuniões, cursos ou defesas com data confirmada. Quando uma nova atividade for publicada, ela aparecerá nesta página."),
-          if (nrow(eventos_passados) > 0) tags$a(cfg$botao_eventos_anteriores, href = "#atividades-anteriores", class = "agenda-sem-atividades-link")
-        )
-      )
-    },
+    # Sem JavaScript, os eventos datados continuam acessíveis fora do calendário.
+    tags$noscript(
+      if (nrow(eventos_futuros) > 0) renderizar_eventos(eventos_futuros)
+      else if (!nrow(defesas_futuras) && !nrow(eventos_sem_data))
+        p("Nenhuma atividade programada no momento")
+    ),
     if (nrow(defesas_futuras) > 0) {
       tagList(h2("Defesas e qualificações"), renderizar_defesas(defesas_futuras))
     },

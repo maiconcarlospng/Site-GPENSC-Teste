@@ -50,3 +50,12 @@ title: "Agenda"
 ```
 
 {{< include partials/agenda/agenda.qmd >}}
+
+```{=html}
+<style>
+html body #quarto-content .pagina-agenda:not(:has(>h2)) {
+  padding:0!important;border:0!important;box-shadow:none!important
+}
+html body #quarto-content .pagina-agenda:not(:has(>h2)) .eventos-anteriores {margin-top:0!important}
+</style>
+```
